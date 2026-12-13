@@ -1,803 +1,362 @@
 # Week 10 Code Lab — Biostatistics: Hypothesis Testing & ANOVA (BMED3603)
 
-> **Topics Covered**: Descriptive statistics, t-tests, ANOVA, regression, confidence intervals, power analysis
-> **Prerequisites**: numpy, scipy, matplotlib, statsmodels
-> **Estimated Time**: 2-3 hours
+> **Topics 主題**：Descriptive statistics 描述統計、t-tests、ANOVA 變異數分析、regression 迴歸、confidence intervals 信賴區間、power analysis 檢定力分析
+> **Prerequisites 前置工具**：`numpy`、`scipy`、`matplotlib`、`statsmodels`
+> **Estimated time 預計時間**：2–3 小時
 
----
+本實驗用兩組臨床情境貫穿全週：其一是收縮壓 systolic blood pressure（SBP, mmHg），標準藥 Drug A 與新藥 Drug B 各 30 人；其二是 0–10 分疼痛分數 pain score，安慰劑、標準止痛藥、新止痛藥各 15 人。所有數據均為教學模擬資料 simulated data，不是真實病人紀錄。學完後你應能回答三個層次的問題：第一，數據長甚麼樣（描述）；第二，差異是否超出隨機噪音（推論）；第三，差異大到值得臨床採用嗎（效應量與檢定力）。只報 p 值而答不到第三層，是生物醫學工程報告最常見的缺陷。
 
-## Lab 1: Descriptive Statistics & Hypothesis Testing
-
-### Objective
-Perform descriptive statistical analysis of clinical data, conduct one-sample, independent two-sample, and paired t-tests, compute confidence intervals, and interpret results in a clinical context.
-
-### Code
-
-```python
-"""
-Week 10 Lab 1: Descriptive Statistics & Hypothesis Testing
-==========================================================
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import stats
-import warnings
-warnings.filterwarnings('ignore')
-
-print("=" * 65)
-print("LAB 1: Descriptive Statistics & Hypothesis Testing")
-print("=" * 65)
-
-# ---------------------------------------------------------
-# SECTION 1: Descriptive Statistics of Clinical Data
-# ---------------------------------------------------------
-print("\n[1] Descriptive Statistics — Blood Pressure Dataset")
-
-# Simulated clinical data: systolic blood pressure (mmHg)
-# Two treatment groups: Drug A (standard) vs Drug B (new)
-np.random.seed(123)
-
-# Drug A: standard treatment, mean=130, SD=12
-drug_A = np.array([128, 135, 142, 118, 131, 145, 122, 138, 127, 133,
-                   140, 119, 136, 129, 144, 124, 137, 130, 126, 141,
-                   132, 139, 125, 134, 143, 120, 147, 123, 131, 115])
-
-# Drug B: new treatment, mean=122, SD=10
-drug_B = np.array([118, 125, 122, 115, 120, 128, 112, 127, 119, 124,
-                   121, 114, 126, 118, 130, 116, 129, 122, 117, 133,
-                   119, 124, 113, 121, 127, 111, 134, 115, 123, 110])
-
-def descriptive_stats(data, name=""):
-    """Compute comprehensive descriptive statistics"""
-    n = len(data)
-    mean = np.mean(data)
-    median = np.median(data)
-    std = np.std(data, ddof=1)  # sample SD
-    sem = std / np.sqrt(n)  # standard error of mean
-    var = np.var(data, ddof=1)
-    min_val = np.min(data)
-    max_val = np.max(data)
-    q1 = np.percentile(data, 25)
-    q3 = np.percentile(data, 75)
-    iqr = q3 - q1
-    skewness = stats.skew(data)
-    kurtosis = stats.kurtosis(data)
-    
-    print(f"\n  [{name}]")
-    print(f"    n = {n}")
-    print(f"    Mean ± SD: {mean:.2f} ± {std:.2f} mmHg")
-    print(f"    Median (Q2): {median:.1f} mmHg")
-    print(f"    Range: [{min_val:.0f}, {max_val:.0f}] mmHg")
-    print(f"    IQR: [{q1:.1f}, {q3:.1f}] ({iqr:.1f} mmHg)")
-    print(f"    95% CI: [{mean - 1.96*sem:.2f}, {mean + 1.96*sem:.2f}] mmHg")
-    print(f"    Standard Error: {sem:.3f} mmHg")
-    print(f"    Skewness: {skewness:.3f} ({'right' if skewness > 0.5 else 'left' if skewness < -0.5 else 'approximately symmetric'})")
-    print(f"    Kurtosis: {kurtosis:.3f} ({'heavy-tailed' if kurtosis > 1 else 'light-tailed' if kurtosis < -1 else 'normal'})")
-    
-    return {'n': n, 'mean': mean, 'std': std, 'median': median, 'sem': sem,
-            'q1': q1, 'q3': q3, 'skewness': skewness, 'kurtosis': kurtosis}
-
-stats_A = descriptive_stats(drug_A, "Drug A (Standard)")
-stats_B = descriptive_stats(drug_B, "Drug B (New)")
-
-# ---------------------------------------------------------
-# SECTION 2: Normality Testing
-# ---------------------------------------------------------
-print("\n[2] Normality Testing — Should We Use Parametric Tests?")
-
-for name, data in [("Drug A", drug_A), ("Drug B", drug_B)]:
-    # Shapiro-Wilk test (best for n < 50)
-    shapiro_stat, shapiro_p = stats.shapiro(data)
-    
-    # D'Agostino-Pearson test
-    dagostino_stat, dagostino_p = stats.normaltest(data)
-    
-    # Anderson-Darling test
-    anderson_result = stats.anderson(data, dist='norm')
-    
-    print(f"\n  [{name}]:")
-    print(f"    Shapiro-Wilk: W = {shapiro_stat:.4f}, p = {shapiro_p:.4f}")
-    print(f"    D'Agostino: K² = {dagostino_stat:.4f}, p = {dagostino_p:.4f}")
-    print(f"    Anderson-Darling: statistic = {anderson_result.statistic:.4f}")
-    print(f"    Anderson-Darling critical values: {anderson_result.critical_values}")
-    
-    # Decision
-    alpha = 0.05
-    if shapiro_p < alpha:
-        print(f"    ⚠️ Shapiro-Wilk p < 0.05 → Reject H₀: Data is NOT normally distributed")
-    else:
-        print(f"    ✓ Shapiro-Wilk p ≥ 0.05 → Fail to reject H₀: Data appears normal")
-
-# ---------------------------------------------------------
-# SECTION 3: One-Sample t-test
-# ---------------------------------------------------------
-print("\n[3] One-Sample t-test — Is Drug A Mean Different from Population Norm?")
-
-# Population norm for systolic BP: μ₀ = 130 mmHg
-mu_0 = 130
-t_stat_1samp, p_val_1samp = stats.ttest_1samp(drug_A, mu_0)
-
-n_A = len(drug_A)
-mean_A = np.mean(drug_A)
-std_A = np.std(drug_A, ddof=1)
-df_1samp = n_A - 1
-se_A = std_A / np.sqrt(n_A)
-t_critical = stats.t.ppf(0.975, df_1samp)  # two-tailed, α=0.05
-ci_1samp = (mean_A - t_critical * se_A, mean_A + t_critical * se_A)
-
-print(f"  H₀: μ = {mu_0} mmHg (population norm)")
-print(f"  H₁: μ ≠ {mu_0} mmHg (two-tailed)")
-print(f"  n = {n_A}, df = {df_1samp}")
-print(f"  Sample mean = {mean_A:.2f} mmHg")
-print(f"  t-statistic = {t_stat_1samp:.4f}")
-print(f"  p-value = {p_val_1samp:.6f}")
-print(f"  t-critical (±) = ±{t_critical:.4f}")
-print(f"  95% CI: [{ci_1samp[0]:.2f}, {ci_1samp[1]:.2f}] mmHg")
-
-alpha = 0.05
-if p_val_1samp < alpha:
-    print(f"  Conclusion: p = {p_val_1samp:.4f} < 0.05 → Reject H₀")
-    print(f"  Drug A significantly lowers BP compared to population norm (130 mmHg)")
-else:
-    print(f"  Conclusion: p = {p_val_1samp:.4f} ≥ 0.05 → Fail to reject H₀")
-    print(f"  No significant difference from population norm")
-
-# Effect size (Cohen's d)
-cohens_d = (mean_A - mu_0) / std_A
-print(f"\n  Effect size (Cohen's d): {cohens_d:.3f}")
-print(f"    |d| < 0.2 → negligible, 0.2 ≤ |d| < 0.5 → small, 0.5 ≤ |d| < 0.8 → medium, |d| ≥ 0.8 → large")
-
-# ---------------------------------------------------------
-# SECTION 4: Independent Two-Sample t-test
-# ---------------------------------------------------------
-print("\n[4] Independent Two-Sample t-test — Drug A vs Drug B")
-
-# First check equal variance assumption
-levene_stat, levene_p = stats.levene(drug_A, drug_B)
-print(f"  Levene's test for equal variances:")
-print(f"    W = {levene_stat:.4f}, p = {levene_p:.4f}")
-
-if levene_p < 0.05:
-    print(f"  ⚠️ Unequal variances → Use Welch's t-test")
-    use_welch = True
-else:
-    print(f"  ✓ Equal variances assumed → Use standard t-test")
-    use_welch = False
-
-# Welch's t-test (unequal variances)
-t_stat_welch, p_val_welch = stats.ttest_ind(drug_A, drug_B, equal_var=False)
-# Standard t-test (equal variances)
-t_stat_std, p_val_std = stats.ttest_ind(drug_A, drug_B, equal_var=True)
-
-print(f"\n  Standard t-test (equal var): t = {t_stat_std:.4f}, p = {p_val_std:.6f}")
-print(f"  Welch's t-test (unequal var): t = {t_stat_welch:.4f}, p = {p_val_welch:.6f}")
-
-# Confidence interval for difference in means
-mean_diff = np.mean(drug_A) - np.mean(drug_B)
-se_diff = np.sqrt(std_A**2/n_A + np.std(drug_B, ddof=1)**2/len(drug_B))
-df_welch = (std_A**2/n_A + np.std(drug_B,ddof=1)**2/len(drug_B))**2 / \
-           ((std_A**2/n_A)**2/(n_A-1) + (np.std(drug_B,ddof=1)**2/len(drug_B))**2/(len(drug_B)-1))
-t_crit_diff = stats.t.ppf(0.975, df_welch)
-ci_diff = (mean_diff - t_crit_diff * se_diff, mean_diff + t_crit_diff * se_diff)
-
-print(f"\n  Mean difference (Drug A − Drug B): {mean_diff:.2f} mmHg")
-print(f"  95% CI for difference: [{ci_diff[0]:.2f}, {ci_diff[1]:.2f}] mmHg")
-print(f"  df (Welch) ≈ {df_welch:.1f}")
-
-alpha = 0.05
-if p_val_welch < alpha:
-    print(f"  Conclusion: p = {p_val_welch:.6f} < 0.05 → Reject H₀")
-    print(f"  Drug B significantly lowers BP compared to Drug A")
-else:
-    print(f"  Conclusion: Fail to reject H₀")
-
-# Effect size: Cohen's d for independent groups
-pooled_std = np.sqrt(((n_A-1)*std_A**2 + (len(drug_B)-1)*np.std(drug_B,ddof=1)**2) / (n_A+len(drug_B)-2))
-cohens_d_independent = mean_diff / pooled_std
-print(f"  Cohen's d: {cohens_d_independent:.3f}")
-
-# ---------------------------------------------------------
-# SECTION 5: Paired t-test — Before/After Treatment
-# ---------------------------------------------------------
-print("\n[5] Paired t-test — Before vs After Treatment (Drug B)")
-
-# Simulate paired data: same patients measured before and after treatment
-np.random.seed(456)
-n_paired = 25
-before = drug_B[:n_paired]
-# After treatment: reduce by 5-15 mmHg with some noise
-after = before - 8 - 3 * np.random.randn(n_paired)
-
-# Paired differences
-differences = after - before
-d_mean = np.mean(differences)
-d_std = np.std(differences, ddof=1)
-d_se = d_std / np.sqrt(n_paired)
-df_paired = n_paired - 1
-
-t_stat_paired, p_val_paired = stats.ttest_1samp(differences, 0)
-ci_paired = (d_mean - stats.t.ppf(0.975, df_paired) * d_se,
-             d_mean + stats.t.ppf(0.975, df_paired) * d_se)
-
-print(f"  n = {n_paired} paired observations")
-print(f"  Mean difference (after − before): {d_mean:.2f} mmHg")
-print(f"  SD of differences: {d_std:.2f} mmHg")
-print(f"  95% CI for mean difference: [{ci_paired[0]:.2f}, {ci_paired[1]:.2f}] mmHg")
-print(f"  t-statistic = {t_stat_paired:.4f}, df = {df_paired}")
-print(f"  p-value = {p_val_paired:.8f}")
-
-# Effect size: Cohen's d for paired
-cohens_d_paired = d_mean / d_std
-print(f"  Cohen's d (paired): {cohens_d_paired:.3f}")
-
-# ---------------------------------------------------------
-# SECTION 6: Visualization
-# ---------------------------------------------------------
-fig, axes = plt.subplots(2, 3, figsize=(16, 10))
-
-# Histograms with normal overlay
-for i, (name, data) in enumerate([("Drug A", drug_A), ("Drug B", drug_B)]):
-    ax = axes[0, i]
-    ax.hist(data, bins=12, density=True, alpha=0.7, color=['blue', 'green'][i], edgecolor='black')
-    
-    # Normal distribution overlay
-    x = np.linspace(data.min()-5, data.max()+5, 100)
-    ax.plot(x, stats.norm.pdf(x, np.mean(data), np.std(data, ddof=1)),
-            'r-', linewidth=2, label='Normal fit')
-    
-    ax.set_title(f'{name}: μ={np.mean(data):.1f}, σ={np.std(data,ddof=1):.1f}', fontsize=12)
-    ax.set_xlabel('Systolic BP (mmHg)')
-    ax.set_ylabel('Density')
-    ax.legend()
-
-# Box plots
-axes[0, 2].boxplot([drug_A, drug_B], labels=['Drug A', 'Drug B'], patch_artist=True,
-                    boxprops=dict(facecolor='lightblue', alpha=0.7))
-axes[0, 2].scatter([1]*len(drug_A), drug_A, alpha=0.3, s=20, color='blue')
-axes[0, 2].scatter([2]*len(drug_B), drug_B, alpha=0.3, s=20, color='green')
-axes[0, 2].axhline(y=130, color='r', linestyle='--', label='Population norm (130)')
-axes[0, 2].set_title('Box Plot: Drug A vs Drug B', fontsize=12)
-axes[0, 2].set_ylabel('Systolic BP (mmHg)')
-axes[0, 2].legend()
-
-# QQ plots
-for i, (name, data) in enumerate([("Drug A", drug_A), ("Drug B", drug_B)]):
-    ax = axes[1, i]
-    stats.probplot(data, dist="norm", plot=ax)
-    ax.set_title(f'Q-Q Plot: {name}', fontsize=12)
-    ax.grid(True, alpha=0.3)
-
-# Before/After paired plot
-axes[1, 2].scatter(before, after, alpha=0.6, s=50, c='purple')
-ax_range = [min(before.min(), after.min())-3, max(before.max(), after.max())+3]
-axes[1, 2].plot(ax_range, ax_range, 'k--', linewidth=1.5, label='y=x (no change)')
-# Add lines for each point
-for i in range(n_paired):
-    axes[1, 2].plot([before[i], before[i]], [before[i], after[i]], 'b-', alpha=0.3)
-axes[1, 2].set_xlabel('Before Treatment (mmHg)')
-axes[1, 2].set_ylabel('After Treatment (mmHg)')
-axes[1, 2].set_title(f'Before vs After (Drug B): mean diff={d_mean:.1f} mmHg', fontsize=12)
-axes[1, 2].legend()
-axes[1, 2].grid(True, alpha=0.3)
-
-plt.tight_layout()
-plt.savefig('lab1_stats.png', dpi=150)
-plt.show()
-print("  [Saved] lab1_stats.png")
-
-print("\n✅ Lab 1 Complete!")
+```mermaid
+flowchart TD
+    A[臨床問題 Clinical question] --> B[描述統計 Descriptive]
+    B --> C[檢查假設 Assumptions]
+    C --> D[推論檢定 Inference]
+    D --> E[效應量與信賴區間 Effect and CI]
+    E --> F[臨床判斷 Clinical decision]
 ```
 
-### Expected Output
-- Descriptive statistics table for both drug groups
-- Normality test results (Shapiro-Wilk, D'Agostino)
-- t-test results (one-sample, independent, paired) with p-values and confidence intervals
-- Histograms with normal distribution overlay
-- Box plots and Q-Q plots
+## 中英對照術語表 Terminology
 
----
+| English | 中文 | 本週用法 |
+|---|---|---|
+| mean / median | 平均數 / 中位數 | 中心位置；偏態時中位數較穩健 |
+| standard deviation (SD) | 標準差 | 個人之間的離散程度 |
+| standard error (SE) | 標準誤 | 估計量本身的不確定性，約 SD/√n |
+| null hypothesis H₀ | 虛無假設 | 通常設「無差異」，是被檢驗的基準 |
+| p-value | p 值 | 若 H₀ 為真，見到至少如此極端結果的機率 |
+| confidence interval (CI) | 信賴區間 | 與數據相容的參數值範圍 |
+| effect size | 效應量 | 差異大小，如 Cohen d、η² |
+| statistical power | 統計檢定力 | H₁ 為真時正確拒絕 H₀ 的機率 1−β |
+| residual | 殘差 | 觀察值減模型預測值 |
+| interaction | 交互作用 | 一因素的效果取決於另一因素的水平 |
+| post-hoc test | 事後檢定 | ANOVA 顯著後定位哪幾組不同 |
+| homoscedasticity | 同方差性 | 各組或各擬合值下殘差變異相近 |
 
-## Lab 2: ANOVA — Comparing Multiple Groups
+## 5 個核心心智模型
 
-### Objective
-Conduct one-way and two-way ANOVA to compare means across multiple groups, perform post-hoc tests (Tukey HSD, Bonferroni), and interpret interaction effects.
+### 模型 1：抽樣變異 Sampling variation — Student 1908
 
-### Code
+機制：William Gosset 以筆名 Student 1908 發表 t 分布，因為小樣本時用樣本 SD 代替未知母體 σ，會令標準化統計量的尾部比常態分布更厚。BME 應用：30 人血壓試驗的平均數本身會隨抽樣跳動，SE = 8.76/√30 ≈ 1.60 mmHg，所以「平均差 2 mmHg」可能只是噪音。記住 SD 描述病人、SE 描述估計，兩者混淆會把不確定性低估 √n 倍。
+
+### 模型 2：虛無假設的反證法 — Fisher 1925
+
+機制：Fisher 1925 的顯著性檢定把 H₀ 當作待反駁的基準，p 值量度數據與 H₀ 的不相容程度，而非 H₀ 為真的機率。BME 應用：Drug B 與 A 差 10.7 mmHg、t ≈ 5.39、p < 0.001，意思是若兩藥其實等效，抽到這麼大差距極罕見。p = 0.04 不是「有 96% 機會藥物有效」，這是最常見的誤讀。
+
+### 模型 3：變異分解 Variance decomposition — Fisher 1925
+
+機制：ANOVA 把總變異拆成組間 between-group 與組內 within-group，F = MS_between / MS_within；組間遠大於組內噪音才算訊號。BME 應用：三種止痛藥疼痛平均 7.05、4.07、1.95 分，SS_between = 197.46、SS_within = 6.43，F(2,42) ≈ 645，η² ≈ 0.97。真實臨床數據 η² 很少如此誇張，這提醒我們模擬數據的組內 SD（約 0.4）被設得異常小。
+
+### 模型 4：迴歸即條件平均 — Galton 1886
+
+機制：Galton 1886 研究遺傳時提出 regression to the mean；現代線性迴歸估計「給定 X 時 Y 的平均」，斜率是控制其他變量後的邊際關聯。BME 應用：SBP 對體重斜率若為 0.5 mmHg/kg，意指體重多 10 kg 的人平均 SBP 高約 5 mmHg，但這不等於減重 10 kg 必降 5 mmHg，因果需要設計而非迴歸本身。
+
+### 模型 5：檢定力是設計問題 — Cohen 1988
+
+機制：Cohen 1988 系統化效應量與檢定力：n、效應量、α、σ 四者互相鎖定，固定其三可解第四。BME 應用：要偵測 Δ = 5 mmHg、σ = 12 mmHg、α = 0.05、power = 0.80，每組需約 91 人；本週每組 30 人對 5 mmHg 只有約 37% 檢定力。陰性結果若檢定力不足，結論應是「未能判斷」，不是「無效」。
+
+## 3 個根本分歧
+
+### 分歧 1：p < 0.05 應否作為決策門檻？
+
+支持門檻一方（Neyman 1933 與 Pearson 1933 的決策論傳統）認為：預先訂立 α 才能控制長期錯誤率，藥物審批需要可操作規則。反對一方（Wasserstein 2016 代表的 ASA 聲明）認為：0.049 與 0.051 證據幾乎相同，硬門檻製造二分假象。含意：報告應同時給效應量與 CI，讓門檻退回輔助位置。
+
+### 分歧 2：頻率學派 CI 還是貝葉斯可信區間？
+
+頻率學派認為 CI 是程序的覆蓋率性質，95% CI 不代表參數有 95% 機率落在區間內。貝葉斯一方（Bayes 1763 的定理經現代計算復興）認為臨床決策真正需要 P(效應 > 臨床門檻 | 數據)，先驗可納入既往試驗。含意：小樣本醫療器械研究中，先驗選擇會實質改變結論，必須公開並做敏感度分析。
+
+### 分歧 3：先驗證常態假設，還是預設穩健方法？
+
+傳統流程先做 Shapiro 1965 與 Wilk 1965 的常態檢定再選檢定；反對者指出 n 小時常態檢定檢定力低、n 大時又對無關緊要的偏離過敏，且「先檢定再選方法」改變了名義錯誤率。Welch 1947 的不等方差 t 檢定支持者主張預設 Welch、不做 Levene 1960 前置檢定。含意：本實驗預設 Welch，並以圖形（Q-Q plot）而非單一 p 值判斷假設。
+
+## 10 個深度問題
+
+1. 為甚麼 SD 與 SE 差 √n 倍，報告「mean ± SE」會如何誤導臨床讀者？
+2. p = 0.03 的正確解讀是甚麼？為甚麼不能說 H₀ 有 3% 機率為真？
+3. 配對設計為何能用較少病人達到相同檢定力？關鍵在於哪個相關係數？
+4. ANOVA 的 F 顯著後，為甚麼不能直接做三次 t 檢定而不修正？
+5. η² = 0.97 在真實止痛試驗中可信嗎？你會先懷疑甚麼？
+6. 兩因素 ANOVA 中交互作用顯著時，為甚麼主效應的解讀要小心？
+7. 迴歸斜率顯著但 R² 只有 0.09，對個人預測與群體推論分別意味甚麼？
+8. 殘差圖出現漏斗形時，係數估計與其 SE 各受甚麼影響？
+9. Δ 從 5 改為 2.5 mmHg，所需樣本量變多少倍？為甚麼？
+10. 一項 n = 30/組、p = 0.20 的陰性試驗，能否結論「兩藥等效」？還需甚麼？
+
+## Deep Dive 1：描述統計與常態性 Descriptive Statistics and Normality
+
+描述統計先於一切檢定：平均數與 SD 假設大致對稱，中位數與 IQR 對偏態與離群值穩健。Drug A 平均 131.8、SD 8.76、中位數 131.5；Drug B 平均 121.1、SD 6.43、中位數 121.0。平均與中位數接近，提示分布大致對稱。注意原稿用 1.96×SE 做 95% CI；n = 30 時應使用 t 臨界值 t₀.₉₇₅,₂₉ = 2.045，區間略寬，這是小樣本的誠實代價。
+
+$$ \bar{x} \pm t_{0.975,\,n-1}\frac{s}{\sqrt{n}} $$
+
+變量定義：x̄ 樣本平均，s 樣本 SD，n 樣本量。數值例：Drug A 的 95% CI = 131.8 ± 2.045 × 1.60 = [128.5, 135.1] mmHg。常態性檢查以 Q-Q plot 為主、Shapiro-Wilk 為輔；Shapiro 1965 與 Wilk 1965 的 W 比較有序統計量與常態期望的相關。真實案例：血壓本身近似常態，但住院日數、醫療費用高度右偏，此時平均數會被少數長住院病人拉高，應報告中位數。
 
 ```python
-"""
-Week 10 Lab 2: ANOVA — Comparing Multiple Groups
-================================================
-"""
-
 import numpy as np
-import matplotlib.pyplot as plt
 from scipy import stats
+
+drug_A = np.array([128,135,142,118,131,145,122,138,127,133,
+                   140,119,136,129,144,124,137,130,126,141,
+                   132,139,125,134,143,120,147,123,131,115], dtype=float)
+drug_B = np.array([118,125,122,115,120,128,112,127,119,124,
+                   121,114,126,118,130,116,129,122,117,133,
+                   119,124,113,121,127,111,134,115,123,110], dtype=float)
+
+def describe(data, name):
+    n = len(data); mean = data.mean(); sd = data.std(ddof=1)
+    se = sd / np.sqrt(n)
+    tcrit = stats.t.ppf(0.975, n - 1)          # 用 t 而非 1.96
+    q1, q3 = np.percentile(data, [25, 75])
+    print(f"{name}: n={n} mean={mean:.2f} SD={sd:.2f} median={np.median(data):.1f}")
+    print(f"  IQR=[{q1:.1f}, {q3:.1f}]  95% CI=[{mean-tcrit*se:.2f}, {mean+tcrit*se:.2f}]")
+    print(f"  skew={stats.skew(data):.3f}  Shapiro p={stats.shapiro(data).pvalue:.4f}")
+
+describe(drug_A, "Drug A (standard)")
+describe(drug_B, "Drug B (new)")
+```
+
+預期輸出要點：A 約 131.80 ± 8.76，B 約 121.10 ± 6.43，兩組 Shapiro p 均大於 0.05，與 Q-Q 圖大致直線一致。切記「p > 0.05」只是未發現非常態證據，不是證明常態。
+
+```mermaid
+sequenceDiagram
+    participant D as Data 數據
+    participant S as Summary 描述
+    participant Q as QQ Plot 圖形檢查
+    participant T as Test 檢定選擇
+    D->>S: mean SD median IQR
+    S->>Q: 檢查偏態與離群值
+    Q->>T: 近似常態用 t 檢定
+    Q->>T: 明顯偏態用秩檢定
+```
+
+## Deep Dive 2：t 檢定三兄弟 One-sample, Independent and Paired t-tests
+
+三種 t 檢定共用同一骨架：估計值除以其 SE。單樣本比較平均與固定基準 μ₀ = 130；獨立雙樣本比較兩組平均差；配對檢定先算每人差值再做單樣本檢定。
+
+$$ t = \frac{\bar{x}_1-\bar{x}_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}} $$
+
+變量定義：x̄₁、x̄₂ 兩組平均，s₁、s₂ 兩組 SD，n₁、n₂ 兩組人數（Welch 1947 形式，不假設等方差）。數值例：差 = 131.8 − 121.1 = 10.7，SE = √(8.76²/30 + 6.43²/30) ≈ 1.98，t ≈ 5.39，Welch 自由度約 53.2，p < 0.001，95% CI 約 [6.7, 14.7] mmHg，Cohen d = 10.7/7.69 ≈ 1.39（大效應）。單樣本方面，Drug A 對 130 的 t = 1.8/1.60 ≈ 1.13，p ≈ 0.27，不能宣稱與常模不同——原稿結論方向寫反，此處更正：平均高於 130 且不顯著，更談不上「顯著降低」。
+
+配對設計的威力來自人內相關：差值 SD = √(s₁² + s₂² − 2ρs₁s₂)，ρ 越高差值越穩定。真實案例：同一病人用藥前後量血壓，基線高低被差值消去；但前後設計無對照組時，時間趨勢與 regression to the mean 會混雜療效，隨機對照仍不可取代。
+
+```python
+# 沿用 Deep Dive 1 的 drug_A, drug_B
+one = stats.ttest_1samp(drug_A, 130.0)
+welch = stats.ttest_ind(drug_A, drug_B, equal_var=False)   # 預設 Welch
+diff = drug_A.mean() - drug_B.mean()
+se = np.sqrt(drug_A.var(ddof=1)/30 + drug_B.var(ddof=1)/30)
+pooled = np.sqrt((29*drug_A.var(ddof=1) + 29*drug_B.var(ddof=1)) / 58)
+print(f"one-sample vs 130: t={one.statistic:.3f} p={one.pvalue:.4f}")
+print(f"Welch A-B: diff={diff:.2f} t={welch.statistic:.3f} p={welch.pvalue:.2e}")
+print(f"95% CI approx [{diff-2.006*se:.2f}, {diff+2.006*se:.2f}]  Cohen d={diff/pooled:.3f}")
+
+rng = np.random.default_rng(456)
+before = drug_B[:25]
+after = before - 8 - 3*rng.standard_normal(25)   # 模擬平均降 8 mmHg
+paired = stats.ttest_rel(after, before)
+print(f"paired: mean diff={np.mean(after-before):.2f} t={paired.statistic:.3f} p={paired.pvalue:.2e}")
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> Question
+    Question --> OneSample: 與固定基準比較
+    Question --> Independent: 兩組不同病人
+    Question --> Paired: 同一病人前後
+    OneSample --> Report
+    Independent --> Report
+    Paired --> Report
+    Report --> [*]
+```
+
+## Deep Dive 3：ANOVA 與事後檢定 ANOVA and Post-hoc Tests
+
+三組以上不能逐對 t 檢定：三次檢定各 α = 0.05，至少一次假陽性的機率約 1 − 0.95³ ≈ 14.3%。ANOVA 先做總檢定 omnibus test，再以 Tukey 1949 的 HSD 控制所有成對比較的 family-wise error，或用 Bonferroni 把 α 除以比較次數（保守但簡單）；Holm 1979 的逐步修正通常比 Bonferroni 更有檢定力。
+
+$$ F = \frac{SS_{between}/(k-1)}{SS_{within}/(N-k)}, \qquad \eta^2 = \frac{SS_{between}}{SS_{total}} $$
+
+變量定義：k 組數，N 總人數，SS 平方和。數值例：疼痛數據 SS_between = 197.46（df 2）、SS_within = 6.43（df 42），F ≈ 645，η² ≈ 0.968。Tukey HSD 會顯示三對差異（3.0、5.1、2.1 分）全部顯著。真實案例：三種傷口敷料比較癒合天數時，組內 SD 通常與組間差同量級，η² 多在 0.05–0.30；見到 0.97 應先檢查數據是否模擬得過於乾淨、量表是否被截斷、或有無資料洩漏。
+
+兩因素 ANOVA 加入交互作用：藥物 × 劑量。原稿的模擬平均公式把基線重複計算三次，此處更正為「基線 − 藥效 − 劑量效應 − 交互效應」。交互作用顯著表示高劑量的額外好處因藥而異，此時報告每個 cell 的平均比報告主效應更誠實。非參數備案是 Kruskal 1952 與 Wallis 1952 的秩檢定，成對跟進可用 Mann 1947 與 Whitney 1947 的 U 檢定並修正多重比較。
+
+```python
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
-import warnings
-warnings.filterwarnings('ignore')
 
-print("=" * 65)
-print("LAB 2: ANOVA — Comparing Multiple Groups")
-print("=" * 65)
+pain_A = np.array([7.2,6.8,7.5,6.9,7.1,7.3,6.5,7.4,7.0,6.7,7.6,6.4,7.8,6.6,7.0])
+pain_B = np.array([4.2,3.9,4.5,4.1,3.8,4.3,4.0,3.7,4.4,4.1,3.6,4.8,3.5,4.2,3.9])
+pain_C = np.array([2.1,1.8,2.4,1.9,2.2,1.7,2.5,1.6,2.3,1.5,2.0,1.4,2.6,1.3,1.9])
+f_stat, p_anova = stats.f_oneway(pain_A, pain_B, pain_C)
+all_pain = np.concatenate([pain_A, pain_B, pain_C])
+groups = np.array(["A"]*15 + ["B"]*15 + ["C"]*15)
+print(f"one-way ANOVA F={f_stat:.1f} p={p_anova:.2e}")
+print(pairwise_tukeyhsd(all_pain, groups, alpha=0.05).summary())
+print("Kruskal-Wallis:", stats.kruskal(pain_A, pain_B, pain_C))
 
-# ---------------------------------------------------------
-# SECTION 1: One-Way ANOVA — Pain Relief Study
-# ---------------------------------------------------------
-print("\n[1] One-Way ANOVA — Comparing Three Analgesics")
-
-# Pain scores (0-10 scale) for three treatments
-# Treatment A: placebo
-treatment_A = np.array([7.2, 6.8, 7.5, 6.9, 7.1, 7.3, 6.5, 7.4, 7.0, 6.7,
-                        7.6, 6.4, 7.8, 6.6, 7.0])
-# Treatment B: standard analgesic
-treatment_B = np.array([4.2, 3.9, 4.5, 4.1, 3.8, 4.3, 4.0, 3.7, 4.4, 4.1,
-                        3.6, 4.8, 3.5, 4.2, 3.9])
-# Treatment C: new analgesic
-treatment_C = np.array([2.1, 1.8, 2.4, 1.9, 2.2, 1.7, 2.5, 1.6, 2.3, 1.5,
-                        2.0, 1.4, 2.6, 1.3, 1.9])
-
-# Descriptive statistics
-for name, data in [("Treatment A (Placebo)", treatment_A),
-                    ("Treatment B (Standard)", treatment_B),
-                    ("Treatment C (New)", treatment_C)]:
-    print(f"\n  {name}:")
-    print(f"    n = {len(data)}, Mean = {np.mean(data):.2f}, SD = {np.std(data, ddof=1):.2f}")
-
-# One-way ANOVA using scipy
-f_stat, p_val_anova = stats.f_oneway(treatment_A, treatment_B, treatment_C)
-print(f"\n  One-Way ANOVA Results:")
-print(f"    F-statistic = {f_stat:.4f}")
-print(f"    p-value = {p_val_anova:.8f}")
-
-# Effect size: eta-squared (η²)
-# η² = SS_between / SS_total
-all_data = np.concatenate([treatment_A, treatment_B, treatment_C])
-grand_mean = np.mean(all_data)
-n_total = len(all_data)
-
-ss_total = np.sum((all_data - grand_mean)**2)
-ss_between = (len(treatment_A)*(np.mean(treatment_A)-grand_mean)**2 +
-              len(treatment_B)*(np.mean(treatment_B)-grand_mean)**2 +
-              len(treatment_C)*(np.mean(treatment_C)-grand_mean)**2)
-ss_within = ss_total - ss_between
-
-eta_squared = ss_between / ss_total
-omega_squared = (ss_between - (3-1)*ss_within/(n_total-3)) / (ss_total + ss_within/(n_total-3))
-
-print(f"\n  Effect Size:")
-print(f"    η² (eta-squared) = {eta_squared:.4f}")
-print(f"    ω² (omega-squared) = {omega_squared:.4f}")
-print(f"    Interpretation: {eta_squared*100:.1f}% of variance in pain scores is explained by treatment")
-
-# Degrees of freedom
-df_between = 3 - 1  # k - 1
-df_within = n_total - 3  # N - k
-df_total = n_total - 1  # N - 1
-
-print(f"\n  ANOVA Table:")
-print(f"    {'Source':<12} {'SS':>12} {'df':>6} {'MS':>12} {'F':>12}")
-print(f"    {'-'*54}")
-print(f"    {'Between':<12} {ss_between:>12.4f} {df_between:>6} {ss_between/df_between:>12.4f} {f_stat:>12.4f}")
-print(f"    {'Within':<12} {ss_within:>12.4f} {df_within:>6} {ss_within/df_within:>12.4f} {'':>12}")
-print(f"    {'Total':<12} {ss_total:>12.4f} {df_total:>6} {'':>12} {'':>12}")
-
-# ---------------------------------------------------------
-# SECTION 2: Post-Hoc Tests
-# ---------------------------------------------------------
-print("\n[2] Post-Hoc Tests — Which Groups Differ?")
-
-# Combine data for post-hoc
-all_pain = np.concatenate([treatment_A, treatment_B, treatment_C])
-groups = np.concatenate([['A']*len(treatment_A), ['B']*len(treatment_B), ['C']*len(treatment_C)])
-
-# Tukey HSD
-tukey = pairwise_tukeyhsd(all_pain, groups, alpha=0.05)
-print("\n  Tukey HSD Results:")
-print(tukey.summary())
-
-# Pairwise t-tests with Bonferroni correction
-pairs = [('A', 'B'), ('A', 'C'), ('B', 'C')]
-alpha = 0.05
-n_comparisons = len(pairs)
-bonferroni_alpha = alpha / n_comparisons
-
-print(f"\n  Pairwise t-tests (Bonferroni-corrected α = {bonferroni_alpha:.4f}):")
-for g1, g2 in pairs:
-    data1 = treatment_A if g1 == 'A' else treatment_B if g1 == 'B' else treatment_C
-    data2 = treatment_A if g2 == 'A' else treatment_B if g2 == 'B' else treatment_C
-    t, p = stats.ttest_ind(data1, data2)
-    sig = "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < bonferroni_alpha else "ns"
-    print(f"    {g1} vs {g2}: t = {t:.4f}, p = {p:.6f} {sig}")
-
-# ---------------------------------------------------------
-# SECTION 3: Two-Way ANOVA — Drug × Dosage Study
-# ---------------------------------------------------------
-print("\n[3] Two-Way ANOVA — Drug × Dosage Interaction")
-
-# Simulated data: pain relief score = f(drug, dosage)
-# 3 drugs × 2 dosages = 6 groups
-np.random.seed(789)
-n_per_cell = 10
-
-# Drug A: weak, Drug B: moderate, Drug C: strong
-drug_effect = {'A': 0, 'B': 2.5, 'C': 5.0}
-# Low dose: small effect, High dose: larger effect
-dose_effect = {'Low': 0, 'High': 3.0}
-# Interaction: Drug C benefits more from high dose
-interaction = {('C', 'High'): 2.0, ('A', 'High'): 0.5, ('B', 'High'): 1.0}
-
-base_score = 6.0  # baseline pain score
-data_2way = []
-
-for drug in ['A', 'B', 'C']:
-    for dose in ['Low', 'High']:
-        mean = (base_score - drug_effect[drug] + 
-                 (base_score - dose_effect[dose]) + 
-                 base_score - interaction.get((drug, dose), 0))
-        scores = mean + 0.8 * np.random.randn(n_per_cell)
-        for s in scores:
-            data_2way.append({'Drug': drug, 'Dose': dose, 'Score': s})
-
-# Convert to arrays
-drug_arr = np.array([d['Drug'] for d in data_2way])
-dose_arr = np.array([d['Dose'] for d in data_2way])
-score_arr = np.array([d['Score'] for d in data_2way])
-
-# Two-way ANOVA using statsmodels
-model = ols('Score ~ C(Drug) + C(Dose) + C(Drug):C(Dose)', data={'Score': score_arr, 
-                                                                   'Drug': drug_arr, 
-                                                                   'Dose': dose_arr}).fit()
-anova_table = sm.stats.anova_lm(model, typ=2)
-
-print("\n  Two-Way ANOVA Results:")
-print(anova_table)
-
-print("\n  Interpretation:")
-print(f"    Drug effect: F = {anova_table.loc['C(Drug)', 'F']:.4f}, p = {anova_table.loc['C(Drug)', 'PR(>F)']:.6f}")
-print(f"    Dose effect: F = {anova_table.loc['C(Dose)', 'F']:.4f}, p = {anova_table.loc['C(Dose)', 'PR(>F)']:.6f}")
-print(f"    Interaction: F = {anova_table.loc['C(Drug):C(Dose)', 'F']:.4f}, p = {anova_table.loc['C(Drug):C(Dose)', 'PR(>F)']:.6f}")
-
-# Interaction plot
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-
-# Group means for interaction plot
-means = {}
-for drug in ['A', 'B', 'C']:
-    for dose in ['Low', 'High']:
-        mask = (drug_arr == drug) & (dose_arr == dose)
-        means[(drug, dose)] = np.mean(score_arr[mask])
-
-# Plot
-for i, drug in enumerate(['A', 'B', 'C']):
-    axes[i].plot(['Low', 'High'], [means[(drug, 'Low')], means[(drug, 'High')]], 
-                 'o-', markersize=10, linewidth=2)
-    axes[i].set_title(f'Drug {drug}', fontsize=12)
-    axes[i].set_xlabel('Dosage')
-    axes[i].set_ylabel('Pain Relief Score')
-    axes[i].grid(True, alpha=0.3)
-
-plt.suptitle('Interaction Plot: Drug × Dosage', fontsize=14, y=1.02)
-plt.tight_layout()
-plt.savefig('lab2_anova.png', dpi=150)
-plt.show()
-print("  [Saved] lab2_anova.png")
-
-# ---------------------------------------------------------
-# SECTION 4: Non-Parametric Alternative — Kruskal-Wallis
-# ---------------------------------------------------------
-print("\n[4] Non-Parametric Alternative — Kruskal-Wallis Test")
-
-# Kruskal-Wallis (non-parametric alternative to one-way ANOVA)
-h_stat, p_kw = stats.kruskal(treatment_A, treatment_B, treatment_C)
-print(f"  Kruskal-Wallis H-test:")
-print(f"    H = {h_stat:.4f}, p = {p_kw:.8f}")
-
-# Mann-Whitney U for pairwise comparisons
-print("\n  Pairwise Mann-Whitney U tests:")
-for g1, g2, d1, d2 in [('A', 'B', treatment_A, treatment_B),
-                         ('A', 'C', treatment_A, treatment_C),
-                         ('B', 'C', treatment_B, treatment_C)]:
-    u_stat, p_mw = stats.mannwhitneyu(d1, d2, alternative='two-sided')
-    print(f"    {g1} vs {g2}: U = {u_stat:.1f}, p = {p_mw:.6f}")
-
-print("\n✅ Lab 2 Complete!")
+rng = np.random.default_rng(789)
+rows = []
+drug_eff = {"A": 0.0, "B": 2.5, "C": 5.0}
+dose_eff = {"Low": 0.0, "High": 3.0}
+inter = {("C", "High"): 2.0, ("A", "High"): 0.5, ("B", "High"): 1.0}
+for drug in "ABC":
+    for dose in ["Low", "High"]:
+        mu = 10.0 - drug_eff[drug] - dose_eff[dose] - inter.get((drug, dose), 0.0)
+        for score in mu + 0.8*rng.standard_normal(10):
+            rows.append({"Drug": drug, "Dose": dose, "Score": score})
+import pandas as pd
+model = ols("Score ~ C(Drug) * C(Dose)", data=pd.DataFrame(rows)).fit()
+print(sm.stats.anova_lm(model, typ=2))
 ```
 
-### Expected Output
-- ANOVA table with F-statistic and p-value
-- Post-hoc Tukey HSD results showing which groups differ
-- Two-way ANOVA with interaction effect
-- Interaction plots showing drug × dosage effects
+```mermaid
+graph TD
+    A[總變異 Total SS] --> B[組間 Between SS]
+    A --> C[組內 Within SS]
+    B --> D[MS between]
+    C --> E[MS within]
+    D --> F[F ratio]
+    E --> F
+    F --> G[事後檢定 Tukey]
+```
 
----
+## Deep Dive 4：迴歸與診斷 Regression and Diagnostics
 
-## Lab 3: Regression & Power Analysis
+簡單迴歸 SBP ~ Weight 的斜率回答「體重每多 1 kg，平均 SBP 多多少」；多元迴歸 SBP ~ Age + Weight 的每個斜率是控制另一變量後的關聯。模型真值設定為 SBP = 90 + 0.3·Age + 0.5·Weight + ε，ε 的 SD = 8。n = 50 時估計斜率會在真值附近跳動，SE 量度這種跳動。
 
-### Objective
-Perform linear regression, multiple regression, assess model assumptions (residuals, normality, homoscedasticity), and conduct power analysis for sample size determination.
+$$ \hat{\beta} = (X^{T}X)^{-1}X^{T}y, \qquad R^2 = 1 - \frac{SS_{res}}{SS_{tot}} $$
 
-### Code
+變量定義：X 設計矩陣（含截距欄），y 結果向量，β̂ 係數估計。數值例：若體重斜率估計 0.48、SE 0.09，t ≈ 5.3 顯著；但殘差 SD 約 8 mmHg 意味個人預測區間寬約 ±16 mmHg——群體斜率精確不等於個人預測精確。診斷三圖：殘差對擬合值（漏斗形 = 異方差）、殘差 Q-Q 圖（尾部彎曲 = 非常態或離群值）、scale-location 圖。Breusch 與 Pagan 1979 檢定異方差時，statsmodels 需要含截距的完整 X，原稿把截距欄切掉是錯誤用法，此處更正。真實案例：穿戴式血壓估計模型若在高血壓區間殘差變大，平均 RMSE 會掩蓋最危險區間的誤差，必須分層報告。
 
 ```python
-"""
-Week 10 Lab 3: Regression Analysis & Power Analysis
-===================================================
-"""
+from statsmodels.stats.diagnostic import het_breuschpagan
 
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import stats
-import statsmodels.api as sm
-from statsmodels.stats.diagnostic import het_breuschpagan, lilliefors
-import warnings
-warnings.filterwarnings('ignore')
+rng = np.random.default_rng(321)
+n = 50
+age = rng.normal(55, 10, n); weight = rng.normal(75, 12, n)
+sbp = 90 + 0.3*age + 0.5*weight + 8*rng.standard_normal(n)
 
-print("=" * 65)
-print("LAB 3: Regression Analysis & Power Analysis")
-print("=" * 65)
+simple = stats.linregress(weight, sbp)
+print(f"SBP ~ Weight: slope={simple.slope:.3f} r={simple.rvalue:.3f} R2={simple.rvalue**2:.3f}")
 
-# ---------------------------------------------------------
-# SECTION 1: Linear Regression — Weight vs Blood Pressure
-# ---------------------------------------------------------
-print("\n[1] Linear Regression — Body Weight vs Systolic BP")
-
-np.random.seed(321)
-
-# Simulated clinical data
-n_patients = 50
-age = np.random.normal(55, 10, n_patients)
-weight = np.random.normal(75, 12, n_patients)  # kg
-height = np.random.normal(170, 8, n_patients)   # cm
-
-# True relationship: BP = 90 + 0.3*age + 0.5*weight + noise
-bp_true = 90 + 0.3 * age + 0.5 * weight
-bp = bp_true + 8 * np.random.randn(n_patients)
-
-# Simple linear regression: BP ~ Weight
-slope, intercept, r_value, p_value, std_err = stats.linregress(weight, bp)
-r_squared = r_value**2
-
-print(f"  Simple Linear Regression: BP = β₀ + β₁·Weight")
-print(f"    β₀ (intercept) = {intercept:.4f}")
-print(f"    β₁ (slope) = {slope:.4f}")
-print(f"    SE(β₁) = {std_err:.4f}")
-print(f"    t-statistic = {slope/std_err:.4f}")
-print(f"    p-value = {p_value:.8f}")
-print(f"    R² = {r_squared:.4f} ({r_squared*100:.1f}% of variance explained)")
-print(f"    Pearson r = {r_value:.4f}")
-
-# Regression equation
-print(f"\n  Regression equation:")
-print(f"    SBP = {intercept:.2f} + {slope:.4f} × Weight")
-print(f"    Interpretation: Each 1 kg increase in weight → {slope:.3f} mmHg increase in SBP")
-
-# ---------------------------------------------------------
-# SECTION 2: Multiple Regression
-# ---------------------------------------------------------
-print("\n[2] Multiple Regression — BP ~ Age + Weight")
-
-# Create design matrix
-X = np.column_stack([np.ones(n_patients), age, weight])
-y = bp
-
-# OLS using numpy (manual)
-beta = np.linalg.lstsq(X, y, rcond=None)[0]
-y_pred = X @ beta
-residuals = y - y_pred
-ss_res = np.sum(residuals**2)
-ss_tot = np.sum((y - np.mean(y))**2)
-r_squared_multi = 1 - ss_res/ss_tot
-r_squared_adj = 1 - (1-r_squared_multi)*(n_patients-1)/(n_patients-3)
-
-# Standard errors of coefficients
-mse = ss_res / (n_patients - 3)  # MSE with p=3 parameters
-XtX_inv = np.linalg.inv(X.T @ X)
-se_beta = np.sqrt(np.diag(XtX_inv) * mse)
-
-t_stats = beta / se_beta
-p_values = 2 * (1 - stats.t.cdf(np.abs(t_stats), df=n_patients-3))
-
-print(f"  Multiple Regression: SBP = β₀ + β₁·Age + β₂·Weight")
-print(f"    {'Variable':<12} {'Coefficient':>12} {'SE':>10} {'t-stat':>10} {'p-value':>12}")
-print(f"    {'-'*56}")
-for name, b, s, t, p in zip(['Intercept', 'Age', 'Weight'], beta, se_beta, t_stats, p_values):
-    sig = '***' if p < 0.001 else '**' if p < 0.01 else '*' if p < 0.05 else ''
-    print(f"    {name:<12} {b:>12.4f} {s:>10.4f} {t:>10.4f} {p:>12.6f} {sig}")
-
-print(f"\n  R² = {r_squared_multi:.4f}")
-print(f"  Adjusted R² = {r_squared_adj:.4f}")
-print(f"  MSE = {mse:.4f}")
-print(f"  RMSE = {np.sqrt(mse):.4f} mmHg")
-
-# ---------------------------------------------------------
-# SECTION 3: Regression Diagnostics
-# ---------------------------------------------------------
-print("\n[3] Regression Diagnostics")
-
-# 1. Residual analysis
-fig, axes = plt.subplots(2, 3, figsize=(16, 10))
-
-# Fitted vs residuals
-axes[0, 0].scatter(y_pred, residuals, alpha=0.6, s=50)
-axes[0, 0].axhline(y=0, color='r', linestyle='--', linewidth=2)
-axes[0, 0].set_xlabel('Fitted Values (mmHg)')
-axes[0, 0].set_ylabel('Residuals (mmHg)')
-axes[0, 0].set_title('Residuals vs Fitted (Homoscedasticity Check)', fontsize=11)
-
-# Histogram of residuals
-axes[0, 1].hist(residuals, bins=15, density=True, alpha=0.7, edgecolor='black')
-x_norm = np.linspace(residuals.min(), residuals.max(), 100)
-axes[0, 1].plot(x_norm, stats.norm.pdf(x_norm, 0, np.std(residuals)), 'r-', linewidth=2)
-axes[0, 1].set_xlabel('Residual Value')
-axes[0, 1].set_ylabel('Density')
-axes[0, 1].set_title('Distribution of Residuals (Normality Check)', fontsize=11)
-
-# Q-Q plot of residuals
-stats.probplot(residuals, dist="norm", plot=axes[0, 2])
-axes[0, 2].set_title('Q-Q Plot of Residuals', fontsize=11)
-
-# Scale-Location plot (sqrt of standardized residuals)
-std_resid = residuals / np.std(residuals)
-axes[1, 0].scatter(y_pred, np.sqrt(np.abs(std_resid)), alpha=0.6, s=50)
-axes[1, 0].set_xlabel('Fitted Values')
-axes[1, 0].set_ylabel('√|Standardized Residuals|')
-axes[1, 0].set_title('Scale-Location (Homoscedasticity Check)', fontsize=11)
-
-# Residuals vs Weight
-axes[1, 1].scatter(weight, residuals, alpha=0.6, s=50)
-axes[1, 1].axhline(y=0, color='r', linestyle='--', linewidth=2)
-axes[1, 1].set_xlabel('Weight (kg)')
-axes[1, 1].set_ylabel('Residuals')
-axes[1, 1].set_title('Residuals vs Weight', fontsize=11)
-
-# Residuals vs Age
-axes[1, 2].scatter(age, residuals, alpha=0.6, s=50)
-axes[1, 2].axhline(y=0, color='r', linestyle='--', linewidth=2)
-axes[1, 2].set_xlabel('Age (years)')
-axes[1, 2].set_ylabel('Residuals')
-axes[1, 2].set_title('Residuals vs Age', fontsize=11)
-
-plt.tight_layout()
-plt.savefig('lab3_regression_diagnostics.png', dpi=150)
-plt.show()
-print("  [Saved] lab3_regression_diagnostics.png")
-
-# 2. Formal tests
-# Shapiro-Wilk on residuals
-shap_resid, p_shap = stats.shapiro(residuals)
-print(f"\n  Shapiro-Wilk test for normality of residuals:")
-print(f"    W = {shap_resid:.4f}, p = {p_shap:.4f}")
-print(f"    {'✓ Residuals appear normal' if p_shap > 0.05 else '⚠️ Residuals NOT normal'}")
-
-# Breusch-Pagan test for heteroscedasticity
-bp_stat, bp_p, _, _ = het_breuschpagan(residuals, X[:, 1:])  # exclude intercept
-print(f"\n  Breusch-Pagan test for heteroscedasticity:")
-print(f"    LM = {bp_stat:.4f}, p = {bp_p:.4f}")
-print(f"    {'✓ Homoscedasticity assumed' if bp_p > 0.05 else '⚠️ Heteroscedasticity detected'}")
-
-# ---------------------------------------------------------
-# SECTION 4: Power Analysis
-# ---------------------------------------------------------
-print("\n[4] Power Analysis — Sample Size Determination")
-
-def power_ttest(n, delta, sigma, alpha=0.05, test='two-sided'):
-    """
-    Compute statistical power for a two-sample t-test.
-    
-    Power = P(reject H₀ | H₁ is true)
-    """
-    # Standard error
-    se = sigma * np.sqrt(2/n)
-    # Critical value
-    z_alpha = stats.norm.ppf(1 - alpha/2) if test == 'two-sided' else stats.norm.ppf(1-alpha)
-    # Non-centrality parameter
-    ncp = delta / se
-    # Power = P(|Z| > z_alpha | ncp)
-    power = 1 - stats.norm.cdf(z_alpha - ncp) + stats.norm.cdf(-z_alpha - ncp)
-    return power
-
-def sample_size_ttest(delta, sigma, alpha=0.05, power=0.8, test='two-sided'):
-    """
-    Compute required sample size for given power.
-    """
-    z_alpha = stats.norm.ppf(1 - alpha/2) if test == 'two-sided' else stats.norm.ppf(1-alpha)
-    z_beta = stats.norm.ppf(power)
-    n = 2 * ((z_alpha + z_beta) * sigma / delta)**2
-    return int(np.ceil(n))
-
-# Clinical scenario: comparing two drugs
-# Minimum clinically important difference: Δ = 5 mmHg
-# Expected SD: σ = 12 mmHg (from pilot study)
-delta_clinical = 5.0  # mmHg
-sigma_clinical = 12.0  # mmHg
-
-print(f"\n  Clinical Scenario: Comparing Drug A vs Drug B")
-print(f"    Minimum clinically important difference: Δ = {delta_clinical} mmHg")
-print(f"    Expected SD: σ = {sigma_clinical} mmHg")
-print(f"    Significance level: α = 0.05 (two-tailed)")
-
-for target_power in [0.80, 0.90, 0.95]:
-    n_required = sample_size_ttest(delta_clinical, sigma_clinical, alpha=0.05, 
-                                   power=target_power, test='two-sided')
-    print(f"\n  For power = {target_power*100:.0f}%:")
-    print(f"    Required n per group: {n_required}")
-    print(f"    Total N: {2*n_required}")
-    
-    # Verify power
-    actual_power = power_ttest(n_required, delta_clinical, sigma_clinical)
-    print(f"    Actual power: {actual_power:.4f}")
-
-# Power curve
-ns = np.arange(5, 101, 1)
-powers = [power_ttest(n, delta_clinical, sigma_clinical) for n in ns]
-
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-axes[0].plot(ns, powers, 'b-', linewidth=2)
-axes[0].axhline(y=0.8, color='r', linestyle='--', label='Power = 0.8')
-axes[0].axhline(y=0.9, color='orange', linestyle='--', label='Power = 0.9')
-axes[0].axhline(y=0.95, color='green', linestyle='--', label='Power = 0.95')
-n80 = sample_size_ttest(delta_clinical, sigma_clinical, power=0.8)
-axes[0].axvline(x=n80, color='r', linestyle=':', alpha=0.7)
-axes[0].scatter([n80], [0.8], color='r', s=100, zorder=5)
-axes[0].annotate(f'n={n80}', xy=(n80, 0.8), xytext=(n80+5, 0.75), fontsize=10)
-axes[0].set_xlabel('Sample Size per Group (n)')
-axes[0].set_ylabel('Statistical Power')
-axes[0].set_title('Power Curve: Effect of Sample Size', fontsize=12)
-axes[0].legend()
-axes[0].grid(True, alpha=0.3)
-
-# Power vs effect size
-effect_sizes = np.linspace(1, 15, 100)
-ns_for_power = [power_ttest(30, d, sigma_clinical) for d in effect_sizes]
-axes[1].plot(effect_sizes, ns_for_power, 'b-', linewidth=2)
-axes[1].axhline(y=0.8, color='r', linestyle='--')
-axes[1].axvline(x=delta_clinical, color='g', linestyle=':', alpha=0.7)
-axes[1].annotate(f'Δ={delta_clinical}', xy=(delta_clinical, 0.8), xytext=(delta_clinical+1, 0.7), fontsize=10)
-axes[1].set_xlabel('Effect Size (Δ in mmHg)')
-axes[1].set_ylabel('Power (for n=30 per group)')
-axes[1].set_title('Power vs Effect Size (n=30 per group)', fontsize=12)
-axes[1].grid(True, alpha=0.3)
-
-plt.tight_layout()
-plt.savefig('lab3_power_analysis.png', dpi=150)
-plt.show()
-print("  [Saved] lab3_power_analysis.png")
-
-print("\n✅ Lab 3 Complete!")
-print("\n" + "=" * 65)
-print("LAB SUMMARY: Week 10 Biostatistics")
-print("=" * 65)
-print("✅ Descriptive statistics: mean, SD, median, IQR, CI, skewness, kurtosis")
-print("✅ Normality testing: Shapiro-Wilk, D'Agostino, Anderson-Darling")
-print("✅ One-sample t-test: compare sample to population norm")
-print("✅ Independent t-test: compare two independent groups")
-print("✅ Paired t-test: before/after measurements")
-print("✅ One-way ANOVA: compare k > 2 groups")
-print("✅ Post-hoc tests: Tukey HSD, Bonferroni correction")
-print("✅ Two-way ANOVA: interaction effects (Drug × Dosage)")
-print("✅ Linear regression: BP ~ Weight")
-print("✅ Multiple regression: BP ~ Age + Weight")
-print("✅ Regression diagnostics: residuals, normality, homoscedasticity")
-print("✅ Power analysis: sample size determination")
+X = sm.add_constant(np.column_stack([age, weight]))
+fit = sm.OLS(sbp, X).fit()
+print(fit.summary())   # 係數、SE、t、p、R2、adjusted R2 一次看清
+print("Shapiro residuals p =", stats.shapiro(fit.resid).pvalue)
+print("Breusch-Pagan p =", het_breuschpagan(fit.resid, X)[1])  # X 含截距
 ```
 
-### Expected Output
-- Regression diagnostics plots (residuals vs fitted, Q-Q plot, scale-location)
-- Power curve showing required sample size for different effect sizes
-- Shapiro-Wilk and Breusch-Pagan test results for model assumptions
+```mermaid
+classDiagram
+    class RegressionModel {
+        +coefficients beta
+        +residuals
+        +fit()
+        +predict()
+    }
+    class Diagnostics {
+        +qq_plot()
+        +residual_plot()
+        +breusch_pagan()
+    }
+    RegressionModel --> Diagnostics : checked by
+```
 
----
+## Deep Dive 5：檢定力與樣本量 Power and Sample Size
 
-## References
+檢定力分析必須在收數據前做，事後用觀察效應算 power 只是 p 值的換裝。設計時先訂最小臨床重要差異 MCID，再用先導研究的 σ 估計。Cohen 1988 的慣例 power = 0.80 是約定而非自然律；Ioannidis 2005 指出低檢定力加發表偏倚會令文獻充滿誇大效應。
 
-- Fisher (1925). *Statistical Methods for Research Workers*.
-- Student (1908). *The Probable Error of a Mean*. Biometrika.
-- Zar (2010). *Biostatistical Analysis*. 5th ed. Prentice Hall.
-- Cohen (1988). *Statistical Power Analysis for the Behavioral Sciences*. 2nd ed.
+$$ n_{\text{per group}} = \frac{2\,(z_{1-\alpha/2}+z_{1-\beta})^2\,\sigma^2}{\Delta^2} $$
 
-**Maintainer**: BME Bootcamp Agent | **Week 10** | **BMED3603: Biostatistics**
+變量定義：Δ 目標差異，σ 組內 SD，α 顯著水平，1−β 檢定力。數值例：Δ = 5、σ = 12、α = 0.05（z = 1.96）、power 0.80（z = 0.84）：n = 2×(2.80)²×144/25 ≈ 90.4，即每組 91 人；power 0.90 需 122 人/組，0.95 需 150 人/組。此式是常態近似，正式方案可用非中心 t 分布微調，通常多 1–2 人。真實案例：醫療器械可行性研究常只有 15–30 人，其定位應是估計 σ 與可行性，而非宣稱療效；把 pilot 當 pivotal trial 是審查常見退件原因。還要為脫落率 dropout 膨脹樣本：預期脫落 10% 時，91/0.9 ≈ 102 人/組。
+
+```python
+def n_per_group(delta, sigma, alpha=0.05, power=0.80):
+    z_a = stats.norm.ppf(1 - alpha/2)
+    z_b = stats.norm.ppf(power)
+    return int(np.ceil(2 * ((z_a + z_b) * sigma / delta) ** 2))
+
+def power_at(n, delta, sigma, alpha=0.05):
+    se = sigma * np.sqrt(2 / n)
+    z_a = stats.norm.ppf(1 - alpha/2)
+    ncp = delta / se
+    return 1 - stats.norm.cdf(z_a - ncp) + stats.norm.cdf(-z_a - ncp)
+
+for pw in [0.80, 0.90, 0.95]:
+    print(f"power {pw:.2f}: n/group = {n_per_group(5.0, 12.0, power=pw)}")
+print(f"n=30/group, delta=5: power = {power_at(30, 5.0, 12.0):.3f}")
+print(f"n=30/group, delta=10.7: power = {power_at(30, 10.7, 12.0):.3f}")
+```
+
+```mermaid
+mindmap
+  root((Power 檢定力))
+    效應量 Delta
+    變異 Sigma
+    樣本量 n
+    顯著水平 Alpha
+    脫落率 Dropout
+```
+
+## 詳解 1：SD 與 SE
+
+SD = 8.76 mmHg 描述病人間差異，不隨 n 系統性縮小；SE = 8.76/√30 = 1.60 描述平均數估計誤差，n 變四倍才減半。圖表若畫 mean ± SE 而不標明，誤差棒看起來比 mean ± SD 窄 5.5 倍，讀者會誤以為病人很整齊。規範做法：描述樣本用 SD，表達估計不確定性用 95% CI，並在圖注寫明。
+
+## 詳解 2：p 值的正確解讀
+
+p = P(數據至少如此極端 | H₀ 為真)，條件方向不能倒轉。p = 0.03 只說數據與 H₀ 不相容；H₀ 的後驗機率還取決於先驗與檢定力。Greenland 2016 等人列舉的誤讀中，「p = 0.03 即 97% 機會效應真實」最普遍。正確報告句式：「差異 10.7 mmHg，95% CI [6.7, 14.7]，p < 0.001」，讓效應量承擔主角。
+
+## 詳解 3：配對設計的威力
+
+差值變異 Var(d) = s₁² + s₂² − 2ρs₁s₂。若 s₁ = s₂ = 10、ρ = 0.7，差值 SD = √(200 − 140) = 7.75，遠小於獨立設計的 √(200) = 14.14。血壓的 ρ 常在 0.6–0.8，故前後量測省人。但配對不能消除時間效應；有對照組時應比較兩組的變化量，或用 ANCOVA 調整基線，通常更有效率。
+
+## 詳解 4：多重比較的代價
+
+三次獨立 t 檢定、每次 α = 0.05，family-wise error = 1 − 0.95³ ≈ 0.143。Bonferroni 用 α/3 = 0.0167 保守控制；Tukey 1949 HSD 利用學生化全距分布，專為所有成對比較設計，檢定力較佳。Benjamini 1995 與 Hochberg 1995 的 FDR 控制則適用於基因組學等大規模篩選，容忍一定比例假發現換取檢定力。
+
+## 詳解 5：η² = 0.97 可信嗎
+
+先懷疑數據生成方式：組內 SD 約 0.4 分而組間差達 5 分，等於每位病人反應幾乎一模一樣，真實疼痛評分的主觀變異遠大於此。再查量表截斷、評分者是否盲法、是否有重複紀錄。統計上還應報告偏誤校正的 ω²；本例 ω² 仍約 0.967，因為效應相對噪音實在巨大——問題不在公式，在數據現實性。
+
+## 詳解 6：交互作用優先
+
+若新藥高劑量額外降痛 2 分、安慰劑高劑量只降 0.5 分，「劑量主效應」平均掉這種差異，臨床上無意義。正確做法：先看交互作用與 cell 平均圖，線條不平行即提示交互；顯著時逐藥報告劑量效果。不顯著也不等於無交互，可能只是檢定力不足，交互作用通常需要約四倍樣本才偵測得到同等大小效應。
+
+## 詳解 7：顯著斜率與低 R²
+
+R² = 0.09 表示體重解釋 9% 的 SBP 變異，個人預測仍很不準；但 n 大時斜率 SE 小，群體層面「體重與血壓正相關」可以很確定。公共衛生決策看斜率與可歸因風險，個人診斷看預測區間，兩者不可互換。報告迴歸時同時給斜率 CI、R² 與殘差 SD，讀者才能分辨。
+
+## 詳解 8：異方差的後果
+
+漏斗形殘差表示誤差變異隨擬合值改變。OLS 係數仍無偏（在線性與外生性成立時），但標準 SE 公式失效，p 值與 CI 不可信，效率也下降。對策：穩健 SE（HC3）、加權最小二乘、變量變換（如 log 費用），或改用廣義線性模型。Breusch-Pagan p < 0.05 是警號，但圖形判斷優先。
+
+## 詳解 9：Δ 減半、n 四倍
+
+n 與 1/Δ² 成正比：Δ 由 5 變 2.5，n 由 91 變約 362/組。這是檢定力公式最殘酷的一課：追求偵測微小效應成本以平方上升。設計會議應先爭論 MCID 是否值得，再談 n；把 Δ 訂得不切實際地大來壓低 n，只會做出註定陰性的試驗。
+
+## 詳解 10：陰性結果不等於等效
+
+n = 30/組、σ = 12 時，差異的 95% CI 半寬約 2.006 × 12 × √(2/30) ≈ 6.2 mmHg；p = 0.20 的 CI 可能同時包含 0 與臨床重要的 5 mmHg，結論只能是「證據不足」。要宣稱等效需預設等效界值 margin 並做 TOST 雙單側檢定，證明 CI 完全落在界值內。事後 power 計算幫不上忙，CI 寬度才是誠實答案。
+
+## 實驗交付清單 Deliverables Checklist
+
+- [ ] Lab 1：兩組描述統計表（mean、SD、median、IQR、95% CI）與 Q-Q 圖，註明 CI 用 t 臨界值。
+- [ ] Lab 1：單樣本、Welch 獨立、配對三種 t 檢定，各附效應量與 CI，不只 p 值。
+- [ ] Lab 2：ANOVA 表（SS、df、MS、F、p、η²）與 Tukey HSD 結果，解釋多重比較修正。
+- [ ] Lab 2：兩因素 ANOVA 交互作用圖，以 cell 平均解讀，不濫報主效應。
+- [ ] Lab 3：多元迴歸係數表、R² 與 adjusted R²、殘差診斷圖與 Breusch-Pagan 結果。
+- [ ] Lab 3：以 Δ = 5、σ = 12 計算 power 0.80/0.90/0.95 的 n，並加上 10% 脫落膨脹。
+- [ ] 全份報告：每項結論同時寫效應大小、CI 與臨床意義，避免「顯著即重要」。
+
+## References 參考文獻
+
+- Student 1908. The probable error of a mean. *Biometrika*.
+- Fisher 1925. *Statistical Methods for Research Workers*.
+- Welch 1947. The generalization of Student's problem. *Biometrika*.
+- Tukey 1949. Comparing individual means in the analysis of variance. *Biometrics*.
+- Kruskal 1952; Wallis 1952. Use of ranks in one-criterion variance analysis. *JASA*.
+- Shapiro 1965; Wilk 1965. An analysis of variance test for normality. *Biometrika*.
+- Cohen 1988. *Statistical Power Analysis for the Behavioral Sciences*, 2nd ed.
+- Benjamini 1995; Hochberg 1995. Controlling the false discovery rate. *JRSS-B*.
+- Ioannidis 2005. Why most published research findings are false. *PLoS Medicine*.
+- Wasserstein 2016; Lazar 2016. The ASA statement on p-values. *The American Statistician*.
+
+**Maintainer**：BME Bootcamp | **Week 10** | **BMED3603: Biostatistics**

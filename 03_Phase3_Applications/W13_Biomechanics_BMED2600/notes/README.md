@@ -1,737 +1,358 @@
 # Week 13 Notes — Biomechanics (Stress, Strain, Viscoelasticity)
 
-> **Course**: BMED2600 — Biomechanics  
-> **Week**: 13 of 24 | **Phase**: 3 (Core BME Applications)  
-> **Prerequisites**: Engineering mechanics (CE), linear algebra, differential equations  
-> **CE advantage**: Your statics/fluid mechanics foundations transfer directly to stress analysis
+> **Course**: BMED2600 — Biomechanics 生物力學
+> **Week**: 13 of 24 | **Phase**: 3 (Core BME Applications 核心生物醫學工程應用)
+> **Prerequisites 前置知識**: Engineering mechanics 工程力學、linear algebra 線性代數、differential equations 微分方程
+> **CE advantage 土木工程優勢**: Statics 靜力學與 fluid mechanics 流體力學的基礎，可直接轉移到 stress analysis 應力分析；但生物組織不是鋼材——它們是含水、非線性、各向異性而且會隨時間與載荷歷史改變的活材料。
 
----
+本週的主線只有一句話：**先把外力翻譯成應力與應變，再問材料用甚麼本構關係回應，最後才判斷它會不會屈服、蠕變、疲勞或斷裂。** 如果跳過中間一步，只比較「力大不大」，就會把股骨柄、椎體、肌腱與軟骨混為一談。截面積、方向、載荷速率、含水量與微結構，往往比外力本身更能決定成敗。
 
-## 問題 1：5 個核心心智模型
+## 中英對照術語表 Terminology
 
-### 1. Stress-Strain as Universal Language of Deformation / 應力-應變：變形的通用語言
+| 中文 | English | 一句定義與典型單位 |
+|---|---|---|
+| 應力 | stress, σ | 單位面積內力，Pa 或 MPa；1 MPa = 1 N/mm² |
+| 應變 | strain, ε | 相對變形 ΔL/L₀，無因次，常以 % 或 microstrain 表示 |
+| 楊氏模量 | Young's modulus, E | 線性段 σ–ε 斜率，骨約 GPa、軟骨約 MPa |
+| 屈服強度 | yield strength, σ_y | 開始出現不可逆變形的應力，常用 0.2% offset 法 |
+| 極限強度 | ultimate strength, σ_ult | 斷裂前可承受的最大名義應力 |
+| 泊松比 | Poisson's ratio, ν | −ε_lat/ε_ax；皮質骨約 0.3 |
+| 剪切模量 | shear modulus, G | 剪應力與工程剪應變之比，G = E/[2(1+ν)]（各向同性） |
+| 蠕變 | creep | 恆定應力下應變隨時間增加 |
+| 應力鬆弛 | stress relaxation | 恆定應變下應力隨時間下降 |
+| 鬆弛時間 | relaxation time, τ | τ = η/E，黏彈性反應的特徵時間，單位 s |
+| 皮質骨 | cortical / compact bone |緻密外層骨，E 約 10–20 GPa |
+| 小樑骨 | trabecular / cancellous bone | 多孔內部骨，表觀 E 約 0.1–2 GPa |
+| 應力遮蔽 | stress shielding | 硬植入物分走載荷，令周邊骨因少受力而流失 |
+| 斷裂韌性 | fracture toughness, K_IC | 裂紋失穩擴展的臨界應力強度因子，MPa√m |
+| 雙相模型 | biphasic model | 把軟骨看成固體基質加間質液體兩相 |
+| 準線性黏彈性 | quasi-linear viscoelasticity, QLV | 把非線性彈性反應與時間函數分離的軟組織模型 |
 
-**方程式**:
-$$\sigma = \frac{F}{A} \quad \text{[Pa, N/m}^2\text{]}$$
-$$\varepsilon = \frac{\Delta L}{L_0} = \frac{L - L_0}{L_0} \quad \text{[dimensionless]}$$
+## 5 個核心心智模型
 
-**Hooke's Law (Linear Elastic)**:
-$$E = \frac{\sigma}{\varepsilon} \quad \text{[Pa, typically GPa for bone]}$$
-$$\sigma = E \varepsilon$$
+### 模型 1：應力–應變是變形的通用語言（Hooke 1678；Young 1807）
 
-**Key numbers**:
-| Material | E (Young's Modulus) | σ_yield | σ_ultimate |
-|----------|---------------------|---------|-------------|
-| Cortical bone | 10–20 GPa (avg ~18 GPa) | 100–130 MPa | 130–200 MPa |
-| Trabecular bone | 0.1–2 GPa | 2–20 MPa | 5–50 MPa |
-| Tendon | 0.5–1.0 GPa | 50–100 MPa | 50–150 MPa |
-| Articular cartilage | 0.01–0.02 GPa (10–20 MPa) | — | — |
-| PMMA (bone cement) | 2–3 GPa | 30–40 MPa | — |
+**機制 mechanism**：外力本身不能跨幾何比較，必須除以截面積成為應力；變形也不能只看毫米，必須除以原長成為應變。Hooke 1678 提出線性彈性關係，Young 1807 把斜率整理成模量概念。線性段內 σ = Eε，卸載後可回復；超過屈服後出現塑性應變與微損傷，同一條直線便不再適用。
 
-**學者**: Robert Hooke (1678), Thomas Young (1807 — Young's modulus concept)
+**具體數字**：皮質骨縱向 E 約 17–20 GPa、橫向約 10–12 GPa，拉伸極限強度約 120–160 MPa，壓縮約 170–200 MPa；小樑骨表觀 E 約 0.1–2 GPa；肌腱線性段 E 約 0.5–1.5 GPa；關節軟骨壓縮 aggregate modulus 約 0.5–1 MPa。材料相差四個數量級，所以「1 MPa 很小」這句話離開組織便沒有意義。
 
-**BME application**: Hip prosthesis stem stress analysis; vertebral body load-bearing; fracture fixation plate design
+**BME 應用**：髖關節假體柄、骨折固定鋼板與椎體承載分析，都先把步行時約 2.5–3.5 倍體重的髖關節反作用力換算成局部應力，再與屈服、疲勞及骨重塑閾值比較。有限元軟件輸出的 von Mises 雲圖若沒有單位、邊界條件與材料方向，只是彩色圖片，不是工程證據。
 
----
+### 模型 2：黏彈性——材料記得時間（Maxwell 1867；Fung 1967）
 
-### 2. Viscoelasticity: Time-Dependent Deformation / 黏彈性：時間依賴性變形
+**機制 mechanism**：彈簧代表瞬時可逆變形，黏壺 dashpot 代表需要時間的分子滑移與液體流動。Maxwell 1867 的串聯模型擅長描述應力鬆弛；Kelvin–Voigt 並聯模型擅長描述有界蠕變；標準線性固體 standard linear solid 同時保留瞬時應變與長期平衡。Fung 1967 把軟組織推廣為 QLV：非線性彈性部分與歸一化時間函數近似可分離。
 
-**Maxwell Model** (series: spring + dashpot):
-$$\frac{d\varepsilon}{dt} = \frac{1}{E}\frac{d\sigma}{dt} + \frac{\sigma}{\eta}$$
-**Creep**: $\varepsilon(t) = \frac{\sigma_0}{E} + \frac{\sigma_0}{\eta}t$
-**Stress relaxation**: $\sigma(t) = \sigma_0 e^{-E t/\eta}$
+**具體數字**：鬆弛時間 τ = η/E。皮質骨的表觀鬆弛多在約 0.1–10 s 量級，肌腱約 10–100 s，軟骨因液體滲流可達 100–1000 s 以上；實際值強烈依賴試樣尺寸、邊界排水與應變水平。載荷時間遠小於 τ 時材料顯得較硬，遠大於 τ 時蠕變與鬆弛不可忽略。
 
-**Kelvin-Voigt Model** (parallel: spring + dashpot):
-$$\sigma(t) = E\varepsilon(t) + \eta\frac{d\varepsilon}{dt}$$
-**Creep**: $\varepsilon(t) = \frac{\sigma_0}{E}\left(1 - e^{-t/\tau}\right)$ where $\tau = \frac{\eta}{E}$
+**BME 應用**：椎間盤在站立數小時後高度下降、血管移植物的順應性匹配、縫線結的鬆弛、脊柱融合器的長期沉降，都要用時間函數而非單一 E 預測。設計報告應同時交代瞬時模量、平衡模量與 τ，缺一不可。
 
-**Standard Linear Solid (Zener model)** (series of Kelvin + spring):
-$$\sigma + \tau_\sigma \dot{\sigma} = E_1\varepsilon + E_2\tau_\varepsilon\dot{\varepsilon}$$
+### 模型 3：三維應力狀態與主應力（von Mises 1913）
 
-**Relaxation times**: $\tau = \eta/E$ [seconds]
-- Bone: τ ~ 0.1–10 s
-- Tendon: τ ~ 10–100 s  
-- Cartilage: τ ~ 100–1000 s
+**機制 mechanism**：真實骨骼很少只受單軸拉伸；股骨頸同時承受壓縮、彎曲與扭轉，螺釘周邊同時有剪切與擠壓。應力張量經座標旋轉可得主應力 principal stresses 與最大剪應力。von Mises 1913 的畸變能準則適合延性金屬屈服；脆性或各向異性骨組織則常更關心最大主應變、拉伸主應力與方向。
 
-**Fung's Quasi-Linear Viscoelastic (QLV) Theory**:
-$$S(t) = \frac{1}{1 + \frac{t}{t_1}} \quad \text{(reduced relaxation function)}$$
-$$\sigma(t, \varepsilon) = G(t) \cdot \sigma^e(\varepsilon)$$
-where $G(t)$ is a normalized relaxation function.
+**具體數字**：若 σ_x = −80 MPa、σ_y = 20 MPa、τ_xy = 30 MPa，主應力約為 28 MPa 與 −88 MPa；只看 σ_x 會漏掉 28 MPa 拉伸主應力，而骨的拉伸強度通常低於壓縮。圓軸扭轉最大剪應力 τ_max = Tr/J，半徑加倍、扭矩不變時 τ 降至八分之一。
 
-**學者**: Y.C. Fung (馮元楨, 1967, 1993) — *Biomechanics* textbook; Maxwell (1867); Kelvin (Voigt models)
+**BME 應用**：股骨頸骨折、牙科植入物螺紋剪切、螺釘拔出與固定鋼板孔邊應力集中，都需要三維判據。對鈦合金植入物可用 von Mises 對照約 880 MPa 屈服；對周邊骨，則要另外檢查主應變是否落在重塑與損傷範圍。
 
-**BME application**: Predicting creep in spinal discs under sustained load; designing vascular grafts that match arterial viscoelasticity; suture degradation timing
+### 模型 4：能量、裂紋與疲勞決定「會不會斷」（Griffith 1921；Paris 1963）
 
----
+**機制 mechanism**：強度回答「完整材料何時屈服」，斷裂力學回答「已有裂紋時何時失穩」。Griffith 1921 以能量平衡說明裂紋擴展釋放的彈性能必須支付新表面能；應力強度因子 K 把遠場應力、裂紋長度與幾何濃縮成裂尖嚴重程度。Paris 1963 的冪律則描述循環載荷下每週期裂紋增量。
 
-### 3. Shear Stress, Torsion, and 3D Stress State / 剪切應力與三維應力狀態
+**具體數字**：皮質骨 K_IC 常約 2–6 MPa√m，依方向、水合與裂紋路徑而異；Paris 指數 m 約 3–6，意味 ΔK 加倍時 da/dN 可增至 8–64 倍。應變能密度 U = σ²/(2E)：皮質骨在 100 MPa、E = 18 GPa 時約 0.28 MJ/m³。
 
-**Shear stress**:
-$$\tau = \frac{VQ}{It} \quad \text{(beam shear)}$$
-$$\tau_{max} = \frac{T \cdot r}{J} \quad \text{(circular shaft torsion)}$$
+**BME 應用**：骨質疏鬆髖部骨折、植入物疲勞壽命、心臟起搏器導線彎折與鋼板螺孔裂紋，都不能只用靜態安全係數交差。日常步行每年可達百萬級循環，低於屈服的應力仍可推動裂紋慢慢長大。
 
-**Mohr's Circle** (transform 3D → principal stresses):
-$$\sigma_{1,2} = \frac{\sigma_x + \sigma_y}{2} \pm \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau_{xy}^2}$$
+### 模型 5：軟組織靠纖維募集與液體承載（Mow 1980；Woo 1990）
 
-**Von Mises stress** (yield criterion for ductile materials):
-$$\sigma_{vm} = \sqrt{\frac{(\sigma_1 - \sigma_2)^2 + (\sigma_2 - \sigma_3)^2 + (\sigma_3 - \sigma_1)^2}{2}}$$
+**機制 mechanism**：肌腱與韌帶的 J 形曲線來自膠原纖維由波浪狀逐漸拉直並募集 recruitment；軟骨則由膠原網絡、蛋白聚糖固定電荷與間質液共同承載。Mow 1980 的雙相理論把液體壓力與固體基質應力分開；Woo 1990 等韌帶研究強調方向、插入點與黏彈性共同決定關節穩定。
 
-**Bone fracture criterion**: σ_vm > σ_yield (~120 MPa cortical)
+**具體數字**：肌腱 toe region 約在 0–2% 應變、切線模量只有數至數十 MPa；2–4% 進入近線性段，模量升至約 0.5–1.5 GPa；約 4–6% 開始微損傷，8–15% 可至斷裂。健康軟骨摩擦係數可低至約 0.001–0.05，退化後明顯上升。
 
-**BME application**: Femoral neck fracture under multi-axial loading; dental implant thread shear; screw pull-out strength
+**BME 應用**：前十字韌帶 ACL 重建移植物的剛度、肌腱縫合張力、軟骨修復支架的滲透率與壓縮模量，都要匹配原生組織的非線性與時間反應。只把移植物做得「夠強」而剛度過高，會改變脛骨前移與關節接觸壓力。
 
----
+## 3 個根本分歧
 
-### 4. Strain Energy and Failure Criteria / 應變能與破壞準則
+### 分歧 1：彈性模型夠用，還是必須用黏彈性／雙相模型？
 
-**Strain energy density**:
-$$U = \frac{1}{2}\sigma\varepsilon = \frac{1}{2}E\varepsilon^2 = \frac{\sigma^2}{2E} \quad \text{[J/m}^3\text{]}$$
+**彈性派最強論證**：衝擊或步態峰值只有約 0.1–0.5 s，皮質骨與金屬植入物的時間效應相對小；線性彈性參數少、有限元收斂快，適合比較幾何方案與應力集中位置。參數愈多，若沒有實驗校準，愈容易製造虛假精確。
 
-**Strain energy release rate** (Fracture mechanics):
-$$G = -\frac{dU}{dA} \quad \text{[J/m}^2\text{ = N/m]}$$
-$$K_I = Y\sigma\sqrt{\pi a} \quad \text{[MPa√m]}$$
-$$K_{IC} \text{ (cortical bone)} \approx 2-6 \text{ MPa√m}$$
+**黏彈性派最強論證**：軟骨、椎間盤、肌腱與血管的載荷時間與 τ 同量級；恆定站立下液體流出、應力鬆弛與蠕變會改變接觸面積和高度。彈性模型預測的「瞬時剛度」不能回答一小時後的沉降，也不能解釋滯後 hysteresis 能量耗散。
 
-**Brittle vs. ductile failure**:
-- **Brittle** (ceramics, osteoporotic bone): σ_ultimate ≈ σ_yield; low toughness
-- **Ductile** (metal implants): significant plastic deformation before failure
+**含義 implication**：先比較載荷持續時間與 τ，再決定模型。短時金屬／皮質骨可用彈性作篩選；長時間軟組織、聚合物融合器與移植物必須報告蠕變或鬆弛曲線。模型複雜度應由時間尺度與決策問題決定，不是由軟件功能決定。
 
-**BME application**: Hip fracture prediction in osteoporotic patients; design of fracture fixation plates; fatigue life of pacemaker leads
+### 分歧 2：骨密度等於骨強度，還是骨品質同等重要？
 
----
+**密度派最強論證**：雙能 X 光 DXA 的骨礦密度 BMD 可重複、輻射低、臨床閾值成熟；小樑骨表觀模量與強度確實隨表觀密度以約平方至三次方上升。T-score ≤ −2.5 已被廣泛用於骨質疏鬆診斷與治療決策。
 
-### 5. Soft Tissue Biomechanics: Tendon, Ligament, Cartilage / 軟組織生物力學
+**骨品質派最強論證**：相同 BMD 可有完全不同的小樑連通性、皮質孔隙、膠原交聯、微裂紋與幾何形狀；許多脆性骨折發生在 T-score 高於 −2.5 的人身上。Wolff 1892 的重塑觀念與 Frost 1987 的 mechanostat 都提醒：骨是活的適應系統，不是一塊密度均勻的泡沫。
 
-**Tendon stress-strain** (non-linear, J-shaped curve):
-$$\sigma = A(e^{B\varepsilon} - 1)$$
-- **Toe region**: ε < 2%, collagen fibers uncrimping, E ~ 5–10 MPa
-- **Linear region**: ε 2–4%, E ~ 0.5–1.0 GPa  
-- **Yield point**: ε ~ 4–6%, σ ~ 50–100 MPa
-- **Failure**: ε ~ 10–15%, σ ~ 100–150 MPa
+**含義 implication**：臨床風險評估應結合 BMD、既往骨折、跌倒、年齡、皮質幾何與必要時的有限元或小樑骨評分。工程設計若只用密度換算 E，必須交代指數、方向與不確定範圍，不能把經驗式當成材料常數。
 
-**Cartilage** (depth-dependent properties):
-| Zone | Modulus E | Proteoglycan | Collagen orientation |
-|------|-----------|--------------|---------------------|
-| Superficial | 0.1 MPa | Low | Parallel to surface |
-| Middle | 1 MPa | High | Random |
-| Deep | 5 MPa | Highest | Perpendicular to surface |
-| Calcified | 50 MPa | Low | Perpendicular |
+### 分歧 3：植入物愈硬愈穩，還是剛度匹配更重要？
 
-**Ligament vs. Tendon**: Both are dense regular connective tissue; ligaments connect bone-to-bone (more multidirectional), tendons connect muscle-to-bone (more unidirectional)
+**高剛度派最強論證**：骨折初期需要穩定，過大微動會妨礙骨癒合；鈦合金 E 約 110 GPa、鋼約 200 GPa，強度與疲勞性能可靠，細小截面也能承載。對不穩定骨折與骨缺損，剛度不足可能直接導致固定失敗。
 
-**學者**: Woo, Abramowitch, Butler (ligament biomechanics); Mow & Lai (cartilage biphasic theory, 1980)
+**剛度匹配派最強論證**：皮質骨 E 只有約 18 GPa，硬柄分走載荷後近端骨應變下降，依重塑規律出現應力遮蔽與骨流失；長期鬆動風險上升。聚醚醚酮 PEEK 約 3–4 GPa、多孔鈦可把表觀模量降至約 20–40 GPa，更接近骨。
 
-**BME application**: ACL reconstruction graft selection; osteoarthritis cartilage repair; tendon repair suture techniques
+**含義 implication**：答案不是「愈軟愈好」，而是分階段、分部位設計：初期提供足夠穩定，長期讓骨重新分擔載荷。錐形柄、表面塗層、多孔結構與截面幾何，都是在穩定與生理載荷之間調節，而非單純追求最低 E。
 
----
+## 10 個深度問題
 
-## 問題 2：3 個根本分歧
+1. 為甚麼皮質骨縱向模量約 18 GPa、橫向只有約 10 GPa？膠原與羥基磷灰石的排列如何造成各向異性？
+2. Kelvin–Voigt 模型在階躍應力下預測瞬時應變為零，與真實肌腱不符；標準線性固體如何修正，代價是甚麼？
+3. 金屬髖柄 E 約 110–200 GPa、骨約 18 GPa 時，應力遮蔽如何由載荷分配一步步導致近端骨流失？
+4. 骨質疏鬆小樑骨表觀密度為 0.30 g/cm³ 時，用 Gibson–Ashby 型關係估算 E 與強度，對椎體有何含義？
+5. 載荷速率由 0.001 s⁻¹ 升至 1 s⁻¹，骨的表觀模量與強度為何上升，韌性又為何未必同步上升？
+6. Fung QLV 把時間函數與非線性彈性反應相乘，生物學與數學上各自假設了甚麼，何時失效？
+7. 軟骨為甚麼必須用雙相模型？表層區的膠原方向與潤滑蛋白如何同時影響摩擦和磨損？
+8. K 與 G 的正確關係是甚麼？為甚麼「K = G/σ₀」一般不成立，平面應力與平面應變有何差別？
+9. ACL 移植物應否只匹配原生約 200 N/mm 的結構剛度？長度、截面積、固定方式與預張力如何改變答案？
+10. 膠原纖維體積分數為 0.6、E_col = 5 GPa、基質 E_gs = 0.5 MPa 時，Voigt 與 Reuss 界限相差多少，說明甚麼？
 
-### 分歧 1：Elastic vs. Viscoelastic Models — Which Reality?
+## Deep Dive 1 應力、應變與三維本構
 
-**Elastic models** (Hooke, σ = Eε): Assume instantaneous, reversible, time-independent response. Simple, computationally efficient, valid for rapid loading of stiff materials (bone at high strain rates).
+中文理解：應力是「力被攤到多少面積」，應變是「長度被拉長了幾分之幾」。English terms 是 normal stress 法向應力、shear stress 剪應力、principal stress 主應力。單位檢查是第一道防線：1 GPa = 1000 MPa = 1000 N/mm²；把 mm 與 m 混用，答案可差一百萬倍。
 
-**Viscoelastic models** (Maxwell/Kelvin-Voigt): Include time-dependent effects — creep, stress relaxation, hysteresis. Essential for soft tissues and loading over >1 second.
+基本定義與 Hooke 定律如下，σ 為應力、F 為軸向力、A 為截面積、ε 為應變、ΔL 為伸長、L₀ 為原長、E 為楊氏模量：
 
-**Resolution**: Use viscoelastic models when loading duration > τ (relaxation time) AND material exhibits time-dependent behavior. For short-duration impact loading of bone: elastic approximation is acceptable. For long-duration joint loading: must use viscoelastic. **Fung's QLV theory** (used in soft tissue literature) is the gold standard compromise.
+$$
+\sigma=\frac{F}{A},\qquad \varepsilon=\frac{\Delta L}{L_0},\qquad \sigma=E\varepsilon
+$$
 
----
+**worked example 計算例**：皮質骨試樣 L₀ = 50 mm、直徑 d = 8 mm、拉力 F = 5000 N。截面積 A = π(4 mm)² = 50.3 mm²，故 σ = 5000/50.3 ≈ 99.5 MPa。若 E = 18 GPa = 18000 MPa，ε = 99.5/18000 = 0.00553，即 0.553%，伸長 ΔL = 0.277 mm。這已接近皮質骨拉伸屈服範圍；若同一力改由直徑 4 mm 試樣承受，應力變成四倍，必然先斷裂，說明幾何與材料不可分開談。
 
-### 分歧 2：Cortical vs. Trabecular Bone — One Material or Two?
+各向同性材料的三維關係只需 E 與 ν；骨更接近正交各向異性 orthotropic，完整描述需 9 個獨立彈性常數。剪切與體積模量為：
 
-**Cortical (compact) bone**: Dense, E ~ 18 GPa, porosity < 5%, isotropic-ish (anisotropic in longitudinal vs. transverse directions), forms outer shell of long bones.
+$$
+G=\frac{E}{2(1+\nu)},\qquad K_{bulk}=\frac{E}{3(1-2\nu)}
+$$
 
-**Trabecular (cancellous) bone**: Spongy, E ~ 0.1–2 GPa, porosity 50–90%, highly anisotropic (properties depend on trabecular orientation), fills epiphyses and metaphyses.
+以 E = 18 GPa、ν = 0.30 估算，G ≈ 6.92 GPa、K_bulk ≈ 15 GPa。這只是各向同性近似；若用於股骨有限元，應標明縱向、橫向與剪切方向，否則扭轉反應會被系統性高估或低估。
 
-**Resolution**: Both are composite materials (hydroxyapatite mineral + collagen type I). Trabecular architecture (rod vs. plate) determines effective stiffness. Use **apparent density** (ρ) to correlate:
-$$E = E_0 \cdot \rho^n \quad \text{(n ≈ 2–3, }E_0\approx 3\text{ GPa)}$$
-Bone is **orthotropic** at the continuum level, requiring 9 elastic constants. Treat as distinct material classes for engineering design.
-
----
-
-### 分歧 3：Continuum Mechanics vs. Microscopic Hierarchical Structure
-
-**Continuum approach**: Treat bone as homogeneous material, assign bulk E, σ_yield. Works for macroscopic design (implant sizing, fixation plate thickness).
-
-**Microscopic/hierarchical approach**: Bone is a composite at multiple scales — lamellae (10 μm), osteons (200 μm Haversian systems), lamellar structure. Microcracks initiate at osteon boundaries. This is the domain of **Bone Quality** research.
-
-**Resolution**: Both scales are necessary. Use continuum mechanics for design; use hierarchical models to understand failure mechanisms. The **mineral-collagen composite** explanation of crack bridging is critical for understanding toughness.
-
----
-
-## 問題 3：10 個深度問題
-
-1. Why does cortical bone have a longitudinal Young's modulus (~18 GPa) different from transverse (~10 GPa)? What is the ultrastructural basis?
-2. The Kelvin-Voigt model predicts zero instantaneous strain when a load is applied, but real tendons show some immediate deformation. How does the Standard Linear Solid resolve this?
-3. In a femoral hip prosthesis, the stem is metal (E ~ 200 GPa) and surrounding bone is ~18 GPa. What is "stress shielding" and how does it lead to periprosthetic bone loss?
-4. A patient with osteoporosis has trabecular bone apparent density ρ = 0.3 g/cm³. Estimate E using the Gibson-Ashby model. What does this imply for vertebral body strength?
-5. How does loading rate affect bone's apparent mechanical properties? (strain rate sensitivity)
-6. The quasi-linear viscoelastic (QLV) theory of Fung separates elastic and time-dependent responses. What is the biological basis for this factorization?
-7. Why does articular cartilage exhibit a biphasic (solid matrix + interstitial fluid) response? What is the role of the superficial zone in joint tribology?
-8. Derive the relationship between stress intensity factor K and strain energy release rate G. When does K = G/σ_0 hold?
-9. In ACL reconstruction, the graft stiffness (E, cross-sectional area) directly affects joint mechanics. Design criteria: graft should match native ACL stiffness (~200 N/mm)?
-10. A collagen fiber in tendon has a diameter d = 100 nm. Using the rule of mixtures for a fiber composite, estimate effective modulus if collagen E_col = 5 GPa and ground substance E_gs = 0.5 MPa.
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 應力-應變分析 Stress-Strain Analysis
-
-### 1.1 中英對照 Bilingual Definitions
-
-| 中文 | English |
-|------|---------|
-| 應力 (Stress) | Force per unit area; internal resistance to external loading |
-| 應變 (Strain) | Dimensionless measure of deformation relative to original length |
-| 彈性模量 (Young's Modulus) | Slope of the linear σ-ε region; stiffness parameter |
-| 彈性極限 (Elastic Limit) | Maximum stress before permanent (plastic) deformation |
-| 屈服強度 (Yield Strength) | Stress at which 0.2% permanent strain occurs (offset method) |
-| 極限強度 (Ultimate Strength) | Maximum stress sustained before failure |
-| 泊松比 (Poisson's Ratio) | ν = -ε_lat/ε_ax; transverse vs. axial strain ratio |
-| 剪切模量 (Shear Modulus) | G = E / [2(1+ν)] |
-
-### 1.2 推導 Derivation
-
-**From Hooke's Law to 3D Constitutive Matrix**:
-
-Linear elasticity in 3D (generalized Hooke's Law):
-$$\begin{pmatrix} \sigma_x \\ \sigma_y \\ \sigma_z \\ \tau_{xy} \\ \tau_{yz} \\ \tau_{zx} \end{pmatrix} = \begin{bmatrix} C \end{bmatrix} \begin{pmatrix} \varepsilon_x \\ \varepsilon_y \\ \varepsilon_z \\ \gamma_{xy} \\ \gamma_{yz} \\ \gamma_{zx} \end{pmatrix}$$
-
-For isotropic materials, only 2 independent constants needed (E, ν):
-$$\varepsilon_x = \frac{1}{E}[\sigma_x - \nu(\sigma_y + \sigma_z)]$$
-
-**Thermal strain**:
-$$\varepsilon_{th} = \alpha \Delta T$$
-where α = coefficient of thermal expansion (bone: α ≈ 10-15 × 10⁻⁶/°C)
-
-### 1.3 BME 應用 Applications
-
-**Hip prosthesis design**: The femoral stem experiences σ_max ≈ 100-200 MPa during walking (peak load ~3× body weight ≈ 2.4 kN for 80 kg person; stem CSA ~ 200-400 mm² → σ ≈ 6-12 MPa static, but stress concentration at tip can reach 100+ MPa). Design must keep σ < σ_yield of Ti alloy (~880 MPa).
-
-**Vertebroplasty**: Injecting PMMA bone cement (E ~ 2-3 GPa) into osteoporotic vertebra (E ~ 0.5-2 GPa) increases stiffness but creates stress concentration at cement-bone interface.
-
-### 1.4 Deep Test 深度測試
-
-**Q**: A cortical bone specimen (L₀ = 50 mm, d = 8 mm) is loaded to F = 5000 N. Calculate:
-(a) σ = F/A = 5000 / [π(4mm)²] = 5000 / 50.27 mm² = 99.5 MPa
-(b) If E = 18 GPa, ε = σ/E = 99.5 MPa / 18000 MPa = 0.00553 = 0.553%
-(c) ΔL = ε × L₀ = 0.00553 × 50 mm = 0.277 mm
-(d) After yielding at σ_y = 120 MPa, plastic strain occurs; ε_plastic = (120 - 99.5)/E_slope → beyond scope.
-
-### 1.5 圖解 Diagram
+**real case 真實案例**：髖關節置換後步行髖反作用力約 2.5–3.5 倍體重。80 kg 人約 2.0–2.7 kN；柄截面積若 300 mm²，平均壓應力只有約 7–9 MPa，但偏心彎曲與柄尖應力集中可把局部應力推至百 MPa 量級。設計者真正要查的是彎矩、截面模量與界面接觸，而非平均壓應力。
 
 ```mermaid
-graph TD
-    A[External Force F] --> B[Cross-sectional Area A]
-    B --> C["σ = F/A<br>Normal Stress"]
-    A --> D[Shear Force V]
-    D --> E["τ = V/A<br>Shear Stress"]
-    C --> F[Strain ε = ΔL/L₀]
-    F --> G[Hooke's Law σ = E·ε]
-    G --> H[Linear Elastic Region]
-    G --> I[Plastic Region]
-    H --> J["E = slope<br>Young's Modulus"]
-    I --> K[Yield Strength σ_y]
-    K --> L[Ultimate Strength σ_ult]
-    L --> M[Fracture]
-    J --> N["Strain Energy U = ½σεV<br>J/m³"]
-    N --> O["K = Yσ√πa<br>Stress Intensity"]
+flowchart TD
+    A[外力與力矩] --> B[截面幾何]
+    B --> C[應力張量]
+    C --> D[主應力與主應變]
+    D --> E[材料方向]
+    E --> F[屈服或損傷判據]
+    F --> G[設計修改]
+    G --> B
 ```
 
----
+## Deep Dive 2 黏彈性：Maxwell、Kelvin–Voigt 與標準線性固體
 
-## 2. 黏彈性建模 Viscoelastic Modeling
+中文理解：蠕變 creep 是「壓住不放，愈壓愈沉」；應力鬆弛 stress relaxation 是「拉到固定長度，拉力慢慢變小」。兩者是同一時間依賴性的兩種實驗，不是兩種互斥材料性質。
 
-### 2.1 中英對照 Bilingual
+Maxwell 串聯模型中應力相同、應變相加；η 為黏度、τ = η/E 為鬆弛時間、σ₀ 為階躍應力、ε₀ 為階躍應變：
 
-| 中文 | English |
-|------|---------|
-| 蠕變 (Creep) | Time-dependent increase in strain under constant stress |
-| 應力弛豫 (Stress Relaxation) | Time-dependent decrease in stress under constant strain |
-| 儲能模量 (Storage Modulus) | E' — elastic (in-phase) component of complex modulus |
-| 損耗模量 (Loss Modulus) | E'' — viscous (out-of-phase) component |
-| 損耗因子 (Loss Tangent) | tan δ = E''/E'; indicates damping ability |
-| 松弛時間 (Relaxation Time) | τ = η/E; characteristic time scale of viscoelastic response |
+$$
+\dot{\varepsilon}=\frac{\dot{\sigma}}{E}+\frac{\sigma}{\eta},\qquad
+\varepsilon(t)=\frac{\sigma_0}{E}+\frac{\sigma_0 t}{\eta},\qquad
+\sigma(t)=\sigma_0 e^{-t/\tau}
+$$
 
-### 2.2 推導 Derivation
+Kelvin–Voigt 並聯模型中應變相同、應力相加，蠕變有界但瞬時應變為零：
 
-**Complex modulus representation** (dynamic mechanical analysis):
-$$E^*(\omega) = E'(\omega) + iE''(\omega)$$
-$$E' = \frac{\sigma_0 \cos\delta}{\varepsilon_0} \quad E'' = \frac{\sigma_0 \sin\delta}{\varepsilon_0}$$
+$$
+\sigma=E\varepsilon+\eta\dot{\varepsilon},\qquad
+\varepsilon(t)=\frac{\sigma_0}{E}\left(1-e^{-t/\tau}\right)
+$$
 
-**Prony series** (generalized viscoelastic model):
-$$E(t) = E_\infty + \sum_{i=1}^{n} E_i e^{-t/\tau_i}$$
+**worked example 計算例**：Kelvin–Voigt 元件 E = 1 GPa、η = 10 GPa·s、σ₀ = 10 MPa，則 τ = 10 s，平衡應變為 1%。t = 1 s 時 ε ≈ 0.095%，t = 10 s 時約 0.632%，t = 30 s 時約 0.950%。若改用 Maxwell 模型，t = 30 s 時蠕變項 σ₀t/η = 3%，加上瞬時 1% 共 4%，且永不停止；這適合流體式鬆弛，不適合有平衡形狀的肌腱。
 
-**Time-Temperature Superposition Principle (TTSP)**:
-Shift factor $a_T$ obeys Williams-Landel-Ferry (WLF) equation:
-$$\log_{10} a_T = \frac{-C_1(T - T_r)}{C_2 + (T - T_r)}$$
-This allows master curves of viscoelastic data across temperatures.
+標準線性固體把瞬時彈簧與 Kelvin 臂並聯或串聯組合，可同時給出瞬時應變、延遲蠕變與非零平衡模量。Prony series 以多個 τ 描述寬頻譜：E(t) = E_∞ + ΣE_i e^(−t/τ_i)。參數必須由同一水合、溫度與應變水平的實驗擬合；把乾骨參數套到 37°C 生理鹽水中的軟骨，是常見錯誤。
 
-### 2.3 BME 應用 Applications
-
-**Spinal fusion cages**: PEKK polymer (E ~ 4-5 GPa) implants in interbody space. Under constant body load (~700 N lumbar spine), creep of the polymer over months causes loss of disc height restoration. Choose materials with low creep rate or reinforce with carbon fiber.
-
-**Vascular grafts**: PTFE (ePTFE) has viscoelastic properties that match arterial compliance (reducing compliance mismatch and intimal hyperplasia). Graft compliance C = (Δd/d)/ΔP; native artery C ~ 5-10%/100 mmHg.
-
-**Drug-eluting stents**: Polymer coating undergoes stress relaxation, affecting drug release kinetics. Viscoelastic properties of PLGA control diffusion-controlled release over 30 days.
-
-### 2.4 Deep Test
-
-**Q**: A Kelvin-Voigt element (E = 1 GPa, η = 10 GPa·s) is loaded with σ₀ = 10 MPa. Calculate:
-(a) τ = η/E = 10 GPa·s / 1 GPa = 10 s
-(b) At t = 10 s: ε = (σ₀/E)(1 - e⁻¹) = (10 MPa/1000 MPa)(1 - 0.368) = 0.00632 = 0.632%
-(c) As t → ∞: ε = σ₀/E = 10/1000 = 1.0% (equilibrium strain)
-(d) At t = 1 s: ε = (0.01)(1 - e⁻⁰·¹) = 0.01 × 0.095 = 0.00095 = 0.095%
-
-### 2.5 圖解 Diagram
+**real case 真實案例**：脊柱融合器若用未增強 PEEK，E 約 3–4 GPa，長期壓縮蠕變與終板沉降 subsidence 會令椎間高度流失。碳纖維增強可提高模量與抗蠕變，但同時改變影像偽影與應力分配；選材要看數月尺度的變形，而非出廠當日的靜態強度。
 
 ```mermaid
-graph LR
-    subgraph Maxwell_Model_Series
-        M1[Spring E] --> D1[Dashpot η]
-    end
-    subgraph Kelvin_Voigt_Model_Parallel
-        K1[Spring E] -.-> D2[Dashpot η]
-    end
-    subgraph Standard_Linear_Solid
-        K2[Spring E₁] --> Z1[Kelvin: E₂ ‖ η]
-    end
-    
-    A[Constant stress σ₀] -->|Maxwell: Creep linear| M1
-    A -->|Kelvin-Voigt: Creep asymptotic| K1
-    B[Constant strain ε₀] -->|Maxwell: Relaxation exponential| M1
-    B -->|Kelvin: No instant response| K1
-    
-    M1 --> R1["ε = σ₀/E + σ₀t/η<br>Maxwell Creep"]
-    K1 --> R2["ε = σ₀/E·(1-e^-t/τ)<br>Kelvin Creep"]
-    M1 --> R3["σ = σ₀·e^-t/τ<br>Maxwell Relaxation"]
+sequenceDiagram
+    participant L as 載荷
+    participant S as 彈簧
+    participant D as 黏壺
+    participant T as 組織反應
+    L->>S: 階躍應力
+    S->>T: 瞬時應變
+    L->>D: 持續應力
+    D->>T: 延遲蠕變
+    L->>T: 卸載
+    T->>T: 部分回復與滯後
 ```
 
----
+## Deep Dive 3 骨的層次結構、密度與重塑
 
-## 3. 骨骼力學 Bone Mechanics
+中文理解：骨不是均勻陶瓷，也不是均勻蛋白質，而是羥基磷灰石 hydroxyapatite 提供剛度與抗壓、I 型膠原 collagen type I 提供韌性與抗拉的納米複合材料。按重量計皮質骨約 65% 礦物、約 25% 有機物、約 10% 水；按體積計比例不同，引用時必須說明基準。原筆記把礦物寫成 35–45% 重量是錯誤的，應予修正。
 
-### 3.1 中英對照 Bilingual
+Gibson 1988 與 Ashby 的多孔固體框架可用表觀密度 ρ* 估算小樑骨模量；ρ_s 為骨組織本身密度、n 常約 2–3、C 為依結構與方向而變的係數：
 
-| 中文 | English |
-|------|---------|
-| 皮質骨 (Cortical Bone) | Dense outer bone layer; compact bone |
-| 松質骨 / 小樑骨 (Trabecular Bone) | Spongy inner bone; cancellous bone |
-| 骨密質 (Cortical Thickness) | Typical 1–7 mm in femur diaphysis |
-| 骨礦密度 (BMD) | Bone Mineral Density; g/cm² by DXA scan |
-| 骨质量 (Bone Quality) | Architecture, remodeling, microdamage, collagen |
-| 哈佛氏系統 (Haversian System) | Osteon — cylindrical unit in cortical bone |
+$$
+E = C\left(\frac{\rho^*}{\rho_s}\right)^n
+$$
 
-### 3.2 推導 Derivation
+**worked example 計算例**：取教學用關係 E ≈ 3.39 GPa × (ρ*/1.9)²，ρ* = 0.30 g/cm³ 時 E ≈ 3.39 × 0.0249 ≈ 0.085 GPa，即 85 MPa。若密度降至 0.20 g/cm³，E 降至約 38 MPa；密度只跌三分之一，模量跌超過一半。這解釋了椎體在骨質疏鬆時為何對日常彎腰載荷如此敏感，也提醒經驗式係數不可跨部位亂套。
 
-**Apparent density model** (Gibson & Ashby, 1988):
-$$E = E_0 \cdot \rho^* {}^n \quad \text{where } n \approx 2 \text{ for open-cell foam}$$
+Frost 1987 的 mechanostat 把應變環境與重塑聯繫起來：過低應變偏向吸收，日常範圍維持平衡，較高但未損傷的應變刺激形成，過高則微損傷累積。常用教學閾值約為數百至千餘 microstrain，但不是跨年齡、部位與荷爾蒙狀態的普適常數。
 
-For trabecular bone (ρ* = apparent density, ρ_solid ≈ 1.9 g/cm³):
-$$E \approx 3.39 \text{ GPa} \times \left(\frac{\rho^*}{1.9}\right)^2$$
-
-**Fatigue damage accumulation** (Martin model):
-$$\frac{dD}{dt} = \left(\frac{\sigma_a}{A}\right)^m \cdot (1-D)^{b-1}$$
-where D = damage fraction (0→1), A, m, b are material constants.
-
-**Bone remodeling (Wolff's law)** — mechanostat theory (Frost, 1987):
-$$\text{Tissue strain } \varepsilon \begin{cases} > 1500 \mu\varepsilon: & \text{bone formation} \\ 800-1500 \mu\varepsilon: & \text{quiescent} \\ < 800 \mu\varepsilon: & \text{bone resorption} \end{cases}$$
-
-### 3.3 BME 應用
-
-**Osteoporosis**: T-score < -2.5 SD. Trabecular BMD drops from ~0.25 g/cm² to ~0.10 g/cm². Vertebral compression fractures occur at loads of 200-300 kgf instead of normal 500-600 kgf.
-
-**Bone fracture fixation**: Compression plating. **Load sharing**: if bone bears >50% load → relative stability (callus secondary healing). If implant bears >50% → absolute stability (direct osteonal healing).
-
-**Orthopaedic implants**: Ti-6Al-4V (E = 110 GPa, σ_y = 880 MPa). Bone stress shielding → disuse osteopenia. Solution: add porosity (laser melting) to reduce E toward 20-30 GPa.
-
-### 3.4 Deep Test
-
-**Q**: A cortical bone specimen with longitudinal orientation has E = 18 GPa, ν = 0.30. Calculate G (shear modulus) and K (bulk modulus).
-
-$$G = \frac{E}{2(1+\nu)} = \frac{18}{2(1.30)} = \frac{18}{2.60} = 6.92 \text{ GPa}$$
-$$K = \frac{E}{3(1-2\nu)} = \frac{18}{3(1-0.60)} = \frac{18}{3 \times 0.40} = \frac{18}{1.20} = 15 \text{ GPa}$$
-
-### 3.5 圖解 Diagram
+**real case 真實案例**：椎體成形術注入 PMMA 骨水泥，E 約 2–3 GPa，可即時穩定骨折椎體；但水泥團與周邊小樑骨剛度差異會改變載荷路徑，鄰近椎體骨折風險需要臨床證據評估，不能只憑「變硬了」宣稱全面有益。
 
 ```mermaid
-graph TD
-    subgraph Hierarchical_Structure_Bone
-        H1[Macroscale<br>Whole bone<br>E ~ 10-20 GPa] --> H2[Mesoscale<br>Cortical / Trabecular<br>μm-cm]
-        H2 --> H3[Microscale<br>Osteons / Trabeculae<br>100-500 μm]
-        H3 --> H4[Submicron<br>Lamellae<br>1-10 μm]
-        H4 --> H5[ nanoscale<br>Collagen-HAP<br>1-100 nm]
-        H5 --> H6[Molecular<br>Type I Collagen<br>Triple helix 300 nm]
-    end
-    
-    H1 --> BM[Bone Mass<br>DXA T-score]
-    H2 --> ARCH[Trabecular Architecture<br>Rod vs Plate]
-    H3 --> OSTEON[Osteon<br>Haversian canal]
-    H5 --> MINERAL[Mineral Crystals<br>Ca₁₀(PO₄)₆(OH)₂]
-    H6 --> COLLAGEN[Collagen Fibrils<br>Staggered assembly]
-    
-    COLLAGEN --> X[Cross-linking pyridinolines]
-    MINERAL --> Y[Carbonate substitution]
-    X --> Z[Mechanical properties<br>depend on both]
+mindmap
+  root((骨力學))
+    納米尺度
+      膠原纖維
+      羥基磷灰石
+    微米尺度
+      骨板
+      骨單位
+    毫米尺度
+      皮質骨
+      小樑骨
+    器官尺度
+      幾何形狀
+      載荷方向
+    活體反應
+      重塑
+      微損傷修復
 ```
 
----
+## Deep Dive 4 應變能、斷裂與疲勞
 
-## 4. 應變能與斷裂力學 Strain Energy and Fracture Mechanics
+中文理解：韌性 toughness 是斷裂前吸收的能量，強度 strength 是能承受的應力，剛度 stiffness 是變形阻力；三者經常被混用，卻可朝相反方向變化。礦化增加通常提高剛度與強度，但過度礦化或膠原老化可降低韌性。
 
-### 4.1 中英對照 Bilingual
+線性彈性應變能密度 u 與裂紋能量釋放率 G、應力強度因子 K 的關係如下；a 為裂紋長度、Y 為幾何因子、E' 依平面應力或平面應變而定：
 
-| 中文 | English |
-|------|---------|
-| 應變能 (Strain Energy) | U = ∫σdε; energy stored in deformed body |
-| 韌性 (Toughness) | Energy absorbed before fracture; U_total/V |
-| 應變能釋放率 (Strain Energy Release Rate) | G = -∂U/∂A; driving force for crack propagation |
-| 應力強度因子 (Stress Intensity Factor) | K = Yσ√πa; singular stress field near crack tip |
-| 斷裂韌性 (Fracture Toughness) | K_IC; critical K at fracture |
-| 裂紋擴展 (Crack Propagation) | Δa; stable vs. unstable crack growth |
+$$
+u=\frac{1}{2}\sigma\varepsilon=\frac{\sigma^2}{2E},\qquad
+K_I=Y\sigma\sqrt{\pi a},\qquad
+G=\frac{K_I^2}{E'}
+$$
 
-### 4.2 推導 Derivation
+**worked example 計算例**：表面裂紋 a = 2 mm、遠場拉應力 σ = 50 MPa、Y = 1.0，則 K = 50√(π×0.002) ≈ 3.96 MPa√m。若 K_IC = 5 MPa√m，靜態安全係數只有 1.26；考慮跌倒衝擊、裂紋方向與疲勞擴展，這並不寬裕。若裂紋長至 4 mm，K 升至約 5.6 MPa√m，已越過臨界值。
 
-**Energy release rate from Griffith (1920)**:
-$$G = -\frac{dU}{dA} = \frac{2\gamma_s}{c} \quad \text{[J/m}^2\text{]}$$
+Paris 1963 疲勞律 da/dN = C(ΔK)^m 中，N 為循環數，C 與 m 必須連同單位、應力比與環境一起報告。骨的裂紋還會被骨單位邊界偏折、被膠原纖維橋接，並在活體內被重塑修復；因此體外疲勞曲線不能直接當作體內壽命。
 
-**Relationship between G and K** (for plane stress):
-$$G = \frac{K_I^2}{E'} \quad \text{where } E' = E \text{ (plane stress), } E' = \frac{E}{1-\nu^2} \text{ (plane strain)}$$
-
-**Paris Law** for fatigue crack growth:
-$$\frac{da}{dN} = C(\Delta K)^m$$
-- For cortical bone: C ≈ 10⁻⁸ to 10⁻⁶ mm/cycle, m ≈ 3-6
-- Threshold ΔK_th ≈ 0.3-1.0 MPa√m
-
-### 4.3 BME 應用
-
-**Hip fracture in elderly**: Subcapital femoral neck fracture. Crack initiates at superior (tensile) aspect of femoral neck. K_IC of cortical bone ~ 2-6 MPa√m. Applied stress from standing ~20 MPa; with notch/senior's microcracks, K can exceed K_IC at a ≈ 1-5 mm crack size.
-
-**Vertebral endplate fracture**: Crack in subchondral bone plate (E ~ 1-2 GPa, thickness ~0.5-1 mm). Schmorl's nodes (herniation through endplate) create stress concentrations.
-
-### 4.4 Deep Test
-
-**Q**: A long bone has a surface crack of length a = 2 mm. Under physiological load σ = 50 MPa, K = Yσ√πa = 1.0 × 50 × √(3.14 × 0.002) = 50 × 0.079 = 3.95 MPa√m. Given K_IC = 5 MPa√m, is this sufficient to cause fracture? Margin of safety = 5/3.95 = 1.27 (marginally safe — high risk given crack growth).
-
-### 4.5 圖解 Diagram
+**real case 真實案例**：老年股骨頸骨折常在跌倒的側向衝擊下發生，拉伸側皮質薄、骨小樑流失與既有微裂紋共同降低容錯。髖部保護器與防跌倒訓練降低的是衝擊能量與載荷方向，與提高 BMD 的藥物作用在不同環節，兩者互補而非互相替代。
 
 ```mermaid
-graph TD
-    A[Crack Body] --> B["K = Yσ√πa<br>Stress Intensity Factor"]
-    B --> C{"K > K_IC ?"}
-    C -->|"Yes, K > K_IC"| D[Fracture / Unstable Crack Growth]
-    C -->|"No, K < K_IC"| E[Stable Crack<br>No propagation]
-    
-    F[Fatigue Loading] --> G["ΔK = K_max - K_min<br>Stress Intensity Range"]
-    G --> H["Paris Law: da/dN = C·ΔK^m<br>C, m = material constants"]
-    H --> I[Crack Growth per Cycle Δa]
-    I --> B
-    
-    J[Geometry Factor Y] --> B
-    J -->|"Edge crack, finite plate"| Y1[Y ≈ 1.12]
-    J -->|"Center through crack"| Y2[Y = 1.0]
-    J -->|"Surface semi-elliptical"| Y3[Y = 0.65-0.80]
+stateDiagram-v2
+    [*] --> 完整組織
+    完整組織 --> 微裂紋: 循環載荷
+    微裂紋 --> 穩定擴展: K低於臨界值
+    微裂紋 --> 修復重塑: 生理應變
+    修復重塑 --> 完整組織
+    穩定擴展 --> 失穩斷裂: K達到臨界值
+    失穩斷裂 --> [*]
 ```
 
----
+## Deep Dive 5 肌腱、韌帶與軟骨的非線性力學
 
-## 5. 軟組織非線性力學 Soft Tissue Nonlinear Mechanics
+中文理解：肌腱的 toe region 不是「材料壞了」，而是波浪狀膠原逐漸拉直；linear region 才是纖維真正承載；yield 後微纖維滑移與損傷開始。韌帶纖維方向較分散，插入骨的界面有纖維軟骨過渡，令剛度逐步變化，減少應力集中。
 
-### 5.1 中英對照 Bilingual
+一個教學用指數模型可描述應變硬化；A、B 為擬合常數，必須註明應變範圍，不可外推至斷裂後：
 
-| 中文 | English |
-|------|---------|
-| 膠原蛋白 (Collagen) | Primary tensile load-bearing protein in tendon/ligament |
-| 彈性蛋白 (Elastin) | Provides elastic recoil; abundant in arteries, skin |
-| 蛋白聚糖 (Proteoglycans) | Water retention, compressive resistance in cartilage |
-| 波形區 (Toe Region) | Low-stiffness initial region; fiber uncrimping |
-| 應變硬化 (Strain Hardening) | Increased stiffness at high strain |
-| 各向異性 (Anisotropy) | Direction-dependent mechanical properties |
-| 韌帶 (Ligament) | Connects bone to bone; multidirectional collagen |
-| 肌腱 (Tendon) | Connects muscle to bone; nearly unidirectional |
+$$
+\sigma=A\left(e^{B\varepsilon}-1\right),\qquad
+E_{tan}=\frac{d\sigma}{d\varepsilon}=ABe^{B\varepsilon}
+$$
 
-### 5.2 推導 Derivation
+**worked example 計算例**：肌腱截面積 50 mm²、線性段 E = 0.8 GPa、長度 100 mm，結構剛度 k = EA/L = 800×50/100 = 400 N/mm。受 1000 N 拉力時伸長約 2.5 mm，應變 2.5%，應力 20 MPa。若長度減半而材料相同，k 變成 800 N/mm；所以比較移植物時必須區分材料模量 E 與結構剛度 k。
 
-**Collagen fiber recruitment model** (Hurschler et al.):
-$$\sigma(\varepsilon) = \sum_{i=1}^{n} f_i(\varepsilon) \cdot k_i \cdot (\varepsilon - \varepsilon_i^t)^p$$
-where f_i = fraction of fibers at angle θ_i, k_i = fiber modulus.
+軟骨雙相模型中，總應力由固體基質應力與液體壓力共同承擔；滲透率 permeability 低令液體在快速載荷下被困住並承載，慢速載荷下液體流出、固體基質變形增加。表層膠原平行於關節面，抵抗剪切與磨損；中層較隨機；深層近乎垂直並錨定於鈣化軟骨。蛋白聚糖的固定負電荷吸水膨脹，膠原網絡則約束膨脹，兩者平衡決定壓縮行為。
 
-**Gent (1999) model** (tendon/ligament):
-$$\sigma = \frac{E_0 \varepsilon}{1 - \varepsilon/\varepsilon_L}$$
-where ε_L = limiting strain (typically 0.09-0.15 for tendon).
+**real case 真實案例**：ACL 重建若移植物過鬆，脛骨前移與旋轉不穩持續；過緊或隧道位置不良則限制伸展、提高接觸壓力。手術目標是恢復運動學與載荷分配，而非把移植物拉到最大張力。復康載荷亦要配合移植物血管化與重塑時間，不能只按靜態拉斷力排程。
 
-**Quasi-Linear Viscoelastic (QLV)** Fung (1993):
-$$\sigma(t, \varepsilon) = \int_0^t G(t-\tau) \cdot \frac{\partial \sigma^e(\varepsilon)}{\partial \tau} \cdot d\tau$$
+```mermaid
+classDiagram
+    class 軟組織 {
+        +膠原方向
+        +含水量
+        +鬆弛時間
+        +非線性模量
+    }
+    class 肌腱 {
+        +纖維募集
+        +結構剛度
+    }
+    class 韌帶 {
+        +多方向纖維
+        +骨插入界面
+    }
+    class 軟骨 {
+        +蛋白聚糖
+        +間質液壓力
+        +滲透率
+    }
+    軟組織 <|-- 肌腱
+    軟組織 <|-- 韌帶
+    軟組織 <|-- 軟骨
+```
 
-### 5.3 BME 應用
+## 深度問題詳解
 
-**Tendon repair**: Suture techniques (Kessler, Mason-Allen) must match tendon stiffness. Graft material stiffness: 
-- Patellar tendon graft: E ≈ 400-600 MPa, CSA ≈ 35-45 mm² → stiffness ≈ 200-280 N/mm
-- Hamstring graft: 4-5 strands × 100 MPa × CSA per strand
+### 詳解 1 皮質骨各向異性的來源
 
-**Cartilage tribology**: Superficial zone protein (SZP/proteoglycan-4) acts as boundary lubricant. Coefficient of friction μ ≈ 0.001-0.05 in healthy cartilage vs. 0.1-0.3 in osteoarthritic.
+骨單位 osteon 與膠原纖維大致沿長骨縱軸排列，羥基磷灰石晶體亦有擇優取向；縱向拉伸時纖維與礦物共同承載，橫向則更多依賴較弱的界面與骨板間結合。因此縱向 E 約 17–20 GPa、橫向約 10–12 GPa，橫向強度亦較低。設計含義是：螺釘、鋼板與有限元材料軸必須對準解剖方向；把骨當各向同性 18 GPa 會高估橫向與扭轉剛度。數量級檢查：若橫向應力 50 MPa、E = 10 GPa，應變為 0.5%；誤用 18 GPa 只得 0.28%，誤差接近一半。
 
-### 5.4 Deep Test
+### 詳解 2 標準線性固體如何修正 Kelvin–Voigt
 
-**Q**: Tendon cross-sectional area = 50 mm², E = 0.8 GPa, length = 10 cm. What is tendon stiffness k = EA/L?
-$$k = \frac{0.8 \text{ GPa} \times 50 \text{ mm}^2}{100 \text{ mm}} = \frac{800 \text{ N/mm}^2 \times 50}{100} = \frac{40,000}{100} = 400 \text{ N/mm}$$
+Kelvin–Voigt 中黏壺與彈簧並聯，階躍應力下黏壺阻止瞬時變形，故 ε(0+) = 0。標準線性固體加入可瞬時伸長的彈簧，階躍應力下先有 ε(0+) = σ₀/E_instant，之後延遲臂蠕變至平衡應變；階躍應變下應力由瞬時高值鬆弛至非零平台。代價是多一個參數，且瞬時、延遲與平衡模量需由蠕變和鬆弛兩類實驗共同辨識。例：σ₀ = 10 MPa、瞬時模量 2 GPa、平衡模量 1 GPa，則瞬時應變 0.5%、長期 1.0%，比 Kelvin–Voigt 的 0% 起點合理。
 
-### 5.5 圖解 Diagram
+### 詳解 3 應力遮蔽的載荷分配
+
+把柄與骨近似看成並聯彈簧，總載荷按軸向剛度 EA 分配。鈦柄 E = 110 GPa、A = 300 mm²，EA = 33 MN；周邊骨 E = 18 GPa、有效 A = 600 mm²，EA = 10.8 MN。骨只分到約 10.8/(33+10.8) = 25% 載荷，遠低於完整股骨。若骨應變長期低於維持範圍，破骨吸收多於形成，近端皮質變薄，界面微動與鬆動風險上升。多孔或較細、錐形設計降低有效 EA，可把更多應變還給骨，但必須同時滿足疲勞與初期穩定。
+
+### 詳解 4 小樑骨密度、模量與椎體強度
+
+用教學式 E ≈ 3.39(ρ*/1.9)² GPa，ρ* = 0.30 g/cm³ 得 E ≈ 0.085 GPa。若椎體有效截面積 1000 mm²、軸向載荷 2000 N，平均應力 2 MPa，應變約 2/85 = 2.35%，已接近小樑骨屈服應變量級；再加彎腰彎矩，前柱應力更高。這說明骨質疏鬆椎體可在無重大外傷下壓縮骨折。經驗式只作數量級估算，實際強度還受皮質殼、終板、小樑方向與載荷速率影響。
+
+### 詳解 5 載荷速率與骨的表觀性質
+
+速率升高時，膠原黏性滑移與孔隙液體流動來不及發生，材料顯得更硬、更強；文獻中模量與強度可隨應變率每十倍增加數個至十餘個百分點，跨三個數量級可達數十個百分點。可是高速下微裂紋來不及偏折與橋接，變形更局部化，斷裂應變與能量吸收未必上升，甚至下降。跌倒衝擊因此同時有「強度上升」與「韌性下降」兩面；用慢速壓縮試驗預測跌倒骨折，必須交代速率修正與不確定性。
+
+### 詳解 6 QLV 分離假設的意義與失效
+
+Fung 1967 的 QLV 假設：組織的非線性瞬時彈性反應 σ^e(ε) 與歸一化鬆弛函數 G(t) 可分離，歷史效應以卷積積分表示。生物學上，它近似表示膠原網絡決定應變非線性，基質黏性與液體流動決定時間尺度。數學好處是只需一條彈性曲線加一條鬆弛曲線。失效情況包括大應變下鬆弛譜隨應變改變、纖維損傷、主動肌肉收縮與明顯各向異性；此時要用非線性黏彈性或纖維增強模型，並以多應變水平實驗驗證。
+
+### 詳解 7 軟骨雙相承載與表層潤滑
+
+軟骨受壓時，間質液因滲透率低而產生壓力，初期可承擔大部分載荷；液體慢慢流出後，膠原–蛋白聚糖固體基質承擔更多，組織蠕變至平衡。卸載後固定電荷的滲透壓把水吸回，厚度回復。表層膠原平行於表面，抵抗滑動剪切；lubricin 等表面分子降低邊界摩擦。表層一旦磨損，摩擦與剪切上升，液體加壓更難維持，形成退化正反饋。雙相模型因此同時解釋承載、蠕變、回復與潤滑，單一彈性 E 做不到。
+
+### 詳解 8 K 與 G 的正確關係
+
+正確關係是 G = K_I²/E'，平面應力 E' = E，平面應變 E' = E/(1−ν²)。單位檢查：K 的單位 MPa√m，平方除以 MPa 得 MPa·m = N/m = J/m²，正是 G 的單位。K = G/σ₀ 的單位為 (N/m)/(N/m²) = m，不可能是 MPa√m，所以一般不成立。數值例：K = 4 MPa√m、E = 18 GPa，平面應力 G = 16/18000 MPa·m ≈ 889 J/m²；平面應變 ν = 0.3 時 E' ≈ 19.8 GPa，G ≈ 808 J/m²。
+
+### 詳解 9 ACL 移植物剛度匹配
+
+原生 ACL 結構剛度常引述約 200 N/mm，但這是特定長度、截面積、應變範圍與測試條件下的結構量，不是材料常數。移植物 k = EA/L：若 E = 0.6 GPa、A = 40 mm²、L = 120 mm，k = 200 N/mm；若有效長度只有 60 mm，同一移植物 k = 400 N/mm。固定方式的滑移、隧道位置、預張力與膝屈角都會改變功能剛度。設計目標應是恢復脛骨前移與旋轉穩定，同時避免過度約束；只追逐 200 N/mm 而不報告長度與固定，是不完整的工程規格。
+
+### 詳解 10 複合材料上下界
+
+Voigt 等應變上界：E_V = 0.6×5000 + 0.4×0.5 ≈ 3000 MPa，即 3.0 GPa。Reuss 等應力下界：1/E_R = 0.6/5000 + 0.4/0.5 ≈ 0.80012 MPa⁻¹，故 E_R ≈ 1.25 MPa。兩界相差約 2400 倍，說明纖維是否沿載荷方向連續承載，比體積分數本身更關鍵。肌腱縱向接近纖維主導，橫向接近基質主導；這正是各向異性的數學來源。纖維直徑 100 nm 本身不直接進入簡單混合律，界面剪切傳遞與纖維長度才決定效率。
+
+## 圖解總覽：由載荷到臨床決策
 
 ```mermaid
 graph LR
-    subgraph Tendon_Stress_Strain_Curve
-        A[Origin] --> B["Toe Region<br>ε < 2%<br>E ≈ 5-10 MPa<br>Fiber uncrimping"]
-        B --> C["Linear Region<br>ε 2-4%<br>E ≈ 500-1000 MPa<br>Collagen aligned"]
-        C --> D["Yield Point<br>ε ≈ 4-6%<br>σ ≈ 50-100 MPa<br>Microfibril sliding"]
-        D --> E["Failure<br>ε ≈ 10-15%<br>σ ≈ 100-150 MPa"]
-    end
-    
-    F[Cartilage Depth Zones] --> F1["Superficial Zone<br>E = 0.1 MPa<br>μ = 0.001"]
-    F1 --> F2["Middle Zone<br>E = 1 MPa"]
-    F2 --> F3["Deep Zone<br>E = 5 MPa"]
-    F3 --> F4["Calcified Zone<br>E = 50 MPa<br>tidemark boundary"]
-    F4 --> SB[Subchondral Bone<br>E = 1-5 GPa]
-    
-    style A fill:#f9f,stroke:#333
-    style E fill:#f66,stroke:#333
-    style F1 fill:#cff,stroke:#333
-    style F4 fill:#ccf,stroke:#333
+    A[生理載荷] --> B[幾何與方向]
+    B --> C[應力應變]
+    C --> D[本構模型]
+    D --> E[時間反應]
+    E --> F[損傷判據]
+    F --> G[臨床決策]
+    G --> H[復康與追蹤]
+    H --> A
 ```
 
----
+## 本週檢查清單與總結
 
-# 深度自測問題詳解
+- 每次計算先寫單位：MPa = N/mm²，GPa = 1000 N/mm²，應變無因次。
+- 區分材料性質 E、σ_y、K_IC 與結構性質 k、截面模量、疲勞壽命。
+- 報告骨性質時交代方向、密度、水合、溫度與應變率；報告軟組織時交代應變範圍與時間。
+- 金屬植入物可用 von Mises 查屈服，周邊骨還要查主應變、應力遮蔽與重塑。
+- 裂紋問題用 K、G 與 Paris 律，不要用完整試樣的極限強度代替。
+- 軟骨與椎間盤要用雙相或黏彈性思維，解釋液體壓力、蠕變與回復。
+- 所有經驗式都標明適用部位與不確定範圍；數量級正確比小數點後三位更重要。
 
-## Multiple Choice Questions (MCQs)
-
-**Q1.** A cortical bone specimen (diameter 10 mm) is pulled with 15,000 N. What is the stress?
-- A. 1.5 MPa  
-- B. 15 MPa  
-- C. 150 MPa  
-- D. 191 MPa ✓  
-- E. 1910 MPa
-
-*Solution*: A = π(5mm)² = 78.54 mm² = 7.854×10⁻⁵ m². σ = 15,000/7.854×10⁻⁵ = 191 MPa.
-
-**Q2.** In a Kelvin-Voigt model, a step stress σ₀ is applied. At t → ∞, the strain approaches:
-- A. 0  
-- B. σ₀/E  
-- C. σ₀t/η  
-- D. σ₀/E · e^(-t/τ)  
-- E. Infinite
-
-*Solution*: B — Equilibrium strain = σ₀/E (spring alone carries the load at long times).
-
-**Q3.** Cortical bone Young's modulus E is approximately:
-- A. 0.1-0.5 GPa  
-- B. 1-5 GPa  
-- C. 10-20 GPa ✓  
-- D. 50-100 GPa  
-- E. 200 GPa
-
-*Solution*: C — Cortical bone E ≈ 18 GPa (similar to aluminum, much lower than steel 200 GPa).
-
-**Q4.** The Poisson's ratio ν of cortical bone is approximately:
-- A. 0.05  
-- B. 0.15  
-- C. 0.30 ✓  
-- D. 0.50  
-- E. 0.90
-
-*Solution*: C — ν ≈ 0.28-0.35 for cortical bone (incompressible limit is 0.5 for biological tissues with high water content).
-
-**Q5.** Which model predicts non-zero instantaneous strain under step stress?
-- A. Maxwell  
-- B. Kelvin-Voigt  
-- C. Standard Linear Solid ✓  
-- D. All of the above  
-- E. None of the above
-
-*Solution*: C — The parallel spring E₁ in the Standard Linear Solid provides instant response.
-
-**Q6.** The mineral content in cortical bone is approximately:
-- A. 5-10% by weight  
-- B. 20-30% by weight  
-- C. 35-45% by weight ✓  
-- D. 60-70% by weight  
-- E. 80-90% by weight
-
-*Solution*: C — ~65% mineral by weight, ~35% organic (90% collagen type I) by weight. In volume: ~40% mineral, ~35% organic, ~25% water.
-
-**Q7.** The relaxation time τ in a Maxwell model is defined as:
-- A. E·η  
-- B. η/E ✓  
-- C. E/η  
-- D. 1/(E·η)  
-- E. (E+η)/η
-
-*Solution*: B — τ = η/E (units: Pa·s / Pa = seconds).
-
-**Q8.** Von Mises stress is used as yield criterion for:
-- A. Brittle materials  
-- B. Ductile materials ✓  
-- C. Viscoelastic materials  
-- D. Composite materials  
-- E. Porous materials
-
-*Solution*: B — Von Mises (distortional energy theory) applies to ductile materials that yield under shear stress.
-
-**Q9.** Trabecular bone apparent modulus scales approximately with the square of:
-- A. Strain rate  
-- B. Apparent density ✓  
-- C. Age  
-- D. Calcium content  
-- E. Water content
-
-*Solution*: B — E ≈ E₀ · (ρ/ρ_solid)² (Gibson-Ashby model for open-cell foams).
-
-**Q10.** The Larmor equation for MRI (ω = γB₀) relates frequency to:
-- A. Gradient coil strength  
-- B. RF pulse amplitude  
-- C. Static magnetic field B₀ ✓  
-- D. Patient heart rate  
-- E. Slice selection gradient
-
-*Solution*: C — The Larmor frequency is proportional to B₀: at 3T, f₀ = 123.2 MHz; at 7T, f₀ = 298 MHz.
-
----
-
-## Short Answer Questions
-
-**SQ1.** Explain why bone exhibits strain-rate dependent mechanical properties. Include at least two mechanisms at the microstructural level.
-
-**Answer**: Bone is a viscoelastic composite material whose mechanical response depends on loading rate through several mechanisms: (1) **Viscous flow in the collagen matrix** — at higher strain rates, there is less time for viscous relaxation, resulting in higher apparent stiffness and strength. (2) **Fluid flow through the lacuno-canalicular network** — at quasi-static rates, interstitial fluid can flow, dissipating energy (poroelastic effect). At high strain rates, fluid cannot escape fast enough, creating internal pressure that increases apparent stiffness. (3) **Microcrack formation rate** — at low rates, microcracks have time to propagate stably (R-curve behavior), reducing apparent strength. (4) **Viscoelastic collagen matrix** — the collagen phase itself exhibits time-dependent behavior, with the relaxation time τ ~ 1-10 s for cortical bone. Typical values: E increases from ~15 GPa at 0.001/s strain rate to ~25 GPa at 1/s strain rate (+60-70% increase).
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖 1: 應力-應變全曲線
-```mermaid
-graph LR
-    A[Loading] --> B["Region 1: Elastic<br>σ = Eε<br>Linear, reversible<br>ε < 0.02"]
-    B --> C["Region 2: Plastic<br>σ ≠ Eε<br>Nonlinear, permanent<br>ε 0.02-0.04"]
-    C --> D["Region 3: Failure<br>σ_ult reached<br>ε 0.04-0.10"]
-    D --> E[Fracture]
-    
-    style B fill:#bff,stroke:#00f
-    style C fill:#ffb,stroke:#f80
-    style D fill:#fbb,stroke:#f00
-    style E fill:#f66,stroke:#800
-```
-
-### 圖 2: 黏彈性模型比較
-```mermaid
-graph TD
-    subgraph Maxwell_Model
-        M1["Spring E<br>σ_E = Eε_E"] --> M2["Dashpot η<br>σ_η = η·dε_η/dt"]
-        M3["Applied σ_total"] --> M1
-        M1 --> M2
-        M3 --> M2
-        M4["ε_total = ε_E + ε_η"]
-    end
-    
-    subgraph Kelvin_Voigt_Model
-        K1["Spring E"] -.parallel.- K2["Dashpot η"]
-        K3["Applied σ_total = σ_E + σ_η"] --> K1
-        K3 --> K2
-        K4["ε_total = ε_E = ε_η"]
-    end
-    
-    M4 --> M5["Creep: ε = σ/E + σt/η<br>Relaxation: σ = σ₀e^-t/τ"]
-    K4 --> K5["Creep: ε = σ/E·(1-e^-t/τ)<br>Relaxation: σ → 0 slowly"]
-```
-
-### 圖 3: 骨骼層次結構
-```mermaid
-graph BT
-    L1["Macro: Whole bone<br>E ~ 10-20 GPa<br>mm-cm scale"] --> L2["Meso: Cortical / Trabecular<br>E cortical 18 GPa, trabecular 0.1-2 GPa"]
-    L2 --> L3["Micro: Osteon / Trabecular struts<br>D ~ 100-500 μm"]
-    L3 --> L4["Submicro: Lamellae<br>Thickness 3-7 μm"]
-    L4 --> L5["Nano: Collagen-HAP composite<br>Feature 10-100 nm"]
-    L5 --> L6["Molecular: Type I Collagen<br>300 nm × 1.5 nm triple helix"]
-    
-    L1 -.->|"Fracture mechanics"| F1["K_IC ~ 2-6 MPa√m"]
-    L2 -.->|"Apparent density"| F2["E ~ ρ² to ρ³"]
-    L3 -.->|"Haversian canals"| F3["Blood supply, remodeling"]
-    L5 -.->|"Matrix-mineral bonding"| F4["Toughness mechanisms"]
-```
-
-### 圖 4: 軟骨雙相模型
-```mermaid
-graph TD
-    subgraph Biphasic_Cartilage
-        S[Solid Matrix<br>Collagen II + Aggrecan] --> F[Interstitial Fluid<br>~70% by weight]
-        S --> SA["Poroelastic behavior<br>k = 10⁻¹⁵ to 10⁻¹⁴ m⁴/N·s"]
-        F --> SA
-        SA --> LO["Load Support"]
-    end
-    
-    subgraph Zones
-        Z1["Superficial<br>E ~ 0.1 MPa<br>Collagen ═ surface<br>SZPs = boundary lubricant"] --> Z2["Middle<br>E ~ 1 MPa<br>Random collagen"]
-        Z2 --> Z3["Deep<br>E ~ 5 MPa<br>Collagen ⟂ surface"]
-        Z3 --> Z4["Calcified<br>E ~ 50 MPa<br>tidemark"]
-        Z4 --> SB["Subchondral bone<br>E ~ 1-5 GPa"]
-    end
-    
-    LO --> Z1
-    LO --> Z2
-    LO --> Z3
-    
-    LO --> PRES["Biphasic Lubrication<br>μ ~ 0.001-0.05 healthy"]
-```
-
-### 圖 5: 骨折固定生物力學
-```mermaid
-graph TD
-    subgraph Fracture_Fixation_Methods
-        FI1["Internal Fixation<br>Plate & Screws"] --> FI1A["Relative stability<br>Secondary healing<br>Callus formation"]
-        FI1 --> FI1B["Absolute stability<br>Primary healing<br>No callus"]
-        
-        FI2["Intramedullary Nail<br>Load-sharing IM rod"] --> FI2A["Maintain alignment<br>Early weight bearing"]
-        
-        FI3["External Fixator<br>Pins + Rods"] --> FI3A["Damage control<br>Open fractures"]
-    end
-    
-    subgraph Biomechanical_Considerations
-        BC1["Axial stiffness<br>EA/L"] --> BC1A["Plate must match bone<br>to prevent stress shielding"]
-        BC2["Bending stiffness<br>EI/L"] --> BC2A["Too stiff = stress shielding"]
-        BC3["Torsional rigidity<br>GJ/L"] --> BC3A["Cross-section critical"]
-    end
-    
-    BC1 --> BC1A
-    BC2 --> BC2A
-    BC3 --> BC3A
-    FI1A --> BC1A
-    FI1B --> BC1A
-```
-
----
-
-## 總結 Summary
-
-### 關鍵方程式 Key Equations
-| Topic | Equation |
-|-------|----------|
-| Stress | σ = F/A [Pa] |
-| Strain | ε = ΔL/L₀ [dimensionless] |
-| Hooke's Law | σ = Eε |
-| Shear modulus | G = E/[2(1+ν)] |
-| Bulk modulus | K = E/[3(1-2ν)] |
-| Von Mises | σ_vm = √[(σ₁-σ₂)²+...]/√2 |
-| Creep (Kelvin-Voigt) | ε = (σ₀/E)(1-e^(-t/τ)) |
-| Relaxation (Maxwell) | σ = σ₀e^(-t/τ) |
-| Maxwell model | dε/dt = (1/E)dσ/dt + σ/η |
-| Trabecular E | E ≈ 3.4 GPa × (ρ/1.9)² |
-| Fracture mechanics | K = Yσ√(πa) |
-| Paris law | da/dN = C(ΔK)^m |
-| Collagen stress | σ = E₀ε/(1-ε/ε_L) |
-
-### Week 13 核心 takeaways
-1. **σ-ε 關係是 BME 力學的通用語言** — 所有材料測試和有限元分析的基礎
-2. **骨骼是黏彈性複合材料** — 時間依賴性對長期植入物設計至關重要
-3. **層次結構決定宏觀性質** — 從 collagen-HAP 奈米複合到整體骨骼行為
-4. **斷裂力學是骨折預防的關鍵工具** — K_IC 與疲勞裂紋擴展 Paris Law
-5. **軟組織是非線性黏彈性材料** — Fung QLV 理論是標準軟組織建模框架
+**一句總結**：生物力學不是把人體當成一台鋼製機器，而是把力學語言用在會生長、會修復、含水且有方向的活材料上；應力–應變給出語言，黏彈性給出時間，斷裂力學給出失效邊界，層次結構則解釋為甚麼同一塊骨、同一條肌腱在不同方向與速率下像完全不同的材料。

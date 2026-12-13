@@ -1,197 +1,625 @@
 # Week 14 Self-Quiz — Kinematics, Gait, and Bone Fracture
 
-> **Format**: Self-assessment | **Time**: ~45 minutes
+> **課程 Course**: BMED2600 · Week 14 Kinematics 運動學
+> **形式 Format**: Self-assessment 自我評估 | **時間 Time**: 約 45 分鐘
+> **範圍 Scope**: 步態週期 gait cycle、地面反作用力 ground reaction force、
+> 逆動力學 inverse dynamics、骨彎曲與骨折 bone bending and fracture、
+> 骨螺釘設計 bone screw design。
+
+本測驗不只考背誦名詞，而是考你能否把量測到的位置、角度與外力，
+一步步轉換成關節力矩、肌肉力估計與骨折風險。做題時請先寫單位與
+自由體圖 free-body diagram，再代入數字；步態題最常見的錯誤，是把
+步幅 stride length 與步長 step length 混淆、把淨關節力矩 net joint
+moment 誤當成單一肌肉的力矩，或忽略地面反作用力的力臂 moment arm。
+
+建議流程：先用 20 分鐘完成 Part I 與 Part II，再用 25 分鐘完成
+Part III；之後才看答案鍵與後面的詳解。若某題答錯，不要只記正確
+選項，要找出自己在哪一步把物理模型用錯。
+
+---
+
+## 中英對照術語表 Terminology
+
+| 中文 | English | 本週用法 |
+|---|---|---|
+| 步態週期 | gait cycle | 同一腳兩次著地之間的完整週期 |
+| 支撐期 | stance phase | 腳接觸地面的時期，約佔 60% |
+| 擺動期 | swing phase | 腳離開地面向前擺的時期，約佔 40% |
+| 雙支撐期 | double support | 雙腳同時著地，正常步行合計約 20% |
+| 著地反應期 | loading response | 著地後約 0–12%，吸收衝擊並承重 |
+| 離趾 | toe-off | 支撐期結束、擺動期開始，約 62% |
+| 步頻 | cadence | 每分鐘步數 steps/min |
+| 步幅 | stride length | 同一腳相鄰兩次著地的距離 |
+| 步長 | step length | 左右腳相鄰著地的距離，約為步幅一半 |
+| 地面反作用力 | ground reaction force, GRF | 地面作用於腳的力，垂直峰約 1.1 倍體重 |
+| 質心 | centre of mass, COM | 全身或肢段質量分布的等效中心 |
+| 逆動力學 | inverse dynamics | 由運動學與外力反推關節力與力矩 |
+| 淨關節力矩 | net joint moment | 所有肌肉、韌帶與被動結構的合力矩 |
+| 轉動慣量 | moment of inertia | 肢段抵抗角加速度的程度，單位 kg·m² |
+| 截面模數 | section modulus | Z = I/c，連結彎矩與最大彎曲應力 |
+| 三點彎曲 | three-point bending | 兩支點加中央載荷的骨力學試驗 |
+| 螺旋骨折 | spiral fracture | 扭轉加拉伸在斜面造成螺旋裂紋 |
+| 安全係數 | safety factor | 容許強度除以實際最大應力 |
+| 應力集中 | stress concentration | 孔洞或螺釘頭附近局部應力升高 |
+| 骨關節炎 | osteoarthritis, OA | 軟骨退化、疼痛與關節僵硬 |
+
+---
+
+## 5 個核心心智模型
+
+### 模型 1：倒單擺能量交換 Inverted Pendulum — Cavagna 1976
+
+- **機制 Mechanism**：步行時支撐腿近似剛性，身體質心像倒單擺一樣
+  越過支撐腳：質心升高時動能轉為位能，下降時位能轉回動能。
+  Cavagna 1976 量化了這種 kinetic–potential energy exchange，
+  說明步行為何比逐段加速、減速更省力；但交換並不完全，
+  步與步之間的轉換仍需肌肉做功。
+- **BME 應用**：義肢腳掌、步態訓練與能量回收鞋底的設計，都要判斷
+  質心軌跡是否平順；若膝過度屈曲或踝推蹬不足，能量回收下降。
+- **具體數字**：成人質心垂直起伏約 4–5 cm；70 kg 人升高 0.04 m
+  的位能變化約 mgh = 70 × 9.81 × 0.04 ≈ 27 J，每步若完全靠肌肉
+  重做，代謝成本會明顯上升。正常步速約 1.4 m/s 時回收率可達
+  約六成量級，但隨速度與病理步態改變。
+
+### 模型 2：六個步態決定因素 Six Determinants — Saunders 1953
+
+- **機制 Mechanism**：Saunders 1953 提出骨盆旋轉、骨盆傾斜、
+  支撐期膝屈曲、踝背屈、骨盆側移與足部機制共同壓低質心起伏，
+  使質心軌跡接近平滑正弦波，而非每步大幅上下跳。
+- **BME 應用**：臨床步態分析用它定位代償：例如髖外展肌無力造成
+  骨盆側傾增加，質心側移與能量消耗隨之上升。
+- **具體數字**：骨盆水平旋轉約 ±4°，可令前進側髖向前送，
+  減少所需垂直抬升約 0.5 cm 量級；骨盆側傾約 ±2°（文獻常述
+  約 5° 總幅度，視定義而定），支撐期膝屈曲約 15–20° 吸收衝擊。
+
+### 模型 3：由外而內的逆動力學 Inverse Dynamics — Winter 2009
+
+- **機制 Mechanism**：Winter 2009 系統化了臨床步態的逆動力學：
+  先量測標記點位置得到關節角度、速度、加速度，同時以測力台
+  量測 GRF，再由足部向近端逐段套用牛頓—歐拉方程，
+  求踝、膝、髖的淨力與淨力矩。
+- **BME 應用**：判斷膝骨關節炎患者的膝內收力矩、義肢對線是否
+  造成異常髖力矩，或復健訓練是否真的降低關節負荷。
+- **具體數字**：70 kg 人體重約 687 N，垂直 GRF 第一峰約
+  1.1 × BW ≈ 756 N；若 GRF 對膝的力臂為 0.05 m，
+  僅此一項力矩就約 38 N·m，遠大於小腿自身慣性項。
+
+### 模型 4：肢段慣性參數 Segment Inertial Parameters — Zatsiorsky 2002
+
+- **機制 Mechanism**：每個肢段以質量 m、質心位置與轉動慣量 I
+  近似為剛體。Zatsiorsky 2002 的人體測量資料提醒我們，
+  這些參數因年齡、性別與體型而異，用平均值會引入系統誤差。
+- **BME 應用**：外骨骼控制、假肢慣性匹配與運動傷害分析，
+  都需要合理的肢段參數；參數錯，力矩估計跟著錯。
+- **具體數字**：本測驗小腿質量取 3.0 kg、長 0.40 m，
+  質心在距膝 43% 處，即 0.172 m；轉動慣量取 0.003 kg·m² 時，
+  角加速度 2 rad/s² 只產生 0.006 N·m，顯示慢速步行中
+  外力力矩通常主導，慣性項較小，但快速擺動時不可忽略。
+
+### 模型 5：骨是會重塑的梁 Bone as a Living Beam — Currey 2002
+
+- **機制 Mechanism**：Currey 2002 強調骨同時追求剛度、強度與
+  韌性：皮質骨彈性模量約 15–20 GPa，拉伸強度約 100–150 MPa，
+  但微裂紋、孔隙與載荷方向會改變失效模式。把骨幹近似為梁，
+  可用彎曲公式估計應力，卻不能忘記它是活組織。
+- **BME 應用**：骨折固定螺釘、骨板與人工關節柄的設計，
+  要同時檢查骨與植入物的應力、應力遮蔽 stress shielding
+  與疲勞壽命。
+- **具體數字**：直徑 d 的實心圓截面 Z = πd³/32；d = 30 mm 時
+  Z ≈ 2.65 × 10⁻⁶ m³，100 N·m 彎矩造成約 38 MPa 應力，
+  低於皮質骨屈服量級，但若有螺釘孔應力集中，局部應力可翻倍。
+
+---
+
+## 3 個根本分歧
+
+### 分歧 1：省力來自壓低質心，還是來自步間轉換？
+
+- **甲方**：Saunders 1953 的六決定因素認為，減少質心垂直與側向
+  位移是步態省力的核心；軌跡越平，肌肉做功越少。
+- **乙方**：Donelan 2002 與 Kuo 2007 的步間轉換 step-to-step
+  transition 觀點指出，主要成本在雙支撐期把質心速度方向
+  從向前下方改為向前上方，推蹬時機比軌跡平滑更關鍵。
+- **含義 Implication**：復健或義肢設計若只追求「走得平」，
+  可能錯過踝推蹬與著地碰撞的時機；評估時應同時看質心功
+  與單步碰撞損失，而非只看起伏幅度。
+
+### 分歧 2：淨關節力矩能否代表肌肉與關節負荷？
+
+- **甲方**：逆動力學給出的淨力矩可重複、非侵入，足以比較
+  治療前後與不同鞋具，臨床上最實用。
+- **乙方**：拮抗肌共收縮 co-contraction 會互相抵消淨力矩，
+  卻同時增加關節接觸力；只看淨力矩會低估骨關節炎患者的
+  真實軟骨負荷，需要肌電圖 EMG 驅動的肌肉骨骼模型補充。
+- **含義 Implication**：報告膝力矩下降時，必須問是真的卸載，
+  還是患者改用共收縮穩住關節；兩者對軟骨的意義完全不同。
+
+### 分歧 3：骨折風險用安全係數，還是用機率與重塑？
+
+- **甲方**：工程設計用確定性安全係數：最大應力乘上係數後
+  仍低於屈服強度即可，簡單且可審核。
+- **乙方**：Carter 2001 的力學生物學觀點認為骨會依載荷歷史
+  重塑，強度是分布而非單一數值；過硬的植入物造成應力遮蔽，
+  長期反而令骨變弱，靜態安全係數看不到這一點。
+- **含義 Implication**：螺釘直徑加大雖降低螺釘應力，
+  卻擴大骨孔、增加應力集中與遮蔽；最佳設計是平衡，
+  不是一味加粗。
+
+---
+
+## 10 個深度問題
+
+1. 為何正常步行有雙支撐期，而跑步沒有？這與 GRF 波形有何關係？
+2. 步頻 110 steps/min、步幅 1.4 m 時速度是多少？若誤用步長會差多少？
+3. 逆動力學中，為何量測順序的正確答案仍需說明角度與 GRF 是同步量測？
+4. 倒單擺能量回收為何不可能是 100%？碰撞與推蹬在哪裡耗能？
+5. 骨盆旋轉如何減少質心上升？請用幾何與數字說明，而非只背名詞。
+6. 小腿慣性項 Iα 何時可忽略、何時不可？請比較支撐期與快速擺動期。
+7. 圓截面骨幹的 Z = πd³/32 如何推導？直徑加倍時抗彎能力變幾倍？
+8. 螺旋骨折為何指向扭轉？主應力方向與裂紋走向如何對應？
+9. 膝骨關節炎患者擺動期膝屈曲減少，可能有哪些互相競爭的機制？
+10. 螺釘由 4 mm 加粗到 6 mm，螺釘應力下降多少？為何不代表整體更安全？
+
+---
+
+## 核心公式 Core Equations
+
+步速由步幅與步頻決定。注意步幅是一個完整步態週期的距離，
+每分鐘週期數是步頻的一半，所以分母是 120 而非 60：
+
+$$
+v = \frac{\text{stride length} \times \text{cadence}}{120}
+= \frac{1.4 \times 110}{120} \approx 1.28\ \text{m/s}
+$$
+
+其中 v 為步速 (m/s)，stride length 為步幅 (m)，
+cadence 為步頻 (steps/min)。這正是 Q4 的計算。
+
+肢段的牛頓—歐拉方程是逆動力學的心臟：
+
+$$
+\sum \mathbf{F} = m \mathbf{a}_{COM}, \qquad
+\sum M_{COM} = I \alpha
+$$
+
+其中 m 為肢段質量，a_COM 為質心加速度，I 為繞質心的轉動慣量，
+α 為角加速度。求關節力矩時，必須把 GRF、重力與近端、遠端
+關節力的力矩全部列入，不能只寫 Iα。
+
+三點彎曲的最大彎矩與最大應力：
+
+$$
+M_{max} = \frac{FL}{4}, \qquad
+\sigma_{max} = \frac{M_{max} c}{I} = \frac{M_{max}}{Z}
+$$
+
+其中 F 為中央載荷，L 為支點間距，c 為中性軸到外表面的距離，
+I 為截面二次矩，Z 為截面模數。例：F = 500 N、L = 0.2 m 時
+M_max = 25 N·m；I = 2.5 × 10⁻⁸ m⁴、c = 0.015 m 時
+σ_max = 15 MPa。
+
+扭轉剪應力與主應力方向解釋螺旋骨折：
+
+$$
+\tau_{max} = \frac{T r}{J}, \qquad
+J = \frac{\pi d^4}{32}
+$$
+
+其中 T 為扭矩，r 為半徑，J 為極慣性矩。純剪狀態的主拉應力
+方向與軸成 45°，裂紋沿主拉應力垂直面擴展，形成螺旋面。
+
+螺釘拉伸應力：
+
+$$
+\sigma = \frac{F}{A} = \frac{4F}{\pi d^2}
+$$
+
+其中 F 為拉拔力，A 為截面積，d 為螺釘芯徑。
+F = 500 N、d = 4 mm 時 σ ≈ 39.8 MPa；d = 6 mm 時
+面積增為 2.25 倍，應力降至約 17.7 MPa。
+
+---
+
+## 圖解總覽 Diagrams
+
+```mermaid
+flowchart LR
+    A[Heel strike 著地] --> B[Loading response 承重]
+    B --> C[Midstance 支撐中期]
+    C --> D[Terminal stance 支撐末期]
+    D --> E[Toe-off 離趾]
+    E --> F[Swing 擺動期]
+    F --> A
+```
+
+```mermaid
+sequenceDiagram
+    participant M as Markers 標記點
+    participant P as Force plate 測力台
+    participant C as Computation 計算
+    M->>C: Joint angles 關節角度
+    P->>C: GRF 地面反作用力
+    C->>C: Newton Euler 逐段計算
+    C-->>M: Net joint moments 淨力矩
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> DoubleSupport
+    DoubleSupport --> SingleSupport
+    SingleSupport --> DoubleSupport
+    DoubleSupport --> Swing
+    Swing --> DoubleSupport
+```
+
+```mermaid
+graph TD
+    A[Loading mode 載荷模式] --> B[Bending 彎曲]
+    A --> C[Torsion 扭轉]
+    A --> D[Compression 壓縮]
+    B --> E[Transverse fracture 橫斷]
+    C --> F[Spiral fracture 螺旋]
+    D --> G[Comminuted fracture 粉碎]
+```
+
+```mermaid
+mindmap
+  root((Kinematics 運動學))
+    Gait 步態
+      Stance 支撐
+      Swing 擺動
+    Forces 力
+      GRF 地面反作用力
+      Joint moment 關節力矩
+    Bone 骨
+      Bending 彎曲
+      Fracture 骨折
+```
+
+```mermaid
+classDiagram
+    class Segment {
+        mass 質量
+        length 長度
+        inertia 轉動慣量
+    }
+    class Joint {
+        angle 角度
+        moment 力矩
+    }
+    Segment --> Joint : connects 連接
+```
 
 ---
 
 ## Part I: Multiple Choice Questions (10 × 3 pts = 30 pts)
 
-**Q1.** The gait cycle consists of stance phase (~60%) and swing phase (~40%). What is the approximate duration of double support in normal walking at 1.4 m/s?
-- (A) 5% of gait cycle  
-- (B) 10% of gait cycle  
-- (C) 20% of gait cycle  
-- (D) 40% of gait cycle  
-- (E) 0% of gait cycle
+**Q1.** 步態週期由支撐期（約 60%）與擺動期（約 40%）組成。
+1.4 m/s 正常步行時，雙支撐期總共約佔多少？
+- (A) 5%　(B) 10%　(C) 20%　(D) 40%　(E) 0%
 
----
+**Q2.** 逆動力學的正確流程是：
+- (A) 量測 GRF → 計算關節角度 → 計算關節力矩
+- (B) 量測關節力矩 → 量測 GRF → 計算關節角度
+- (C) 施加力 → 量測加速度 → 計算力矩
+- (D) 量測肌電圖 → 計算關節角度 → 計算 GRF
+- (E) 計算關節角度 → 量測 GRF → 計算關節力矩
 
-**Q2.** In inverse dynamics, which of the following is the CORRECT sequence?
-- (A) Measure GRF → compute joint angles → compute joint torques  
-- (B) Measure joint torques → measure GRF → compute joint angles  
-- (C) Apply forces → measure accelerations → compute torques  
-- (D) Measure muscle EMG → compute joint angles → compute GRF  
-- (E) Compute joint angles → measure GRF → compute joint torques
+**Q3.** 正常步行垂直 GRF 第一峰約為：
+- (A) 0.5 × BW　(B) 0.8 × BW　(C) 1.1 × BW
+- (D) 1.5 × BW　(E) 2.0 × BW
 
----
+**Q4.** 步頻 110 steps/min、步幅 1.4 m，步速為：
+- (A) 1.0 m/s　(B) 1.3 m/s　(C) 1.5 m/s
+- (D) 1.7 m/s　(E) 2.0 m/s
 
-**Q3.** During normal walking, the first peak vertical GRF is approximately:
-- (A) 0.5 × body weight  
-- (B) 0.8 × body weight  
-- (C) 1.1 × body weight  
-- (D) 1.5 × body weight  
-- (E) 2.0 × body weight
+**Q5.** 步行的能量回收機制最佳描述是：
+- (A) 只有肌肉向心收縮
+- (B) 倒單擺式動能與位能交換
+- (C) 只有肌腱彈性能儲存
+- (D) 地面反作用力做功
+- (E) 純重力位能轉換
 
----
+**Q6.** 直徑 d 的圓形骨幹三點彎曲，截面模數 Z = I/c 等於：
+- (A) πd³/16　(B) πd³/32　(C) πd⁴/32
+- (D) πd³/64　(E) πd²/4
 
-**Q4.** A person walks at cadence 110 steps/min with stride length 1.4 m. What is the walking speed?
-- (A) 1.0 m/s  
-- (B) 1.3 m/s  
-- (C) 1.5 m/s  
-- (D) 1.7 m/s  
-- (E) 2.0 m/s
+**Q7.** 離趾 toe-off 約在步態週期的：
+- (A) 12%　(B) 31%　(C) 50%　(D) 62%　(E) 87%
 
----
+**Q8.** 脛骨螺旋骨折最典型的載荷模式是：
+- (A) 純軸向壓縮　(B) 三點彎曲　(C) 扭轉合併拉伸
+- (D) 剪切載荷　(E) 高速衝擊
 
-**Q5.** The energy recovery mechanism in walking is best described as:
-- (A) Muscle concentric contraction only  
-- (B) Inverted pendulum exchange between kinetic and potential energy  
-- (C) Tendon elastic energy storage only  
-- (D) Ground reaction force work  
-- (E) Pure gravitational potential energy conversion
+**Q9.** 剛體轉動歐拉方程 ΣM = Iα 中，Iα 代表：
+- (A) 慣性力　(B) 角加速度所需的力矩
+- (C) 向心力矩　(D) 阻尼力矩　(E) 重力力矩
 
----
-
-**Q6.** In three-point bending of a circular bone shaft (diameter d), the section modulus Z = I/c equals:
-- (A) πd³/16  
-- (B) πd³/32  
-- (C) πd⁴/32  
-- (D) πd³/64  
-- (E) πd²/4
-
----
-
-**Q7.** The "toe-off" event in the gait cycle occurs at approximately what percentage of the gait cycle?
-- (A) 12%  
-- (B) 31%  
-- (C) 50%  
-- (D) 62%  
-- (E) 87%
-
----
-
-**Q8.** A spiral fracture of the tibia is most characteristic of which loading mode?
-- (A) Pure axial compression  
-- (B) Three-point bending  
-- (C) Torsion combined with tension  
-- (D) Shear loading  
-- (E) High-rate impact (ballistic)
-
----
-
-**Q9.** In the Euler equation for rigid body rotation (ΣM = Iα), the term Iα represents:
-- (A) Inertial force  
-- (B) Rotational acceleration moment  
-- (C) Centripetal moment  
-- (D) Damping moment  
-- (E) Gravitational moment
-
----
-
-**Q10.** If walking speed doubles from 1.4 to 2.8 m/s (approaching jogging), what happens to the vertical GRF peak?
-- (A) Decreases slightly  
-- (B) Remains approximately the same  
-- (C) Increases to ~2-3× BW  
-- (D) Becomes bimodal (two peaks)  
-- (E) Becomes zero
+**Q10.** 步速由 1.4 增至 2.8 m/s（接近慢跑），垂直 GRF 峰值：
+- (A) 略為下降　(B) 大致不變　(C) 增至約 2–3 × BW
+- (D) 變成雙峰　(E) 變為零
 
 ---
 
 ## Part II: Short Answer Questions (5 × 6 pts = 30 pts)
 
-**SQ1.** Define the "loading response" phase of gait and state the approximate percentage of the gait cycle it occupies. What is the key biomechanical event during this phase?
+**SQ1.** 定義著地反應期 loading response，說明約佔步態週期
+多少百分比，以及此期的關鍵生物力學事件。
 
----
+**SQ2.** 一肢段在 0.2 秒內轉動 60°。假設由靜止開始、
+角加速度恆定，計算：(a) 平均角速度；(b) 最終角速度；
+(c) 角加速度。
 
-**SQ2.** A segment rotates through 60° in 0.2 seconds. Assuming constant angular acceleration, calculate:
-(a) Average angular velocity ω_avg (2 pts)
-(b) Final angular velocity ω_f (2 pts)  
-(c) Angular acceleration α (2 pts)
+**SQ3.** 列出 Saunders 六個步態決定因素，並說明第一項
+骨盆旋轉如何減少質心垂直位移。
 
----
+**SQ4.** 股骨試樣三點彎曲：支點距 L = 0.2 m，中央載荷
+F = 500 N，I = 2.5 × 10⁻⁸ m⁴，c = 0.015 m。
+計算最大彎矩與最大彎曲應力。
 
-**SQ3.** State the six determinants of gait (Saunders) and explain briefly how the first determinant (pelvic rotation) reduces COM vertical displacement.
-
----
-
-**SQ4.** In three-point bending of a femur specimen (length L = 0.2 m between supports, load F = 500 N at mid-span), calculate the maximum bending moment and the maximum bending stress (given I = 2.5 × 10⁻⁸ m⁴ and c = 0.015 m).
-
----
-
-**SQ5.** Explain why patients with osteoarthritis of the knee typically exhibit reduced knee flexion during the swing phase of gait. Include at least one biomechanical mechanism.
+**SQ5.** 為何膝骨關節炎患者擺動期膝屈曲通常減少？
+至少提出一個生物力學機制。
 
 ---
 
 ## Part III: Problem-Solving (2 × 20 pts = 40 pts)
 
-**PQ1.** [20 pts] **Inverse Dynamics Calculation**
+### PQ1. Inverse Dynamics Calculation 逆動力學計算 [20 pts]
 
-During walking, the vertical GRF at the foot reaches a peak of 1.2 × BW = 820 N for a 70 kg person. The shank segment has mass m_shank = 3.0 kg, length L_shank = 0.40 m, and its COM is located at 43% of its length from the knee.
+步行時足部垂直 GRF 峰值為 1.2 × BW = 820 N（70 kg 人）。
+小腿質量 m = 3.0 kg，長 L = 0.40 m，質心在距膝 43% 處。
 
-(a) [4 pts] Draw a free body diagram of the shank during the loading response (stance phase). Label all forces and moments.
+- (a) [4 pts] 畫出著地反應期小腿自由體圖，標示所有力與力矩。
+- (b) [6 pts] 踝力矩 M_ankle = 30 N·m（蹠屈肌力矩），
+  小腿角加速度 α = 2 rad/s²，I ≈ 0.003 kg·m²，
+  在簡化模型下估計膝力矩，並說明簡化忽略了什麼。
+- (c) [5 pts] GRF 與垂直成 15°，求前後分量並說明其意義。
+- (d) [5 pts] 膝力矩 40 N·m，股四頭肌肌腱在膝中心前方
+  5 cm 插入，估計脛股關節反作用力。
 
-(b) [6 pts] If the ankle moment at this instant is M_ankle = 30 N·m (plantarflexor moment), and the shank angular acceleration α = 2 rad/s², calculate the knee moment M_knee. (I_shank ≈ 0.003 kg·m²)
+### PQ2. Fracture Risk and Screw Design 骨折風險與螺釘設計 [20 pts]
 
-(c) [5 pts] If the GRF vector makes an angle of 15° with vertical, calculate the anterior-posterior component of GRF. What does this component represent biomechanically?
+設計股骨幹骨折固定骨螺釘：
 
-(d) [5 pts] Estimate the tibiofemoral joint reaction force if the knee moment is M_knee = 40 N·m and the quadriceps tendon inserts at 5 cm anterior to the knee joint center.
-
----
-
-**PQ2.** [20 pts] **Fracture Risk Assessment and Design**
-
-You are designing a bone screw for fracture fixation in the femoral shaft.
-
-(a) [5 pts] The screw shaft has diameter d = 4 mm. Under tensile pull-out force F = 500 N, what is the tensile stress σ in the screw shaft?
-
-(b) [5 pts] If the screw threads strip the bone with shear stress τ_s = 30 MPa, and the thread outer diameter D = 5 mm, what pull-out force causes stripping? (Hint: approximate thread surface area = π × D × thread_depth × n_threads)
-
-(c) [5 pts] The cortical bone around the screw has E = 18 GPa and σ_yield = 120 MPa. Using the stress concentration factor at the screw head (K_t ≈ 2.0), what is the maximum stress at the head? What is the safety factor?
-
-(d) [5 pts] An alternative design uses a 6 mm diameter screw. If the pull-out force remains 500 N, how does the stress compare? By what factor does the cross-sectional area increase?
-
----
-
-## Answer Key
-
-### MCQ Answers
-| Q | Answer | Key Point |
-|---|--------|-----------|
-| 1 | **C** (20%) | Two double-support periods × ~10% each = ~20% |
-| 2 | **A** | Measure GRF (force plate) → compute joint angles (markers) → inverse dynamics → joint torques |
-| 3 | **C** (1.1× BW) | First peak ≈ 1.0-1.2 × BW |
-| 4 | **B** (1.3 m/s) | v = stride_length × cadence / 120 = 1.4 × 110 / 120 = 1.28 m/s |
-| 5 | **B** | Inverted pendulum exchange between KE and PE |
-| 6 | **B** (πd³/32) | I = πd⁴/64, c = d/2, Z = I/c = πd³/32 |
-| 7 | **D** (62%) | Toe-off = end of stance = beginning of swing = ~62% |
-| 8 | **C** | Spiral fracture = torsion + tension on oblique plane |
-| 9 | **B** | Iα = rotational inertia × angular acceleration |
-| 10 | **C** (2-3× BW) | Running GRF peaks reach 2-3× BW |
-
-### Short Answer Solutions
-
-**SQ1**: Loading response = 0-12% of gait cycle. Key event: first double support begins at heel strike. GRF rises to first peak. Knee flexes slightly (~15°) to absorb shock. This is the only time both feet are on the ground in early stance.
-
-**SQ2**: (a) ω_avg = 60° × π/180 / 0.2 s = 1.047/0.2 = 5.24 rad/s. (b) Assuming constant acceleration, ω_f = 2 × ω_avg = 10.47 rad/s. (c) α = (ω_f - ω_0)/t = 10.47/0.2 = 52.4 rad/s².
-
-**SQ3**: Six determinants: (1) Pelvic rotation ±4° — reduces COM rise; (2) Pelvic tilt ±2°; (3) Knee flexion in stance; (4) Ankle dorsiflexion; (5) Lateral pelvic shift; (6) Foot mechanics. Pelvic rotation: as pelvis rotates forward ~4° each side, it drops COM by ~0.5 cm, partially offsetting the rise from leg length.
-
-**SQ4**: M_max = FL/4 = 500 × 0.2/4 = 25 N·m. σ_max = Mc/I = 25 × 0.015 / (2.5×10⁻⁸) = 15 MPa.
-
-**SQ5**: OA patients avoid knee flexion during swing because: (1) Pain: flexion increases tibiofemoral contact stress (σ = F/A; smaller contact area → higher stress); (2) Quadriceps weakness: insufficient extensor moment to control knee during swing; (3) Joint stiffness: osteophyte formation restricts range of motion; (4) Stability: reduced flexion decreases risk of buckling/instability.
-
-### Problem Solutions
-
-**PQ1**: (b) ΣM_knee = I·α: M_knee = M_ankle + I_shank·α = 30 + 0.003×2 = 30.006 N·m ≈ 30 N·m. (c) F_ap = 820 × sin(15°) = 820 × 0.259 = 212 N (braking force). (d) Quadriceps force F_q = M_knee/0.05 = 40/0.05 = 800 N. Knee joint reaction R_knee = F_q + body weight component ≈ 800 + 700 = 1500 N ≈ 2.2× BW.
-
-**PQ2**: (a) A = π(2mm)² = 12.57 mm²; σ = 500/12.57 = 39.8 MPa. (b) Area ≈ π×5mm×0.5mm×5 = 39.3 mm²; F_strip = 30 MPa × 39.3 = 1179 N. (c) σ_max = 2×39.8 = 79.6 MPa; SF = 120/79.6 = 1.51. (d) Area increase: A_new/A_old = (6/4)² = 2.25×.
+- (a) [5 pts] 螺釘芯徑 d = 4 mm，拉拔力 F = 500 N，
+  求螺釘軸拉伸應力。
+- (b) [5 pts] 骨螺紋剪切強度 τ = 30 MPa，螺紋外徑
+  D = 5 mm，假設螺紋深度 0.5 mm、有效螺紋 5 圈，
+  估計螺紋剝脫的拉拔力。
+- (c) [5 pts] 皮質骨 E = 18 GPa、屈服強度 120 MPa，
+  螺釘頭應力集中係數 K_t ≈ 2.0，求最大應力與安全係數，
+  並指出此比較的假設。
+- (d) [5 pts] 改用 6 mm 螺釘，拉拔力不變，
+  截面積與應力如何改變？
 
 ---
 
-## Self-Scoring Guide
+## Deep Dive 1：步態週期與 GRF 雙峰 Gait Cycle and GRF
 
-| Score | Grade | Interpretation |
+正常步行支撐期約 60%、擺動期約 40%，兩段雙支撐各約 10%，
+合計約 20%。雙支撐是步行與跑步的分界：跑步有騰空期 flight
+phase，雙支撐為零。垂直 GRF 呈雙峰 M 形：第一峰在著地反應期
+約 1.0–1.2 × BW，是身體承重與減速；中間谷值約 0.7–0.8 × BW，
+質心越過支撐腳；第二峰在推蹬期約 1.1 × BW。
+跑步則多為單峰，可達 2–3 × BW，因為騰空後必須在短接觸時間
+內提供足夠衝量 impulse 托起身體。
+
+真實案例：膝骨關節炎患者常出現第一峰降低、谷值升高，
+即「不敢承重、走得僵硬」，雙峰變平。這不代表關節負荷低，
+而可能是步速下降與共收縮增加的結果，須與步速一起解讀。
+
+## Deep Dive 2：逆動力學的逐段計算 Inverse Dynamics Chain
+
+逆動力學由遠端向近端：先以足部 GRF 與足段參數求踝力矩，
+再把踝的反作用力傳到小腿，求膝力矩，最後求髖力矩。
+每一步都要列 ΣF = m·a 與 ΣM = Iα，並注意作用—反作用
+方向相反。量測上，標記點與測力台是同步採樣，
+所以 Q2 的選項 A 只是流程排序的最佳答案，
+不代表先量完 GRF 才開始量角度；臨床系統通常以
+100–200 Hz 攝影機與 1000 Hz 測力台同步記錄。
+
+ worked example：GRF 820 N 與垂直成 15°，前後分量
+820 × sin15° ≈ 212 N。著地反應期此分量向後，
+是煞車力 braking force，令質心減速；推蹬期則向前，
+成為推進力 propulsive force。符號與時期必須一起報告。
+
+## Deep Dive 3：六決定因素與質心軌跡 Determinants and COM Path
+
+Saunders 1953 的六項是：骨盆水平旋轉、骨盆側傾、
+支撐期膝屈曲、踝背屈與蹠屈的足踝機制、骨盆側移、
+以及足部滾動。骨盆旋轉 ±4° 令前進側下肢的有效長度
+在著地時較長、支撐中期相對較短，削平質心上升；
+膝屈曲約 15° 在承重時壓低質心，抵消直腿越過支撐腳的上升。
+
+但現代觀點提醒：質心起伏小不等於省力。Kuo 2007 指出
+步間轉換的碰撞損失與推蹬功才是主要成本。考試答六決定因素
+時要列全，討論時則應指出其解釋力的限度，這正是深度理解
+與背誦的分界。
+
+## Deep Dive 4：骨彎曲、扭轉與骨折形態 Bending, Torsion, Fracture
+
+三點彎曲中央彎矩最大，M = FL/4，應力在外表面最大、
+中性軸為零。圓截面 I = πd⁴/64，c = d/2，所以
+Z = πd³/32。直徑加倍，Z 增為 8 倍，同一彎矩下應力降為
+八分之一；這解釋了骨膜下沉積 periosteal apposition
+為何如此有效：材料放得越遠離中性軸，抗彎越強。
+
+扭轉時剪應力在表面最大，主拉應力與軸成 45°，
+脆性材料沿主拉應力垂直面開裂，形成螺旋骨折；
+滑雪時固定靴令脛骨扭轉，是經典臨床案例。
+彎曲則造成橫斷或蝶形骨折，壓縮造成粉碎，
+骨折形態本身就是載荷模式的證據。
+
+## Deep Dive 5：螺釘設計與安全係數 Screw Design Trade-offs
+
+螺釘拉伸應力 σ = 4F/(πd²)，直徑影響是平方關係。
+但固定失效更常發生在骨—螺紋界面：骨質疏鬆時螺紋剝脫
+pull-out 強度下降，加粗螺釘雖增加接觸面積，
+卻移除更多骨質並擴大應力集中孔。設計要同時檢查
+螺釘本體、骨界面與整體構造剛度。
+
+真實案例：老年髖部骨折的拉力螺釘 lag screw 設計，
+重點不是螺釘本身斷裂，而是切出 cut-out 穿出股骨頭。
+這說明「安全係數大於 1.5」若只算螺釘材料，
+會漏掉真正的失效模式。好的 BME 答案必須先問：
+失效發生在哪裡？
+
+---
+
+## Answer Key 答案鍵
+
+### MCQ Answers 選擇題答案
+
+| Q | Answer | Key Point 重點 |
+|---|--------|----------------|
+| 1 | **C** (20%) | 兩段雙支撐各約 10%，合計約 20% |
+| 2 | **A** | GRF 與角度同步量測，再逆動力學求力矩 |
+| 3 | **C** (1.1 × BW) | 第一峰約 1.0–1.2 × BW |
+| 4 | **B** (1.3 m/s) | v = 1.4 × 110 / 120 ≈ 1.28 m/s |
+| 5 | **B** | 倒單擺動能—位能交換 |
+| 6 | **B** (πd³/32) | I = πd⁴/64，c = d/2 |
+| 7 | **D** (62%) | 離趾即支撐期結束 |
+| 8 | **C** | 螺旋骨折來自扭轉主拉應力 |
+| 9 | **B** | Iα 是角加速度所需力矩 |
+| 10 | **C** (2–3 × BW) | 跑步單峰、接觸時間短 |
+
+### Short Answer Solutions 簡答題解答
+
+**SQ1**：著地反應期約 0–12%，由著地到對側腳離地，
+即第一段雙支撐。關鍵事件：GRF 迅速升至第一峰，
+膝屈曲約 15° 吸收衝擊，身體重量由一腳轉移到另一腳。
+
+**SQ2**：60° = 1.047 rad。(a) ω_avg = 1.047 / 0.2
+= 5.24 rad/s。(b) 由靜止等加速，ω_f = 2ω_avg
+= 10.47 rad/s。(c) α = 10.47 / 0.2 = 52.4 rad/s²。
+注意：若初角速度不為零，(b)(c) 必須改用一般公式。
+
+**SQ3**：六決定因素見 Deep Dive 3。骨盆旋轉令前進側髖
+向前送出，等效延長步幅而不必把質心抬得更高，
+減少約 0.5 cm 量級的垂直上升。
+
+**SQ4**：M_max = 500 × 0.2 / 4 = 25 N·m；
+σ_max = 25 × 0.015 / (2.5 × 10⁻⁸) = 15 MPa。
+
+**SQ5**：機制包括疼痛迴避、股四頭肌無力、骨贅與僵硬
+限制活動度、以及減少屈曲以維持穩定。詳見詳解 9。
+
+### Problem Solutions 計算題解答
+
+**PQ1**：(b) 簡化模型 M_knee ≈ M_ankle + Iα
+= 30 + 0.006 ≈ 30 N·m；但完整計算必須加入 GRF 與
+重力對膝的力矩，簡化值只示範慣性項很小。
+(c) F_ap = 820 sin15° ≈ 212 N，著地期為煞車力。
+(d) 股四頭肌力 F_q = 40 / 0.05 = 800 N；
+關節反作用約 800 + 700 ≈ 1500 N，約 2.2 × BW，
+顯示肌肉力令關節接觸力遠大於體重分量。
+
+**PQ2**：(a) A = π(2 mm)² = 12.57 mm²，
+σ = 500 / 12.57 ≈ 39.8 MPa。
+(b) 螺紋剪切面積約 π × 5 × 0.5 × 5 = 39.3 mm²，
+剝脫力約 30 × 39.3 ≈ 1179 N。
+(c) σ_max = 2.0 × 39.8 = 79.6 MPa，
+對 120 MPa 的安全係數約 1.51；但此比較把螺釘應力
+與骨屈服強度相比，只屬教學估計，實務須分開檢查
+螺釘材料與骨界面。(d) 面積比 (6/4)² = 2.25，
+應力降至約 17.7 MPa。
+
+---
+
+## 詳解 1：雙支撐與跑步的界線
+
+步行定義上永遠至少一腳著地，雙支撐合計約 20%；
+速度增加，雙支撐縮短，至跑步出現騰空期而為零。
+GRF 因此由雙峰變單峰：騰空期 GRF 為零，
+著地後必須在約 0.2 秒接觸時間內提供支撐體重的衝量，
+峰值自然升至 2–3 × BW。Q1、Q10 考的是同一件事。
+
+## 詳解 2：步速計算與步幅陷阱
+
+v = 步幅 × 步頻 / 120 = 1.4 × 110 / 120 ≈ 1.28 m/s。
+若誤把 1.4 m 當步長，會算出 2.57 m/s，整整一倍。
+臨床報告必須註明 stride 還是 step，否則復健進步
+可能只是定義錯誤造成的假象。
+
+## 詳解 3：逆動力學量測順序
+
+正確流程是同步量測標記點與 GRF，計算關節角度、
+速度、加速度，再逐段求淨力矩。Q2 選項 A 最接近，
+但嚴格說角度與 GRF 不是先後關係。肌電圖可補充
+肌肉活化資訊，卻不能取代測力台直接量 GRF。
+
+## 詳解 4：能量回收為何不完全
+
+倒單擺交換只能回收一部分：著地碰撞令質心速度方向
+突變，損失動能；軟組織與鞋底吸收能量；擺動腿需要
+加速與減速。Donelan 2002 顯示推蹬做功可減少碰撞損失，
+所以時機與方向比單純軌跡平滑更重要。
+
+## 詳解 5：骨盆旋轉的幾何
+
+骨盆寬約 0.28 m，旋轉 4° 令前進側髖向前約
+0.14 × sin4° ≈ 0.01 m。著地時腿較傾斜、支撐中期
+較直，質心上升被削平約 0.5 cm 量級。
+數字不大，但每步累積，代謝意義不可忽略。
+
+## 詳解 6：慣性項何時可忽略
+
+支撐期 α = 2 rad/s²、I = 0.003，Iα = 0.006 N·m，
+相對踝力矩 30 N·m 可忽略。但擺動末期小腿快速減速，
+α 可達數十 rad/s²，慣性項升至 0.1 N·m 量級以上，
+且重力力矩同時重要。判斷標準是與外力力矩比較，
+不是背「慣性永遠可忽略」。
+
+## 詳解 7：截面模數推導
+
+I = πd⁴/64，c = d/2，Z = I/c = πd³/32。
+直徑加倍，Z 增為 2³ = 8 倍。骨幹稍增粗，
+抗彎能力大幅上升；反之，骨膜下吸收令直徑縮小，
+骨折風險上升得比質量流失更快。
+
+## 詳解 8：螺旋骨折與主應力
+
+扭轉產生純剪，主拉應力方向與骨軸成 45°，
+裂紋面垂直於主拉應力，繞骨幹形成螺旋。
+見到螺旋骨折，應追問扭轉機制與固定端，
+例如滑雪靴固定足部、身體旋轉跌倒。
+
+## 詳解 9：骨關節炎與擺動期屈曲
+
+競爭機制有四：疼痛令患者迴避屈曲；骨贅與囊膜僵硬
+機械性限制；股四頭肌無力令控制不足；減少屈曲可降低
+不穩定感。鑑別方法包括被動活動度、肌力測試與疼痛
+位置。只答「因為痛」而不提接觸應力 σ = F/A 與
+活動度限制，屬背誦層次。
+
+## 詳解 10：加粗螺釘的代價
+
+4 mm 應力 39.8 MPa，6 mm 面積 2.25 倍，
+應力約 17.7 MPa。但骨孔同時加大，應力集中、
+骨量移除與應力遮蔽增加，剝脫與切出風險未必下降。
+最佳直徑要同時滿足螺釘強度、骨界面與骨保存，
+這正是分歧 3 的設計含義。
+
+---
+
+## Self-Scoring Guide 自我評分指引
+
+| Score 分數 | Grade 等級 | Interpretation 解讀 |
 |-------|-------|----------------|
-| 85-100 | A | Excellent — ready for Week 15 |
-| 70-84 | B | Good — review flagged topics |
-| 55-69 | C | Satisfactory — revisit notes |
-| < 55 | D | Needs significant review |
+| 85–100 | A | Excellent — 準備進入 Week 15 |
+| 70–84 | B | Good — 複習答錯主題 |
+| 55–69 | C | Satisfactory — 重讀筆記與 Deep Dive |
+| < 55 | D | Needs significant review — 先重做公式推導 |
+
+## 延伸閱讀 Further Reading
+
+- Saunders 1953：六個步態決定因素的原始論述。
+- Cavagna 1976：步行與跑步的能量交換量測。
+- Perry 1992：臨床步態分析與各期肌肉活動。
+- Winter 2009：逆動力學與肢段參數的標準教材。
+- Currey 2002：骨的結構、強度與韌性。
+- Kuo 2007：步間轉換與步行力學的現代觀點。
+
+複習時請把每道錯題對應回一個心智模型：是模型選錯、
+力臂漏列、單位錯誤，還是把淨力矩誤解為單一肌肉力？
+能說出錯誤類型，才算真正完成 Week 14。

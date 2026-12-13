@@ -1,982 +1,354 @@
-# BMED3603 Week 10 — Deep Study Format
-## Biostatistics: Hypothesis Testing & ANOVA
-
-> **Course**: BMED3603 Biostatistics for Biomedical Engineers, HKU SBME
-> **Week**: 10 — Hypothesis Testing, t-Tests, ANOVA, Non-Parametric Methods, Power Analysis
-> **Format**: 5MM + 3DG + 10Q + 5DD (中英對照) + 10SL + 5MR
-
----
-
-## 5MM — Five Mental Models
-
-### MM-1. The Neyman-Pearson Decision Framework
-**The model**: Every statistical test is a decision between two error types under a fixed sampling regime.
-
-$$\alpha = P(\text{reject } H_0 \mid H_0 \text{ true}), \quad \beta = P(\text{fail to reject } H_0 \mid H_1 \text{ true})$$
-
-$$\text{Power} = 1 - \beta = P(\text{reject } H_0 \mid H_1 \text{ true})$$
-
-**Origin**: Neyman, J. & Pearson, E.S. (1933) "On the Problem of the Most Efficient Tests of Statistical Hypotheses" — *Philosophical Transactions of the Royal Society A*, 231, 289–337. They proved that the likelihood-ratio test minimizes β for a fixed α.
-
-**Key insight**: The framework is *frequentist* — α and β are long-run error frequencies over infinite replications, not single-trial probabilities. Cohen (1992) later operationalized power analysis around the practical target 1−β ≥ 0.80.
-
----
-
-### MM-2. Student's t-Distribution and Small-Sample Inference
-**The model**: When the population standard deviation σ is unknown and n is small, the standardized mean follows Gosset's t-distribution with ν = n−1 degrees of freedom.
-
-$$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}}, \quad \nu = n - 1$$
-
-$$f(t \mid \nu) = \frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\,\Gamma\!\left(\frac{\nu}{2}\right)}\!\left(1 + \frac{t^2}{\nu}\right)^{-(\nu+1)/2}$$
-
-**Origin**: Student (Gosset, W.S.) (1908) "The Probable Error of a Mean" — *Biometrika*, 6(1), 1–25. Published under the pseudonym "Student" because Guinness Brewery prohibited employees from publishing. As ν → ∞, t → N(0,1); the heavy tails at ν < 30 are critical for honest biomedical inference.
-
-**Key numbers**: For ν = 1, t is Cauchy; for ν = 5, P(t > 2.015) ≈ 0.05; for ν = 30, t ≈ N(0,1).
-
----
-
-### MM-3. The F-Distribution and Variance Partitioning
-**The model**: ANOVA partitions total variance into between-group (signal) and within-group (noise) components; their ratio is F-distributed under H₀.
-
-$$F = \frac{MS_{\text{between}}}{MS_{\text{within}}} = \frac{SS_{\text{between}}/df_{\text{between}}}{SS_{\text{within}}/df_{\text{within}}}$$
-
-For one-way ANOVA: $df_{\text{between}} = k-1$ and $df_{\text{within}} = N-k$.
-
-$$F \sim F(df_1, df_2) \quad \text{under } H_0$$
-
-**Origin**: Fisher, R.A. (1925) *Statistical Methods for Research Workers*, Oliver & Boyd. Fisher introduced the F-test at Rothamsted Experimental Station for agricultural trials. The F is the ratio of two χ²-scaled variances, both independently distributed.
-
-**Key insight**: F is a *ratio of variances*, not means. The F-test is therefore robust to monotone transformations that preserve variance ratios, but is sensitive to heteroscedasticity (Levene's test required).
-
----
-
-### MM-4. The Effect-Size Lens (Cohen's Family)
-**The model**: Statistical significance ≠ practical importance. Effect size quantifies the *magnitude* of separation independent of n.
-
-$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}, \quad s_p = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}$$
-
-$$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}, \quad f = \sqrt{\frac{\eta^2}{1-\eta^2}}$$
-
-$$r = \sqrt{\frac{t^2}{t^2 + df}}$$
-
-**Origin**: Cohen, J. (1988) *Statistical Power Analysis for the Behavioral Sciences*, 2nd ed. Cohen codified the small/medium/large conventions (d = 0.2/0.5/0.8; r = 0.1/0.3/0.5; η² = 0.01/0.06/0.14) that became field-wide defaults.
-
-**Key insight**: With n = 10,000, a 1-mmHg systolic BP difference is "significant" (p < 0.001) but clinically trivial (d ≈ 0.05). Ioannidis (2005) and others attribute much replication crisis to this gap.
-
----
-
-### MM-5. The Power Analysis Triad
-**The model**: Four quantities are linked by sampling distribution geometry — given any three, the fourth is determined.
-
-$$n = \left(\frac{(z_{\alpha/2} + z_\beta)\sigma}{\Delta}\right)^2 \quad \text{(two-sample, two-sided)}$$
-
-**Cohen's formulation**:
-$$n = \left(\frac{(z_{1-\alpha/2} + z_{1-\beta})}{d}\right)^2 \quad \text{per group (independent t-test)}$$
-
-| Parameter | Symbol | Typical |
-|-----------|--------|---------|
-| Effect size | d | 0.5 (medium) |
-| α (Type I) | α | 0.05 |
-| Power (1−β) | 1−β | 0.80 |
-| Sample size | n | → solved |
-
-**Origin**: Cohen, J. (1992) "A Power Primer" — *Psychological Bulletin*, 112(1), 155–159. The triad is the planning engine for clinical trials: FDA requires *a priori* power justification (21 CFR 314.126). G*Power (Faul et al., 2007) is the de facto software implementation.
-
----
-
-## 3DG — Three Fundamental Disagreements
-
-### DG-1. The p-Value Wars: Frequentist vs. Bayesian Inference
-**Position A (Frequentist, Neyman-Pearson)**: p-values control long-run error rates and are the bedrock of regulatory science. FDA, EMA, and ICH E9 all mandate frequentist hypothesis testing for primary endpoints. Greenland et al. (2016) argue that banning p-values would harm reproducibility by removing the only widely shared inferential metric.
-
-**Position B (Bayesian / Lindley)**: Lindley (1957) showed that p ≈ 0.05 corresponds to Bayes factors between ~3 and ~20 depending on prior — i.e., the same p-value can be weak or strong evidence. Wasserstein & Lazar (2016, ASA Statement) argue p-values are widely *misinterpreted* as P(H₀|data), which they are not. Bayesian posterior probabilities P(H₁|data) are what clinicians actually want.
-
-**Tension**: The 2016 ASA statement (Wasserstein & Lazar, 2016) and the 2019 *Nature* commentary (Amrhein, Greenland, McShane) calling to "retire statistical significance" clashed with regulatory reality. The resolution is hybrid: pre-register p-values for regulatory endpoints, but report Bayes factors or CIs for interpretation (Kruschke 2018, *American Statistician*; Benjamin et al. 2018 proposed α = 0.005).
-
----
-
-### DG-2. Null Hypothesis Testing vs. Estimation
-**Position A (Neyman-Pearson)**: The goal of a test is *decision* — accept or reject H₀ at a pre-specified α. This serves clinical regulation (go/no-go for drug approval).
-
-**Position B (Cumming, Gardner)**: Cumming & Finch (2005) and Gardner & Altman (1986, BMJ) argue confidence intervals and effect sizes with CIs are superior because they communicate both magnitude and uncertainty; p-values discard information by dichotomizing. Estimation is "the new statistics" (Cumming 2014).
-
-**Tension**: Regulatory agencies require hypothesis tests for binary approval decisions, yet decades of evidence (e.g., Rothman et al. 1999 *Modern Epidemiology*) show that p-values alone conceal clinically crucial information. The pragmatic compromise (per ICH E9): report both — a primary p-value for the regulatory decision, and CIs/effect sizes for interpretation.
-
----
-
-### DG-3. Parametric vs. Non-Parametric Test Universality
-**Position A (Parametric-first)**: When assumptions hold, parametric tests are *more powerful* (Lehmann 1975, *Nonparametrics*). The Central Limit Theorem makes t-tests robust for n ≥ 30 even with mild non-normality (Lumley et al. 2002).
-
-**Position B (Non-parametric-first, modern)**: For biomedical data with small n and frequent outliers (skewed biomarker distributions, ordinal pain scores, RT-PCR ΔΔCt), rank-based tests (Mann-Whitney, Wilcoxon, Kruskal-Wallis) are more robust and have interpretable effect sizes (rank-biserial r). Greenland (1991) and Wilcoxon (1945) argue that non-parametric methods should be the default.
-
-**Tension**: The choice affects not just power but *interpretability*. A "significant" t-test reports mean differences (which may not exist in skewed data); a "significant" Mann-Whitney U reports stochastic dominance (P(X > Y) > 0.5), which is what clinicians often want. The compromise: test assumptions (Shapiro-Wilk, Levene) and pre-specify a fallback.
-
----
-
-## 10Q — Ten Probing Questions
-
-### Q1. Why is α conventionally set at 0.05, and what are the consequences of lowering it to 0.005?
-**Answer**: The 0.05 threshold traces to Fisher (1925) *Statistical Methods for Research Workers*, where he wrote that a result at p = 0.05 is "worth at least two standard deviations" — a *convenient* boundary, not a foundational truth. Neyman & Pearson (1933) formalized α as the long-run Type I error rate. Benjamin et al. (2018, *Nature Human Behaviour*) proposed redefining "significant" as p < 0.005 to reduce false positives, citing replication crisis evidence.
-
-Consequences of lowering α:
-1. **Reduced Type I error** — fewer false positives (e.g., 50% reduction in published "significant" findings per Benjamin et al. 2018 estimate).
-2. **Increased Type II error** — power drops. For d = 0.5 and n = 64 per group, power at α = 0.05 is 0.80; at α = 0.005 it falls to ≈ 0.65 (G*Power calculation, Faul et al. 2007).
-3. **Larger sample sizes required** — n must increase ~15–25% to maintain 80% power at the stricter α.
-4. **Clinical trials cost more** — Phase III trials cost ~$20–50M per indication; stricter α forces thousands of additional enrollees.
-
-In BME contexts (e.g., medical device FDA submission), α = 0.025 is already the convention for two-arm trials per FDA guidance, balancing false positive protection with feasibility.
-
----
-
-### Q2. Explain the difference between one-tailed and two-tailed tests. When is each appropriate?
-**Answer**: A two-tailed test splits α between both tails (e.g., α/2 = 0.025 each) and tests whether the parameter differs from H₀ in *either* direction. A one-tailed test allocates the full α to one tail and tests whether the parameter is *specifically greater* or *specifically less* than H₀.
-
-$$H_0: \mu = \mu_0, \quad H_1: \mu \neq \mu_0 \quad \text{(two-tailed)}$$
-$$H_0: \mu \leq \mu_0, \quad H_1: \mu > \mu_0 \quad \text{(one-tailed, upper)}$$
-
-Critical values for df = 20:
-- Two-tailed α = 0.05 → |t| > 2.086
-- One-tailed α = 0.05 → t > 1.725
-
-**When to use one-tailed**:
-1. **Strong directional prior** established in pre-registration — e.g., "Drug X is hypothesized to lower BP, not raise it" (FDA typically requires two-tailed even so).
-2. **Symmetric alternative is implausible** — e.g., testing whether a new manufacturing process *reduces* defect rate (defects can only go down or stay).
-
-**When NOT to use one-tailed**:
-1. Discovered post-hoc that one tail "looks better" — this is p-hacking.
-2. Clinical trials where regulatory agencies demand two-sided testing (ICH E9 §2.1.1: "use of a one-sided test is generally acceptable only when there is strong prior justification").
-
----
-
-### Q3. When should you use non-parametric tests instead of parametric tests?
-**Answer**: Use non-parametric (rank-based) tests when the assumptions of parametric tests are materially violated:
-1. **Normality fails badly** — Shapiro-Wilk p < 0.05 AND the histogram/Q-Q plot shows substantial skew. For n < 30, the CLT does not rescue t-tests (Lumley et al. 2002, *American Statistician*).
-2. **Ordinal data** — Likert pain scales (0–10), tumor grades (I–IV), NYHA heart failure classes — mean and variance are meaningless.
-3. **Heavy outliers** — biomarker assays with floor/ceiling effects (e.g., troponin, viral load).
-4. **Heteroscedasticity** — Levene's test p < 0.05 AND unequal sample sizes; Welch's t-test is the parametric alternative (Welch 1947).
-
-**Mapping**:
-| Parametric | Non-parametric | Use when... |
-|-----------|----------------|-------------|
-| One-sample t | Wilcoxon signed-rank | Skewed or ordinal |
-| Independent t | Mann-Whitney U | Skewed, ordinal, unequal n |
-| Paired t | Wilcoxon signed-rank | Paired skewed data |
-| One-way ANOVA | Kruskal-Wallis | Skewed/ordinal, 3+ groups |
-| Two-way ANOVA | Friedman | Blocked skewed data |
-
-The cost of non-parametric tests is power: Mann-Whitney has asymptotic relative efficiency 0.955 vs. t under normality (Hodges & Lehmann 1956). Under skew, however, it can *exceed* t's power.
-
----
-
-### Q4. How does sample size affect statistical power, and what is the minimum n for adequate power?
-**Answer**: Power increases non-linearly with n. For a fixed effect size d and α = 0.05 (two-sided), power vs. n per group:
-
-| n per group | d = 0.2 | d = 0.5 | d = 0.8 |
-|-------------|---------|---------|---------|
-| 20 | 0.09 | 0.34 | 0.69 |
-| 50 | 0.13 | 0.67 | 0.96 |
-| 100 | 0.18 | 0.94 | ~1.00 |
-| 200 | 0.30 | ~1.00 | ~1.00 |
-
-**Key relationships**:
-$$n \propto \frac{1}{d^2}, \quad n \propto (z_{\alpha/2} + z_\beta)^2$$
-
-Halving the effect size requires quadrupling n. Doubling power (e.g., 0.50 → 0.80) requires roughly 1.7× n.
-
-**Minimum n for adequate (0.80) power at α = 0.05** (two-tailed t-test):
-- d = 0.2 → n ≈ 394/group
-- d = 0.5 → n ≈ 64/group
-- d = 0.8 → n ≈ 26/group
-
-These are Cohen's (1988) Table 2.3.1 values. For clinical trials, regulatory agencies (FDA 21 CFR 314.126) require *a priori* justification — typically power ≥ 0.80 with explicit effect-size rationale.
-
----
-
-### Q5. What is the difference between statistical and clinical significance, and why does the distinction matter?
-**Answer**: **Statistical significance** is a probabilistic statement about whether an observed effect could plausively arise from chance, given H₀. **Clinical significance** is a judgment about whether the effect is large enough to change patient management.
-
-**Example**: A Phase III RCT of antihypertensive drug with n = 10,000 shows systolic BP reduction of 1 mmHg, p < 0.001.
-- **Statistically significant** ✓ (huge n detects tiny effect)
-- **Clinically significant?** ✗ — 1 mmHg is far below the 5–10 mmHg threshold for cardiovascular risk reduction (MacMahon et al. 1990, *Lancet*).
-
-**Why it matters**:
-1. **Resource allocation** — FDA may approve the drug; clinicians waste insurance dollars on marginal benefit.
-2. **Patient harm** — side effects are evaluated against trivial benefits.
-3. **Publication bias** — small effects become "positive trials" through sheer n.
-
-**The remedy**: Always report effect sizes with CIs (e.g., Cohen's d = 0.05, 95% CI [0.03, 0.07]) alongside p-values. The CONSORT 2010 statement (Schulz et al. 2010) requires this for clinical trials. Cohen's thresholds (1988) help: d < 0.2 is small and rarely clinically meaningful.
-
----
-
-### Q6. How do you perform a one-way ANOVA, and what are its assumptions?
-**Answer**: One-way ANOVA tests whether k ≥ 3 group means differ.
-
-**Setup**: Groups indexed i = 1, ..., k; observations j = 1, ..., nᵢ.
-
-**Sums of squares**:
-$$SS_{\text{total}} = \sum_{i,j}(x_{ij} - \bar{x}_{\cdot\cdot})^2, \quad SS_{\text{within}} = \sum_{i,j}(x_{ij} - \bar{x}_i)^2$$
-$$SS_{\text{between}} = \sum_i n_i (\bar{x}_i - \bar{x}_{\cdot\cdot})^2$$
-
-**Mean squares**: $MS_{\text{between}} = SS_{\text{between}}/(k-1)$, $MS_{\text{within}} = SS_{\text{within}}/(N-k)$.
-
-**Test statistic**: $F = MS_{\text{between}}/MS_{\text{within}} \sim F(k-1, N-k)$ under H₀.
-
-**Assumptions** (per Box 1953 *Biometrika*):
-1. **Independence** of observations (within and between groups) — usually guaranteed by randomization.
-2. **Normality** of residuals — test via Shapiro-Wilk on residuals.
-3. **Homogeneity of variance** — test via Levene's (1960) or Bartlett's (1937) test.
-4. **Continuous data** (interval/ratio scale).
-
-**Robust alternatives**: Welch's ANOVA (Welch 1951) for unequal variances; Kruskal-Wallis H for non-normality.
-
-**Post-hoc**: If F is significant, apply Tukey HSD (Tukey 1949) or Bonferroni to identify which pairs differ. Tukey's q-statistic:
-
-$$q = \frac{\bar{x}_i - \bar{x}_j}{\sqrt{MS_{\text{within}}/n}}, \quad \text{distributed as studentized range}$$
-
----
-
-### Q7. Explain the problem of multiple comparisons. What corrections exist?
-**Answer**: Testing m hypotheses each at α = 0.05 inflates the family-wise error rate (FWER) — the probability of at least one false positive — to $1 - (1-\alpha)^m$.
-
-For m = 20 independent tests: $FWER = 1 - 0.95^{20} = 0.64$. With 20 tests, you *expect* one false positive even under pure null.
-
-**Corrections** (in increasing order of power):
-1. **Bonferroni** (1935): $\alpha_{\text{adj}} = \alpha/m$. Simple but conservative for correlated or large m.
-2. **Holm-Bonferroni** (1979): Step-down — controls FWER, more powerful than Bonferroni for m ≥ 3.
-3. **Tukey HSD** (1949): For all-pairwise comparisons post-ANOVA — uses studentized range distribution.
-4. **Benjamini-Hochberg FDR** (1995): Controls *false discovery rate* — q = expected proportion of false positives among rejections. Less conservative than FWER methods. Benjamini & Yekutieli (2001) extended to dependent tests.
-5. **Sidak** (1967): Assumes independence, exact Bonferroni.
-
-**Example**: 10 tests at raw α = 0.05. Bonferroni-adjusted: p < 0.005 required. BH-FDR at q = 0.05: order p-values, reject i if $p_i \leq (i/m) \cdot q$.
-
-In biomedical research with genomic screening (m = 10,000 genes), FDR is standard because FWER is too strict (Storey & Tibshirani 2003).
-
----
-
-### Q8. How do you interpret a confidence interval, and how does it relate to hypothesis testing?
-**Answer**: A 95% CI $[\hat{\theta}_L, \hat{\theta}_U]$ for parameter θ has the frequentist interpretation: across infinite replications, 95% of such intervals would contain the true θ.
-
-**Relation to hypothesis testing**: The two-sided test of $H_0: \theta = \theta_0$ at α = 0.05 is *rejected* iff $\theta_0 \notin$ the 95% CI. Equivalently:
-
-$$p < 0.05 \iff \theta_0 \notin CI_{95\%}$$
-
-**Example**: Two-sample t-test gives mean difference $\Delta = 5.2$ mmHg, 95% CI [1.1, 9.3] mmHg, t = 2.41, p = 0.022.
-- 0 ∉ CI → reject H₀ at α = 0.05.
-- CI width (8.2) tells us about precision: a smaller n → wider CI.
-- Effect-size interpretation: d = 0.5 (medium).
-
-**Beyond "yes/no"**: CIs communicate *practical significance*. A CI [−1, 11] for BP reduction crosses 0 (not significant at α = 0.05) but also includes 10 mmHg (clinically meaningful); we need more data. CI-based reasoning is the "new statistics" per Cumming (2014).
-
-**Misuse**: A common error is interpreting the 95% CI as P(θ ∈ CI | data) = 95% — this is the Bayesian credible interval, not the frequentist CI.
-
----
-
-### Q9. What is the proper APA-style report for an ANOVA result?
-**Answer**: APA 7th edition (American Psychological Association, 2020) requires:
-
-**F-tests**: "A one-way ANOVA was conducted to compare [outcome] across [groups]. The analysis revealed a [significant/non-significant] effect of [factor], F(df_between, df_within) = [F-value], p = [p-value], η² = [eta-squared]."
-
-**Example**:
-> "A one-way ANOVA was conducted to compare systolic blood pressure across three treatment arms (placebo, low-dose, high-dose). There was a significant effect of treatment, F(2, 87) = 5.34, p = 0.006, η² = 0.11. Post-hoc comparisons using Tukey HSD indicated that the high-dose group (M = 138.2, SD = 9.1) had significantly lower blood pressure than the placebo group (M = 146.5, SD = 8.7, p = 0.004), but did not differ significantly from the low-dose group (M = 142.3, SD = 10.2, p = 0.18)."
-
-**Requirements**:
-1. Exact p-values (not p < 0.05; report to 3 decimals).
-2. Effect size with CIs where possible.
-3. Degrees of freedom in subscript form F(df₁, df₂).
-4. Means, SDs, and n per group.
-5. Post-hoc test name and adjustments.
-6. Direction of effect.
-
-**Reporting standards**: For clinical trials, CONSORT 2010 (Schulz et al. 2010) supersedes APA — must include trial registration, randomization method, and pre-specified analysis plan.
-
----
-
-### Q10. Why do clinical trials use α = 0.025 instead of 0.05 for primary endpoints?
-**Answer**: The convention traces to the FDA's 1988 guidance on split-α testing. For a two-arm trial with one primary endpoint, the FDA (and ICH E9 §2.1.1) suggests allocating α = 0.025 each to two pre-specified comparisons: (a) superiority vs. control, (b) equivalence or non-inferiority. This *conserves* the overall Type I error at 5% across both planned comparisons.
-
-**Example — COVID-19 vaccine trial**: Moderna (Baden et al. 2020, *NEJM*) reported vaccine efficacy 94.1%, 95% CI [89.3%, 96.8%], p < 0.001 against α = 0.025. Using α = 0.05 would have been more lenient; α = 0.025 ensures evidence is robust enough for regulatory action.
-
-**Why split α?**
-1. **Regulatory conservatism** — Type I error (false approval) is more costly than Type II (delayed approval). Vaccine harm → billions exposed.
-2. **Multiplicity** — Many endpoints and subgroups are analyzed; α = 0.05 family-wise is uncontrolled.
-3. **Pre-specification** — α = 0.025 forces clearer hypotheses; prevents post-hoc α shopping.
-
-**Hierarchical testing** (Dmitrienko et al. 2008): If the primary endpoint is significant at α = 0.025, secondary endpoints may be tested at α = 0.05 using a hierarchical gatekeeping procedure. This preserves family-wise error while allowing secondary inference.
-
----
-
-## 5DD — Five Deep Dives (中英對照 / Bilingual)
-
-### DD-1. The Central Limit Theorem and Why n ≥ 30 Justifies t-Tests
-
-**English Section**:
-
-The Central Limit Theorem (CLT) is the bridge between raw biomedical data and Gaussian inference. For independent, identically distributed random variables $X_1, ..., X_n$ with mean μ and variance σ², the standardized sum converges in distribution to N(0,1):
-
-$$\sqrt{n}\,(\bar{X}_n - \mu) \xrightarrow{d} N(0, \sigma^2), \quad \text{i.e., } \frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \to N(0,1)$$
-
-This was formalized by Lindeberg (1922) and Feller (1945), with Le Cam (1956) providing rigorous conditions. The CLT guarantees that for *sufficiently large* n, the *distribution of the sample mean* — not the raw data — is approximately Gaussian, even if the underlying data are heavily skewed.
-
-**Why n ≥ 30?** Empirical rules per Hogg & Tanis (2009) and Lumley et al. (2002, *American Statistician*): for moderately skewed unimodal distributions, n = 30 gives a t-test whose Type I error rate is within 10% of nominal. For severely skewed data, n may need to exceed 100. The *shape* of the underlying distribution matters: exponential data require ~50, while uniform data require only ~10.
-
-**Consequences for BME clinical data**:
-1. **Skewed biomarkers** (e.g., serum creatinine, viral load) — CLT rescues mean comparison only at n > 100.
-2. **Bounded data** (e.g., percentage scales) — CLT fails near boundaries; consider beta regression instead.
-3. **Outlier contamination** — heavy-tailed distributions (Cauchy, t with ν < 5) violate CLT; t-tests become unreliable.
-
-**中文部分**:
-
-中央極限定理 (CLT) 是原始生物醫學數據與高斯推論之間的橋�。對於獨立同分布的隨機變數 $X_1, ..., X_n$，其均值服從：
-
-$$\sqrt{n}\,(\bar{X}_n - \mu) \xrightarrow{d} N(0, \sigma^2)$$
-
-CLT 由 Lindeberg (1922) 與 Feller (1945) 形式化，並由 Le Cam (1956) 給出嚴格條件。CLT 保證樣本均值的分佈 (而非原始數據) 在 n 足夠大時近似高斯，即使底層數據嚴重偏斜。
-
-**為什麼是 n ≥ 30？** 根據 Lumley et al. (2002) 的經驗法則：對於中等偏斜的單峰分佈，n = 30 時 t 檢定的第一類錯誤率接近名義水準。對於 BME 臨床數據，偏斜的生物標誌物 (例如血清肌酐) 在 n > 100 時才能由 CLT 救援 t 檢定。有界數據 (例如百分比) 在邊界附近 CLT 失效，應考慮 beta 回歸。
-
----
-
-### DD-2. The p-Value Misinterpretation Problem
-
-**English Section**:
-
-The American Statistical Association (ASA) issued a formal statement on p-values in 2016 (Wasserstein & Lazar 2016, *The American Statistician*, 70(2)), explicitly identifying six common misinterpretations:
-
-1. **p ≠ P(H₀ | data)** — p is P(data | H₀), not its inverse.
-2. **p ≠ effect size** — small p does not mean large effect.
-3. **p ≠ replication probability** — p < 0.05 does not mean > 95% chance of replication.
-4. **p ≠ α = 0.05 as a sharp threshold** — it is a continuous measure of compatibility.
-5. **p alone is not sufficient** — must report effect sizes and CIs.
-6. **A non-significant p does not prove H₀** — failing to reject is not accepting.
-
-**The Bayesian inversion**: By Bayes' theorem,
-$$P(H_0 \mid \text{data}) = \frac{P(\text{data} \mid H_0) P(H_0)}{P(\text{data})} = \frac{p \cdot P(H_0)}{P(\text{data})}$$
-
-This requires a prior P(H₀). For a clinical trial with equal prior odds (P(H₀) = 0.5), a p = 0.05 result yields only ~0.30 posterior odds for H₀ (Sellke et al. 2001, *American Statistician*). The disconnect between p and posterior probability is called "Lindley's paradox" (Lindley 1957).
-
-**Reform proposals**:
-- Benjamin et al. (2018): redefine "significant" as p < 0.005.
-- Cumming (2014): report CIs and effect sizes; abandon "significant/not significant" dichotomy.
-- Greenland (2019): replace p-values with confidence compatibility intervals.
-
-**中文部分**:
-
-美國統計協會 (ASA) 於 2016 年發佈關於 p 值的正式聲明 (Wasserstein & Lazar 2016)，明確指出六種常見的誤解：
-
-1. **p ≠ P(H₀ | 數據)** — p 是 P(數據 | H₀)，不是其反函數。
-2. **p ≠ 效應大小** — 小的 p 不代表大的效應。
-3. **p ≠ 重現機率** — p < 0.05 不代表有 95% 以上重現機率。
-4. **α = 0.05 不是硬性閾值** — p 是連續的相容性測量。
-5. **單獨的 p 不夠** — 必須報告效應大小與信賴區間。
-6. **不顯著的 p 不證明 H₀** — 無法拒絕不等於接受。
-
-**改革建議**：Benjamin et al. (2018) 將「顯著」重新定義為 p < 0.005；Cumming (2014) 建議報告信賴區間與效應大小；Greenland (2019) 提議用信賴相容區間取代 p 值。
-
----
-
-### DD-3. ANOVA Versus Regression — Same Model, Different Lens
-
-**English Section**:
-
-One-way ANOVA and linear regression with a categorical predictor are *mathematically identical*. For k groups with dummy coding (treatment contrasts with reference group), the regression model is:
-
-$$Y_{ij} = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + ... + \beta_{k-1} X_{k-1,i} + \varepsilon_{ij}$$
-
-where $X_{mi}$ is 1 if observation i is in group m+1, else 0. The F-test on all dummy coefficients jointly = the ANOVA F-test:
-
-$$F = \frac{(RSS_0 - RSS_1)/df_{diff}}{RSS_1/(N-k)}, \quad df_{diff} = k - 1$$
-
-where $RSS_0$ is the residual sum of squares under H₀ (intercept-only), $RSS_1$ under the full model.
-
-**Two-way ANOVA extends to a 2-factor factorial design** with main effects + interaction:
-
-$$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}$$
-
-Three F-tests (one per term), each comparing MS_term / MS_within. The interaction $(\alpha\beta)_{ij}$ is often the most clinically meaningful (Slinker et al. 1980, *American Journal of Physiology*).
-
-**Why use regression instead of ANOVA?**
-1. **Continuous covariates** — age, BMI, baseline severity — can be *adjusted for* (ANCOVA).
-2. **Mixed models** — repeated measures, hierarchical data (Laird & Ware 1982).
-3. **Heterogeneous slopes** — interaction with continuous predictors.
-
-The equivalence means that R's `aov()` and `lm()` give identical F-statistics; the choice is *philosophical* (classical ANOVA vs. regression). Cohen's η² = partial R² when there are covariates.
-
-**中文部分**:
-
-單因子 ANOVA 與帶類別預測變數的線性回歸在數學上是**恆等的**。對於 k 組，以虛擬編碼 (treatment contrasts)：
-
-$$Y_{ij} = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + ... + \beta_{k-1} X_{k-1,i} + \varepsilon_{ij}$$
-
-對所有虛擬變數的聯合 F 檢定 = ANOVA F 檢定。兩因子 ANOVA 延伸為：
-
-$$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}$$
-
-每個項的 F 檢定比較 MS_term / MS_within。交互作用 $(\alpha\beta)_{ij}$ 通常在臨床上最有意義 (Slinker et al. 1980)。
-
-**為什麼用回歸而非 ANOVA？**
-1. 連續協變數 (年齡、BMI) 可以調整 (ANCOVA)。
-2. 混合模型 — 重複測量、階層數據。
-3. 異質斜率 — 與連續預測變數的交互作用。
-
----
-
-### DD-4. The Assumptions of Parametric Tests and How to Test Them
-
-**English Section**:
-
-Every parametric test rests on four core assumptions (per Box 1953, Snedecor & Cochran 1989):
-
-**1. Independence**
-- Most critical and least testable from data alone.
-- Design-based: randomization and blinding ensure it.
-- Diagnostic: study protocol review, Durbin-Watson for time series.
-- Violation consequences: catastrophic — inflated Type I error.
-
-**2. Normality**
-- Tests: Shapiro-Wilk (1965) — best for n < 50; Anderson-Darling (1952) — better for tails; Kolmogorov-Smirnov — limited power.
-- Visual: Q-Q plot, histogram with overlaid normal curve.
-- For ANOVA: Shapiro-Wilk on **residuals**, not raw data.
-- Robustness: t-test robust for n ≥ 30 with mild skew (Lumley et al. 2002); F-test fragile for small n with heteroscedasticity.
-
-**3. Homogeneity of Variance**
-- Tests: Levene's (1960) — robust to non-normality; Bartlett's (1937) — sensitive to non-normality; Brown-Forsythe (1974) — uses median.
-- Remedies: Welch's t-test / Welch's ANOVA for parametric; Mann-Whitney U / Kruskal-Wallis for non-parametric.
-- Rule of thumb: variance ratio ≤ 2:1 is acceptable.
-
-**4. Continuous / Interval Scale**
-- Not strictly required if data are continuous; matters when dichotomizing.
-- Ordinal data → Mann-Whitney, Kruskal-Wallis.
-
-**Diagnostic workflow**:
-```
-       Independence?  → No  → Mixed model / GLMM
-              ↓ Yes
-       Sample size?
-       /          \
-    n < 30        n ≥ 30
-     ↓               ↓
-   Shapiro       Q-Q plot
-   -Wilk         ↓
-     ↓          Mild skew?
-   p < 0.05?       ↓
-   /        \   No → t-test
-  Yes      No      ↓
-   ↓         ↓   Levene's
-Outlier?   t-test   ↓
-  ↓         ↑    p < 0.05?
-Remove   Yes        ↓
-  ↓             Welch's t
-Recheck          or MWU
+# BMED3603 Week 10 — Biostatistics: Hypothesis Testing & ANOVA 假設檢定與變異數分析
+
+> **Course 課程**: BMED3603 Biostatistics for Biomedical Engineers, HKU SBME
+> **Week 週次**: 10 — Hypothesis Testing, t-Tests, ANOVA, Non-Parametric Methods, Power Analysis
+> **File purpose 本文件用途**: Annotated reading guide 註解式閱讀指南。先讀核心論文與經典章節，再用心智模型、深度問題與計算詳解檢查自己是否真正理解，而非只背公式。
+
+本週要回答的工程問題很具體：一種新降血壓藥、一個血糖儀、一種傷口敷料或一台呼吸機，量到的差異究竟是真效應，還是抽樣噪聲？生物醫學工程師不能只說「平均值不同」，還要量化不確定性、錯誤率、效應大小與研究設計需要多少樣本。假設檢定 hypothesis testing 提供決策語言，信賴區間 confidence interval 提供估計語言，效應量 effect size 提供臨床意義語言，檢力分析 power analysis 則在收數據之前先問研究是否有能力偵測值得偵測的差異。
+
+閱讀順序建議如下：先讀 Student 1908 理解小樣本為何不能假裝知道母體標準差；再讀 Neyman 1933 與 Pearson 1933 的決策框架；接著 Fisher 1925 的變異數分析思想；然後 Cohen 1988 與 Cohen 1992 把效應量和檢力變成設計工具；最後 Wasserstein 2016 提醒 p 值最容易被誤讀的地方。Wilcoxon 1945、Mann 1947、Kruskal 1952 則補上秩方法 rank-based methods，讓偏斜的生物標誌物與順序量表也有合適工具。
+
+## 中英對照術語表 Terminology
+
+| English | 中文 | 本週用法 |
+|---|---|---|
+| null hypothesis | 虛無假設 | 記為 H0，通常表示無差異或無效應 |
+| alternative hypothesis | 對立假設 | 記為 H1，表示研究想偵測的差異方向或存在 |
+| Type I error | 第一類錯誤 | H0 為真卻拒絕，機率上限為 alpha |
+| Type II error | 第二類錯誤 | H1 為真卻未拒絕，機率為 beta |
+| statistical power | 統計檢力 | 1 減 beta，真有效應時偵測到的機率 |
+| p-value | p 值 | 在 H0 下得到至少同樣極端結果的機率 |
+| confidence interval | 信賴區間 | 與檢定對偶的參數相容範圍 |
+| effect size | 效應量 | 差異大小的標準化或原始單位量度 |
+| pooled standard deviation | 合併標準差 | 假設兩組變異數相同時合併估計 |
+| degrees of freedom | 自由度 | 可自由變化的獨立資訊量 |
+| analysis of variance | 變異數分析 | 把總變異拆成組間與組內，簡稱 ANOVA |
+| post-hoc comparison | 事後比較 | ANOVA 整體顯著後找哪幾組不同 |
+| family-wise error rate | 全族錯誤率 | 多重檢定中至少一次假陽性的機率 |
+| false discovery rate | 錯誤發現率 | 被宣稱發現中假發現的期望比例 |
+| non-parametric test | 非參數檢定 | 不依賴常態等強分佈假設，常用秩 |
+| minimally clinically important difference | 最小臨床重要差異 | 值得改變臨床決策的最小差異，簡稱 MCID |
+
+## 註解式閱讀地圖 Annotated Reading Map
+
+### 閱讀 1：Student 1908，小樣本的誠實
+Student 是 William Gosset 的筆名。重點不是背 t 分佈密度，而是理解：用樣本標準差 s 代替未知母體標準差 sigma 後，分母本身也隨機，尾部因此比常態厚。樣本只有 10 名病人時，臨界值明顯大於 1.96；若仍用 z 檢定，會系統性低估不確定性。讀時問自己：自由度為何是 n 減 1？答案是估計平均值用掉一個自由度，殘差和必須為零。
+
+### 閱讀 2：Neyman 1933 與 Pearson 1933，錯誤率的決策框架
+這篇經典把檢定看成長期決策程序：先固定可接受的假陽性率 alpha，再在該約束下盡量降低假陰性率 beta。似然比檢定 likelihood ratio test 在簡單假設下是最有檢力的。臨床試驗的預先指定 alpha、主要終點與分析計劃，正是這個框架的制度化版本。注意 alpha 是程序的長期錯誤率，不是「本次結論有 5% 機會錯」。
+
+### 閱讀 3：Fisher 1925，變異數拆解
+Fisher 1925 把實驗設計與變異數分析連結起來。三組治療不要做三次 t 檢定再挑最小 p 值；應先問組間變異是否大到不能用組內噪聲解釋。F 統計量是兩個變異數估計的比值。讀時把每個平方和 sum of squares 對應到自由度，檢查 MS 等於 SS 除以 df，而不是把 F 誤解成平均值比。
+
+### 閱讀 4：Cohen 1988 與 Cohen 1992，效應量與檢力
+Cohen 1988 給出 d 等於 0.2、0.5、0.8 的小中大慣例；Cohen 1992 把 alpha、效應量、樣本量、檢力四者關係寫成規劃工具。這些門檻只是溝通慣例，不是臨床真理：收縮壓降 2 mmHg 在大規模預防上可能重要，某罕見病生物標誌物 d 等於 0.8 也可能不改變治療。讀時務必把標準化效應換回原始單位。
+
+### 閱讀 5：Wasserstein 2016，p 值聲明
+美國統計協會聲明列出常見誤解：p 值不是 H0 為真的機率，不是效應大小，也不是重現機率。工程報告應同時給原始差異、信賴區間、效應量、樣本量與假設檢查。只寫 p 小於 0.05，讀者無法判斷差異是否值得做成產品或改變臨床流程。
+
+### 閱讀 6：Wilcoxon 1945、Mann 1947、Kruskal 1952，秩方法
+當疼痛分數是 0 至 10 順序量表，或 CRP、病毒載量嚴重右偏時，平均值可能被少數極端值支配。秩方法先排序再比較，犧牲少量常態下效率，換取穩健性。Mann-Whitney 檢定最自然的解釋是隨機抽一人來自 A 組、一人來自 B 組時誰較大的機率，而不必然是中位數差；只有在分佈形狀相近的位移模型下才可簡化為中位數比較。
+
+```mermaid
+mindmap
+  root((Week 10 Biostatistics))
+    Decision
+      Alpha
+      Beta
+      Power
+    Estimation
+      Confidence interval
+      Effect size
+    Tests
+      t test
+      ANOVA
+      Rank tests
+    Design
+      Sample size
+      Multiplicity
+      Pre-registration
 ```
 
-**中文部分**:
+## 5 個核心心智模型
 
-每個參數檢定都依賴四個核心假設 (Box 1953, Snedecor & Cochran 1989)：
+### 模型 1：Neyman-Pearson 錯誤率決策模型
+- **學者與年份**：Neyman 1933；Pearson 1933。
+- **機制 mechanism**：預先固定 alpha，在 H0 下控制拒絕機率；在指定的 H1 效應下，beta 是漏檢機率，檢力等於 1 減 beta。檢定是程序，不是事後感覺。
+- **BME 應用**：新型連續血糖監測儀與參考方法比較時，假陽性可能讓偏差過大的產品上市，假陰性則延誤好產品。監管決策需要預先寫明主要終點與 alpha。
+- **具體數字**：alpha 等於 0.05、檢力等於 0.80 時，長期而言 H0 為真每 100 次約 5 次假陽性；若真效應等於設計效應，每 100 次約 20 次漏檢。這兩個百分比描述不同世界，不能相加成 25% 錯誤。
 
-1. **獨立性** — 最關鍵且最難從數據中檢驗；設計階段的隨機化與盲法確保之。
-2. **常態性** — 檢驗方法：Shapiro-Wilk (n < 50 最佳)；視覺方法：Q-Q 圖。
-3. **變異數同質性** — 檢驗方法：Levene's (對非常態穩健)；補救方法：Welch's t 檢定 / Mann-Whitney U。
-4. **連續 / 區間尺度** — 順序數據 → Mann-Whitney, Kruskal-Wallis。
+$$ \alpha=P(\text{reject }H_0\mid H_0\text{ true}),\qquad \beta=P(\text{fail to reject }H_0\mid H_1\text{ true}),\qquad \text{Power}=1-\beta $$
 
-**診斷流程**：先檢查獨立性，再根據樣本量選擇常態性檢驗方法；對於 ANOVA 必須檢驗殘差而非原始數據的常態性。
+變量定義：alpha 是第一類錯誤率，beta 是第二類錯誤率。數值例：若 beta 等於 0.20，檢力等於 0.80；若增加樣本令 beta 降至 0.10，檢力升至 0.90。
 
----
+### 模型 2：Student t 小樣本不確定性模型
+- **學者與年份**：Student 1908。
+- **機制 mechanism**：母體標準差未知，用 s 估計；標準化平均值服從自由度 nu 等於 n 減 1 的 t 分佈。nu 越小尾部越厚，臨界值越大；nu 趨向無限時趨近標準常態。
+- **BME 應用**：首批 12 名受試者測試可穿戴心率演算法，平均誤差與 s 都不穩定，必須用 t 臨界值而非 1.96。
+- **具體數字**：雙側 alpha 等於 0.05 時，df 等於 5 的臨界值約 2.571，df 等於 24 約 2.064，df 等於 120 約 1.980，常態極限是 1.960。
 
-### DD-5. Power Analysis and Sample Size Justification for FDA Submissions
+$$ t=\frac{\bar{x}-\mu_0}{s/\sqrt{n}},\qquad \nu=n-1 $$
 
-**English Section**:
+變量定義：x bar 是樣本平均，mu0 是 H0 指定平均，s 是樣本標準差，n 是樣本量。數值例：平均血糖 106.2、mu0 等於 100、s 等於 8.5、n 等於 25，標準誤等於 1.7，t 等於 6.2 除以 1.7 等於 3.65。
 
-The FDA requires *a priori* sample size justification under 21 CFR 314.126 and ICH E9 §3.4. The minimum elements are:
+### 模型 3：Fisher 變異數拆解模型
+- **學者與年份**：Fisher 1925。
+- **機制 mechanism**：ANOVA 把總平方和拆成組間平方和與組內平方和；各自除以自由度得均方，F 是組間均方除以組內均方。H0 下兩者估計同一噪聲變異數，F 接近 1；組平均真有差異時分子膨脹。
+- **BME 應用**：比較三種敷料的傷口癒合時間，或四種感測器塗層的靈敏度，先做整體 F 檢定，再做受控的事後比較。
+- **具體數字**：三組每組 10 人，平均 142、138、134，組內變異數 64。組間 SS 等於 320，組內 SS 等於 1728，F 等於 160 除以 64 等於 2.50，df 為 2 與 27，p 約 0.10。
 
-1. **Primary endpoint** — pre-specified, single, clinically meaningful.
-2. **Target effect size** — from prior studies, pilot data, or minimally clinically important difference (MCID).
-3. **Type I error rate** — α = 0.025 (two-arm, two-sided) or 0.05 (one-sided).
-4. **Target power** — 1 − β = 0.80 (typical), 0.90 (pivotal trials).
-5. **Expected variance** — from pilot or published data.
-6. **Expected dropout rate** — inflates n by 1/(1−dropout).
+$$ F=\frac{MS_{between}}{MS_{within}}=\frac{SS_{between}/(k-1)}{SS_{within}/(N-k)} $$
 
-**Formula — two-sample t-test, equal n**:
-$$n = \frac{2\sigma^2(z_{1-\alpha/2} + z_{1-\beta})^2}{\Delta^2}$$
+變量定義：k 是組數，N 是總樣本量，SS 是平方和，MS 是均方。數值例即上例 F 等於 2.50，小於 5% 臨界值約 3.35，因此未拒絕三組平均相等的 H0。
 
-For α = 0.025, β = 0.20: $z_{1-\alpha/2} = 2.241$, $z_{1-\beta} = 0.842$. So $n = (2\sigma^2)(3.083)^2/\Delta^2 \approx 19\sigma^2/\Delta^2$.
+### 模型 4：Cohen 效應量透鏡
+- **學者與年份**：Cohen 1988。
+- **機制 mechanism**：顯著性受樣本量強烈影響，效應量描述分離程度。兩組標準化差 d 等於平均差除以合併標準差；ANOVA 的 eta squared 是組間 SS 佔總 SS 比例。
+- **BME 應用**：一萬人試驗中收縮壓只降 1 mmHg 也可 p 小於 0.001，但若標準差 20 mmHg，d 只有 0.05，未必值得藥費與副作用。
+- **具體數字**：平均差 5 mmHg、合併標準差 10 mmHg 時 d 等於 0.50；平均差 5、標準差 25 時 d 等於 0.20。同一臨床差異在噪聲較大的人群中標準化效應較小。
 
-**Example — Drug trial for systolic BP reduction**:
-- Δ = 5 mmHg (clinically meaningful), σ = 12 mmHg, α = 0.025, power = 0.80.
-- $n = 19 \times 144 / 25 = 109$ per arm → 218 total; with 15% dropout → 257.
+$$ d=\frac{\bar{x}_1-\bar{x}_2}{s_p},\qquad s_p=\sqrt{\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}},\qquad \eta^2=\frac{SS_{between}}{SS_{total}} $$
 
-**Adaptive designs** (FDA 2019 guidance): sample size re-estimation (SSR) at interim analysis using blinded or unblinded methods (Mehta & Pocock 2011). Conditional power < 0.30 triggers futility stop.
+變量定義：s1、s2 是兩組標準差，sp 是合併標準差。數值例：兩組平均差 3.6 mmHg、sp 等於 9.745，d 等於 0.37，屬小至中等。
 
-**G*Power** (Faul et al. 2007, *Behavior Research Methods*) implements all standard designs: t-tests, F-tests, χ², z-tests, regression, with exact power curves.
+### 模型 5：檢力四元組設計模型
+- **學者與年份**：Cohen 1992。
+- **機制 mechanism**：alpha、效應量、樣本量、檢力四者給定其三可解第四。效應減半，所需樣本約變四倍，因為 n 與效應平方成反比。
+- **BME 應用**：設計降壓藥或復康裝置試驗前，先用 MCID 而非樂觀的先導研究效應定樣本，並為脫落率膨脹招募數。
+- **具體數字**：雙側 alpha 等於 0.05、檢力 0.80、d 等於 0.5 時每組約 64 人；d 等於 0.2 每組約 394 人；d 等於 0.8 每組約 26 人。
 
-**Common pitfalls**:
-1. **Assuming too large an effect** — pilot studies over-estimate due to selection bias (Button et al. 2013, *Nature Reviews Neuroscience*).
-2. **Ignoring dropout** — common in long-term trials.
-3. **Multiplicity** — multiple primary endpoints inflate Type I; Hochberg & Tamhane (1987) gatekeeping.
+$$ n_{\text{per group}}\approx \frac{2(z_{1-\alpha/2}+z_{1-\beta})^2}{d^2} $$
 
-**中文部分**:
-
-FDA 要求依 21 CFR 314.126 與 ICH E9 §3.4 進行*事前*樣本量論證。最基本元素：
-
-1. 主要終點 — 預先指定、單一、臨床有意義。
-2. 目標效應大小 — 來自先前研究、初步數據或最小臨床重要差異 (MCID)。
-3. 第一類錯誤率 α — 雙臂雙側 = 0.025。
-4. 目標檢力 1 − β = 0.80 (典型)。
-5. 預期變異數 — 來自初步或已發表數據。
-6. 預期脫落率 — 樣本量按 1/(1−脫落率) 膨脹。
-
-**公式 — 雙樣本 t 檢定**：$n = 2\sigma^2(z_{1-\alpha/2} + z_{1-\beta})^2/\Delta^2$
-
-**範例 — 降血壓藥物試驗**：Δ = 5 mmHg (臨床意義)，σ = 12 mmHg，α = 0.025，power = 0.80 → n ≈ 109/組 → 218 總計；加 15% 脫落率 → 257。
-
-**常見陷阱**：(1) 假設效應過大 — 初步研究因選擇偏差高估效應 (Button et al. 2013)；(2) 忽略脫落率；(3) 多重性 — 多個主要終點膨脹第一類錯誤。
-
----
-
-## 10SL — Ten Self-Test Solutions
-
-### SL-1. One-Sample t-Test
-**Question**: A medical device measures blood glucose with claimed mean μ₀ = 100 mg/dL. A sample of n = 25 patients gives $\bar{x} = 106.2$ mg/dL, s = 8.5 mg/dL. Test H₀: μ = 100 vs. H₁: μ ≠ 100 at α = 0.05.
-
-**Solution**:
-1. Hypotheses: H₀: μ = 100; H₁: μ ≠ 100.
-2. Test statistic:
-$$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} = \frac{106.2 - 100}{8.5/\sqrt{25}} = \frac{6.2}{1.7} = 3.647$$
-3. Degrees of freedom: df = 25 − 1 = 24.
-4. Critical value: t₀.₀₂₅,₂₄ = 2.064.
-5. Decision: |3.647| > 2.064 → reject H₀.
-6. p-value: P(|t₂₄| > 3.647) ≈ 0.0013.
-7. Effect size: Cohen's d = 3.647/√24 · ... wait, using d = (106.2−100)/8.5 = 0.729 (large).
-8. Conclusion: Mean glucose significantly differs from 100 mg/dL (t₂₄ = 3.65, p = 0.0013, d = 0.73). The device appears to read higher than claimed.
-
----
-
-### SL-2. Two-Sample Independent t-Test
-**Question**: Compare two antihypertensive drugs. Drug A: n₁ = 30, $\bar{x}_1 = 142.3$ mmHg, s₁ = 9.1. Drug B: n₂ = 28, $\bar{x}_2 = 138.7$ mmHg, s₂ = 10.4. Test at α = 0.05.
-
-**Solution**:
-1. H₀: μ_A = μ_B; H₁: μ_A ≠ μ_B.
-2. Pooled variance (assuming equal variances):
-$$s_p^2 = \frac{(30-1)(9.1)^2 + (28-1)(10.4)^2}{30+28-2} = \frac{2401.7 + 2920.3}{56} = 94.96$$
-$$s_p = 9.745$$
-3. Test statistic:
-$$t = \frac{142.3 - 138.7}{9.745\sqrt{1/30 + 1/28}} = \frac{3.6}{9.745 \times 0.2611} = \frac{3.6}{2.544} = 1.415$$
-4. df = 56.
-5. Critical: t₀.₀₂₅,₅₆ ≈ 2.003.
-6. Decision: |1.415| < 2.003 → fail to reject H₀.
-7. p-value: P(|t₅₆| > 1.415) ≈ 0.162.
-8. Effect size: d = 3.6/9.745 = 0.369 (small-to-medium).
-9. 95% CI for μ_A − μ_B: 3.6 ± 2.003 × 2.544 = [−1.50, 8.70] mmHg.
-10. Conclusion: No statistically significant difference (t₅₆ = 1.42, p = 0.16, d = 0.37, 95% CI [−1.5, 8.7]). Equivalence cannot be claimed — the trial may have been underpowered.
-
----
-
-### SL-3. Welch's t-Test (Unequal Variances)
-**Question**: Same as SL-2, but Levene's test rejects equal variances (F = 4.5, p = 0.04). Re-analyze with Welch's correction.
-
-**Solution**:
-1. Welch-Satterthwaite df:
-$$\nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n_2-1)} = \frac{(9.1^2/30 + 10.4^2/28)^2}{(9.1^2/30)^2/29 + (10.4^2/28)^2/27}$$
-
-Numerator: $(2.760 + 3.863)^2 = (6.623)^2 = 43.86$
-Denominator: $(2.760)^2/29 + (3.863)^2/27 = 7.617/29 + 14.922/27 = 0.2627 + 0.5527 = 0.8154$
-$$\nu = 43.86/0.8154 \approx 53.78 \rightarrow 53$$
-
-2. Test statistic:
-$$t = \frac{3.6}{\sqrt{9.1^2/30 + 10.4^2/28}} = \frac{3.6}{\sqrt{6.623}} = \frac{3.6}{2.574} = 1.399$$
-
-3. Critical: t₀.₀₂₅,₅₃ ≈ 2.006.
-4. Decision: |1.399| < 2.006 → fail to reject H₀. p ≈ 0.167.
-5. Conclusion: Welch's correction gives nearly identical inference here; the conservative df (53 < 56) slightly widens the CI but does not change the conclusion.
-
----
-
-### SL-4. Paired t-Test
-**Question**: Ten patients have systolic BP measured before and after a drug. Compute the paired t-test.
-
-| Patient | Before | After | d |
-|---------|--------|-------|---|
-| 1 | 152 | 144 | 8 |
-| 2 | 148 | 145 | 3 |
-| 3 | 161 | 155 | 6 |
-| 4 | 143 | 138 | 5 |
-| 5 | 155 | 149 | 6 |
-| 6 | 149 | 146 | 3 |
-| 7 | 158 | 150 | 8 |
-| 8 | 146 | 140 | 6 |
-| 9 | 151 | 147 | 4 |
-| 10 | 159 | 152 | 7 |
-
-**Solution**:
-1. Differences d_i: 8, 3, 6, 5, 6, 3, 8, 6, 4, 7.
-2. Mean difference: $\bar{d} = 56/10 = 5.6$ mmHg.
-3. Standard deviation: $s_d^2 = \sum(d_i - 5.6)^2 / 9 = (5.76 + 6.76 + 0.16 + 0.36 + 0.16 + 6.76 + 5.76 + 0.16 + 2.56 + 1.96)/9 = 30.4/9 = 3.378$. $s_d = 1.838$.
-4. Test statistic:
-$$t = \frac{\bar{d}}{s_d/\sqrt{n}} = \frac{5.6}{1.838/\sqrt{10}} = \frac{5.6}{0.581} = 9.638$$
-5. df = 9. Critical: t₀.₀₀₅,₉ = 3.250.
-6. Decision: |9.638| > 3.250 → reject H₀. p < 0.001.
-7. Effect size: d = 5.6/1.838 = 3.05 (very large).
-8. 95% CI for mean difference: 5.6 ± 2.262 × 0.581 = [4.29, 6.91] mmHg.
-9. Conclusion: Drug significantly reduces BP by ~5.6 mmHg (t₉ = 9.64, p < 0.001, d = 3.05, 95% CI [4.3, 6.9]).
-
----
-
-### SL-5. One-Way ANOVA
-**Question**: Three treatment groups (n₁ = n₂ = n₃ = 10) have means $\bar{x}_1 = 142$, $\bar{x}_2 = 138$, $\bar{x}_3 = 134$, with pooled within-group variance $s^2_p = 64$. Total N = 30. Test H₀: μ₁ = μ₂ = μ₃.
-
-**Solution**:
-1. Grand mean: $\bar{x}_{\cdot\cdot} = (142+138+134)/3 = 138$.
-2. SS_between = $\sum n_i(\bar{x}_i - \bar{x}_{\cdot\cdot})^2 = 10(142-138)^2 + 10(138-138)^2 + 10(134-138)^2 = 160 + 0 + 160 = 320$.
-3. SS_within = (N − k) × s²_p = 27 × 64 = 1728.
-4. SS_total = 320 + 1728 = 2048.
-5. df_between = 3 − 1 = 2; df_within = 30 − 3 = 27.
-6. MS_between = 320/2 = 160; MS_within = 1728/27 = 64.
-7. F = 160/64 = 2.50.
-8. Critical: F₀.₀₅,₂,₂₇ = 3.35.
-9. Decision: 2.50 < 3.35 → fail to reject H₀. p ≈ 0.10.
-10. Effect size: η² = 320/2048 = 0.156.
-11. Conclusion: No significant difference (F₂,₂₇ = 2.50, p = 0.10, η² = 0.156). Note η² is non-trivial — underpowered design.
-
----
-
-### SL-6. Mann-Whitney U Test
-**Question**: Two groups of patients with pain scores (0–10 scale): Group A: 4, 5, 6, 3, 7, 5. Group B: 6, 7, 8, 9, 7. Test H₁: Group A < Group B at α = 0.05 (one-tailed).
-
-**Solution**:
-1. Combine and rank:
-| Score | 3 | 4 | 5 | 5 | 6 | 6 | 7 | 7 | 7 | 8 | 9 |
-|-------|---|---|---|---|---|---|---|---|---|---|---|
-| Group | A | A | A | A | A | B | A | B | B | B | B |
-| Rank | 1 | 2 | 3.5 | 3.5 | 5.5 | 5.5 | 8 | 8 | 8 | 10 | 11 |
-
-(Ties: scores 5, 6, 7 receive average ranks.)
-
-2. n₁ = 6 (Group A), n₂ = 5 (Group B). N = 11.
-3. Sum of ranks for Group A: R_A = 1+2+3.5+3.5+5.5+8 = 23.5.
-4. U statistic for Group A:
-$$U_A = n_1 n_2 + \frac{n_1(n_1+1)}{2} - R_A = 6(5) + \frac{6(7)}{2} - 23.5 = 30 + 21 - 23.5 = 27.5$$
-5. U_B = n₁n₂ − U_A = 30 − 27.5 = 2.5.
-6. For one-tailed test at α = 0.05 with n₁=6, n₂=5, critical U = 5 (small sample table, Mann & Whitney 1947).
-7. Decision: U_A = 27.5 (test statistic reported as min = 2.5) < 5 → reject H₀. Actually: report the smaller U = 2.5; since 2.5 ≤ 5, reject.
-8. Approximate p ≈ 0.008 (using normal approximation, with continuity correction).
-9. Effect size: rank-biserial r = 1 − 2U/(n₁n₂) = 1 − 5/30 = 0.833 (large).
-10. Conclusion: Group A has significantly lower pain scores than Group B (U = 2.5, p ≈ 0.008, r = 0.83).
-
----
-
-### SL-7. Wilcoxon Signed-Rank Test
-**Question**: Same paired BP data as SL-4 (10 patients). Apply Wilcoxon signed-rank test.
-
-**Solution**:
-1. Differences: 8, 3, 6, 5, 6, 3, 8, 6, 4, 7. All positive → no sign issue.
-2. Absolute differences and ranks:
-| |d| | 3 | 3 | 4 | 5 | 6 | 6 | 6 | 7 | 8 | 8 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Rank | 1.5 | 1.5 | 3 | 4 | 5.5 | 5.5 | 5.5 | 8 | 9.5 | 9.5 |
-
-3. T⁺ = sum of positive ranks = 1.5+1.5+3+4+5.5+5.5+5.5+8+9.5+9.5 = 53. T⁻ = 0.
-4. T = min(T⁺, T⁻) = 0.
-5. For n = 10 (no ties), critical T for one-tailed α = 0.05 is 8 (Wilcoxon 1945).
-6. Decision: T = 0 < 8 → reject H₀. p < 0.01.
-7. Effect size: r = Z/√N where Z = (T⁺ − T⁻)/√(N(N+1)/2) approximately = (53 − 0)/√(10·11/2) = 53/√55 ≈ 7.15. r ≈ 7.15/√10 ≈ 2.26, capped at 1 (large).
-8. Conclusion: Drug significantly reduces BP (T = 0, p < 0.01). Note that Wilcoxon has less power than paired t when assumptions hold — but t = 9.64 here is extreme, so either test rejects decisively.
-
----
-
-### SL-8. Kruskal-Wallis H Test
-**Question**: Three treatment groups for inflammation (CRP mg/L):
-- Group 1: 5, 7, 6, 8, 4 (n=5)
-- Group 2: 9, 11, 10, 8, 12 (n=5)
-- Group 3: 6, 7, 5, 9, 8 (n=5)
-Test H₀: medians equal.
-
-**Solution**:
-1. Pool and rank (N=15):
-| Value | 4 | 5 | 5 | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 9 | 9 | 10 | 11 | 12 |
-|-------|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Group | 1 | 1 | 3 | 1 | 3 | 1 | 3 | 1 | 2 | 3 | 2 | 3 | 2 | 2 | 2 |
-| Rank | 1 | 2.5 | 2.5 | 4.5 | 4.5 | 6.5 | 6.5 | 9 | 9 | 9 | 11.5 | 11.5 | 13 | 14 | 15 |
-
-2. Sum of ranks:
-   - R₁ = 1+2.5+4.5+6.5+9 = 23.5
-   - R₂ = 9+11.5+13+14+15 = 62.5
-   - R₃ = 2.5+4.5+6.5+9+11.5 = 34
-
-3. H statistic:
-$$H = \frac{12}{N(N+1)}\sum\frac{R_i^2}{n_i} - 3(N+1) = \frac{12}{15 \times 16}\left(\frac{23.5^2 + 62.5^2 + 34^2}{5}\right) - 48$$
-
-$$= \frac{12}{240}(110.45 + 781.25 + 231.2) - 48 = 0.05 \times 1122.9 - 48 = 56.145 - 48 = 8.145$$
-
-4. df = k − 1 = 2. Critical: χ²₀.₀₅,₂ = 5.991.
-5. Decision: 8.145 > 5.991 → reject H₀. p ≈ 0.017.
-6. Effect size: ε² = H/((N²−1)/(N+1)) = 8.145/(224/16) = 8.145/14 = 0.582 (large).
-7. Conclusion: Significant differences in CRP across groups (H = 8.15, df = 2, p = 0.017, ε² = 0.58). Post-hoc: pairwise Mann-Whitney with Bonferroni.
-
----
-
-### SL-9. Power Calculation
-**Question**: A clinical trial plans to detect a 5 mmHg BP reduction (σ = 12 mmHg) with α = 0.025 (two-sided) and power = 0.90. How many patients per arm?
-
-**Solution**:
-1. Effect size: d = 5/12 = 0.417.
-2. For two-sample t-test at α = 0.025, power = 0.90:
-   - $z_{1-\alpha/2} = z_{0.9875} = 2.241$
-   - $z_{1-\beta} = z_{0.90} = 1.282$
-3. Formula (per arm):
-$$n = \frac{2\sigma^2(z_{1-\alpha/2} + z_{1-\beta})^2}{\Delta^2} = \frac{2(144)(2.241+1.282)^2}{25} = \frac{288 \times 12.41}{25} = 142.9$$
-
-4. → n = 143 per arm (round up).
-5. Total: 286. With 15% dropout: n_adjusted = 143/0.85 = 169 per arm, total 338.
-6. Verify via G*Power: exact n = 142 (matches Cohen 1988 Table 2.3.5 for d=0.4, α=0.025, power=0.90).
-
----
-
-### SL-10. Effect Size and CI for a t-Test Result
-**Question**: A trial reports t₅₈ = 2.85, p = 0.006 for difference in HbA1c reduction between Drug X and placebo. Compute (a) Cohen's d, (b) η², (c) Pearson r, (d) 95% CI for d.
-
-**Solution**:
-1. **Cohen's d** (requires s_p from raw data; approximate from t):
-$$d \approx 2t/\sqrt{df} = 2(2.85)/\sqrt{58} = 5.70/7.616 = 0.748$$
-This is approximate; exact requires $s_p$.
-
-2. **Eta-squared** (point-biserial equivalent):
-$$\eta^2 = \frac{t^2}{t^2 + df} = \frac{8.12}{8.12 + 58} = \frac{8.12}{66.12} = 0.123$$
-
-3. **Pearson r**:
-$$r = \sqrt{\frac{t^2}{t^2 + df}} = \sqrt{0.123} = 0.351$$
-
-4. **95% CI for d** (using Hedges' 1981 noncentral t formula):
-$$SE(d) = \sqrt{\frac{n_1+n_2}{n_1 n_2} + \frac{d^2}{2(n_1+n_2-2)}}$$
-Assuming n₁ = n₂ = 30:
-$$SE(d) = \sqrt{\frac{60}{900} + \frac{0.748^2}{116}} = \sqrt{0.0667 + 0.00482} = \sqrt{0.0715} = 0.267$$
-$$95\%\, CI: 0.748 \pm 1.96 \times 0.267 = [0.224, 1.272]$$
-
-5. **Interpretation**: d = 0.75 is large (Cohen 1988); CI excludes 0 (significant); but lower bound 0.22 is "small." Effect likely clinically meaningful.
-
----
-
-## 5MR — Five Mermaid Diagrams (Distinct Types)
-
-### MR-1. Flowchart — Hypothesis Testing Decision Flow
+變量定義：z 是標準常態分位數，d 是標準化效應。數值例：alpha 等於 0.05 時 z 等於 1.96，檢力 0.80 時 z 等於 0.842，d 等於 0.5，n 約等於 2 乘 2.802 平方除以 0.25 等於 62.8，精確 t 計算約 64。
 
 ```mermaid
 flowchart TD
-    A[Start: Define research question] --> B{Formulate<br>H₀ and H₁}
-    B --> C{Choose α<br>typically 0.05}
-    C --> D{Choose test:<br>t-test? ANOVA?<br>non-parametric?}
-    D --> E[Check assumptions:<br>normality, equal variance,<br>independence]
-    E --> F{Assumptions<br>met?}
-    F -- No --> G[Use Welch's /<br>non-parametric<br>alternative]
-    F -- Yes --> H[Compute test statistic<br>t, F, U, or H]
-    G --> H
-    H --> I{Compare to<br>critical value<br>or compute p}
-    I -- p < α --> J[Reject H₀<br>Evidence for H₁<br>Report effect size + CI]
-    I -- p ≥ α --> K[Fail to reject H₀<br>Note: not 'accept'<br>Consider power]
-    J --> L[Write APA report:<br>F df1 df2 = X, p = Y, η² = Z]
-    K --> L
-    L --> M[End]
+  A[Define endpoint and MCID] --> B[Set alpha]
+  B --> C[Choose target power]
+  C --> D[Estimate variance]
+  D --> E[Solve sample size]
+  E --> F[Inflate for dropout]
+  F --> G[Pre-register analysis]
 ```
 
----
+## 3 個根本分歧
 
-### MR-2. State Diagram — Errors and Power
+### 分歧 1：p 值決策對貝葉斯證據
+- **頻率派最強論點**：Neyman 1933 框架能預先控制長期假陽性，適合藥物與醫療器械監管這種需要一致門檻的決策；不依賴主觀先驗，審核者可重算。
+- **貝葉斯派最強論點**：臨床者真正想問的是看到數據後治療有效的機率。Lindley 1957 指出 p 約 0.05 在不同先驗與備擇模型下可對應很不同的貝葉斯因子，單一 p 值不等于證據強度。
+- **含意 implication**：主要監管終點可用預先指定的頻率派檢定；報告同時給信賴區間、效應量，必要時加先驗敏感度分析，避免把 p 等於 0.049 與 0.051 當成真理翻轉。
+
+### 分歧 2：顯著性檢定對估計優先
+- **檢定派最強論點**：上市與否、是否停試驗本質是二元決策，alpha 門檻迫使團隊事前承諾證據標準，減少事後搬龍門。
+- **估計派最強論點**：Gardner 1986 與 Cumming 2014 主張信賴區間同時顯示方向、大小與精確度；p 值把連續證據壓成顯著或不顯著，丟失臨床判斷所需資訊。
+- **含意 implication**：報告格式應是差異估計加 95% 信賴區間加精確 p 值加效應量。若區間同時包含零與 MCID，結論不是無效，而是證據不足，需要更大樣本。
+
+### 分歧 3：參數法優先對秩方法優先
+- **參數派最強論點**：假設成立時 t 檢定與 ANOVA 檢力最高，平均差也有直接單位；Lehmann 1975 的效率理論支持在近常態數據用參數法。樣本大時中央極限定理也讓平均值抽樣分佈近常態。
+- **秩方法派最強論點**：生物醫學數據常偏斜、有離群值或只是順序量表。Wilcoxon 1945 與 Mann 1947 的秩方法不讓單一極端 CRP 值支配結論，解釋也可對應隨機優越機率。
+- **含意 implication**：不要只看 Shapiro-Wilk 的 p 值機械選方法；應預先指定主要分析，檢查殘差與影響點，並以另一方法作敏感度分析。若結論翻轉，要查明是離群值、變異數不等還是 estimand 不同。
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Decision
-    Decision: Statistical Decision
-    H0True: H₀ True (Reality)
-    H0False: H₀ False (Reality)
-    Decision --> H0True: Reject H₀
-    Decision --> H0True: Fail to Reject
-    Decision --> H0False: Reject H₀
-    Decision --> H0False: Fail to Reject
-    H0True --> TypeIError: α = 0.05<br>False Positive
-    H0True --> Correct: 1 - α<br>True Negative
-    H0False --> TypeIIError: β<br>False Negative
-    H0False --> Power: 1 - β<br>True Positive
-    note right of Power
-        Goal: Power ≥ 0.80
-        Cohen 1992
-    end note
-    note right of TypeIError
-        False alarm
-        FDA controls
-    end note
-    note left of TypeIIError
-        Missed effect
-        Increase n to reduce
-    end note
+graph LR
+  A[Research question] --> B{Data type}
+  B --> C[Continuous near normal]
+  B --> D[Ordinal or skewed]
+  C --> E[t test or ANOVA]
+  D --> F[Rank test]
+  E --> G[Effect and interval]
+  F --> G
 ```
 
----
+## 10 個深度問題
 
-### MR-3. Class Diagram — Statistical Test Hierarchy
-
-```mermaid
-classDiagram
-    class StatisticalTest {
-        +float alpha
-        +int df
-        +float statistic
-        +float p_value
-        +checkAssumptions() bool
-        +report() string
-    }
-    class ParametricTest {
-        +assumes_normality: bool
-        +assumes_equal_variance: bool
-    }
-    class NonParametricTest {
-        +uses_ranks: bool
-        +robust_to_outliers: bool
-    }
-    class TTest {
-        +float mean_diff
-        +float pooled_sd
-        +compute_t() float
-    }
-    class OneSampleT {
-        +float mu_0
-    }
-    class TwoSampleT {
-        +int n1, n2
-        +bool equal_var
-    }
-    class PairedT {
-        +float mean_diff
-        +float sd_diff
-    }
-    class ANOVA {
-        +int k_groups
-        +float ss_between
-        +float ss_within
-        +compute_F() float
-    }
-    class OneWayANOVA {
-        +int df_between
-        +int df_within
-    }
-    class MannWhitneyU {
-        +compute_U() float
-    }
-    class WilcoxonSignedRank {
-        +compute_T() float
-    }
-    class KruskalWallis {
-        +compute_H() float
-    }
-    StatisticalTest <|-- ParametricTest
-    StatisticalTest <|-- NonParametricTest
-    ParametricTest <|-- TTest
-    ParametricTest <|-- ANOVA
-    TTest <|-- OneSampleT
-    TTest <|-- TwoSampleT
-    TTest <|-- PairedT
-    ANOVA <|-- OneWayANOVA
-    NonParametricTest <|-- MannWhitneyU
-    NonParametricTest <|-- WilcoxonSignedRank
-    NonParametricTest <|-- KruskalWallis
-    OneSampleT ..> OneWayANOVA : extension via n-1 groups
-    TwoSampleT ..> MannWhitneyU : non-parametric counterpart
-    OneWayANOVA ..> KruskalWallis : non-parametric counterpart
-```
-
----
-
-### MR-4. ER Diagram — Hypothesis Test Entities and Relationships
-
-```mermaid
-erDiagram
-    STUDY ||--o{ HYPOTHESIS : "tests"
-    STUDY ||--|| SAMPLE : "recruits"
-    STUDY ||--o{ DATASET : "produces"
-    SAMPLE ||--|{ SUBJECT : "contains"
-    SUBJECT ||--|| OBSERVATION : "yields"
-    DATASET ||--o{ TEST_RESULT : "analyzed by"
-    HYPOTHESIS ||--|| TEST_RESULT : "evaluated via"
-    TEST_RESULT ||--o{ EFFECT_SIZE : "quantifies"
-    TEST_RESULT ||--o{ P_VALUE : "produces"
-    TEST_RESULT ||--|| ASSUMPTION_CHECK : "requires"
-    ASSUMPTION_CHECK ||--|| SHAPIRO_WILK : "normality"
-    ASSUMPTION_CHECK ||--|| LEVENE : "equal variance"
-    EFFECT_SIZE ||--|| COHENS_D : "type"
-    EFFECT_SIZE ||--|| ETA_SQUARED : "type"
-    EFFECT_SIZE ||--|| CI : "has"
-
-    STUDY {
-        string id
-        string design "RCT, cohort, etc."
-        float alpha
-        float power
-        int target_n
-    }
-    HYPOTHESIS {
-        string H0
-        string H1
-        bool one_tailed
-    }
-    SAMPLE {
-        int n_per_arm
-        float dropout_rate
-    }
-    SUBJECT {
-        string id
-        string arm
-        float baseline_covariates
-    }
-    OBSERVATION {
-        float value
-        float time
-        string endpoint
-    }
-    DATASET {
-        int n_total
-        float mean
-        float sd
-    }
-    TEST_RESULT {
-        string test_type "t, F, U, H"
-        float statistic
-        int df
-        float p_value
-    }
-    EFFECT_SIZE {
-        string name "d, η², r"
-        float value
-        float CI_low
-        float CI_high
-    }
-```
-
----
-
-### MR-5. Sequence Diagram — Clinical Trial Analysis Pipeline
+1. alpha 等於 0.05 為何成為慣例？降到 0.005 對假陽性、檢力與樣本量有何定量後果？
+2. 單側與雙側檢定如何分配 alpha？何時單側合理，何時是事後挑方向？
+3. 何時應改用非參數檢定？Mann-Whitney 究竟檢定中位數還是隨機優越？
+4. 樣本量如何影響檢力？為何效應減半需要約四倍樣本？
+5. 統計顯著與臨床顯著有何分別？如何用 MCID 與信賴區間判斷？
+6. 一因子 ANOVA 如何計算，假設是甚麼，整體顯著後為何還要事後比較？
+7. 多重比較為何膨脹全族錯誤率？Bonferroni、Holm、Tukey 與 Benjamini-Hochberg 各控制甚麼？
+8. 95% 信賴區間的正確頻率派解釋是甚麼？它與雙側檢定如何對偶？
+9. ANOVA 結果應如何完整報告，才能讓讀者重算效應與判斷臨床意義？
+10. 臨床試驗常說的 alpha 等於 0.025 是甚麼意思？它與雙側 0.05、單側 0.025 及多重終點有何關係？
 
 ```mermaid
 sequenceDiagram
-    participant PI as Principal Investigator
-    participant Stat as Statistician
-    participant DSMB as Data Safety Monitoring Board
-    participant FDA as Regulatory Agency
-    PI->>Stat: Define primary endpoint<br>& pre-register protocol
-    Stat->>Stat: Conduct power analysis<br>G*Power: α=0.025, power=0.90
-    Stat->>PI: Sample size = 286<br>(15% dropout adj: 338)
-    PI->>Stat: Randomize patients<br>(block randomization)
-    loop Interim analyses
-        Stat->>DSMB: Pre-planned interim<br>at n=169 per arm
-        DSMB->>Stat: Continue / Stop for<br>futility / efficacy
-    end
-    Stat->>Stat: Final analysis<br>two-sample t-test<br>or Mann-Whitney
-    Stat->>PI: Test result<br>t = 2.85, p = 0.006<br>d = 0.75, 95% CI [0.22, 1.27]
-    PI->>FDA: Submit IND/NDA<br>21 CFR 314.126<br>with pre-specified analysis
-    FDA->>FDA: Verify Type I error<br>control & power
-    FDA->>PI: Approval / Request<br>additional data
-    Note over PI,FDA: ICH E9 governs<br>statistical principles
-    Note over Stat,DSMB: Adaptive design per<br>FDA 2019 guidance
+  participant Team as Study team
+  participant Stat as Statistician
+  participant Board as Safety board
+  participant Regulator as Regulator
+  Team->>Stat: Define endpoint and MCID
+  Stat->>Team: Power and sample size
+  Team->>Board: Interim safety data
+  Board->>Team: Continue or stop
+  Team->>Stat: Locked dataset
+  Stat->>Regulator: Estimate interval and p value
 ```
 
----
+## Deep Dive 1 中央極限定理與 n 大於等於 30 的迷思
 
-## Appendix A — Key References
+中央極限定理 central limit theorem 說的是樣本平均的抽樣分佈趨近常態，不是原始數據變成常態。若觀測獨立同分佈、變異數有限，標準化平均隨 n 增大趨近標準常態。Lindeberg 1922 給出重要條件。工程上常見錯誤是把 n 等於 30 當魔法門檻：均勻分佈平均在 n 約 10 已很近常態，嚴重右偏的住院日或病毒載量在 n 等於 30 仍可偏斜，重尾分佈甚至需要轉換或穩健方法。
 
-- Student (Gosset, W.S.) (1908). "The Probable Error of a Mean." *Biometrika*,
+$$ \frac{\bar{X}_n-\mu}{\sigma/\sqrt{n}}\xrightarrow{d}N(0,1) $$
+
+變量定義：X bar 是 n 個觀測的平均，mu 與 sigma 是母體平均與標準差。數值例：某感測器誤差標準差 12 單位，n 等於 36 時平均標準誤等於 12 除以 6 等於 2；平均誤差偏離真值 4 單位約等於 2 個標準誤。真實案例：血清肌酐與 CRP 常右偏，小樣本比較平均值前可考慮對數轉換，但轉換後估計的是幾何平均比，必須在報告中說清 estimand 已改變。Lumley 2002 提醒 t 檢定的穩健性取決於偏斜、樣本量與單雙側，不能只報一句 n 大於 30。
+
+```mermaid
+stateDiagram-v2
+  [*] --> InspectData
+  InspectData --> CheckSkew
+  CheckSkew --> Parametric: Mild skew
+  CheckSkew --> Transform: Strong skew
+  CheckSkew --> RankTest: Ordinal scale
+  Parametric --> Report
+  Transform --> Report
+  RankTest --> Report
+  Report --> [*]
+```
+
+## Deep Dive 2 p 值的正確讀法與 Lindley 悖論
+
+p 值是在 H0 與模型假設成立時，得到至少同樣極端檢定統計量的機率。它不是 H0 為真的機率。Wasserstein 2016 的聲明強調 p 值連續、依賴模型，且不量度效應大小。Lindley 1957 指出，固定 p 值時，樣本越大、效應越小，貝葉斯證據可能越不像 p 值表面那麼強，這與先驗如何分散在備擇效應上有關。
+
+$$ P(H_0\mid data)=\frac{P(data\mid H_0)P(H_0)}{P(data)} $$
+
+變量定義：左邊是後驗機率，P data given H0 是似然的一部分，P H0 是先驗。數值例：若先驗勝算為 1 比 1，貝葉斯因子 BF10 等於 3 表示數據把 H1 對 H0 的勝算更新為 3 比 1，後驗 P H1 約 0.75；這不能由 p 等於 0.05 直接推出。真實案例：兩項裝置試驗都 p 等於 0.04，一項 n 等於 40、差異 8 mmHg，另一項 n 等於 4000、差異 0.8 mmHg；前者效應可能重要但不精確，後者精確卻可能臨床微小。只報 p 會把兩者混為一談。
+
+## Deep Dive 3 ANOVA 與迴歸是同一線性模型
+
+一因子 ANOVA 可寫成帶虛擬變量的線性迴歸。k 組需要 k 減 1 個虛擬變量加截距；聯合檢定所有組別係數為零，得到的 F 與 ANOVA 相同。理解這點後，ANCOVA 只是再加入基線血壓、年齡等連續協變量；兩因子 ANOVA 則加入主效應與交互作用。交互作用 interaction 表示一種治療的效果取決於另一因素水平，例如復康裝置對輕症有效、對重症無效。
+
+$$ Y_{ij}=\beta_0+\beta_1X_{1i}+\beta_2X_{2i}+\varepsilon_{ij} $$
+
+變量定義：Y 是第 i 組第 j 人結果，X1 與 X2 是三組模型的虛擬變量，beta 是組平均差，epsilon 是殘差。數值例：對照組平均 146.5，低劑量差負 4.2，高劑量差負 8.3，則三組平均為 146.5、142.3、138.2。真實案例：若基線血壓高者降幅天然較大，ANCOVA 調整基線可減少殘差變異並提高精確度；但協變量應預先指定且在隨機化前量度，不能調整治療後變量而阻斷效應路徑。
+
+```mermaid
+classDiagram
+  class LinearModel
+  class TTest
+  class ANOVA
+  class ANCOVA
+  class RankTest
+  LinearModel <|-- TTest
+  LinearModel <|-- ANOVA
+  ANOVA <|-- ANCOVA
+  class RankTest
+  TTest ..> RankTest : robust alternative
+  ANOVA ..> RankTest : robust alternative
+```
+
+## Deep Dive 4 參數檢定假設的診斷順序
+
+四個假設按重要性通常是獨立性、模型形式、變異數結構、殘差分佈。獨立性 independence 最難靠統計檢定補救：同一病人重複量測、同一病房群聚、同一批次感測器都會令有效樣本量小於名義 n。常態性應看殘差 residuals，而非把不同組原始數據混在一起。Shapiro 1965 的檢定在小樣本檢出力低，在大樣本又會把無關緊要的偏離判為顯著，因此要配合 Q-Q 圖與影響點分析。
+
+$$ s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2},\qquad SE_{Welch}=\sqrt{\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}} $$
+
+變量定義：sp squared 是合併變異數，Welch 標準誤不假設兩組變異數相等。數值例：s1 等於 9.1、n1 等於 30、s2 等於 10.4、n2 等於 28，Welch 標準誤等於根號 6.623 等於 2.574。真實案例：Levene 1960 檢定提示變異數不等時，Welch 1947 的 t 檢定通常比先做等變異數檢定再二選一更穩妥；現代實務常直接預設 Welch。ANOVA 變異數不等可用 Welch ANOVA，嚴重偏斜可用 Kruskal 1952 的 H 檢定。
+
+## Deep Dive 5 FDA 式樣本量論證與脫落率
+
+可審核的樣本量論證至少包括主要終點、MCID、alpha、檢力、變異數來源、脫落率與多重性處理。Cohen 1992 的四元組是起點，不是把先導研究觀察效應原封不動代入。先導研究常因選擇與發表偏差高估效應，Button 2013 警告低檢力研究即使顯著，效應估計也常膨脹。較穩健做法是用 MCID 或保守效應，並做敏感度表。
+
+$$ n_{\text{per arm}}=\frac{2\sigma^2(z_{1-\alpha/2}+z_{1-\beta})^2}{\Delta^2},\qquad n_{\text{recruit}}=\frac{n_{\text{per arm}}}{1-\text{dropout}} $$
+
+變量定義：Delta 是要偵測的平均差，sigma 是組內標準差，dropout 是脫落比例。數值例：Delta 等於 5 mmHg、sigma 等於 12、雙側 alpha 等於 0.05、檢力 0.80，z 和等於 2.802，n 等於 2 乘 144 乘 7.851 除以 25 等於 90.4，即每組 91 人；脫落 15% 時招募 91 除以 0.85 等於 107.1，即每組 108 人。真實案例：若把 alpha 改為雙側 0.025，z 變 2.241，檢力 0.90 時每組約 143 人，說明監管門檻與檢力要求會實質改變成本與招募期。
+
+```mermaid
+graph TD
+  A[MCID] --> E[Sample size]
+  B[Alpha] --> E
+  C[Power] --> E
+  D[Variance] --> E
+  E --> F[Dropout inflation]
+  F --> G[Recruitment target]
+```
+
+## 詳解 1 alpha 慣例與降至 0.005 的代價
+
+Fisher 1925 把約兩個標準差、p 約 0.05 寫成方便界線，Neyman 1933 框架再把 alpha 形式化為長期假陽性率；它不是自然常數。Benjamin 2018 提議把新發現的顯著門檻降至 p 小於 0.005，理由是 0.05 下假陽性與效應膨脹太常見。代價可用檢力公式量化：d 等於 0.5、每組 64 人、雙側 alpha 等於 0.05 時檢力約 0.80。alpha 降至 0.005，臨界 z 由 1.96 升至 2.807；非中心參數約 d 乘根號 n 除以 2 等於 0.5 乘 5.657 等於 2.828，檢力約 Phi 2.828 減 2.807 等於 Phi 0.021 約 0.51，精確 t 計算相近但略有差異。換言之不加樣本，漏檢率由約 20% 升至約 49%。
+
+若要維持檢力 0.80，樣本比例約為 2.807 加 0.842 的平方除以 1.96 加 0.842 的平方，等於 13.32 除以 7.85 等於 1.70，即每組由 64 增至約 109 人，增幅約 70%，不是小修小補。臨床與器械試驗因此不能只喊更嚴格；要同時預算招募、時間與病人暴露。合理做法是按假陽性成本定 alpha：篩選型先導研究可容忍較高 alpha 作探索，確認性監管試驗則預先鎖定較嚴格門檻並配足樣本。
+
+## 詳解 2 單側與雙側檢定
+
+雙側檢定把 alpha 分到兩尾，H1 是參數不等於 H0；單側檢定把全部 alpha 放一尾，H1 是參數大於或小於某界線。df 等於 20、alpha 等於 0.05 時，雙側臨界絕對值約 2.086，單側上尾臨界值約 1.725。同一 t 等於 1.90，單側 p 約 0.036，雙側 p 約 0.072；差別來自事前承諾只關心一個方向，而不是數據變強。
+
+單側合理情境包括非劣效 non-inferiority 檢定：新裝置只需證明不比舊裝置差超過預設界值，方向與界值都在收數據前寫明。若看到結果偏向一邊才改單側，等於偷偷把 alpha 近乎加倍。優效性試驗即使預期降壓，也通常用雙側 0.05 或等價的單側 0.025，因為升壓傷害同樣重要。報告必須寫明方向、界值與預先指定來源。
+
+## 詳解 3 非參數檢定的選擇與解釋
+
+先看數據類型與 estimand，再看分佈。疼痛 0 至 10 分、腫瘤分級、心衰竭 NYHA 分級是順序數據，平均差未必有臨床單位；CRP、病毒載量、住院日常右偏且有離群值。對應關係是：獨立兩組用 Mann-Whitney，配對用 Wilcoxon signed-rank，三組以上獨立用 Kruskal-Wallis，區組重複用 Friedman。Wilcoxon 1945、Mann 1947、Kruskal 1952 是三個源頭。
+
+Mann-Whitney 的 U 可換成隨機優越機率。例：A 組疼痛 4、5、6、3、7、5，B 組 6、7、8、9、7。合併排序後 A 秩和 23.5，U_A 等於 30 加 21 減 23.5 等於 27.5，另一 U 等於 2.5。較小 U 等於 2.5，n1 等於 6、n2 等於 5 時單側 0.05 臨界約 5，故拒絕相等分佈。rank-biserial r 等於 1 減 2U 除以 n1n2 等於 1 減 5 除以 30 等於 0.83，表示隨機配對中 B 高於 A 的傾向很強。常態成立時 Mann-Whitney 相對 t 的漸近效率約 0.955，損失小；重尾時反而可更有檢力。
+
+## 詳解 4 樣本量、效應與檢力的非線性關係
+
+檢力不是隨 n 線性增加，而是隨根號 n 推進。雙側 alpha 等於 0.05 時，d 等於 0.2、0.5、0.8 達到檢力 0.80 的每組樣本約 394、64、26。驗算比例：0.5 除以 0.2 等於 2.5，平方等於 6.25，64 乘 6.25 等於 400，接近 394；小差異來自 t 分佈精確計算。效應減半需要四倍樣本，是設計預算最重要的一條尺度律。
+
+以血壓為例，sigma 等於 12 mmHg、Delta 等於 5，d 等於 0.417。雙側 alpha 等於 0.05、檢力 0.90 時 z 和等於 1.96 加 1.282 等於 3.242，每組 n 等於 2 乘 144 乘 10.51 除以 25 等於 121.1，即 122 人。若 Delta 改為 2.5，n 變約 484 人。所謂最低樣本沒有脫離效應的答案；先定 MCID，再談 n。脫落率 15% 時 122 除以 0.85 等於 143.5，招募每組 144 人。
+
+## 詳解 5 統計顯著不等於臨床顯著
+
+統計顯著問差異是否與零相容，臨床顯著問差異是否大到改變決策。設一萬人試驗收縮壓差 1 mmHg、標準差 20、每組 5000 人，標準誤等於 20 乘根號 2 除以 5000 等於 0.4，z 等於 2.5，p 約 0.012；若差 1.6 mmHg，z 等於 4，p 小於 0.001。但 d 分別只有 0.05 與 0.08，遠低於常見 MCID 5 mmHg。
+
+判斷時把 95% 信賴區間與 MCID 同時畫在數線上：區間完全高於 MCID 才支持臨床重要；區間跨零又跨 MCID 表示證據不足；區間窄且完全低於 MCID，即使 p 很小，也支持效應太小。Cohen 1988 的 0.2、0.5、0.8 只是粗略語言，不能代替疾病專屬 MCID、成本、副作用與病人偏好。報告應給原始單位差異、區間、d 與絕對風險等可決策量。
+
+## 詳解 6 一因子 ANOVA 完整計算與假設
+
+三組每組 10 人，平均 142、138、134，總平均 138，組內變異數估計 64。組間 SS 等於 10 乘 16 加 0 加 16 等於 320；組內 SS 等於 df 27 乘 64 等於 1728；總 SS 等於 2048。MS between 等於 320 除以 2 等於 160，MS within 等於 1728 除以 27 等於 64，F 等於 2.50，df 為 2 與 27，p 約 0.10，eta squared 等於 320 除以 2048 等於 0.156。結論是未拒絕三平均相等，但效應比例不小，可能檢力不足，不能宣稱三療法等效。
+
+假設包括觀測獨立、殘差近常態、組間變異數相近、結果為連續量。整體 F 只說至少一組不同，不說哪一組；事後比較可用 Tukey 1949 的 HSD 控制所有成對比較的全族錯誤率。若變異數不等用 Welch ANOVA 加 Games-Howell；若嚴重偏斜用 Kruskal-Wallis。Kruskal 例：三組 CRP 秩和 23.5、62.5、34，N 等於 15，H 等於 12 除以 240 乘 1122.9 減 48 等於 8.145，df 等於 2，p 約 0.017。
+
+## 詳解 7 多重比較與錯誤率控制
+
+做 m 個獨立檢定、每個 alpha 等於 0.05，全族錯誤率等於 1 減 0.95 的 m 次方。m 等於 20 時等於 1 減 0.358 等於 0.642，即純噪聲下也有 64% 機會至少一個假陽性，期望假陽性數等於 1。Bonferroni 把每檢定 alpha 設為 0.05 除以 20 等於 0.0025，簡單但保守。Holm 1979 逐步放寬，控制 FWER 且檢力較高。Tukey 1949 專為 ANOVA 所有成對比較設計，利用學生化全距分佈。
+
+Benjamini 1995 的 FDR 控制的是被拒絕假設中假發現的期望比例，適合基因組學、影像體素、感測器特徵篩選等大量探索。例：m 等於 10、q 等於 0.05，排序後第 i 個 p 值門檻是 i 除以 10 乘 0.05；第 1 名需 p 小於等於 0.005，第 5 名需 p 小於等於 0.025。選 FWER 還是 FDR 取決於錯誤成本：確認性主要終點偏 FWER，探索性篩選偏 FDR，但探索結果仍需獨立驗證。
+
+## 詳解 8 信賴區間的解釋與檢定對偶
+
+95% 信賴區間的頻率派解釋是程序性質：若用同一方法在無數重複樣本構區間，約 95% 區間覆蓋真參數。已算出的單一區間要麼包含真值要麼不包含，不能在不引入先驗下說真值有 95% 機率落在其中。貝葉斯可信區間 credible interval 才作後驗機率陳述，且依賴先驗與模型。
+
+對偶關係：雙側 alpha 等於 0.05 檢定拒絕 theta0，當且僅當 theta0 不在 95% 信賴區間內。例：血壓差 5.2 mmHg，95% 區間 1.1 至 9.3，零不在區間內，故 p 小於 0.05，實際約 0.022。區間寬度 8.2 顯示精確度有限；下限 1.1 可能低於 MCID，上限 9.3 又很可觀，所以結論應是有效應證據，但大小仍不確定。若區間為負 1 至 11，p 大於 0.05 卻不能說無效，因為重要效益仍相容。
+
+## 詳解 9 ANOVA 與 t 檢定的完整報告
+
+完整報告至少包括設計、每組 n、平均、標準差、檢定名稱、統計量、自由度、精確 p 值、效應量與信賴區間、假設檢查、事後比較與多重性控制。範例寫法：三治療臂收縮壓一因子 ANOVA 顯示組別效應 F 2,87 等於 5.34，p 等於 0.006，eta squared 等於 0.11。高劑量組平均 138.2、標準差 9.1，低於安慰劑 146.5、標準差 8.7，Tukey 校正 p 等於 0.004；高劑量與低劑量 142.3、標準差 10.2 差異 p 等於 0.18。此寫法讓讀者看到方向、大小與不確定性。
+
+配對例子：10 名病人降壓差平均 5.6 mmHg，差值標準差 1.838，標準誤 0.581，t9 等於 9.64，p 小於 0.001，95% 區間 4.29 至 6.91，配對 d 等於 3.05。Wilcoxon 符號秩中正秩和 53、負秩和 0，近似 Z 約 2.61，r 約 0.83。兩法同向，但配對 d 用差值標準差，不能與獨立組 d 直接混比。臨床試驗另需預註冊、隨機化、盲法與缺失數據處理，格式可參考 CONSORT 原則。
+
+## 詳解 10 alpha 等於 0.025 的正確理解
+
+常見說法有兩種，必須分清。第一，優效性試驗常用單側 alpha 等於 0.025，它與雙側 alpha 等於 0.05 等價，因為雙側把 0.05 分成兩尾各 0.025；這不是額外把門檻減半。第二，若有多個主要終點或多個劑量比較，研究者可能把總 alpha 拆分，例如兩個比較各用 Bonferroni alpha 等於 0.025，令全族錯誤率不超過 0.05。兩者數字相同，理由不同，報告必須說明。
+
+數值例：血壓差 Delta 等於 5、sigma 等於 12、檢力 0.90。若雙側 alpha 等於 0.05，每組約 122 人；若雙側 alpha 改為 0.025，z 由 1.96 變 2.241，n 等於 2 乘 144 乘 3.523 平方除以 25 等於 142.9，即 143 人。階層檢定 hierarchical testing 可在主要終點通過後才以完整 alpha 檢次要終點，前提是順序事前鎖定；不能在看到 p 值後重排順序。非劣效試驗則用單側 0.025 對應雙側 95% 信賴區間下限是否高於負界值。
+
+## 自我檢查清單與延伸閱讀方向
+
+- 能否不用公式背誦，解釋 alpha、beta、p 值、信賴區間各自條件在哪個世界？
+- 能否由平均、標準差、n 手算單樣本、獨立樣本、配對 t 與一因子 ANOVA？
+- 能否把 d、eta squared 換回 mmHg、mg/dL、秒等原始單位並對照 MCID？
+- 能否為偏斜、順序、變異數不等與多重比較各選一種方法並說明控制的錯誤率？
+- 能否在收數據前寫出終點、alpha、檢力、效應、變異數、脫落率與主要分析？
+
+延伸閱讀按問題選：決策框架讀 Neyman 1933；小樣本讀 Student 1908；實驗設計讀 Fisher 1925；效應與檢力讀 Cohen 1988 與 Cohen 1992；p 值誤讀讀 Wasserstein 2016；秩方法讀 Wilcoxon 1945、Mann 1947、Kruskal 1952；多重性讀 Benjamini 1995。讀每篇時記錄三件事：作者要解決的決策問題、方法依賴的假設、一個可用本週血壓或血糖數字重算的例子。這樣閱讀才會變成可遷移的工程判斷。
+
+## 附錄：本週數值速查表
+
+| 情境 | 關鍵數字 | 判讀 |
+|---|---|---|
+| 單樣本血糖 | t24 等於 3.65，p 約 0.0013 | 拒絕平均等於 100 |
+| 兩藥血壓 | t56 等於 1.42，p 約 0.16 | 未拒絕，不等於等效 |
+| Welch 校正 | df 約 53，t 等於 1.40 | 結論不變，區間略寬 |
+| 配對降壓 | t9 等於 9.64，差 5.6 mmHg | 效應大且區間不含零 |
+| 三組 ANOVA | F 2,27 等於 2.50，p 約 0.10 | 整體證據不足 |
+| Mann-Whitney | U 等於 2.5，r 等於 0.83 | 疼痛分佈明顯分離 |
+| Kruskal-Wallis | H 等於 8.145，p 約 0.017 | 三組 CRP 有差異 |
+| 檢力設計 | d 等於 0.5 每組約 64 人 | 檢力約 0.80 |
+| 嚴格 alpha | 0.005 需約 1.7 倍樣本 | 維持同一檢力 |
+| 多重檢定 | 20 次 FWER 約 0.64 | 必須校正或預先限定 |
+
+速查表只用來核對數量級，不能代替原始數據檢查。真正分析時先畫圖、看缺失與離群值、確認每名受試者只貢獻合適的獨立單位，再選檢定。最後把結論寫成一句可審核的話：在預先指定的主要終點上，估計差異是多少，95% 信賴區間多寬，p 值多少，效應相對 MCID 如何，假設檢查是否支持模型。這一句比單獨的顯著二字包含多得多的工程資訊。
+
+本週閱讀的終點不是記住十個檢定名稱，而是形成順序感：先定義臨床或工程決策，再定 estimand 與 MCID，再選設計與樣本量，最後才選檢定統計量。若順序倒轉，先掃描數據找最小 p 值，再編故事，alpha 與檢力的名義保證都會失效。把這個順序帶到之後的迴歸、存活分析與診斷檢測評估，仍然成立。

@@ -1,751 +1,353 @@
 # Week 14 Notes — Kinematics, Gait, and Bone Fracture
 
-> **Course**: BMED2600 — Biomechanics  
-> **Week**: 14 of 24 | **Phase**: 3 (Core BME Applications)  
-> **Prerequisites**: Week 13 (stress-strain, viscoelasticity), linear algebra, trigonometry  
-> **CE advantage**: Kinematics and inverse dynamics are direct extensions of structural dynamics (mode shapes, dynamic analysis)
-
----
-
-## 問題 1：5 個核心心智模型
-
-### 1. Kinematics: Position, Velocity, Acceleration / 運動學：位置、速度、加速度
-
-**Fundamental kinematic equations** (constant acceleration):
-$$x(t) = x_0 + v_0 t + \frac{1}{2}at^2$$
-$$v(t) = v_0 + at$$
-$$v^2 = v_0^2 + 2a(x - x_0)$$
-
-**Angular kinematics**:
-$$\omega = \frac{d\theta}{dt} \quad \text{[rad/s]}$$
-$$\alpha = \frac{d\omega}{dt} = \frac{d^2\theta}{dt^2} \quad \text{[rad/s}^2\text{]}$$
-$$\theta(t) = \theta_0 + \omega_0 t + \frac{1}{2}\alpha t^2$$
-
-**Joint angle calculation** (from marker positions):
-$$\theta = \arctan2\left(\frac{y_2 - y_1}{x_2 - x_1}\right) - \arctan2\left(\frac{y_4 - y_3}{x_4 - x_3}\right)$$
-
-**Key numbers for human movement**:
-| Activity | Speed | Cadence | Stride length |
-|----------|-------|---------|---------------|
-| Slow walk | 0.8 m/s | 85 steps/min | 1.1 m |
-| Normal walk | 1.4 m/s | 110 steps/min | 1.4 m |
-| Fast walk | 1.8 m/s | 130 steps/min | 1.7 m |
-| Jog | 3.0 m/s | 160 steps/min | 1.9 m |
-| Run | 5.0 m/s | 180 steps/min | 2.8 m |
-
-**BME application**: Motion capture for prosthetic design; gait retraining for injury prevention; sports performance optimization; exoskeleton control
-
----
-
-### 2. The Gait Cycle / 步態週期
-
-**Gait cycle definition**: Time from heel strike (HS) of one foot to the next heel strike of the same foot.
-
-**Stance Phase** (~60% of cycle, 0-60%):
-1. **Initial contact (IC)** (0%): Heel strike — GRF ~ 0.7-1.0 × BW
-2. **Loading response (LR)** (0-12%): First double-support — first peak GRF
-3. **Mid-stance (MSt)** (12-31%): Single-leg support — body advances over planted foot
-4. **Terminal stance (TSt)** (31-50%): Heel rise — body passes forefoot
-5. **Pre-swing (PSw)** (50-62%): Toe-off — second peak GRF
-
-**Swing Phase** (~40% of cycle, 62-100%):
-1. **Initial swing (ISw)** (62-75%): Foot lifts — acceleration phase
-2. **Mid-swing (MSw)** (75-87%): Foot passes standing leg
-3. **Terminal swing (TSw)** (87-100%): Deceleration — foot prepares for contact
-
-**Double support** (0-12% and 50-62%): Both feet on ground. Total ~20% of gait cycle in normal walking. As speed increases, double support time decreases.
-
-**Gait events**: Heel strike (HS), Foot flat (FF), Heel off (HO), Toe off (TO)
-
-**学者的研究**: Perry (1992) — "Gait Analysis: Normal and Pathological Function"; Winter (1990) — standardized gait analysis methodology; Gage (1991) — energy expenditure in gait
-
-**BME application**: Designing prosthetic feet; orthotic ankle-foot devices; postoperative gait assessment; cerebral palsy treatment planning
-
----
-
-### 3. Inverse Dynamics: Newton-Euler Equations / 逆動力學
-
-**Newton's 2nd Law (linear)**:
-$$\sum F = ma$$
-
-**Euler's equation (rotational)**:
-$$\sum M = I\alpha + \omega \times (I\omega)$$
-
-**For a multi-segment chain** (e.g., lower extremity):
-$$\text{Joint torque} = I_{\text{segment}} \cdot \alpha + \sum(\text{distal forces} \times \text{moment arm})$$
-
-**Ground Reaction Force (GRF)**:
-$$F_{GRF} = m \cdot a_{COM}$$
-$$F_{GRF,x} \approx 0 \text{ (negligible)}, \quad F_{GRF,z} = F_{GRF} \text{ (vertical)}$$
-
-**Free Body Diagram approach**:
-1. Measure segment positions (kinematics) → get ω, α
-2. Measure GRF from force plates → get F
-3. Work proximal to distal: solve for joint torques
-
-**Segmental inertia parameters** (Winter 2009):
-| Segment | Mass (%body) | COM location (%length) | Radius of gyration |
-|---------|-------------|----------------------|-------------------|
-| Foot | 1.37% | 50% | 0.475L |
-| Shank | 4.33% | 43% | 0.526L |
-| Thigh | 10.3% | 43% | 0.540L |
-| Pelvis | 11.2% | 50% | — |
-
-**学者的研究**: Winter (1983) — biomechanics of human locomotion; Elftman (1939) — pioneer of inverse dynamics in gait
-
-**BME application**: Designing orthopaedic implants; understanding loading on spinal vertebrae; sports injury mechanism analysis; exoskeleton torque optimization
-
----
-
-### 4. Ground Reaction Force and Energy Analysis / 地面反作用力與能量分析
-
-**Vertical GRF components**:
-- **First peak**: ~1.0-1.2 × BW at loading response (heel strike)
-- **Mid-stance minimum**: ~0.8-0.9 × BW
-- **Second peak**: ~1.1-1.3 × BW at pre-swing (toe-off)
-
-**Anterior-posterior GRF**:
-- **Braking**: ~-0.15 × BW (loading response, slowing down)
-- **Propulsive**: ~+0.20 × BW (terminal stance, pushing off)
-
-**Medial-lateral GRF**: ~±0.05 × BW (small varus-valgus tendency)
-
-**Center of Pressure (COP)** path: Heel → lateral foot → ball of foot → toes (during stance)
-
-**Mechanical energy**:
-$$E_{total} = KE + PE = \frac{1}{2}mv_{COM}^2 + mgh_{COM}$$
-
-**Energy recovery** (using pendular mechanism):
-$$R = \frac{\Delta E_{stored}}{\Delta E_{total}} \times 100\%$$
-
-Normal walking energy recovery: R ≈ 60-70% (inverted pendulum mechanism).
-
-**Metabolic cost**: ~0.08 mL O₂/(kg·m) walking; increases with walking speed
-
-**学者的研究**: Cavagna et al. (1963) — pendular mechanism in walking; Kram & Taylor (1990) — energy cost of running as force × distance; Saunders (1958) — deterministic model of gait
-
-**BME application**: Running shoe design; amputee prosthetic optimization; energy-return prosthetic feet; gait symmetry analysis
-
----
-
-### 5. Bone Fracture Mechanics in Long Bones / 長骨骨折力學
-
-**Fracture types** (by loading mode):
-
-**Tension fractures**: 
-- Bone fails when σ > σ_ult (tensile)
-- Typical in: femoral neck (subcapital) fractures under combined axial + bending
-- Pattern: Transverse fracture
-- σ_ult_tension ≈ 100-130 MPa (cortical bone)
-
-**Compression fractures**:
-- Typical in: vertebral body under body weight
-- Pattern: Wedge compression fracture (anterior wedging)
-- σ_ult_compression ≈ 150-200 MPa
-
-**Shear fractures**:
-- Typical in: intertrochanteric femur, tibial plateau
-- Pattern: Oblique fracture at 45° to loading axis
-- τ_ult ≈ 50-65 MPa
-
-**Bending (3-point bending) fractures**:
-$$\sigma_{max} = \frac{M_{max} \cdot c}{I}$$
-- M_max at point of fracture; c = distance from neutral axis to outer surface; I = second moment of area
-
-**Torsion fractures**:
-$$\tau_{max} = \frac{T \cdot r}{J}$$
-- T = applied torque; r = outer radius; J = polar moment of inertia
-- Pattern: Spiral fracture
-
-**Fracture classification** (Orthopaedic):
-- **AO/OTA**: Type A (extra-articular), B (partial articular), C (complete articular)
-- **Long bone diaphyseal**: 32-A (simple), 32-B (wedge), 32-C (complex)
-
-**学者的研究**: McKibbin (1970) — functional anatomy of fracture healing; Ruedi & Murphy (2000) — AO principles of fracture management; Perren (1979) — strain theory of fracture healing
-
-**BME application**: Implant design (plates, nails, screws); fracture fixation biomechanics; finite element analysis of fracture risk; osteoporosis fracture prediction
-
----
-
-## 問題 2：3 個根本分歧
-
-### 分歧 1：Kinematics vs. Kinetics — What We Measure vs. What Causes Motion
-
-**Kinematics** describes motion WITHOUT reference to forces: position x(t), velocity v(t), acceleration a(t), joint angles θ(t), angular velocity ω(t), angular acceleration α(t). It is purely geometric.
-
-**Kinetics** describes the forces and torques that cause motion: F = ma, M = Iα. This includes inverse dynamics (using measured motion to compute forces).
-
-**Resolution**: Kinematics is what we MEASURE directly (motion capture markers, accelerometers). Kinetics is what we INFER (joint torques from inverse dynamics) or MEASURE directly (force plates). Both are essential — kinematics tells us what happened, kinetics tells us why it happened and how to intervene.
-
----
-
-### 分歧 2：Deterministic vs. Energetic Models of Gait
-
-**Deterministic model** (Saunders, Inman, 1958): Gait determined by six determinants: pelvic rotation, pelvic tilt, knee flexion in stance, foot dorsiflexion, knee mechanics, lateral pelvic displacement. Each minimizes energy expenditure.
-
-**Energetic model** (Cavagna, 1963): Walking as inverted pendulum. Kinetic and potential energy oscillate out of phase → mechanical energy is recycled (60-70% recovery).
-
-**Resolution**: Both models are complementary. The deterministic model explains structural features that facilitate the energetic pendulum exchange. Modern view: the six determinants act to optimize the pendular exchange while maintaining forward progression and stability. Active muscle work is needed only to compensate for the non-pendular energy exchanges.
-
----
-
-### 分歧 3：Direct vs. Iterative Methods for Inverse Dynamics
-
-**Direct method** (segmental): Start from foot, compute ankle torque from GRF, then use measured shank angular acceleration to compute knee torque, etc. Each joint solved once.
-
-**Iterative method** (Newton-Raphson): For complex multi-body systems with constraints, iterate to satisfy both force balance and kinematic constraints simultaneously.
-
-**Resolution**: For human walking (simplified 3D model), direct method is sufficient. For full-body with 55+ DOF, iterative or recursive (Newton-Euler) methods are needed. Commercial software (Vicon Polygon, Visual3D) uses recursive Newton-Euler for efficiency and numerical stability.
-
----
-
-## 問題 3：10 個深度問題
-
-1. During walking, the center of mass (COM) of the body moves in a sinusoidal pattern vertically (approximately ± 3 cm) and laterally (approximately ± 3 cm). Using conservation of energy principles, estimate the peak kinetic energy and potential energy. What is the implication for metabolic cost?
-
-2. In inverse dynamics, why do we need to measure segment inertial properties (mass, COM, radius of gyration)? What happens to joint torque estimates if you assume incorrect inertial parameters?
-
-3. A femoral neck fracture typically occurs at the subcapital region in elderly patients with osteoporosis. Using fracture mechanics, explain why this specific location is vulnerable. What loading mode (tension, compression, shear) dominates at the superior (tensile) aspect?
-
-4. Derive the relationship between walking speed, stride length, and cadence: v = stride_length × cadence/2. If cadence = 110 steps/min, what stride length gives normal walking speed v = 1.4 m/s?
-
-5. The mechanical energy recovery in walking is ~65%. What specific adaptations would increase this recovery percentage? (Consider inverted pendulum, elastic tendon storage, etc.)
-
-6. In a 3-point bending test of a bone specimen (length L, diameter d), what is the maximum bending moment M_max at the center? If you increase the diameter by 50% (while keeping length the same), by what factor does the section modulus Z = I/c increase?
-
-7. During running, the GRF peaks can reach 2-3× body weight. Why does the vertical GRF pattern change from two peaks (walking) to a single broad peak (running)?
-
-8. The tibiofemoral joint experiences compressive forces of 2-3× BW during normal walking. With body weight 80 kg, calculate peak knee joint force. Why does this matter for cartilage wear and osteoarthritis?
-
-9. Explain the difference between "deterministic" and "emergent" views of gait. How does the concept of "self-organized criticality" apply to understanding gait adaptability?
-
-10. In a transverse femoral shaft fracture treated with an intramedullary nail, what are the biomechanical advantages of load-sharing intramedullary fixation over plate fixation? Consider stiffness, stress shielding, and fracture healing biology.
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 三維旋轉與歐拉角 3D Rotation and Euler Angles
-
-### 1.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| 滾動 (Roll) | Rotation about the longitudinal axis (x-axis) |
-| 俯仰 (Pitch) | Rotation about the lateral axis (y-axis) |
-| 偏航 (Yaw) | Rotation about the vertical axis (z-axis) |
-| 歐拉角 (Euler Angles) | Sequence of three rotations defining 3D orientation |
-| 旋轉矩陣 (Rotation Matrix) | 3×3 orthogonal matrix; R^T R = I, det(R) = 1 |
-| 四元數 (Quaternion) | Unit quaternion q = [w, x, y, z] for 3D rotation |
-| 角速度 (Angular Velocity) | ω = [ωx, ωy, ωz] rad/s; pseudovector |
-
-### 1.2 推導
-
-**Rotation matrices** (right-hand rule, positive = counterclockwise):
-
-**Rx(φ)** — Roll about x-axis:
-$$R_x(\phi) = \begin{pmatrix} 1 & 0 & 0 \\ 0 & \cos\phi & -\sin\phi \\ 0 & \sin\phi & \cos\phi \end{pmatrix}$$
-
-**Ry(θ)** — Pitch about y-axis:
-$$R_y(\theta) = \begin{pmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{pmatrix}$$
-
-**Rz(ψ)** — Yaw about z-axis:
-$$R_z(\psi) = \begin{pmatrix} \cos\psi & -\sin\psi & 0 \\ \sin\psi & \cos\psi & 0 \\ 0 & 0 & 1 \end{pmatrix}$$
-
-**Composite rotation** (e.g., Z-Y-X Euler angles):
-$$R = R_z(\psi) \cdot R_y(\theta) \cdot R_x(\phi)$$
-
-**Joint angle from markers**:
-$$\theta_{\text{hip}} = \arctan2(R_{32}, R_{33}) \quad \text{(sagittal plane)}$$
-
-### 1.3 BME 應用
-
-**Motion capture**: Plug-in Gait model (Vicon) uses 39 reflective markers. Hip joint center estimated from ASIS (anterior superior iliac spine) landmarks using Bell's method. Knee axis aligned with femoral epicondyles.
-
-**Prosthetic alignment**: Misalignment of prosthetic socket >5° in any plane causes abnormal gait patterns, increased metabolic cost, and joint pain. Computerized prosthetic alignment uses 3D motion analysis.
-
-### 1.4 Deep Test
-
-**Q**: A segment rotates from θ₁ = 30° to θ₂ = 60° in 0.1 s. Calculate ω_avg and α_avg.
-- ω_avg = (60°-30°) × π/180 / 0.1 = (0.524 rad) / 0.1 = 5.24 rad/s
-- Assuming constant α: ω_final = 2×ω_avg = 10.48 rad/s; α = (10.48-0)/0.1 = 104.8 rad/s²
-
-### 1.5 圖解
+> **Course**: BMED2600 — Biomechanics（生物力學）
+> **Week**: 14 of 24 | **Phase**: 3 (Core BME Applications，核心生物醫學工程應用)
+> **Prerequisites**: Week 13（stress–strain 應力–應變、viscoelasticity 黏彈性）、linear algebra 線性代數、trigonometry 三角學
+> **CE advantage**: Kinematics 運動學與 inverse dynamics 逆動力學，本質上是 structural dynamics 結構動力學在人體上的延伸：先量度運動，再反推造成運動的力與力矩。
+
+本週要回答三個連貫問題：第一，人體怎樣移動（kinematics）？第二，關節與肌肉要付出多大的力矩與功率（kinetics / inverse dynamics）？第三，當外力超過骨骼強度時，骨折形態如何由載荷模式決定（fracture mechanics）？三者共用同一套語言：位置、速度、加速度、力、力矩、能量。臨床上，步態分析 gait analysis 用於腦癱 cerebral palsy 手術規劃、假肢 prosthesis 對線、骨關節炎 osteoarthritis 載荷評估；骨折力學則決定鋼板、髓內釘 intramedullary nail 與螺絲的設計。理解本週內容，關鍵不是背誦百分比，而是能由量度數據一步步算出關節力矩，並判斷數字是否合理。
+
+## 中英對照術語表 Terminology
+
+| 中文 | English | 定義要點 |
+|---|---|---|
+| 運動學 | Kinematics | 只描述運動：位置、速度、加速度，不問成因 |
+| 動力學 | Kinetics | 研究造成運動的力與力矩 |
+| 逆動力學 | Inverse dynamics | 由量得的運動反推關節力與力矩 |
+| 步態週期 | Gait cycle | 同一隻腳兩次首次觸地之間的時間 |
+| 支撐相 | Stance phase | 腳接觸地面，約佔週期 60% |
+| 擺動相 | Swing phase | 腳離地向前擺，約佔週期 40% |
+| 雙支撐 | Double support | 雙腳同時著地，正常步行約 20% |
+| 步頻 | Cadence | 每分鐘步數 steps/min |
+| 步幅 | Stride length | 同一隻腳兩次觸地距離，約 1.4 m |
+| 步長 | Step length | 左右腳觸地距離，約為步幅一半 |
+| 地面反作用力 | Ground reaction force, GRF | 地面作用於人體的力 |
+| 壓力中心 | Centre of pressure, COP | GRF 合力的作用點 |
+| 質心 | Centre of mass, COM | 全身質量等效集中點 |
+| 關節力矩 | Joint moment | 淨肌肉、韌帶與被動組織力矩 |
+| 關節功率 | Joint power | 力矩乘角速度，正為產生、負為吸收 |
+| 迴轉半徑 | Radius of gyration | 描述質量相對轉軸的分散程度 |
+| 截面模量 | Section modulus | 抗彎能力指標，越大應力越低 |
+| 應力遮蔽 | Stress shielding | 植入物太硬，骨骼卸載而萎縮 |
+| 骨痂 | Callus | 二期骨折癒合形成的新生組織橋 |
+| 能量回收率 | Energy recovery | 動能與勢能互換而省下的機械功比例 |
+
+## 5 個核心心智模型
+
+### 模型 1：微分階梯 — 位置、速度、加速度與角度量度
+
+**學者**：Winter 1990 系統化了人體運動量度與訊號處理方法。
+**機制 mechanism**：運動學是一條微分階梯。相機以 100–200 Hz 追蹤反光標記 reflective markers 得到位置 $x(t)$，微分一次得速度，再微分得加速度；關節角 $\theta(t)$ 同理得角速度 $\omega$ 與角加速度 $\alpha$。微分會放大噪聲：位置誤差 1 mm、取樣間隔 0.01 s，未濾波的速度噪聲可達約 0.14 m/s 量級，因此必須先低通濾波 low-pass filter，步行常用截止頻率 6 Hz 左右。
+**BME 應用**：動作捕捉 motion capture 用於假肢對線、運動損傷篩查、外骨骼 exoskeleton 控制；慣性感測器 IMU 則把同一階梯搬到日常環境。
+**具體數字**：正常步速約 1.4 m/s，步頻約 110 steps/min，步幅約 1.4 m；慢走 0.8 m/s、快走 1.8 m/s、跑步 5.0 m/s 時步頻可達約 180 steps/min。膝關節擺動期峰值屈曲約 60°，角速度可達 300–500 °/s。
+
+### 模型 2：步態週期 — 把連續運動切成可比較的相位
+
+**學者**：Perry 1992 以 Rancho Los Amigos 系統定義八個步態分期；Kadaba 1990 驗證了常用標記集的可重複性。
+**機制 mechanism**：以同一隻腳首次觸地 initial contact 為 0%，下一次觸地為 100%。支撐相約 0–62%，包括 loading response 載荷反應、mid-stance 中期支撐、terminal stance 末期支撐、pre-swing 擺動前期；擺動相約 62–100%，包括 initial、mid、terminal swing。雙支撐約佔 20%，速度越快越短；跑步時雙支撐消失，取而代之是雙腳離地的 flight phase 騰空相。
+**BME 應用**：腦癱兒童的肌腱延長手術、踝足矯形器 ankle-foot orthosis 調校、術後復康進度，全部以相位百分比作共同語言。
+**具體數字**：正常成人步態週期約 1.09 s（步頻 110 steps/min）；單支撐約 40%，雙支撐兩段各約 10%；步寬 step width 約 8–12 cm，步長左右不對稱超過約 10% 提示單側病理。
+
+### 模型 3：逆動力學 — 由運動反推關節力矩
+
+**學者**：Elftman 1939 開創以節段自由體圖計算關節力的先河；Winter 2009 彙整節段慣性參數表。
+**機制 mechanism**：把腳、小腿、大腿視為剛體節段 rigid segments。已知 GRF 與 COP（測力台 force plate）、節段加速度與角加速度、節段質量與轉動慣量，便可由遠端向近端逐段套用 Newton–Euler 方程：先解踝關節，再解膝關節，最後解髖關節。所得是淨關節力矩 net joint moment，不能直接分辨是哪一塊肌肉出力，拮抗肌共收縮 co-contraction 會被低估。
+**BME 應用**：人工膝關節載荷設計、外骨骼輔助力矩大小、跑者髕股關節 patellofemoral joint 壓力估算。
+**具體數字**：以體重百分比計，足部質量約 1.4%、小腿約 4.3%、大腿約 10.0%（de Leva 1996 修正值）；正常步行踝蹠屈力矩峰值約 1.5 N·m/kg，膝伸展力矩約 0.5 N·m/kg，髖伸展力矩約 0.8 N·m/kg。
+
+### 模型 4：倒單擺與能量回收 — 步行為何省力
+
+**學者**：Cavagna 1963 證明步行時動能與勢能反相振盪；Kuo 2005 以倒單擺模型推導步態轉換的功。
+**機制 mechanism**：支撐相中身體像倒單擺 inverted pendulum 越過站立腳：中期支撐時質心最高、速度最慢，勢能最大、動能最小；雙支撐時質心最低、速度最快，兩者互換。互換越完整，肌肉要補做的正功越少。跑步則相反，動能與勢能同相，靠肌腱彈性像彈簧 spring-mass 系統儲能。
+**BME 應用**：儲能回彈假腳 energy-storing prosthetic foot、踝部外骨骼輔助時機、鞋底剛度設計。
+**具體數字**：正常步行能量回收率約 60–70%，質心垂直位移約 ±2–3 cm、側向約 ±2–3 cm；步行代謝成本約 3.3 J/(kg·m)（約 0.16 mL O₂/(kg·m) 量級，視速度而定），小腿截肢者使用傳統 SACH 假腳時成本可高出約 10–20%。
+
+### 模型 5：載荷模式決定骨折形態
+
+**學者**：Perren 1979 提出骨折癒合的應變理論 strain theory；Ruedi 2000 總結 AO 骨折固定原則。
+**機制 mechanism**：骨骼在拉伸下最弱、壓縮下最強、剪切居中。彎曲 bending 在凸側產生拉應力，形成橫行骨折 transverse fracture；扭轉 torsion 在與軸成約 45° 平面產生最大拉應力，形成螺旋骨折 spiral fracture；軸向壓縮使椎體前緣楔形塌陷 wedge compression；高能量撞擊造成粉碎骨折 comminuted fracture。看懂骨折線方向，便能反推受傷機制。
+**BME 應用**：鋼板與髓內釘選擇、骨質疏鬆骨折風險有限元分析、固定剛度與癒合方式匹配。
+**具體數字**：皮質骨 cortical bone 拉伸強度約 100–130 MPa、壓縮強度約 150–200 MPa、剪切強度約 50–65 MPa、彈性模量約 15–20 GPa；骨折間隙應變低於約 2% 利於直接癒合，2–10% 利於骨痂二期癒合，超過約 10% 容易不癒合。
 
 ```mermaid
-graph TD
-    subgraph Euler_Angles_ZYX
-        A[Global Frame<br>XYZ] --> B["Z rotation<br>Yaw ψ<br>Transverse plane"]
-        B --> C["Y rotation<br>Pitch θ<br>Frontal plane"]
-        C --> D["X rotation<br>Roll φ<br>Sagittal plane"]
-    end
-    
-    subgraph Marker_Set
-        M1[ASIS markers<br>Pelvis width] --> HJC[Hip Joint Center<br>Bell's regression]
-        M2[Femoral epicondyles<br>Lateral/Medial] --> KF[Knee Flexion<br>Axis definition]
-        M3[1st/5th MTH<br>Heel] --> AF[Ankle Flexion<br>Dorsiflexion/Plantarflexion]
-    end
-    
-    BJC[Biomechanical Joint<br>Centers] --> JC[3D Joint Angles<br>θ_hip, θ_knee, θ_ankle]
-    HJC --> JC
-    KF --> JC
-    AF --> JC
-    
-    JC --> KT[Joint Torques<br>Inverse Dynamics]
-    JC --> KA[Kinematic Graphs<br>Normal gait comparison]
-    KT --> KAF[KA Moment-Angle<br>Loops]
+mindmap
+  root((Week 14 Kinematics))
+    Motion description
+      Position velocity acceleration
+      Joint angles
+      Gait phases
+    Forces
+      Ground reaction force
+      Inverse dynamics
+      Joint power
+    Energy
+      Inverted pendulum
+      Energy recovery
+      Metabolic cost
+    Fracture
+      Bending and torsion
+      Fixation stiffness
+      Healing strain
 ```
 
----
+## 3 個根本分歧
 
-## 2. 步態週期深度分析 Gait Cycle Deep Dive
+### 分歧 1：量得的運動，還是推算的力？Kinematics vs Kinetics
 
-### 2.1 中英對照
+**正方（運動學優先）**：標記軌跡是直接量度，可重複性高；臨床決策如「膝屈曲不足 20°」可直接對應治療。Kadaba 1990 顯示同一受試者重複量度的關節角標準差多在數度以內。
+**反方（動力學優先）**：角度相同不代表載荷相同。兩名患者膝屈曲同為 20°，一人靠股四頭肌離心收縮控制，另一人靠韌帶被動拉緊，關節接觸力可相差一倍；只看角度會誤判軟骨負荷與植入物磨損風險。
+**含意 implication**：完整步態報告必須同時呈現運動學、動力學與肌電圖 EMG；設計植入物時以力為準，評估功能時以運動為準，兩者不可互相替代。
 
-| 中文 | English |
-|------|---------|
-| 支撐相 (Stance Phase) | Period when foot is in contact with ground (60% of cycle) |
-| 擺動相 (Swing Phase) | Period when foot is in air (40% of cycle) |
-| 雙支撐 (Double Support) | Both feet on ground; time decreases with speed |
-| 步速 (Cadence) | Steps per minute |
-| 步幅 (Stride Length) | Distance between successive heel strikes of same foot |
-| 步長 (Step Width) | Medial-lateral distance between feet |
-| 步頻 (Step Rate) | Steps per unit time = cadence |
-| 足跡 (Footprint) | Base of support; step width typically 8-12 cm |
+### 分歧 2：六個決定因素，還是倒單擺能量模型？
 
-### 2.2 推導
+**正方（決定因素學說）**：Saunders 1953 提出骨盆旋轉、骨盆傾斜、支撐期膝屈曲、踝足機制、膝機制、側向骨盆移位六個因素，認為它們平滑質心軌跡、減少垂直位移，從而省能。Inman 1981 將此系統化為臨床教學框架。
+**反方（能量模型）**：Cavagna 1963 的數據顯示省能主因是動能–勢能互換，而非質心軌跡越平越好；後續研究更指出刻意壓平質心軌跡反而增加代謝成本，因為要靠肌肉做額外功去「壓平」。
+**含意 implication**：假肢與外骨骼設計不應盲目追求平滑質心，而應促進擺動互換與雙支撐期的推蹬–碰撞平衡；臨床觀察六因素仍有描述價值，但因果解釋要讓位於能量分析。
 
-**Gait velocity**:
-$$v = \text{cadence} \times \text{stride length} / 120 \quad \text{[m/s]}$$
+### 分歧 3：固定要絕對穩定，還是容許微動？Rigid vs Flexible Fixation
 
-**At normal walking**: cadence = 110 steps/min, stride length = 1.4 m
-→ v = 110 × 1.4 / 120 = 1.28 m/s (close to 1.4 m/s typically reported)
+**正方（絕對穩定）**：加壓鋼板令骨折端緊密接觸、間隙應變近乎零，骨骼可直接哈弗氏重塑 direct healing，適合關節內骨折要求解剖復位者。Perren 1979 的應變理論為此提供量化依據。
+**反方（相對穩定）**：髓內釘與橋接鋼板容許軸向微動，刺激骨痂形成 secondary healing，對骨幹骨折癒合更快、手術創傷更小；過硬的鋼板還會造成應力遮蔽，鋼板下骨皮質變薄，拆板後再骨折風險上升。
+**含意 implication**：選擇不在「硬或軟」本身，而在骨折部位、粉碎程度與軟組織狀況：關節內骨折求絕對穩定，骨幹粉碎骨折求相對穩定，設計指標是間隙應變而非植入物剛度本身。
 
-**Single support time** (one foot on ground): ~40% of cycle  
-**Double support time** (both feet on ground): ~20% of cycle (two 10% periods)
+## 10 個深度問題
 
-**Stride time**: T = 60 / cadence (seconds per stride)  
-Normal: T = 60/55 = 1.09 s (one full stride = two steps)
+1. 質心垂直位移只有 ±3 cm，為何對代謝成本影響如此大？請以能量數字說明倒單擺互換的作用。
+2. 逆動力學為何需要節段質量、質心位置與迴轉半徑？若參數錯了 20%，哪個關節的力矩誤差最大，為甚麼？
+3. 老年骨質疏鬆患者跌倒時股骨頸常在頭下 subcapital 位置骨折。哪一側承受拉應力？為何該處最脆弱？
+4. 推導步速、步幅與步頻的關係。步頻 110 steps/min、步速 1.4 m/s 時步幅是多少？
+5. 能量回收率約 65%，餘下 35% 由甚麼補上？哪些適應或裝置可提高回收率，代價是甚麼？
+6. 三點彎曲試驗中跨中最大彎矩是多少？骨幹直徑增加 50% 時截面模量增加多少倍？
+7. 步行垂直 GRF 有兩個峰、跑步只有一個峰，為何？峰值量級與受傷風險有何關係？
+8. 體重 80 kg 者步行時脛股關節壓縮力約 2–3 倍體重，實際是多少牛頓？對軟骨與骨關節炎有何含意？
+9. 「決定論」與「湧現 emergent」兩種步態觀有何不同？中樞模式產生器 central pattern generator 證據支持哪一邊？
+10. 股骨幹橫行骨折用髓內釘與鋼板固定，生物力學上有何取捨？請談載荷分享、應力遮蔽與癒合生物學。
 
-### 2.3 BME 應用
+## Deep Dive 1：運動學量度與微分噪聲 Kinematics Measurement
 
-**Clinical gait analysis**:
-- Cadence < 90 steps/min: neurological impairment, frailty
-- Stride length < 1.0 m: parkinsonian gait, hip arthritis
-- Step width > 15 cm: balance impairment, cerebellar ataxia
-- Asymmetry > 10%: unilateral pathology
+中英對照要點：marker 標記、sampling rate 取樣率、low-pass filter 低通濾波、differentiation 微分、joint coordinate system 關節坐標系。臨床步態實驗室通常以 8–12 部紅外線相機、100–200 Hz 取樣，標記貼於骨性標誌；測力台以 1000 Hz 同步記錄 GRF。髖關節中心不能直接貼標記，要由骨盆標記以迴歸方程估計，Bell 1989 的方法誤差可達約 2 cm，這是髖力矩誤差的主要來源之一。
 
-**Prosthetic design**: C-leg (Ottobock) uses hydraulic knee to match natural swing phase dynamics. Key parameters: swing phase knee flexion velocity (typically 300-500 °/s at normal walking).
+等加速度公式只適用於短時間近似，真正處理數據時用數值微分：
 
-### 2.4 Deep Test
+$$v_i \approx \frac{x_{i+1} - x_{i-1}}{2\Delta t}, \qquad a_i \approx \frac{x_{i+1} - 2x_i + x_{i-1}}{\Delta t^2}$$
 
-**Q**: A patient walks at 1.0 m/s (below normal 1.4 m/s). Cadence = 95 steps/min. What is stride length?
-- v = cadence × stride_length / 120 → stride_length = v × 120 / cadence = 1.0 × 120 / 95 = 1.26 m (reduced from normal 1.4 m)
+變量定義：$x_i$ 為第 $i$ 幀位置（m），$\Delta t$ 為取樣間隔（s）。分母含 $\Delta t^2$，所以加速度對噪聲最敏感。數值例子：取樣 100 Hz 即 $\Delta t = 0.01$ s，位置噪聲 1 mm = 0.001 m 造成加速度噪聲約 $0.001 / 0.01^2 = 10$ m/s²，與重力加速度同量級，完全淹沒真實訊號；因此先以 6 Hz 低通濾波再微分，是 Winter 1990 以來的標準流程。角度同理：
 
-### 2.5 圖解
+$$\omega = \frac{d\theta}{dt}, \qquad \alpha = \frac{d\omega}{dt} = \frac{d^2\theta}{dt^2}$$
+
+$\theta$ 以弧度 rad 計。例子：膝關節由 30° 屈曲至 60° 用時 0.1 s，平均角速度 $= 0.524\ \text{rad} / 0.1\ \text{s} = 5.24$ rad/s（即 300 °/s），與正常擺動期量級吻合。
+
+三維旋轉要用旋轉矩陣或四元數描述，歐拉角 Euler angles 的次序會影響結果，臨床慣用屈伸–內外翻–旋轉的次序解讀。真實案例：假肢對線若在矢狀面偏差超過約 5°，患者步速下降、健側膝載荷上升，電腦化對線正是靠三維運動分析把偏差量化到 1° 以內。
+
+```mermaid
+flowchart LR
+  A[Reflective markers] --> B[Cameras 100 to 200 Hz]
+  B --> C[3D marker positions]
+  C --> D[Low pass filter 6 Hz]
+  D --> E[Differentiate once]
+  E --> F[Velocity and angular velocity]
+  F --> G[Differentiate again]
+  G --> H[Acceleration]
+  C --> I[Joint angles]
+  I --> J[Clinical gait report]
+```
+
+## Deep Dive 2：步態週期與時空參數 Gait Cycle and Spatiotemporal Parameters
+
+中英對照要點：initial contact 首次觸地、loading response 載荷反應、mid-stance 中期支撐、terminal stance 末期支撐、pre-swing 擺動前期、toe-off 離地、cadence 步頻、stride length 步幅。Perry 1992 的八分期把支撐相再細分，方便指出病理出現在哪一期：例如足下垂 foot drop 表現為擺動期踝背屈不足與首次觸地時足尖先著地。
+
+步速關係推導：一步 step 是步幅的一半，每分鐘步數為步頻，故每秒距離為
+
+$$v = \frac{\text{stride length} \times \text{cadence}}{120}$$
+
+變量定義：$v$ 步速（m/s），stride length 步幅（m），cadence 步頻（steps/min）；分母 120 = 2 步/步幅 × 60 s/min。例子：步幅 1.53 m、步頻 110 steps/min，得 $v = 1.53 \times 110 / 120 = 1.40$ m/s。步態週期時間 $T = 120 / \text{cadence}$，即 1.09 s。注意原稿若寫 $T = 60/\text{cadence}$ 會少一半，那是每步時間而非每週期時間。
+
+臨床判讀數字：步速低於 0.8 m/s 與社區步行能力受限相關，低於 0.4 m/s 多為家居步行；步頻低於 90 steps/min 提示神經或衰弱問題；步寬超過 15 cm 提示平衡障礙。真實案例：柏金遜症 Parkinson disease 患者步幅縮短至 0.8 m 以下、步頻代償性上升，稱為 festinating gait 慌張步態，跌倒風險顯著增加，復康以視覺提示線 visual cues 拉長步幅而非提高步頻。
+
+```mermaid
+stateDiagram-v2
+  [*] --> InitialContact
+  InitialContact --> LoadingResponse
+  LoadingResponse --> MidStance
+  MidStance --> TerminalStance
+  TerminalStance --> PreSwing
+  PreSwing --> InitialSwing
+  InitialSwing --> MidSwing
+  MidSwing --> TerminalSwing
+  TerminalSwing --> InitialContact
+```
+
+## Deep Dive 3：逆動力學與關節功率 Inverse Dynamics and Joint Power
+
+中英對照要點：free body diagram 自由體圖、net joint moment 淨關節力矩、joint power 關節功率、concentric 向心收縮、eccentric 離心收縮、moment arm 力臂。每個節段套用兩條方程：
+
+$$\sum \mathbf{F} = m\mathbf{a}_{COM}, \qquad \sum \mathbf{M} = I\boldsymbol{\alpha} + \boldsymbol{\omega} \times (I\boldsymbol{\omega})$$
+
+變量定義：$\mathbf{F}$ 合外力（N），$m$ 節段質量（kg），$\mathbf{a}_{COM}$ 節段質心加速度（m/s²），$\mathbf{M}$ 合力矩（N·m），$I$ 轉動慣量（kg·m²），$\boldsymbol{\alpha}$ 角加速度（rad/s²）。平面步行分析中叉積項常可忽略，簡化為 $\sum M = I\alpha$。轉動慣量由迴轉半徑求得 $I = m(kL)^2$，$k$ 為迴轉半徑比例、$L$ 為節段長度。
+
+數值例子（踝關節，末期支撐）：體重 80 kg，GRF 約 1.2 倍體重即 942 N，COP 位於踝關節前方 0.12 m，足部重量與慣性相對細小可近似忽略，踝蹠屈淨力矩約 $942 \times 0.12 = 113$ N·m，即 1.41 N·m/kg，與文獻峰值約 1.5 N·m/kg 吻合。關節功率
+
+$$P = M\omega$$
+
+$M$ 力矩（N·m）、$\omega$ 角速度（rad/s）、$P$ 功率（W）。蹠屈力矩 113 N·m、蹠屈角速度約 2.5 rad/s 時，踝功率峰值約 280 W（3.5 W/kg），是步行推進的主要動力來源，稱為 push-off 推蹬。真實案例：Collins 2015 的踝部外骨骼在推蹬期提供輔助力矩，令步行代謝成本下降約 7–14%，證明踝功率是節能干預的最佳切入點。
+
+```mermaid
+sequenceDiagram
+  participant FP as Force plate
+  participant Foot as Foot segment
+  participant Shank as Shank segment
+  participant Thigh as Thigh segment
+  FP->>Foot: GRF and COP
+  Foot->>Shank: Ankle force and moment
+  Shank->>Thigh: Knee force and moment
+  Thigh->>Thigh: Solve hip moment
+  Note over Foot,Thigh: Distal to proximal recursion
+```
+
+## Deep Dive 4：地面反作用力與能量分析 GRF and Energy Analysis
+
+中英對照要點：braking force 制動力、propulsive force 推進力、centre of pressure 壓力中心、inverted pendulum 倒單擺、energy recovery 能量回收、metabolic cost 代謝成本。垂直 GRF 步行呈雙峰 M 形：載荷反應第一峰約 1.1 倍體重，中期支撐谷值約 0.8 倍，推蹬第二峰約 1.2 倍；前後向 GRF 先制動約 −0.15 倍體重，後推進約 +0.20 倍；內外向僅約 ±0.05 倍。COP 由足跟沿外側足弓前移至前掌與足趾。
+
+質心加速度由牛頓第二定律直接連結 GRF：
+
+$$\mathbf{a}_{COM} = \frac{\mathbf{F}_{GRF}}{m} + \mathbf{g}$$
+
+變量定義：$\mathbf{F}_{GRF}$ 地面反作用力向量（N），$m$ 全身質量（kg），$\mathbf{g}$ 重力加速度向量（向下 9.81 m/s²）。垂直分量即 $a_z = F_z/m - g$；站立靜止時 $F_z = mg$，加速度為零，公式自洽。積分 $a_z$ 可得質心垂直速度與位移，這是「由測力台反推質心軌跡」的基礎。
+
+機械能與回收率：
+
+$$E = \frac{1}{2}mv_{COM}^2 + mgh_{COM}, \qquad R = \frac{W_f + W_v - W_{ext}}{W_f + W_v} \times 100\%$$
+
+$W_f$ 為前向動能變化所做的功，$W_v$ 為垂直勢能變化所做的功，$W_{ext}$ 為總機械能變化所做的外功。例子：80 kg 者質心升降 0.05 m，勢能變化 $80 \times 9.81 \times 0.05 = 39$ J；若動能反相變化約 35 J 且總能量只變化約 12 J，回收率約 $(39+35-12)/(39+35) \approx 84\%$ 為理想上限，實際量度約 60–70%，差額由肌肉正負功補上。Donelan 2002 指出雙支撐期的推蹬與碰撞 step-to-step transition 是步行耗能關鍵，推蹬不足時碰撞損失急升。真實案例：碳纖維儲能假腳可回彈所儲能量的約 80–90%（裝置層面），令跑步截肢運動員的代謝成本接近健全跑者，引發競技公平爭議。
 
 ```mermaid
 graph LR
-    subgraph Gait_Cycle_Phases
-        HS["Heel Strike<br>0%"] --> LR["Loading Response<br>0-12%<br>DS₁"]
-        LR --> MSt["Mid-Stance<br>12-31%"]
-        MSt --> TSt["Terminal Stance<br>31-50%"]
-        TSt --> PSw["Pre-Swing<br>50-62%<br>DS₂"]
-        PSw --> ISw["Initial Swing<br>62-75%"]
-        ISw --> MSw["Mid-Swing<br>75-87%"]
-        MSw --> TSw["Terminal Swing<br>87-100%"]
-        TSw --> HS2["Heel Strike<br>Next stride"]
-    end
-    
-    DS1["Double Support ₁<br>~10%"] -.-> LR
-    DS2["Double Support ₂<br>~10%"] -.-> PSw
-    SS["Single Support<br>~40%"] -.-> MSt
-    Sw["Swing Phase<br>~40%"] -.-> ISw
-    St["Stance Phase<br>~60%"] -.-> TSt
-    
-    HS2 -.circular.-> HS
-    
-    style HS fill:#bff
-    style LR fill:#ffc
-    style MSt fill:#cfc
-    style TSt fill:#cfc
-    style PSw fill:#ffc
-    style ISw fill:#ccf
-    style MSw fill:#ccf
-    style TSw fill:#ccf
+  A[Heel strike KE high] --> B[Mid stance PE high]
+  B --> C[Push off KE high]
+  C --> D[Next heel strike]
+  D --> A
+  B --> E[Energy recovery about 65 percent]
+  C --> F[Ankle push off work]
 ```
 
----
+## Deep Dive 5：長骨骨折力學與固定 Long Bone Fracture Mechanics
 
-## 3. 逆動力學 Inverse Dynamics
+中英對照要點：bending 彎曲、torsion 扭轉、section modulus 截面模量、polar moment of inertia 極慣性矩、intramedullary nail 髓內釘、locking plate 鎖定鋼板、stress shielding 應力遮蔽、secondary healing 二期癒合。AO 分類以骨骼編號加形態編碼，如股骨幹 32-A3 為簡單橫行骨折、32-B 為楔形、32-C 為複雜粉碎。
 
-### 3.1 中英對照
+彎曲應力公式：
 
-| 中文 | English |
-|------|---------|
-| 正動力學 (Forward Dynamics) | Given forces → compute motion (F = ma) |
-| 逆動力學 (Inverse Dynamics) | Given motion → compute forces (M = Iα) |
-| 地面反作用力 (Ground Reaction Force, GRF) | Force from ground on body; measured by force plates |
-| 壓力中心 (Center of Pressure, COP) | Point of application of resultant GRF |
-| 關節力矩 (Joint Moment) | Internal torque at a joint; net muscle + ligament moment |
-| 功率 (Joint Power) | P = M · ω (W); rate of mechanical work |
+$$\sigma_{max} = \frac{M_{max}c}{I} = \frac{M_{max}}{Z}, \qquad Z = \frac{\pi d^3}{32}$$
 
-### 3.2 推導
+變量定義：$\sigma_{max}$ 最大彎曲應力（Pa），$M_{max}$ 最大彎矩（N·m），$c$ 中性軸至外表面距離（m），$I$ 截面二次矩（m⁴），$Z$ 截面模量（m³），$d$ 實心圓截面直徑（m）。例子：股骨幹近似外徑 28 mm、內徑 16 mm 的空心圓，$Z = \pi(D^4-d^4)/(32D) \approx 1.85 \times 10^{-6}$ m³；跌倒彎矩 150 N·m 產生應力約 81 MPa，接近皮質骨拉伸強度下限，骨質疏鬆令皮質變薄後應力輕易越界。
 
-**Newton-Euler equations for a rigid body segment**:
-$$\sum \mathbf{F}_{ext} = m\mathbf{a}_{COM}$$
-$$\sum \mathbf{M}_{ext} = I_{COM}\boldsymbol{\alpha} + \boldsymbol{\omega} \times (I_{COM}\boldsymbol{\omega})$$
+扭轉剪應力：
 
-**Free body diagram for shank** (walking, right leg):
-```
-Forces:       GRF at foot (F_GRF, measured)
-Moments:      Ankle moment (M_ankle, known from foot FBD)
-Unknowns:     Knee reaction force, Knee moment (M_knee)
-```
+$$\tau_{max} = \frac{Tr}{J}, \qquad J = \frac{\pi(d_o^4 - d_i^4)}{32}$$
 
-**Segmental method** (bottom-up):
-1. **Foot FBD**: Known F_GRF → solve for ankle moment M_ankle
-2. **Shank FBD**: M_ankle + shank inertia → solve for M_knee
-3. **Thigh FBD**: M_knee + thigh inertia → solve for hip moment M_hip
-4. ** pelvis**: M_hip + body inertia → solve for trunk forces
-
-**Joint power**:
-$$P_{joint} = M_{joint} \cdot \omega_{joint} \quad \text{[W]}$$
-- Positive power: muscle-tendon doing concentric work (generating energy)
-- Negative power: muscle-tendon absorbing energy (eccentric contraction)
-
-### 3.3 BME 應用
-
-**Clinical interpretation**:
-- **Knee extension moment** in early stance: Indicates quadriceps activation to stabilize knee
-- **Plantarflexor moment** in late stance: Propulsive push-off power
-- **Hip abductor moment** in mid-stance: Gluteus medius prevents pelvis drop (Trendelenburg)
-
-**Patellofemoral joint force**: ~0.5-1.5 × BW quadriceps force during walking, reaching 3× BW during stair climbing. This drives cartilage contact stress.
-
-### 3.4 Deep Test
-
-**Q**: Shank length L = 0.4 m, mass m = 3.2% BW = 2.56 kg (80 kg person), foot GRF = 400 N upward at heel. Angular acceleration α_knee = 100 °/s² = 1.75 rad/s². I_shank ≈ 0.003 kg·m². Calculate knee extension moment.
-
-From shank FBD: ΣM_knee = I·α
-M_knee = I·α + GRF × moment_arm
-Assume GRF acts at heel (0.05 m from ankle), ankle at 0, knee at 0.4 m
-M_knee = 0.003 × 1.75 + 400 × 0.05 = 0.00525 + 20 = 20.0 N·m (approximate)
-
-### 3.5 圖解
+$T$ 扭矩（N·m）、$r$ 外半徑（m）、$J$ 極慣性矩（m⁴）。滑雪時固定靴令脛骨受扭，螺旋骨折即由此而來，現代滑雪鞋扣 release binding 的釋放扭矩設定正是按此公式與脛骨強度校準。真實案例：老年髖部骨折一年死亡率約 20–30%，早期手術（24–48 小時內）與載荷分享型髓內釘固定能讓患者盡早負重，是力學與臨床結局直接相連的例子。
 
 ```mermaid
-graph TD
-    subgraph Right_Leg_FBD_Stance
-        subgraph Foot_FBD
-            F1[GRF vector<br>↑400N] --> F2["Ankle Moment M_a<br>Unknown<br>M_a = F_GRF × d"]
-            F1 --> F3[Reaction at ankle<br>R_ankle_x, R_ankle_y]
-        end
-        
-        subgraph Shank_FBD
-            S1[Knee Moment M_k<br>Unknown] --> S2["I·α_shank<br>Rotational inertia"]
-            S2 --> S3["ΣM = I·α<br>M_k - M_a = I·α"]
-            S1 --> S4[Reaction at knee<br>R_knee_x, R_knee_y]
-        end
-        
-        subgraph Thigh_FBD
-            T1[Hip Moment M_h<br>Unknown] --> T2["I·α_thigh"]
-            T2 --> T3["ΣM = I·α<br>M_h - M_k = I·α"]
-        end
-        
-        Foot_FBD --> Shank_FBD
-        Shank_FBD --> Thigh_FBD
-    end
-    
-    GRF --> F1
-    S4 --> RE[Reaction Forces<br>Joint Contact]
-    T3 --> HA[Hip Abductor<br>Gluteus medius]
+classDiagram
+  class Fracture {
+    LoadingMode
+    Pattern
+    Fixation
+  }
+  class Transverse {
+    Bending
+    PlateOrNail
+  }
+  class Spiral {
+    Torsion
+    IntramedullaryNail
+  }
+  class Wedge {
+    Compression
+    Augmentation
+  }
+  Fracture <|-- Transverse
+  Fracture <|-- Spiral
+  Fracture <|-- Wedge
 ```
 
----
+## 詳解 1：質心位移與代謝成本
 
-## 4. 能量分析 Energy Analysis in Gait
+80 kg 者質心垂直升降總幅度約 0.05 m，每步勢能變化約 $80 \times 9.81 \times 0.05 = 39$ J；步頻 110 steps/min 即每秒 1.83 步，若勢能全靠肌肉正功補上，功率約 72 W 機械功，以肌肉效率約 25% 計代謝功率約 290 W，遠高於實際步行淨代謝功率約 250–300 W 的總量（包括基礎代謝以外全部成本）。倒單擺互換回收約 65%，肌肉只需補約 35%，即機械功約 25 W 量級，再加擺腿、雙支撐碰撞與姿勢維持成本，才與實測吻合。結論：位移雖小，乘以體重與步頻後能量可觀；省能靠互換而非靠壓平軌跡，刻意蹲低壓平反而更耗能。
 
-### 4.1 中英對照
+## 詳解 2：節段慣性參數的重要性
 
-| 中文 | English |
-|------|---------|
-| 動能 (Kinetic Energy) | KE = ½mv² |
-| 勢能 (Potential Energy) | PE = mgh |
-| 機械能總量 (Total Mechanical Energy) | E = KE + PE |
-| 能量回收率 (Energy Recovery) | R = fraction of energy conserved in pendulum exchange |
-| 代謝成本 (Metabolic Cost) | Energy cost per unit distance: mL O₂/(kg·m) or J/m |
-| 正功 (Positive Work) | Concentric muscle contraction: power > 0 |
-| 負功 (Negative Work) | Eccentric muscle contraction: power < 0 |
+逆動力學方程中 $m\mathbf{a}_{COM}$ 與 $I\alpha$ 兩項都需要節段質量、質心位置與迴轉半徑，數據源自屍體量度與影像重建，de Leva 1996 按性別修正了 Zatsiorsky 1990 的參數。若小腿質量高估 20%（約 0.7 kg），支撐期加速度細小，膝力矩誤差僅數 N·m；但擺動期角加速度可達 30 rad/s² 以上，髖力矩誤差放大。規律是：越近端、越快速的動作，慣性參數誤差影響越大；支撐期踝力矩由 GRF 主導（約 113 N·m），慣性項不足 5%，故最穩健。這也解釋為何跑步與踢球的逆動力學比步行更依賴參數準確度。
 
-### 4.2 推導
+## 詳解 3：股骨頸頭下骨折
 
-**Center of mass (COM) dynamics**:
-$$\mathbf{a}_{COM} = \frac{\sum \mathbf{F}_{ext}}{m} = \frac{\mathbf{F}_{GRF} + m\mathbf{g}}{m} = \frac{\mathbf{F}_{GRF}}{m} + \mathbf{g}$$
+站立時髖關節合力約 2.5–3 倍體重，作用線偏離股骨幹軸線，股骨頸承受彎曲加壓縮：上側（superior aspect）受拉應力，下側受壓應力。皮質骨拉伸強度（100–130 MPa）低於壓縮強度（150–200 MPa），且股骨頸上側皮質隨年齡與骨質疏鬆變薄、小梁骨 trabecular bone 稀疏，頭下位置截面又細，拉應力首先在此越界，裂紋由上側張開。跌倒側向撞擊大轉子時彎矩方向逆轉但量級更大，80 kg 者撞擊力可達數千牛頓。治療上移位型頭下骨折因股骨頭血供受損常需人工關節置換，未移位者可用空心螺絲固定，決策正源於此力學與血供分析。
 
-**Vertical COM velocity** (integration of GRF data):
-$$v_{COM,z}(t) = v_{COM,z}(t_0) + \int_{t_0}^{t} \frac{F_{GRF,z}(t') - mg}{m} dt'$$
+## 詳解 4：步速、步幅與步頻
 
-**Energy of COM**:
-$$E_{total}(t) = \frac{1}{2}m|v_{COM}|^2 + mg \cdot h_{COM}(t)$$
+一步 step 為左右腳相繼觸地，步幅 stride 為同腳兩次觸地，等於兩步。每分鐘走過距離 = 步頻 × 步長 = 步頻 × 步幅/2，除以 60 得每秒步速：
 
-**Energy recovery** (Cavagna, 1963):
-$$R = \frac{\int (E_{total,max} - E_{total,min})}{2 \times \int (W_{KE} + W_{PE})} \times 100\%$$
+$$v = \frac{\text{cadence} \times \text{stride length}}{120}$$
 
-**Typical values**:
-| Activity | Energy Recovery R | Metabolic Cost |
-|----------|-----------------|---------------|
-| Normal walking | 60-70% | 0.05 cal/g/m |
-| Fast walking | 50% | 0.08 cal/g/m |
-| Running | 40-50% | 0.10 cal/g/m |
+代入 $v = 1.4$ m/s、cadence = 110 steps/min，步幅 $= 1.4 \times 120 / 110 = 1.53$ m。檢驗：步長約 0.76 m、每秒 1.83 步，乘積 1.40 m/s，自洽。臨床上步速下降可來自步幅縮短（肌力弱、疼痛）或步頻下降（平衡差、神經病），分辨兩者決定復康處方：前者練肌力與關節活動度，後者練平衡與節奏提示。
 
-### 4.3 BME 應用
+## 詳解 5：回收率的缺口與提升方法
 
-**Prosthetic feet**: Energy-storing-and-returning (ESAR) feet (e.g., Flex-Foot) return 30-40% of mechanical energy, reducing metabolic cost of amputees by 10-20% vs. SACH foot.
+未回收的約 35% 由肌肉正功補上，主要在雙支撐期：前腳推蹬做正功，後腳碰撞吸收能量，Donelan 2002 證明推蹬時機越早、碰撞損失越小。提升回收的方法包括：保持自然步幅與手臂擺動（減少角動量代償）、穿著適中剛度的鞋、踝部外骨骼在推蹬期輔助（Collins 2015 令代謝成本降約 7–14%）、儲能假腳回彈。代價方面，過硬的碳板鞋在慢速步行反而增加踝負荷；外骨骼增加質量約 1 kg 已可抵消部分收益；刻意加大步幅提高互換卻增加碰撞損失。最優回收率存在上限，因為雙支撐轉換必然有碰撞，Kuo 2005 的模型顯示這是步行不可避免的功。
 
-**Ankle exosuits**: Powered exosuits using Bowden cables to provide plantarflexion assistance during late stance. Can reduce metabolic cost by 5-15%.
+## 詳解 6：三點彎曲與直徑效應
 
-### 4.5 圖解
+簡支梁跨距 $L$、跨中集中力 $F$，支座反力各 $F/2$，跨中彎矩
+
+$$M_{max} = \frac{F}{2} \cdot \frac{L}{2} = \frac{FL}{4}$$
+
+實心圓截面模量 $Z = \pi d^3/32$，與直徑三次方成正比。直徑增加 50% 即 $d \to 1.5d$，$Z \to 1.5^3 Z = 3.375Z$，同一彎矩下最大應力降至約 30%。這解釋了骨骼重塑的經濟性：骨膜表面少量新骨令直徑微增，抗彎能力大幅上升；反之骨質疏鬆皮質變薄、內徑擴大，強度跌幅遠超質量跌幅。數值例子：$F = 1000$ N、$L = 0.2$ m，$M_{max} = 50$ N·m；$d = 20$ mm 時 $Z = 7.85 \times 10^{-7}$ m³，應力約 64 MPa；$d = 30$ mm 時應力約 19 MPa。
+
+## 詳解 7：步行雙峰與跑步單峰 GRF
+
+步行時質心越過站立腳如倒單擺：載荷反應期身體向下加速被制動，GRF 升至約 1.1 倍體重；中期支撐質心上升減速，GRF 跌至約 0.8 倍；推蹬期加速上升，第二峰約 1.2 倍。跑步無雙支撐、質心在觸地後先降後升如彈簧壓縮，動能與勢能同相，垂直 GRF 呈單一寬峰，峰值約 2–3 倍體重，短跑可達 4 倍。另有觸地瞬間的衝擊峰 impact peak（約 1.5–2 倍體重、持續約 20 ms），與脛骨應力性骨折、髕股疼痛的載荷率 loading rate 相關；前足著地跑法可消除衝擊峰，但把負荷轉移至跟腱與小腿，屬負荷轉移而非消失。
+
+## 詳解 8：膝關節接觸力與軟骨
+
+80 kg 者體重 $80 \times 9.81 = 785$ N，2–3 倍即約 1570–2350 N 壓縮力作用於脛股關節。力大於 GRF 的原因是肌肉：股四頭肌與膕繩肌為穩定膝關節而收縮，肌力經力臂放大後壓向關節面；上落樓梯時可達 3–4 倍體重，深蹲更高。軟骨接觸面積僅約 2–4 cm²，應力可達數 MPa，接近軟骨耐受上限；半月板 meniscus 分散載荷，半月板切除後接觸應力上升約 2–3 倍，骨關節炎風險大增。減重 5 kg 可令每步膝載荷減少約 15–20 kg 等效，累積全日數千步，是力學上最划算的干預，配合股四頭肌訓練改善載荷分布。
+
+## 詳解 9：決定論與湧現步態觀
+
+決定論觀（Saunders 1953、Inman 1981）認為步態形態由解剖結構與省能原則預先決定，六個因素逐一平滑質心。湧現觀認為步態節律由脊髓中樞模式產生器與感覺回饋自組織產生：貓脊髓切斷後仍能在跑步機上產生步態節律，人類脊髓損傷者經跑步機訓練亦可誘發交替屈伸，證明節律不需大腦逐肌肉下令。現代共識是兩層並存：脊髓產生基本節律，大腦皮層與小腦按地形、障礙與目標調制；「自組織」解釋適應性與變異，決定因素描述形態特徵。對 BME 的含意是：功能性電刺激 FES 與外骨骼控制應配合內在節律相位，而非強行套用固定軌跡。
+
+## 詳解 10：髓內釘與鋼板的取捨
+
+髓內釘位於骨幹中央軸線，屬載荷分享 load-sharing：骨折端與釘共同承重，彎矩力臂短，整體剛度適中，容許軸向微動刺激骨痂二期癒合；閉合復位不剝離骨膜，血供保存好，適合股骨、脛骨幹骨折。鋼板偏心固定屬載荷承擔 load-bearing，應力遮蔽明顯，板下皮質易變薄；但鋼板可做到解剖復位與加壓，適合關節周圍與關節內骨折。Perren 1979 應變理論量化選擇：間隙 2 mm、微動 0.2 mm 即應變 10%，處於骨痂形成上限；微動過大則不癒合。現代鎖定鋼板以橋接方式兼取相對穩定，模糊了傳統二分，決策回歸骨折形態、軟組織與患者負重需求。
 
 ```mermaid
-graph TD
-    subgraph COM_Energy_Phases
-        A[Heel Strike] --> B["PE minimum<br>COM lowest<br>KE maximum"]
-        B --> C["Mid-Stance<br>PE maximum<br>KE minimum"]
-        C --> D["Toe Off<br>PE → KE conversion"]
-        D --> E["Mid-Swing<br>KE maximum<br>PE minimum"]
-        E --> F["Pre-Heel Strike<br>PE minimum"]
-    end
-    
-    subgraph Energy_Recovery_Calculation
-        E1["ΔE_stored = ΔE_KE + ΔE_PE"]
-        E2["R = ΔE_stored / 2·W_total × 100%"]
-        E3["R_walk ≈ 65% (pendulum mechanism)"]
-        E4["R_run ≈ 40% (compression bounce)"]
-    end
-    
-    A -.pendulum.-> B
-    B -.pendulum.-> C
-    C -.pendulum.-> D
-    D -.pendulum.-> E
-    E -.pendulum.-> F
-    
-    style B fill:#ffc,stroke:#f80
-    style C fill:#cfc,stroke:#080
-    style E fill:#ffc,stroke:#f80
+flowchart TD
+  A[Fracture pattern] --> B{Articular involvement}
+  B -->|Yes| C[Anatomic reduction and plate]
+  B -->|No diaphyseal| D{Comminution}
+  D -->|Simple| E[Nail or compression plate]
+  D -->|Complex| F[Bridge plate or nail]
+  C --> G[Absolute stability]
+  E --> H[Load sharing]
+  F --> I[Relative stability and callus]
 ```
-
----
-
-## 5. 長骨骨折力學 Long Bone Fracture Mechanics
-
-### 5.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| AO骨折分類 (AO Classification) | Type A/32 = diaphyseal, 3 = simple, B = wedge, C = complex |
-| 應力集中 (Stress Concentration) | K_t = σ_max / σ_nominal |
-| 三點彎曲 (Three-Point Bending) | Fracture test: two supports + one load point |
-| 疲勞骨折 (Fatigue Fracture) | da/dN = C·ΔK^m |
-| 螺旋骨折 (Spiral Fracture) | Torsion + tension on oblique plane |
-| 粉碎骨折 (Comminuted Fracture) | Multiple fracture fragments |
-| 骨痂 (Callus) | Cartilaginous bridge forming during secondary healing |
-
-### 5.2 推導
-
-**Three-point bending moment**:
-$$M(x) = \begin{cases} R_A \cdot x & \text{for } 0 \le x \le L/2 \\ R_A \cdot x - F(x - L/2) & \text{for } L/2 < x \le L \end{cases}$$
-Maximum M at center: M_max = FL/4 (when load centered)
-
-**Stress from bending**:
-$$\sigma_{max} = \frac{M_{max} \cdot c}{I} = \frac{M_{max}}{Z}$$
-where Z = section modulus = I/c = πd³/32 for circular cross-section.
-
-**Polar moment of inertia** (torsion):
-$$J = \frac{\pi d^4}{32} \quad \text{(circular hollow: } J = \frac{\pi(d_o^4 - d_i^4)}{32}\text{)}$$
-
-**Effect of diameter increase on section modulus**:
-- Z ∝ d³ (for solid circular cross-section)
-- If d → 1.5d: Z → (1.5)³ × Z = 3.375 × Z (→ 3.4× increase in bending strength)
-
-### 5.3 BME 應用
-
-**Femoral shaft fracture** (Type 32-A): Treated with intramedullary nail (IM nail). Load-sharing: nail bears ~40-50% of load at fracture site, bone bears remainder → promotes secondary healing.
-
-**Plate fixation**: Absolute stability (compression plating). Eccentric (DCP) or locked (LCP) plating. LCP preferred in osteoporotic bone (no friction required).
-
-### 5.5 圖解
-
-```mermaid
-graph TD
-    subgraph Loading_Modes
-        L1["Axial Loading<br>Compression<br>σ = F/A"] --> F1["Vertebral compression<br>Wedge fracture"]
-        L2["Bending<br>σ = Mc/I"] --> F2["Transverse fracture<br>at tension side"]
-        L3["Torsion<br>τ = Tr/J"] --> F3["Spiral fracture<br>Oblique 45°"]
-        L4["Shear<br>τ = VQ/It"] --> F4["Intertrochanteric<br>fragment"]
-    end
-    
-    subgraph AO_Classification_32
-        C1["32-A1<br>Simple spiral"] --> C1R[Plate + screws<br>or IM nail]
-        C2["32-A2<br>Simple oblique"] --> C2R[IM nail<br>preferred]
-        C3["32-A3<br>Simple transverse"] --> C3R[Compression plating<br>or IM nail]
-        C4["32-B1<br>Wedge spiral"] --> C4R[IM nail<br>keep fragments]
-        C5["32-B2<br>Wedge bending"] --> C5R[Bridge plating<br>or IM nail]
-        C6["32-C1<br>Complex spiral"] --> C6R[External fixation<br>or MIPO"]
-    end
-    
-    L1 --> F1
-    L2 --> F2
-    L3 --> F3
-    L4 --> F4
-```
-
----
-
-# 深度自測問題詳解
-
-## MCQ Solutions
-
-**Q1**: σ = F/A = 8482 / [π(3mm)²] = 300 MPa → **D**
-
-**Q2**: E_cortical ≈ 18 GPa; E_trabecular ≈ 0.1-2 GPa; ratio ≈ 10-180×, commonly ~20× → **C**
-
-**Q3**: Kelvin-Voigt approaches σ₀/E asymptotically (never instant) → **B**
-
-**Q4**: Maxwell shows exponential stress decay; Kelvin-Voigt has no true relaxation → **B**
-
-**Q5**: QLV separates elastic × relaxation: σ = G(t) × σ^e(ε) → **B**
-
-**Q6**: Von Mises is for ductile materials → **B**
-
-**Q7**: ν ≈ 0.30 → **C**
-
-**Q8**: E ∝ ρ²; 2×ρ → 4×E → **C**
-
-**Q9**: Stiff implant shields bone from load → **B**
-
-**Q10**: τ = η/E → (Pa·s)/Pa = s → **C**
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖 1: 步態週期時序圖
-```mermaid
-gantt
-    title Gait Cycle Timeline (100% = one full stride)
-    dateFormat X
-    axisFormat %.0f%%
-    
-    section Stance (60%)
-    Initial Contact (HS) :0, 2
-    Loading Response :0, 12
-    Mid-Stance :12, 31
-    Terminal Stance :31, 50
-    Pre-Swing :50, 62
-    
-    section Swing (40%)
-    Initial Swing :62, 75
-    Mid-Swing :75, 87
-    Terminal Swing :87, 100
-    
-    section Double Support
-    DS1 (HS + LR) :0, 12
-    DS2 (TSt + PSw) :50, 62
-```
-
-### 圖 2: 逆動力學鏈
-```mermaid
-graph TD
-    subgraph Measured_Inputs
-        MK[Marker positions<br>x, y, z over time] --> KF[Kinematics<br>θ, ω, α]
-        FP[Force Plate<br>F_x, F_y, F_z, COP] --> GRF[GRF Vector<br>F_GRF(t)]
-    end
-    
-    KF --> S1[Shank FBD<br>Solve M_ankle]
-    GRF --> S1
-    S1 --> S2[Thigh FBD<br>Solve M_knee]
-    S2 --> S3[Pelvis FBD<br>Solve M_hip]
-    S3 --> KT[Joint Torques<br>M_ank, M_knee, M_hip]
-    KT --> JP[Joint Powers<br>P = M·ω]
-    JP --> EC[Energy Cost<br>Metabolic analysis]
-```
-
-### 圖 3: GRF 圖形模式
-```mermaid
-graph LR
-    subgraph Vertical_GRF_Walking
-        V1["First Peak<br>~1.1×BW<br>Loading Response"] --> V2["Mid-stance trough<br>~0.8×BW<br>Single leg"]
-        V2 --> V3["Second Peak<br>~1.2×BW<br>Toe-off"]
-    end
-    
-    subgraph Vertical_GRF_Running
-        R1["Single broad peak<br>~2-3×BW<br>Mid-stance"]
-    end
-    
-    subgraph A-P_GRF
-        AP1["Braking force<br>-0.15×BW<br>Loading Response"] --> AP2["Propulsive force<br>+0.20×BW<br>Terminal Stance"]
-    end
-```
-
-### 圖 4: 骨折類型與加載模式
-```mermaid
-graph TD
-    subgraph Long_Bone_Fractures
-        F1["Transverse<br>Bending load<br>σ > σ_ult"] --> F1A["Plate fixation<br>or IM nail"]
-        F2["Spiral<br>Torsion + tension<br>Oblique ~45°"] --> F2A["IM nail<br>Load-sharing"]
-        F3["Oblique<br>Axial + shear<br>30-60° angle"] --> F3A["Lag screw + plate<br>or IM nail"]
-        F4["Comminuted<br>High energy<br>Multiple fragments"] --> F4A["Bridge plating<br>External fixator"]
-    end
-    
-    F1 --> FC[Failure Criterion<br>σ > σ_ult or ε > ε_ult]
-    F2 --> FC
-    F3 --> FC
-    F4 --> FC
-    FC --> FR[ fracture callus<br>secondary healing]
-```
-
-### 圖 5: 行走能量轉換
-```mermaid
-graph LR
-    subgraph Walking_Phase_Energy
-        A["Heel Strike<br>KE high, PE low"] --> B["Mid-Stance<br>PE high, KE low<br>PE→KE transfer"]
-        B --> C["Toe-Off<br>KE high, PE low<br>PE→KE transfer"]
-    end
-    
-    subgraph Energy_Cost_Components
-        E1["Positive muscle work<br>~0.15 J/kg/m<br>Concentric"] --> E2[Metabolic Cost<br>0.05 cal/g/m]
-        E3["Pendular exchange<br>R~65% recovered<br>No muscle work"] --> E2
-        E4["Eccentric work<br>~0.10 J/kg/m<br>Braking"] --> E2
-    end
-    
-    B -.pendulum.-> C
-    C -.muscle.-> A
-```
-
----
 
 ## 總結 Summary
 
-### 關鍵方程式 Key Equations
-| Topic | Equation |
-|-------|----------|
-| Kinematics | x = x₀ + v₀t + ½at² |
-| Gait velocity | v = stride_length × cadence/120 |
-| GRF | F_GRF = m(a_COM - g) |
-| Newton-Euler (rotational) | ΣM = Iα + ω×(Iω) |
-| Bending stress | σ = Mc/I = M/Z |
-| Torsion | τ = Tr/J |
-| Polar moment | J = πd⁴/32 |
-| Section modulus | Z = I/c = πd³/32 |
-| Joint power | P = M·ω [W] |
-| Energy recovery | R = ΔE_stored / (2×W_total) × 100% |
-| COM velocity | v_COM = ∫(F_GRF/m - g)dt |
-| Fatigue crack growth | da/dN = C(ΔK)^m |
+| 主題 Topic | 核心方程 Key equation | 記住的數字 Number to remember |
+|---|---|---|
+| 步速 Gait speed | $v = \text{cadence} \times \text{stride}/120$ | 1.4 m/s、110 steps/min、1.53 m |
+| 步態分期 Gait phases | 支撐 62% + 擺動 38% | 雙支撐約 20%，跑步為零 |
+| 逆動力學 Inverse dynamics | $\sum F = ma$，$\sum M = I\alpha$ | 踝力矩約 1.5 N·m/kg |
+| 關節功率 Joint power | $P = M\omega$ | 踝推蹬約 3.5 W/kg |
+| 能量回收 Recovery | $R \approx 60$–$70\%$ | 質心升降約 5 cm |
+| GRF | 雙峰 M 形 | 步行 1.2 倍、跑步 2–3 倍體重 |
+| 彎曲應力 Bending | $\sigma = M/Z$，$Z = \pi d^3/32$ | 直徑 +50% 令 Z 變 3.375 倍 |
+| 扭轉剪應力 Torsion | $\tau = Tr/J$ | 螺旋骨折約 45° |
+| 骨折癒合應變 Strain | 微動/間隙 | 2–10% 利於骨痂 |
 
-### Week 14 核心 takeaways
-1. **步態週期是 BME 運動分析的核心** — 60% stance + 40% swing, double support ~20%
-2. **逆動力學是從運動數據推算力的關鍵工具** — Newton-Euler equations 應用於人體節段
-3. **GRF 圖形承載臨床信息** — 峰值、對稱性、圖形模式都反映病理狀況
-4. **骨折類型由加載模式決定** — transverse (bending), spiral (torsion), wedge (impact)
-5. **能量分析連接機械能與代謝能** — 65% 恢復率解釋為何行走比跑步更高效
+本週五個 takeaways：第一，運動學是量度、動力學是推論，微分噪聲決定數據處理流程；第二，步態分期與時空參數是臨床共同語言，步速是最有預後價值的單一指標；第三，逆動力學由遠端向近端遞推，踝推蹬是步行主要動力；第四，倒單擺互換回收約三分之二機械能，雙支撐轉換是耗能關鍵；第五，骨折形態由載荷模式決定，固定選擇由間隙應變與部位決定。把這五點連起來，便能由一條 GRF 曲線讀出患者的力學問題，並提出可量度的介入方案。
+
+### 延伸練習 Extension exercises
+
+1. 用手機慢動作影片量度自己十步的步頻與步幅，代入步速公式並與實測距離核對。
+2. 估算上樓梯時膝關節力矩，比較平地步行與上樓梯的股四頭肌需求。
+3. 查閱一宗脛骨螺旋骨折個案，說明受傷機制與髓內釘選擇的力學理由。

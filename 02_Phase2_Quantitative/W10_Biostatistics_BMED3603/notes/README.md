@@ -1,1163 +1,561 @@
 # Week 10 Notes — Biostatistics: Hypothesis Testing & ANOVA (BMED3603)
 
-## 問題 1：5 個核心心智模型
+> 本週是生物醫學工程量化方法的決策核心：當我們說一台新血壓計「更準」、一種新敷料「癒合更快」、一個 ECG 分類器「更好」時，
+> 我們到底憑甚麼排除「只是抽樣運氣」？本筆記把假設檢定 hypothesis testing、t 檢定、變異數分析 ANOVA、
+> 非參數檢定 non-parametric tests 與檢定力分析 power analysis 連成一條可操作的推理鏈。
+> 學習目標不是背公式，而是能在臨床試驗、醫療器械驗證與訊號處理實驗中，正確選擇檢定、解讀 p 值、
+> 報告效應大小 effect size，並在研究開始前算出需要多少受試者。
 
-### 1. 假設檢定：統計推斷的框架 — Hypothesis Testing: Framework for Statistical Inference
+## 本週地圖與中英對照術語表 Terminology
 
-**核心概念**：假設檢定是一種系統化的方法，用於根據樣本數據判斷關於總體的假設是否成立。它將不確定性量化為概率。
+| 中文 | English | 定義要點 |
+|---|---|---|
+| 零假設 | null hypothesis H0 | 無效應、無差異的基準狀態 |
+| 對立假設 | alternative hypothesis H1 | 研究者希望證據支持的方向或差異 |
+| 顯著性水平 | significance level alpha | 預先容忍的第一型錯誤率，常用 0.05 |
+| 第一型錯誤 | type I error | H0 為真卻拒絕 H0，假陽性 false positive |
+| 第二型錯誤 | type II error | H1 為真卻未拒絕 H0，假陰性 false negative |
+| 檢定力 | statistical power | 1-beta，效應真實存在時偵測到的機率 |
+| p 值 | p-value | 在 H0 下得到至少同樣極端數據的機率 |
+| 標準誤 | standard error SE | 樣本均值的抽樣不確定性，s 除以 sqrt n |
+| 自由度 | degrees of freedom df | 可自由變動的獨立資訊量 |
+| 效應大小 | effect size | 差異的實際幅度，如 Cohen d、eta squared |
+| 信賴區間 | confidence interval CI | 與數據相容的參數值範圍 |
+| 多重比較 | multiple comparisons | 同時做多次檢定導致錯誤率膨脹 |
+| 事後檢定 | post-hoc test | ANOVA 顯著後定位哪幾組不同 |
+| 配對設計 | paired design | 同一受試者前後或配對測量 |
+| 非參數檢定 | non-parametric test | 不假設常態分佈、常以秩 rank 運算 |
+| 臨床意義 | clinical significance | 差異是否大到改變臨床決策 |
 
-**數學表示**：
-```latex
-基本框架：
-H₀: μ = μ₀ (零假設 — 通常表示無效應或無差異)
-H₁: μ ≠ μ₀ (對立假設 — 表示有效應或有差異)
-
-或者單尾：
-H₀: μ ≤ μ₀
-H₁: μ > μ₀
-
-決策規則：
-- 如果 p-value < α，拒絕 H₀
-- 如果 p-value ≥ α，不能拒絕 H₀
+```mermaid
+mindmap
+  root((Week 10 Biostatistics))
+    Hypothesis testing
+      H0 and H1
+      alpha beta power
+      p value
+    t test
+      one sample
+      independent
+      paired
+      Welch
+    ANOVA
+      F ratio
+      post hoc
+      two way
+    Non parametric
+      Mann Whitney
+      Wilcoxon
+      Kruskal Wallis
+    Power analysis
+      effect size
+      sample size
 ```
 
-**兩類錯誤**：
-```latex
-Type I Error (α): 當H₀為真時拒絕H₀
-                  P(reject H₀ | H₀ true) = α
-                  
-Type II Error (β): 當H₁為真時接受H₀
-                  P(fail to reject H₀ | H₁ true) = β
+## 5 個核心心智模型
 
-Power (檢定力): 1 - β = P(reject H₀ | H₁ true)
-              當H₁為真時正確拒絕H₀的概率
+### 模型 1：假設檢定是「在 H0 世界裡量度意外程度」— Fisher 1925 與 Neyman 1933
+
+**學者與年份**：Fisher 1925 提出顯著性檢定 significance testing；Neyman 1933 與 Pearson 合作建立
+以 alpha、beta 與檢定力為核心的決策框架；兩者後來被教科書混合使用，理解其差異正是本週第一課。
+
+**機制 mechanism**：先假設一個刻意保守的世界 H0，例如新藥與安慰劑平均收縮壓相同，mu1 等於 mu2。
+再問：如果這個世界為真，我們手上的樣本均值差異有多罕見？檢定統計量把「差異」除以「抽樣噪聲」，
+得到一個無單位的意外指數；p 值是這個指數在 H0 分佈尾部的面積。p 小不代表 H0 機率小，
+只代表數據與 H0 不相容 incompatible。決策規則必須在看數據前定下 alpha，否則事後挑門檻等於作弊。
+
+**BME 應用與數字**：Phase III 確證性試驗常用雙側 alpha 0.05、檢定力 0.80 至 0.90。
+若真實降壓效應為 5 mmHg、標準差 10 mmHg，則 Cohen d 等於 0.5，
+每組約需 64 人才有 80% 機會得到 p 小於 0.05；若只招 20 人，檢定力約 34%，
+即使藥物有效，三分之二機會會得到不顯著結果——這不是藥無效，而是設計太弱。
+
+```mermaid
+flowchart TD
+  A[提出 H0 與 H1] --> B[預先設定 alpha]
+  B --> C[收集樣本數據]
+  C --> D[計算檢定統計量]
+  D --> E[得到 p 值]
+  E --> F{p 小於 alpha}
+  F -->|是| G[拒絕 H0 報告效應與 CI]
+  F -->|否| H[未拒絕 H0 檢查檢定力]
 ```
 
-**BME臨床試驗中的應用**：
-| 試驗階段 | 典型α | β | 樣本量 | 目的 |
-|---------|-------|---|--------|------|
-| Phase I | 0.05-0.10 | 0.20 | 20-100 | 安全性 |
-| Phase II | 0.05 | 0.20 | 100-300 | 有效性 |
-| Phase III | 0.025-0.05 | 0.10-0.20 | 1000-5000 | 確認 |
+### 模型 2：t 檢定是「訊號除以噪聲，噪聲由樣本估計」— Student 1908
 
-**學者貢獻**：
-- Fisher (1925) — 顯著性檢定框架
-- Neyman & Pearson (1933) — 假設檢定理論
-- Student (1908) — t分佈與小樣本理論
+**學者與年份**：Student 1908，即 William Gosset 以筆名 Student 發表 t 分佈，
+解決小樣本且總體標準差 sigma 未知時，z 檢定低估不確定性的問題。
 
-**深度問題**：為什麼α=0.05成為標準？p<0.05意味著什麼？它不等於「H₀為真的概率」。
+**機制 mechanism**：分子是觀察到的均值差異訊號 signal，分母是標準誤 standard error，
+即該差異在重複抽樣下自然波動的幅度。當 n 小，s 本身估計不穩，t 分佈尾部比常態分佈厚，
+臨界值更大，自動懲罰小樣本的過度自信；n 趨大時 t 分佈趨近常態分佈。
+三種變體只差在分母與自由度：單一樣本比對已知值、獨立兩樣本比對兩組人、
+配對樣本先逐人作差再比對零。Welch 1947 的不等變異數版本不假設兩組方差相等，
+現代實務多以 Welch 為預設，因為它在方差相等時損失極小、方差不等時保護第一型錯誤。
 
----
+**BME 應用與數字**：原筆記血壓例子中藥物 A 均值約 129.6 mmHg、藥物 B 約 118.9 mmHg，
+差異 10.7 mmHg、合併標準差約 3.0 mmHg，t 約 8.0、df 18、p 小於 0.001、d 約 3.6。
+這是教學上誇張的大效應；真實降壓藥差異多為 3 至 8 mmHg，必須同時報告差異與 95% CI，
+而非只寫「顯著」。
 
-### 2. t檢定：三種變體 — t-Test: Three Flavors
+### 模型 3：ANOVA 把總變異拆帳 — Fisher 1925
 
-**核心概念**：t檢定用於比較樣本均值與總體均值，或比較兩個樣本均值。它是小樣本（n<30）且總體標準差未知時的首選方法。
+**學者與年份**：Fisher 1925 在《Statistical Methods for Research Workers》中系統化變異數分析；
+Fisher 1935 進一步以隨機化與實驗設計鞏固其因果解讀基礎。
 
-**數學表示**：
-```latex
-單一樣本t檢定：
-t = (x̄ - μ₀) / (s/√n)
-df = n - 1
+**機制 mechanism**：比較三組以上均值時，逐對做 t 檢定會令整體假陽性率膨脹：
+4 組有 6 次比較，alpha 0.05 時至少一次假陽性機率約 1 減 0.95 的 6 次方，等於 26.5%。
+ANOVA 改為一次拆帳：總平方和 SS_total 等於組間 SS_between 加組內 SS_within。
+若各組均值真相同，組間均方與組內均方都估計同一 sigma 平方，F 比值接近 1；
+若組間均值散開，分子被效應灌大，F 遠大於 1。ANOVA 顯著只說「至少一對不同」，
+定位工作交給 Tukey HSD 等事後檢定。
 
-獨立兩樣本t檢定（假設等變異數）：
-t = (x̄₁ - x̄₂) / √(s_p²(1/n₁ + 1/n₂))
-其中 s_p² = [(n₁-1)s₁² + (n₂-1)s₂²] / (n₁ + n₂ - 2)
-df = n₁ + n₂ - 2
+**BME 應用與數字**：三種鎮痛劑疼痛分數均值約 A 6.28、B 4.10、C 5.20，各 n 等於 10。
+組間差異遠大於組內標準差約 0.4，F 將達數十、p 小於 0.001、eta squared 約 0.85。
+但臨床上還要問：B 比 C 低 1.1 分是否達到最小臨床重要差異 MCID（疼痛量表常取 1 至 2 分）？
+統計帳本與臨床帳本必須同時結算。
 
-Welch's t檢定（不等變異數）：
-t = (x̄₁ - x̄₂) / √(s₁²/n₁ + s₂²/n₂)
-df ≈ (s₁²/n₁ + s₂²/n₂)² / [(s₁²/n₁)²/(n₁-1) + (s₂²/n₂)²/(n₂-1)]
-
-配對樣本t檢定：
-t = d̄ / (s_d/√n)
-df = n - 1
-其中 d̄ = mean of differences, s_d = SD of differences
+```mermaid
+graph LR
+  A[SS total 總變異] --> B[SS between 組間]
+  A --> C[SS within 組內]
+  B --> D[MS between]
+  C --> E[MS within]
+  D --> F[F ratio]
+  E --> F
+  F --> G{顯著嗎}
+  G -->|是| H[Tukey 事後比較]
+  G -->|否| I[檢查效應與檢定力]
 ```
 
-**選擇指南**：
-```python
-# 什麼時候用什麼t檢定？
-def choose_ttest(data_type):
-    if data_type == "one_group_vs_value":
-        return "One-sample t-test"
-    elif data_type == "two_independent_groups":
-        if equal_variance_assumption_holds:
-            return "Independent two-sample t-test"
-        else:
-            return "Welch's t-test"
-    elif data_type == "paired_measurements":
-        return "Paired t-test"
+### 模型 4：秩檢定用排序換取穩健性 — Wilcoxon 1945、Mann 1947、Kruskal 1952
+
+**學者與年份**：Wilcoxon 1945 提出符號秩檢定；Mann 1947 與 Whitney 發表 U 檢定；
+Kruskal 1952 與 Wallis 把秩方法推廣至多組。
+
+**機制 mechanism**：當數據嚴重偏態、有極端離群值、或是順序量表 ordinal scale
+（如疼痛 0 至 10、Likert 滿意度）時，均值與常態假設失去意義。秩方法先把所有觀測值排序編號，
+再比較各組的秩和 rank sum；一個 1000 ms 的反應時間離群值只比次大值多 1 個秩，
+不會像均值那樣被拉走。代價是資訊損失：數據真常態時，Mann-Whitney 的漸近相對效率約 95.5%，
+損失很小；數據重尾時它反而比 t 檢定更有力。注意它檢定的通常是分佈位置或隨機優勢，
+只有在兩組形狀相近時才可解讀為中位數差異。
+
+**BME 應用與數字**：住院日數 length of stay 典型右偏：多數人 3 至 5 天，少數人 40 天。
+比較兩種術後照護路徑時，Mann-Whitney 或對數轉換比 t 檢定穩健；
+若 n 每組 30、住院日中位數 4 對 6 天，秩檢定能偵測而均值可能被兩名長期住院者掩蓋。
+
+### 模型 5：檢定力分析是研究設計的預算表 — Cohen 1988
+
+**學者與年份**：Cohen 1988 出版《Statistical Power Analysis for the Behavioral Sciences》，
+Cohen 1992 的入門文章令 d 等於 0.2、0.5、0.8 的小中大慣例廣為流傳——同時也被誤用至今。
+
+**機制 mechanism**：alpha、檢定力、效應大小、樣本量四者互相鎖定，固定其中三個，第四個被決定。
+效應大小把原始差異除以標準差，令 mmHg、mV、疼痛分數可跨研究比較。
+樣本量與效應大小平方成反比：想偵測的效應減半，所需 n 變四倍。這條平方律是
+臨床試驗成本爆炸的數學根源，也是監管機構要求事前申報樣本量計算的原因——
+事後以「觀察檢定力」為不顯著結果辯護在邏輯上是循環的。
+
+**BME 應用與數字**：偵測 d 等於 0.8 需每組約 26 人，d 等於 0.5 需 64 人，d 等於 0.2 需 394 人
+（雙側 alpha 0.05、檢定力 0.80）。招募成本若每人 5000 港元，三個設計的受試者成本
+分別約 26 萬、64 萬與 394 萬港元，效應假設寫錯一位，預算差一個數量級。
+
+## 3 個根本分歧
+
+### 分歧 1：p 值二分決策 vs 信賴區間與效應量報告
+
+**甲方最強論證（決策派）**：Neyman 1933 的框架本來就是為行動而設——藥批不批、器械上不上線，
+必須有預先承諾的門檻，否則每個研究者事後自圓其說，假陽性率無從控制。alpha 0.05
+雖是慣例，卻提供了跨研究可比的紀律，監管審批尤其需要這種可審計的規則。
+
+**乙方最強論證（估計派）**：p 等於 0.049 與 0.051 在證據強度上幾乎無異，卻被二分法判為相反結論；
+p 值不告訴效應多大、精確度多高。信賴區間同時呈現點估計與不確定性，
+例如降壓差異 5.0 mmHg、95% CI 1.2 至 8.8，臨床人員立刻能判斷是否值得換藥。
+
+**含義 implication**：現代報告標準是兩者並陳加效應大小；決策門檻保留給監管與預註冊分析，
+科學解讀以區間為主。只報 p 值的研究，在 BME 期刊審稿中已屬不合格。
+
+### 分歧 2：單尾檢定是否合法 — 方向性假設 vs 保守雙尾
+
+**甲方最強論證（單尾派）**：若新感測器的物理原理只可能降低噪聲、臨床上只關心新療法是否優於對照，
+把 alpha 全放在一側可提高檢定力，同等 n 下更易偵測真效應，或同等檢定力下少招約 20% 受試者，
+對罕見病與昂貴植入物試驗是實質倫理收益。
+
+**乙方最強論證（雙尾派）**：現實中「不可能變差」的宣稱屢屢被推翻；單尾檢定對反方向的大效應
+（例如新藥反而升壓 10 mmHg）給出 p 接近 1，形式上「不顯著」，掩蓋安全訊號。
+且研究者常在看到數據方向後才宣稱單尾，實際 alpha 翻倍。
+
+**含義 implication**：除非方向性假設在預註冊中寫明且反方向結果會被視為與零效應同等處理，
+否則用雙尾；非劣效性 non-inferiority 設計是單尾邏輯的正規化版本，見詳解 10。
+
+### 分歧 3：顯著性門檻之爭 — alpha 0.05、0.005，還是放棄門檻
+
+**甲方最強論證（維持 0.05）**：門檻是協調工具；提高嚴格度會令所需樣本量上升約 70%
+（alpha 由 0.05 改 0.005、檢定力 0.80、d 0.5 時每組由 64 增至約 108 人），
+小型 BME 實驗室與早期器械研究將無力負擔，創新被扼殺，且歷史文獻可比性斷裂。
+
+**乙方最強論證（改革派）**：在先驗機率低、分析自由度高的探索性研究中，p 剛小於 0.05 的發現
+多數無法複製；把「顯著」門檻降至 0.005 可大幅提高陽性預測值。
+更激進者主張完全放棄門檻，改報 p 值的連續證據、貝葉斯因子或區間。
+
+**含義 implication**：務實做法是分層：確證性試驗維持預註冊 alpha 並控制多重比較；
+探索性分析明示其探索性質、報告全部比較與 FDR 校正，不把 p 等於 0.04 包裝成定論。
+
+## 10 個深度問題
+
+1. 為甚麼 p 值不是「H0 為真的機率」？若要算後者還缺甚麼資訊？
+2. 做 20 次獨立檢定、每次 alpha 0.05，至少一次假陽性的機率是多少？Bonferroni 與 FDR 如何取捨？
+3. 配對 t 檢定與獨立 t 檢定何時用？配對相關 r 如何定量決定配對是否划算？
+4. ANOVA 三大假設是甚麼？各用甚麼方法檢查，違反時有甚麼替代方案？
+5. 效應大小 Cohen d、r、eta squared 各自量度甚麼？為甚麼大樣本下顯著不等於重要？
+6. Type I 錯誤率膨脹的數學來源是甚麼？Tukey、Bonferroni、Scheffe 三者適用場景有何不同？
+7. 樣本量計算中的效應大小應如何估計？用先導研究 pilot 的觀察效應有甚麼陷阱？
+8. 配對設計的方差縮減公式是甚麼？r 等於 0.3、0.5、0.7 時標準誤各縮減多少？
+9. 如何以 APA 格式報告 t 檢定與 ANOVA 結果？一份合格報告必須包含哪五個元素？
+10. 優效性、非劣效性、等效性檢定的 H0 與 H1 如何寫？醫療器械試驗為何常用非劣效性？
+
+## Deep Dive 1 假設檢定的機率邏輯 Probability Logic of Hypothesis Testing
+
+中英對照核心句：p 值是「假設 H0 為真時，數據有多極端」的機率，英文寫作
+P(data at least as extreme given H0)，條件在右邊、數據在左邊，次序不可顛倒。
+Alpha 與 beta 是一對蹺蹺板：固定 n 與真實效應，把臨界值右移令 alpha 變小，
+H1 分佈落在臨界值左邊的面積 beta 必然變大。唯一同時壓低兩者的方法是增加 n
+令標準誤縮小、兩個分佈分離，或用配對設計、共變量調整降低噪聲。
+
+$$ \alpha = P(\text{reject } H_0 \mid H_0 \text{ true}), \quad \beta = P(\text{fail to reject } H_0 \mid H_1 \text{ true}), \quad \text{Power} = 1 - \beta $$
+
+變量定義：alpha 為第一型錯誤率，由研究者事前設定；beta 為第二型錯誤率，
+取決於真實效應、n 與 alpha；power 為檢定力。數值例：單尾檢定、標準化效應 0.5、
+alpha 0.05 時臨界值 z 等於 1.645，beta 等於 Phi(1.645 減 0.5) 等於 Phi(1.145) 約 0.874，
+檢定力只有 12.6%——單一觀測的「效應」根本偵測不了，必須靠 n 把標準誤壓小：
+n 等於 64 時標準誤為 sigma 的八分之一，標準化效應放大至 4.0，檢定力躍升至接近 1。
+
+真實案例：早期可穿戴心率裝置驗證常以 n 等於 10 名健康年輕人宣稱「與 ECG 無顯著差異」，
+但該設計對 5 bpm 系統偏差的檢定力可能不足 30%，「不顯著」幾乎不提供任何保證；
+正確做法是等效性檢定加預先定義的容忍界限，見詳解 10。
+
+```mermaid
+sequenceDiagram
+  participant R as Researcher
+  participant D as Data
+  participant S as Statistic
+  R->>R: State H0 H1 alpha
+  R->>D: Collect sample
+  D->>S: Compute test statistic
+  S-->>R: p value and CI
+  R->>R: Decide and interpret clinically
 ```
 
-**BME應用**：
+## Deep Dive 2 t 檢定三變體與 Welch 校正 Three t Tests and Welch
+
+中英對照：單一樣本 one-sample 比對外部標準值，如血氧儀讀數是否偏離 98%；
+獨立兩樣本 independent two-sample 比對兩組不同的人；配對 paired 比對同一人的前後差。
+分母標準誤的構造決定一切：獨立設計兩組噪聲相加，配對設計先作差消去個人基線。
+
+$$ t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}, \quad df \approx \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{(s_1^2/n_1)^2/(n_1-1) + (s_2^2/n_2)^2/(n_2-1)} $$
+
+變量定義：x-bar 為組均值，s 為組標準差，n 為組樣本量；上式為 Welch 1947 版本，
+不假設等方差。數值例：藥物 A 均值 129.6、s 3.2、n 10；藥物 B 均值 118.9、s 2.7、n 10。
+標準誤等於 sqrt(10.24/10 加 7.29/10) 等於 sqrt(1.753) 約 1.324，
+t 等於 10.7 除以 1.324 約 8.08，df 約 17.5，p 小於 0.001。
+95% CI 為 10.7 加減 2.11 乘 1.324，即約 7.9 至 13.5 mmHg——區間整段遠離零且遠超臨床門檻。
+
 ```python
 import numpy as np
 from scipy import stats
 
-# BME Example: 比較兩種血壓藥物的效果
-# 藥物A組
-drug_A = np.array([125, 130, 128, 135, 132, 127, 131, 129, 133, 126])
-# 藥物B組
-drug_B = np.array([118, 122, 115, 120, 117, 119, 121, 116, 123, 118])
-
-# 獨立兩樣本t檢定
-t_stat, p_value = stats.ttest_ind(drug_A, drug_B)
-print(f"t-statistic: {t_stat:.4f}")
-print(f"p-value: {p_value:.6f}")
-
-# 描述性統計
-print(f"\nDrug A: mean={np.mean(drug_A):.1f}mmHg, SD={np.std(drug_A, ddof=1):.1f}")
-print(f"Drug B: mean={np.mean(drug_B):.1f}mmHg, SD={np.std(drug_B, ddof=1):.1f}")
-print(f"Difference: {np.mean(drug_A) - np.mean(drug_B):.1f}mmHg")
-
-# 臨床解釋
-alpha = 0.05
-if p_value < alpha:
-    print(f"\nConclusion: Reject H₀ (p={p_value:.4f} < {alpha})")
-    print("Drug B significantly lowers blood pressure compared to Drug A")
-else:
-    print(f"\nConclusion: Fail to reject H₀ (p={p_value:.4f} ≥ {alpha})")
-    print("No significant difference between drugs at α=0.05")
+drug_a = np.array([125, 130, 128, 135, 132, 127, 131, 129, 133, 126])
+drug_b = np.array([118, 122, 115, 120, 117, 119, 121, 116, 123, 118])
+# Welch t test is the safe default: equal_var False
+t_stat, p_value = stats.ttest_ind(drug_a, drug_b, equal_var=False)
+diff = drug_a.mean() - drug_b.mean()
+se = np.sqrt(drug_a.var(ddof=1) / len(drug_a) + drug_b.var(ddof=1) / len(drug_b))
+print(f"diff={diff:.1f} mmHg, t={t_stat:.2f}, p={p_value:.2e}, SE={se:.2f}")
+# Paired example: same patients before and after device fitting
+before = np.array([142, 138, 150, 145, 140, 148, 139, 144])
+after = np.array([134, 132, 141, 138, 133, 140, 131, 137])
+t_paired, p_paired = stats.ttest_rel(before, after)
+print(f"paired t={t_paired:.2f}, p={p_paired:.2e}, mean drop={np.mean(before-after):.1f}")
 ```
 
-**學者貢獻**：
-- Student (William Gosset) (1908) — 在吉尼斯啤酒廠工作時發明t分佈
-- Gosset使用筆名"Student"發表
+真實案例：Gosset 在 Guinness 釀酒廠以小批量麥芽實驗改良品質控制，
+樣本量常只有個位數，sigma 未知，z 檢定的常態近似會系統性高估顯著性；
+t 分佈正是為「小樣本加未知方差」這個 BME 早期原型實驗的常態而生。
 
-**深度問題**：Welch's t檢定 vs 標準t檢定什麼時候應該用？等變異數假設如何檢驗？
+## Deep Dive 3 ANOVA 拆帳與事後比較 Variance Decomposition and Post-hoc Tests
 
----
+中英對照：組間變異 between-group variation 反映處理效應加噪聲，
+組內變異 within-group variation 只反映個體噪聲；F 比值是兩者的均方之比。
+雙因子 ANOVA two-way ANOVA 再加一個因子與交互作用 interaction：
+例如敷料種類乘糖尿病狀態，交互顯著代表敷料效果因人而異，主效應不可單獨解讀。
 
-### 3. ANOVA：多組比較 — ANOVA: Comparing Multiple Groups
+$$ F = \frac{MS_{between}}{MS_{within}} = \frac{SS_{between}/(k-1)}{SS_{within}/(N-k)}, \quad \eta^2 = \frac{SS_{between}}{SS_{total}} $$
 
-**核心概念**：ANOVA（變異數分析）用於比較三個或更多組的均值。它控制了多重比較的Type I錯誤膨脹問題。
+變量定義：k 為組數，N 為總樣本量，SS 為平方和，MS 為均方，eta squared 為效應大小。
+數值例：三種鎮痛劑均值 6.28、4.10、5.20，總均值 5.19，每組 n 10。
+SS_between 等於 10 乘 [(1.09)平方 加 (負1.09)平方 加 (0.01)平方] 約 23.8，
+MS_between 約 11.9；組內方差約 0.16，MS_within 約 0.16，F 約 74，df 為 2 與 27，
+p 遠小於 0.001，eta squared 約 0.85。Tukey HSD 再逐對比較並控制整體錯誤率，
+三對差異 2.18、1.08、1.10 分均顯著，但後兩者是否達 MCID 仍需臨床判斷。
 
-**數學表示**：
-```latex
-單因子ANOVA：
-H₀: μ₁ = μ₂ = ... = μ_k
-H₁: 至少有一對均值不相等
-
-F統計量：
-F = MS_between / MS_within
-
-其中：
-SS_total = ΣΣ(x_ij - x̄)²
-SS_between = Σn_i(x̄_i - x̄)²
-SS_within = ΣΣ(x_ij - x̄_i)²
-
-MS = SS / df
-
-df_between = k - 1
-df_within = N - k
-df_total = N - 1
-```
-
-**變異數分解表**：
-```latex
-| Source      | SS          | df | MS         | F        |
-|-------------|-------------|-----|------------|----------|
-| Between     | SS_b        | k-1 | SS_b/df_b | MS_b/MS_w|
-| Within      | SS_w        | N-k | SS_w/df_w |          |
-| Total       | SS_t        | N-1 |            |          |
-```
-
-**雙因子ANOVA**：
-```latex
-雙因子模型：
-Y_ijk = μ + α_i + β_j + (αβ)_ij + ε_ijk
-
-主效應：
-- α效應：行因素A的效應
-- β效應：列因素B的效應
-
-交互效應：
-- (αβ)_ij：A和B的交互作用
-
-F檢定：
-F_A = MS_A / MS_within
-F_B = MS_B / MS_within
-F_AB = MS_AB / MS_within
-```
-
-**BME應用**：
 ```python
-import numpy as np
 import pandas as pd
-from scipy import stats
 import statsmodels.api as sm
 from statsmodels.formula.api import ols
-
-# BME Example: 三種鎮痛劑的效果比較
-# 假設記錄了疼痛評分（0-10）
-
-pain_scores = pd.DataFrame({
-    'drug': ['A']*10 + ['B']*10 + ['C']*10,
-    'score': [6.2, 5.8, 7.1, 6.5, 5.9, 6.3, 6.8, 5.7, 6.1, 6.4,
-              4.2, 3.9, 4.5, 4.1, 3.8, 4.3, 4.0, 3.7, 4.4, 4.1,
-              5.1, 5.3, 4.9, 5.5, 5.2, 4.8, 5.4, 5.0, 5.6, 5.2]
-})
-
-# 單因子ANOVA
-model = ols('score ~ C(drug)', data=pain_scores).fit()
-anova_table = sm.stats.anova_lm(model, typ=2)
-
-print("ANOVA Table:")
-print(anova_table)
-
-# 事後檢驗（Tukey HSD）
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
-posthoc = pairwise_tukeyhsd(pain_scores['score'], pain_scores['drug'])
-print("\nTukey HSD Post-hoc Test:")
-print(posthoc)
-```
 
-**學者貢獻**：
-- Fisher (1922) — ANOVA的發明
-- Fisher (1925) — 《研究工作者統計方法》
-
-**深度問題**：為什麼不用多次t檢定？用三次t檢定比較四組會有什麼問題？
-
----
-
-### 4. 非參數檢定：當假設不成立時 — Non-parametric Tests: When Assumptions Fail
-
-**核心概念**：非參數檢定不依賴總體分佈的假設。當數據不服從正態分佈或樣本量太小時，非參數方法是更好的選擇。
-
-**常用非參數檢定**：
-
-| 情境 | 參數檢定 | 非參數檢定 |
-|------|---------|-----------|
-| 單組 vs 已知值 | 單樣本t | Wilcoxon signed-rank |
-| 兩獨立組 | 獨立t | Mann-Whitney U |
-| 兩配對組 | 配對t | Wilcoxon signed-rank |
-| 多於兩組 | 單因子ANOVA | Kruskal-Wallis |
-| 重複測量ANOVA | RM-ANOVA | Friedman |
-
-**Mann-Whitney U檢定**：
-```latex
-U = n₁n₂ + n₁(n₁+1)/2 - R₁
-其中 R₁ = 第一組的秩和
-
-或者：
-U' = n₁n₂ + n₂(n₂+1)/2 - R₂
-
-U = min(U, U')
-
-大樣本近似（n₁, n₂ ≥ 20）：
-z = (U - μ_U) / σ_U
-其中：
-μ_U = n₁n₂/2
-σ_U = √(n₁n₂(n₁+n₂+1)/12)
-```
-
-**Wilcoxon Signed-Rank檢定**：
-```latex
-1. 計算差值 d_i = x_i - y_i
-2. 排除 d_i = 0 的對
-3. 取 |d_i| 的秩
-4. 計算正秩和 T⁺ 和負秩和 T⁻
-5. T = min(T⁺, T⁻)
-
-大樣本近似：
-z = (T - μ_T) / σ_T
-其中：
-μ_T = n(n+1)/4
-σ_T = √(n(n+1)(2n+1)/24)
-```
-
-**Kruskal-Wallis H檢定**：
-```latex
-H = [12/(N(N+1))] · ΣR_i²/n_i - 3(N+1)
-
-其中：
-R_i = 第i組的秩和
-n_i = 第i組的樣本量
-N = 總樣本量
-
-df = k - 1
-
-當存在tie時：
-H_adj = H / [1 - Σ(t_j³ - t_j)/(N³ - N)]
-```
-
-**Python實現**：
-```python
-import numpy as np
-from scipy import stats
-
-# 非正態數據示例
-# 假設這是偏態的分佈數據
-group1 = np.random.exponential(scale=2, size=30)
-group2 = np.random.exponential(scale=3, size=30)
-group3 = np.random.exponential(scale=2.5, size=30)
-
-# 檢驗正態性
-for i, g in enumerate([group1, group2, group3], 1):
-    stat, p = stats.shapiro(g)
-    print(f"Group {i}: Shapiro-Wilk p={p:.4f} {'(non-normal)' if p<0.05 else '(normal)'}")
-
-# 使用Kruskal-Wallis（非參數ANOVA）
-H, p_value = stats.kruskal(group1, group2, group3)
-print(f"\nKruskal-Wallis: H={H:.4f}, p={p_value:.4f}")
-
-# 如果顯著，進行事後檢驗
-from scikit_posthocs import posthoc_dunn
-posthoc = posthoc_dunn([group1, group2, group3], p_adjust='bonferroni')
-print("\nDunn's Post-hoc Test:")
-print(posthoc)
-```
-
-**學者貢獻**：
-- Mann & Whitney (1947) — Mann-Whitney U檢定
-- Wilcoxon (1945) — Wilcoxon signed-rank檢定
-- Kruskal & Wallis (1952) — Kruskal-Wallis檢定
-
-**深度問題**：非參數檢定的效力（power）通常比參數檢定低，什麼時候這個代價值得？
-
----
-
-### 5. 統計檢定力分析：樣本量計算 — Power Analysis: Sample Size Calculation
-
-**核心概念**：檢定力分析確定檢測特定效應大小所需的樣本量。這是臨床試驗設計的關鍵步驟。
-
-**數學表示**：
-```latex
-檢定力 = 1 - β = P(reject H₀ | H₁ is true)
-
-效應大小 (Effect Size):
-- Cohen's d = (μ₁ - μ₂) / σ_pooled
-- r = √(t² / (t² + df))
-- η² = SS_between / SS_total
-
-Cohen's d 效應大小標準：
-- 小效應：d = 0.2
-- 中效應：d = 0.5
-- 大效應：d = 0.8
-
-樣本量公式（兩組t檢定）：
-n = 2 · [(z_α/2 + z_β) / d]²
-```
-
-**樣本量計算**：
-```python
-from statsmodels.stats.power import TTestIndPower, TTestPower
-
-# 兩組獨立t檢定的檢定力分析
-analysis = TTestIndPower()
-
-# 計算所需樣本量
-effect_sizes = [0.2, 0.5, 0.8]  # 小、中、大效應
-alpha = 0.05
-power = 0.80
-
-print("Sample size per group for 80% power:")
-print("-" * 40)
-for d in effect_sizes:
-    n = analysis.solve_power(effect_size=d, alpha=alpha, power=power, ratio=1)
-    print(f"d={d} (Cohen): n = {n:.1f} per group")
-
-# 檢定力曲線
-import matplotlib.pyplot as plt
-
-sample_sizes = np.arange(10, 200, 5)
-powers = [analysis.power(effect_size=0.5, nobs=n, alpha=0.05, ratio=1) 
-          for n in sample_sizes]
-
-plt.figure(figsize=(10, 6))
-plt.plot(sample_sizes, powers, 'b-', linewidth=2)
-plt.axhline(y=0.80, color='r', linestyle='--', label='80% power')
-plt.axhline(y=0.90, color='g', linestyle='--', label='90% power')
-plt.xlabel('Sample Size per Group')
-plt.ylabel('Statistical Power')
-plt.title('Power vs Sample Size (d=0.5, α=0.05)')
-plt.legend()
-plt.grid(True)
-plt.show()
-```
-
-**BME臨床試驗樣本量**：
-```python
-# 典型BME臨床試驗樣本量估算
-# 假設：兩組比較，終點是血壓變化
-
-def calculate_sample_size(delta, sigma, alpha=0.05, power=0.80):
-    """
-    delta: 期望差異
-    sigma: 標準差
-    """
-    from scipy import stats
-    
-    # 雙側檢定
-    z_alpha = stats.norm.ppf(1 - alpha/2)
-    z_beta = stats.norm.ppf(power)
-    
-    d = delta / sigma  # Cohen's d
-    n = 2 * ((z_alpha + z_beta) / d)**2
-    
-    return n, d
-
-# 示例
-print("Clinical Trial Sample Size Calculation:")
-print("-" * 50)
-scenarios = [
-    ("BP Drug Trial", 5, 10),    # 5mmHg差異, 10mmHg SD
-    ("ECG Biomarker", 0.1, 0.2), # 0.1mV差異, 0.2mV SD
-    ("EEG Power", 2, 5),         # 2μV²差異, 5μV² SD
-]
-
-for name, delta, sigma in scenarios:
-    n, d = calculate_sample_size(delta, sigma)
-    print(f"{name}: n = {n:.0f} per group (d = {d:.2f})")
-```
-
-**學者貢獻**：
-- Cohen (1988) — 《統計功效分析》
-- Cohen (1992) — 功效分析手冊
-
-**深度問題**：為什麼FDA要求在臨床試驗開始前就計算樣本量？這個數字如何影響試驗的成功概率？
-
----
-
-## 問題 2：3 個根本分歧
-
-### 分歧 1：p值 vs 信賴區間 — p-value vs Confidence Interval
-
-**p值方法**：
-- 優點：單一數字，决策清晰
-- 缺點：只告訴顯著性，不告訴效應大小或實際意義
-
-**信賴區間方法**：
-- 優點：同時顯示效應大小和精確度
-- 缺點：需要更多解釋
-
-**現代觀點**：兩者都報告，區間提供更多資訊
-
-```python
-import numpy as np
-from scipy import stats
-
-# 同一數據的兩種分析
-data = np.array([22, 24, 25, 23, 26, 24, 25, 23, 24, 25])
-n = len(data)
-mean = np.mean(data)
-se = stats.sem(data)
-alpha = 0.05
-
-# p值方法
-t_stat, p_value = stats.ttest_1samp(data, 20)  # vs H₀: μ=20
-print(f"t = {t_stat:.3f}, p = {p_value:.4f}")
-
-# 信賴區間方法
-ci = stats.t.interval(1-alpha, df=n-1, loc=mean, scale=se)
-print(f"95% CI: [{ci[0]:.2f}, {ci[1]:.2f}]")
-
-print(f"\nInterpretation:")
-print(f"- Mean: {mean:.2f}")
-print(f"- CI does not include 20, consistent with p < 0.05")
-```
-
----
-
-### 分歧 2：單尾 vs 雙尾檢定 — One-tailed vs Two-tailed
-
-**單尾支持者**：
-- 當有明確的方向假設時
-- 更敏感（檢定力提高）
-- 例：只關心新藥是否比安慰劑好
-
-**雙尾支持者**：
-- 當沒有明確方向時
-- 更加保守
-- 例：發現意外不良反應
-
-**準則**：除非有強烈、先驗的方向性假設，否則用雙尾檢定
-
----
-
-### 分歧 3：顯著性 vs 臨床意義 — Statistical vs Clinical Significance
-
-**問題核心**：即使p<0.05，效應可能太小而無臨床意義
-
-```python
-# 例子：超大的樣本量
-large_n = 10000
-diff = 0.5  # 0.5mmHg的血壓差異
-sigma = 10
-
-# 這會顯著（因為n大），但臨床無意義
-t_stat = diff / (sigma / np.sqrt(large_n))
-p_value = 2 * (1 - stats.t.cdf(abs(t_stat), df=large_n-2))
-print(f"Large sample: t={t_stat:.2f}, p={p_value:.6f}")
-print(f"Statistically significant but: Δ={diff}mmHg may not be clinically meaningful")
-
-# 臨床意義需要同時考慮效應大小和實際應用價值
-effect_size = diff / sigma
-print(f"Cohen's d = {effect_size:.3f} (small effect)")
-```
-
----
-
-## 問題 3：10 個深度問題
-
-### Q1: 為什麼p值不是「H₀為真的概率」？
-
-**答案**：
-```latex
-p-value的定義：
-p = P(觀察到比實際結果更極端的數據 | H₀為真)
-
-它是一個條件概率：P(data | H₀)
-而不是 P(H₀ | data)
-
-後者需要貝葉斯方法：
-P(H₀ | data) = P(data | H₀) · P(H₀) / P(data)
-
-p值容易被誤解：
-- p=0.03 ≠ 「有3%的概率H₀為真」
-- p=0.03 ≠ 「有97%的概率效應是真實的」
-```
-
----
-
-### Q2: 多重比較問題如何解決？
-
-**答案**：
-```python
-# Bonferroni校正
-n_comparisons = 10
-alpha_adjusted = 0.05 / n_comparisons
-print(f"Bonferroni: α_adj = {alpha_adjusted:.5f}")
-
-# 問題：當比較很多時，變得過於保守
-
-# 其他方法：
-# - Tukey HSD：用於ANOVA後的所有成對比較
-# - Benjamini-Hochberg (FDR)：控制虛假發現率
-# - Scheffé方法：最保守的校正
-
-from statsmodels.stats.multitest import multipletests
-p_values = np.array([0.001, 0.01, 0.03, 0.04, 0.10])
-
-# FDR校正
-reject, pvals_corrected, _, _ = multipletests(p_values, alpha=0.05, method='fdr_bh')
-print(f"\nBenjamini-Hochberg FDR correction:")
-for i, (p, r, pc) in enumerate(zip(p_values, reject, pvals_corrected)):
-    print(f"  Test {i+1}: p={p:.3f}, reject={r}, p_adjusted={pc:.4f}")
-```
-
----
-
-### Q3: 配對t檢定 vs 獨立t檢定什麼時候用？
-
-**答案**：
-```python
-# 配對設計：每個受試者測量兩次（前/後）或配對
-# 例如：同一患者的左右手臂血壓
-
-# 獨立設計：不同受試者分組
-# 例如：比較兩組不同患者的結果
-
-# 何時用配對：
-# 1. 同一受試者的前/後測量
-# 2. 配對的受試者（雙胞胎、年齡性別匹配）
-# 3. 同一標本的重複測量
-
-# 配對的優勢：
-# - 減少個體差異的影響
-# - 更高的檢定力（控制混淆變量）
-# - 通常需要更少的受試者
-```
-
----
-
-### Q4: ANOVA的前提假設是什麼？如何檢驗？
-
-**答案**：
-```python
-# ANOVA的前提假設
-# 1. 獨立性：觀測值之間相互獨立
-# 2. 常態性：每組的總體服從正態分佈
-# 3. 方差同質性：各組的方差相等
-
-# 檢驗方法
-from scipy import stats
-import numpy as np
-
-# 示例數據
-groups = [
-    np.array([8.5, 9.2, 8.8, 9.1, 8.7]),
-    np.array([7.8, 8.1, 7.5, 8.0, 7.9]),
-    np.array([9.5, 9.8, 9.2, 9.6, 9.4])
-]
-
-# 1. 獨立性：通常由試驗設計保證
-
-# 2. 常態性檢驗（Shapiro-Wilk）
-print("Normality Tests (Shapiro-Wilk):")
-for i, g in enumerate(groups):
-    stat, p = stats.shapiro(g)
-    print(f"  Group {i+1}: W={stat:.4f}, p={p:.4f}")
-
-# 3. 方差同質性檢驗（Levene's test）
-stat, p = stats.levene(*groups)
-print(f"\nLevene's Test: W={stat:.4f}, p={p:.4f}")
-
-# 如果假設不滿足：
-# - 非正態：Kruskal-Wallis（非參數替代）
-# - 方差異質：Welch's ANOVA或Games-Howell事後檢驗
-```
-
----
-
-### Q5: 效應大小的意義是什麼？
-
-**答案**：
-```python
-import numpy as np
-
-# Cohen's d 的意義
-# d = 0.2：小效應（可能被忽略）
-# d = 0.5：中效應（實際可見的差異）
-# d = 0.8：大效應（明顯的差異）
-
-# r (相關係數) 的意義
-# r = 0.1：小相關（解釋1%的變異）
-# r = 0.3：中相關（解釋9%的變異）
-# r = 0.5：大相關（解釋25%的變異）
-
-# η² (ANOVA效應大小)
-# η² = 0.01：小效應
-# η² = 0.06：中效應
-# η² = 0.14：大效應
-
-# 為什麼重要：
-# - p值只告訴你顯不顯著
-# - 效應大小告訴你實際影響有多大
-# - 大樣本可能讓小效應也顯著
-
-# 計算範例
-n1, n2 = 50, 50
-mean1, mean2 = 10.5, 10.0
-var1, var2 = 4.0, 4.0
-
-pooled_std = np.sqrt(((n1-1)*var1 + (n2-1)*var2) / (n1+n2-2))
-d = (mean1 - mean2) / pooled_std
-print(f"Cohen's d = {d:.2f}")
-
-# 報告時同時報告
-print("\nIn a paper, report both:")
-print(f"t(98) = 2.50, p = .014, d = 0.50")
-```
-
----
-
-### Q6: 什麼是Type I錯誤率膨脹？如何避免？
-
-**答案**：
-```python
-# Type I錯誤率膨脹
-# 當進行多次檢定時，累積的虛假阳性概率增加
-
-# 問題：
-# 如果進行20次獨立的α=0.05檢定：
-# P(at least one false positive) = 1 - (1-0.05)^20 ≈ 0.64
-
-# 避免方法：
-# 1. Bonferroni：α_adj = α / m
-# 2. Tukey HSD：用於ANOVA成對比較
-# 3. Scheffé：最保守，適用於所有可能比較
-# 4. Benjamini-Hochberg (FDR)：控制虛假發現率
-
-# 選擇原則：
-# - 探索性研究：可用FDR
-# - 驗證性研究：用Bonferroni或Tukey
-```
-
----
-
-### Q7: 樣本量計算中的效應大小如何估計？
-
-**答案**：
-```python
-# 效應大小的估計方法
-# 1. 前期研究：使用文獻中的效應大小
-# 2. 試驗性研究：小型先導研究
-# 3. 臨床重要性：由臨床專家決定
-# 4.  convention：使用Cohen的標準值
-
-# G*Power示例
-print("Sample Size Estimation Approaches:")
-print("-" * 50)
-print("1. From literature: Look for effect sizes in similar studies")
-print("2. From pilot study: Run a small study first (n=10-20)")
-print("3. Clinically meaningful: Ask experts what difference matters")
-print("4. Use Cohen's conventions as starting point")
-
-# 估算策略
-print("\nPractical Strategy:")
-print("1. Start with Cohen's d = 0.5 (medium effect)")
-print("2. If resources allow, target d = 0.3 (detect smaller effects)")
-print("3. Report sensitivity analysis for different effect sizes")
-```
-
----
-
-### Q8: 配對設計的優勢是什麼？
-
-**答案**：
-```python
-# 配對設計的優勢
-# 1. 控制混淆變量（個體差異）
-# 2. 提高檢定力（減少誤差變異）
-# 3. 需要的總樣本量更少
-
-# 例子：比較兩種ECG算法的準確度
-# 獨立設計：招募100人用算法A，100人用算法B
-# 配對設計：同一100人先用算法A再用算法B
-
-# 配對設計的方差
-# SD_diff = SD_individual × √(2 × (1-r))
-# 其中r是相關係數
-
-# 當r=0.5時：
-# SD_diff = SD × √(2 × 0.5) = SD × 1
-# 相比獨立的SD，減少了約30%
-
-print("Paired Design Benefits:")
-print(f"Variance reduction factor: √(1-r)")
-print(f"For r=0.3: factor = {np.sqrt(1-0.3):.2f}")
-print(f"For r=0.5: factor = {np.sqrt(1-0.5):.2f}")
-print(f"For r=0.7: factor = {np.sqrt(1-0.7):.2f}")
-```
-
----
-
-### Q9: 如何報告統計結果（APA格式）？
-
-**答案**：
-```python
-# APA格式報告指南
-
-# t檢定報告
-print("t-Test Report (APA style):")
-print("-" * 40)
-print("There was a significant difference between")
-print("Drug A (M=130.2, SD=5.1) and Drug B (M=118.4, SD=4.8);")
-print("t(18) = 5.43, p < .001, d = 1.72")
-print()
-print("解釋：")
-print("- t(18)：自由度")
-print("- p < .001：p值（小於0.001）")
-print("- d = 1.72：Cohen's d效應大小（大效應）")
-
-# ANOVA報告
-print("\n\nANOVA Report (APA style):")
-print("-" * 40)
-print("A one-way ANOVA revealed a significant effect of")
-print("treatment on pain scores, F(2, 27) = 12.34, p < .001, η² = .48")
-print()
-print("Post-hoc tests indicated that Drug C (M=5.1) was")
-print("significantly more effective than both Drug A (M=6.4, p=.012)")
-print("and Drug B (M=4.2, p=.038).")
-```
-
----
-
-### Q10: 非劣效性檢定 vs 等效性檢定 vs 優效性檢定
-
-**答案**：
-```python
-# 三種臨床試驗類型
-
-# 1. 優效性檢定（Superiority）
-# H₀: μ₁ - μ₂ ≤ δ
-# H₁: μ₁ - μ₂ > δ
-# 標準方法，用於新藥是否比現有藥物更好
-
-# 2. 非劣效性檢定（Non-inferiority）
-# H₀: μ₁ - μ₂ ≤ -δ  (A比B差至少δ)
-# H₁: μ₁ - μ₂ > -δ  (A不比B差超過δ)
-# 用於新藥是否「不差於」現有藥物
-
-# 3. 等效性檢定（Equivalence）
-# H₀: |μ₁ - μ₂| ≥ δ
-# H₁: |μ₁ - μ₂| < δ
-# 用於生物等效性研究
-
-print("Clinical Trial Design Types:")
-print("-" * 50)
-print("Superiority:     H₀: A ≤ B,    H₁: A > B")
-print("Non-inferiority: H₀: A < B-δ,  H₁: A ≥ B-δ")
-print("Equivalence:     H₀: |A-B|≥δ,   H₁: |A-B|<δ")
-
-print("\nBME Application:")
-print("- Non-inferiority: New medical device as good as standard")
-print("- Equivalence: Generic drug vs brand-name drug")
-print("- Superiority: New treatment better than standard")
-```
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 假設檢定框架 / Hypothesis Testing Framework
-
-### 1.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 零假設 | Null Hypothesis (H₀) | 無效應或無差異 | Status quo assumption |
-| 對立假設 | Alternative Hypothesis (H₁) | 有效應或有差異 | Research hypothesis |
-| Type I 錯誤 | Type I Error | 假陽性 | Reject H₀ when true |
-| Type II 錯誤 | Type II Error | 假陰性 | Fail to reject H₀ when false |
-| 檢定力 | Statistical Power | 正確檢測效應的能力 | P(reject H₀ when H₁ true) |
-| p值 | p-value | 觀測數據的極端程度 | P(data or more extreme \| H₀) |
-
-### 1.2 關鍵推導
-
-```latex
-兩類錯誤的關係：
-α = P(Type I) = P(reject H₀ | H₀ true)
-β = P(Type II) = P(fail to reject H₀ | H₁ true)
-Power = 1 - β
-
-當樣本量增加時：
-- α 不變（由研究者設定）
-- β 減少
-- Power 增加
-
-當效應大小增加時：
-- β 減少
-- Power 增加
-```
-
-### 1.3 BME 應用
-
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import stats
-
-# Type I vs Type II Error Visualization
-mu0, sigma = 0, 1
-mu1 = 0.5  # 真實效應
-
-x = np.linspace(-4, 4, 1000)
-H0_dist = stats.norm.pdf(x, mu0, sigma)
-H1_dist = stats.norm.pdf(x, mu1, sigma)
-
-# 臨界值
-alpha = 0.05
-z_crit = stats.norm.ppf(1 - alpha)
-x_crit = mu0 + z_crit * sigma
-
-plt.figure(figsize=(12, 5))
-plt.plot(x, H0_dist, 'b-', label=f'H₀: μ={mu0}')
-plt.plot(x, H1_dist, 'r-', label=f'H₁: μ={mu1}')
-plt.fill_between(x[x > x_crit], H0_dist[x > x_crit], alpha=0.3, color='blue', label=f'α = P(Type I)')
-plt.fill_between(x[x < x_crit], H1_dist[x < x_crit], alpha=0.3, color='red', label=f'β = P(Type II)')
-plt.axvline(x=x_crit, color='k', linestyle='--')
-plt.xlabel('Test Statistic')
-plt.ylabel('Probability Density')
-plt.title('Type I and Type II Errors')
-plt.legend()
-plt.show()
-
-# 計算實際錯誤率
-beta = stats.norm.cdf(x_crit, mu1, sigma)
-power = 1 - beta
-print(f"α = {alpha}")
-print(f"β = {beta:.4f}")
-print(f"Power (1-β) = {power:.4f}")
-```
-
-### 1.4 Deep Test Question
-
-**Q**: 解釋為什麼不能同時最小化α和β
-
-**Solution**:
-```latex
-α和β存在權衡關係：
-1. 降低α（如從0.05到0.01）→ 臨界值移向右側
-2. 臨界值右移 → β增加（接受更多H₀）
-3. 因此Power降低
-
-提高Power的方法：
-1. 增加樣本量n
-2. 增加效應大小
-3. 提高α（但這增加了Type I錯誤風險）
-
-結論：選擇α和n需要在錯誤風險和成本之間平衡
-```
-
----
-
-## 2. t檢定詳解 / t-Test Deep Dive
-
-### 2.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 自由度 | Degrees of Freedom | 獨立估計量的數量 | n - 1 for sample variance |
-| 樣本均值的標準誤 | Standard Error | 估計的精確度 | s/√n |
-| pooled variance | 合併變異數 | 兩組變異數加權平均 | Weighted average of variances |
-
-### 2.2 關鍵推導
-
-```latex
-獨立兩樣本t檢定的 pooled variance：
-s_p² = [(n₁-1)s₁² + (n₂-1)s₂²] / (n₁ + n₂ - 2)
-
-自由度：df = n₁ + n₂ - 2
-
-Welch's t檢定的自由度：
-df = (s₁²/n₁ + s₂²/n₂)² / [(s₁²/n₁)²/(n₁-1) + (s₂²/n₂)²/(n₂-1)]
-```
-
-### 2.3 BME 應用
-
-```python
-# BME Example: ECG信號處理前後的噪聲水平比較
-pre_processing = np.array([15.2, 14.8, 16.1, 15.5, 14.9, 15.8, 15.3, 14.7, 16.0, 15.4])
-post_processing = np.array([3.2, 2.8, 3.5, 3.1, 2.9, 3.4, 3.0, 2.7, 3.6, 3.2])
-
-# 配對t檢定（因為是同一信號處理前後）
-differences = pre_processing - post_processing
-t_stat, p_value = stats.ttest_rel(pre_processing, post_processing)
-
-print(f"Paired t-test:")
-print(f"  Mean difference: {np.mean(differences):.2f} dB")
-print(f"  t = {t_stat:.4f}, df = {len(differences)-1}, p = {p_value:.2e}")
-print(f"  Significant noise reduction: {p_value < 0.05}")
-```
-
----
-
-## 3. ANOVA詳解 / ANOVA Deep Dive
-
-### 3.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 組間變異 | Between-group SS | 組間差異 | Variation due to groups |
-| 組內變異 | Within-group SS | 組內差異 | Random variation |
-| 均方 | Mean Square | 變異數除以自由度 | SS/df |
-
-### 3.2 關鍵推導
-
-```latex
-F統計量的推導：
-F = MS_between / MS_within
-
-當H₀為真時：
-MS_between ≈ MS_within ≈ σ²
-→ F ≈ 1
-
-當H₁為真時：
-MS_between > σ²
-→ F > 1
-
-F分佈：分子df=k-1，分母df=N-k
-```
-
-### 3.3 BME 應用
-
-```python
-# 多組BME設備精度比較
-device_readings = pd.DataFrame({
-    'device': ['A']*8 + ['B']*8 + ['C']*8,
-    'error': [0.12, 0.15, 0.11, 0.14, 0.13, 0.10, 0.16, 0.12,
-              0.08, 0.09, 0.07, 0.10, 0.08, 0.11, 0.09, 0.10,
-              0.05, 0.06, 0.04, 0.07, 0.05, 0.06, 0.05, 0.06]
+pain = pd.DataFrame({
+    "drug": ["A"] * 10 + ["B"] * 10 + ["C"] * 10,
+    "score": [6.2, 5.8, 7.1, 6.5, 5.9, 6.3, 6.8, 5.7, 6.1, 6.4,
+              4.2, 3.9, 4.5, 4.1, 3.8, 4.3, 4.0, 3.7, 4.4, 4.1,
+              5.1, 5.3, 4.9, 5.5, 5.2, 4.8, 5.4, 5.0, 5.6, 5.2],
 })
-
-# ANOVA
-model = ols('error ~ C(device)', data=device_readings).fit()
-anova_table = sm.stats.anova_lm(model, typ=2)
-
-print("ANOVA Results:")
-print(anova_table)
-print(f"\nF({int(anova_table['df']['C(device)'])}, {int(anova_table['df']['Residual'])}): "
-      f"F = {anova_table['F']['C(device)']:.2f}, p = {anova_table['PR(>F)']['C(device)']:.4f}")
+model = ols("score ~ C(drug)", data=pain).fit()
+print(sm.stats.anova_lm(model, typ=2))
+print(pairwise_tukeyhsd(pain["score"], pain["drug"]))
 ```
 
----
+真實案例：多中心器械試驗常以中心 center 為因子做雙因子分析；
+若某中心療效方向相反，交互作用會暴露培訓或校準問題，
+這是單因子分析把所有數據混在一起時看不見的品質訊號。
 
-## 4. 非參數檢定 / Non-parametric Tests
+```mermaid
+stateDiagram-v2
+  [*] --> CheckAssumptions
+  CheckAssumptions --> OneWayANOVA: normal and equal variance
+  CheckAssumptions --> WelchANOVA: unequal variance
+  CheckAssumptions --> KruskalWallis: skewed or ordinal
+  OneWayANOVA --> PostHoc: F significant
+  WelchANOVA --> GamesHowell: F significant
+  KruskalWallis --> DunnTest: H significant
+  PostHoc --> Report
+  GamesHowell --> Report
+  DunnTest --> Report
+  Report --> [*]
+```
 
-### 4.1 Bilingual 概念對照
+## Deep Dive 4 非參數檢定與秩的邏輯 Rank Based Inference
 
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 秩 | Rank | 觀測值排序後的位置 | Position in sorted order |
-| 秩和 | Rank Sum | 一組觀測值的秩總和 | Sum of ranks for a group |
-| 正秩和 | Positive Rank Sum | 正差值的秩總和 | T⁺ |
+中英對照：Mann-Whitney U 對應獨立 t，Wilcoxon signed-rank 對應配對 t，
+Kruskal-Wallis 對應單因子 ANOVA，Friedman 對應重複測量 ANOVA。
+選檢定先看設計（獨立或配對、組數），再看分佈形狀與量表類型。
 
-### 4.2 Python實現
+$$ U_1 = R_1 - \frac{n_1(n_1+1)}{2}, \quad H = \frac{12}{N(N+1)} \sum_i \frac{R_i^2}{n_i} - 3(N+1) $$
+
+變量定義：R 為秩和，n 為組樣本量，N 為總樣本量；U 取兩組中較小者與臨界值比較，
+H 在 H0 下近似 df 等於 k 減 1 的卡方分佈。數值例：組一秩和 R1 等於 15、n1 等於 5，
+U1 等於 15 減 15 等於 0，代表組一所有值都小於組二，完全分離，
+雙側 p 約 0.008。Kruskal-Wallis 例中三組秩和相差懸殊時 H 可達 20 以上，
+df 2 的卡方臨界值 5.99，輕易顯著，其後以 Dunn 檢定加 Bonferroni 校正定位組別。
 
 ```python
-# Mann-Whitney U 檢定
+import numpy as np
+from scipy import stats
+
 group1 = np.array([12, 15, 18, 14, 16])
 group2 = np.array([20, 22, 25, 23, 21])
+u_stat, p_u = stats.mannwhitneyu(group1, group2, alternative="two-sided")
+print(f"Mann-Whitney U={u_stat:.0f}, p={p_u:.4f}")
 
-# 方法1：使用scipy
-stat, p = stats.mannwhitneyu(group1, group2, alternative='two-sided')
-print(f"Mann-Whitney U: U={stat:.1f}, p={p:.4f}")
-
-# 方法2：手動計算
-all_data = np.concatenate([group1, group2])
-ranks = stats.rankdata(all_data)
-R1 = np.sum(ranks[:len(group1)])
-n1, n2 = len(group1), len(group2)
-U1 = R1 - n1*(n1+1)/2
-U2 = n1*n2 - U1
-U = min(U1, U2)
-print(f"Manual U: {U}")
-
-# Wilcoxon signed-rank 檢定
 before = np.array([100, 95, 102, 98, 101, 97, 99, 103])
 after = np.array([90, 88, 92, 89, 91, 87, 90, 93])
+w_stat, p_w = stats.wilcoxon(before, after)
+print(f"Wilcoxon W={w_stat:.0f}, p={p_w:.4f}")
 
-stat, p = stats.wilcoxon(before - after)
-print(f"\nWilcoxon: W={stat:.1f}, p={p:.4f}")
+# Kruskal-Wallis for three skewed biomarker groups
+rng = np.random.default_rng(42)
+g = [rng.exponential(2, 30), rng.exponential(3, 30), rng.exponential(2.5, 30)]
+h_stat, p_h = stats.kruskal(*g)
+print(f"Kruskal-Wallis H={h_stat:.2f}, p={p_h:.4f}")
 ```
 
----
+真實案例：疼痛、生活品質等病人報告結果 patient-reported outcomes 是順序量表，
+均值 4.37 分沒有臨床對應物；秩檢定配合中位數與四分位距報告，
+是監管文件接受的標準做法。注意秩檢定不自動檢定中位數：
+兩組形狀差異很大時，顯著可能來自離散程度而非位置。
 
-## 5. 功效分析 / Power Analysis
+## Deep Dive 5 檢定力、效應大小與樣本量 Power Effect Size Sample Size
 
-### 5.1 Bilingual 概念對照
+中英對照：檢定力分析 power analysis 是在收數據前做的設計計算，
+與收數據後用觀察效應反算的 post-hoc power 完全不同，後者只是 p 值的變裝。
+輸入端四個量：alpha、目標檢定力、最小值得偵測的效應、預期標準差；
+輸出端是每組 n，再按預期脫落率 dropout 上調。
 
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 功效曲線 | Power Curve | 功效 vs 樣本量關係 | Power as function of n |
-| 效應大小 | Effect Size | 實際差異的大小 | Magnitude of difference |
-| 樣本量估算 | Sample Size Calculation | 確定所需n | Computing required n |
+$$ n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2}{d^2}, \quad d = \frac{\mu_1 - \mu_2}{\sigma_{pooled}} $$
 
-### 5.2 Python實現
+變量定義：z 為標準常態分位數，雙側 alpha 0.05 時 z 等於 1.96；
+檢定力 0.80 時 z 等於 0.84；d 為 Cohen 標準化效應。
+數值例：降壓差異 5 mmHg、sigma 10 mmHg，d 等於 0.5，
+n 等於 2 乘 (1.96 加 0.84) 平方除以 0.25，等於 2 乘 7.84 除以 0.25，約 62.7，
+向上取整並以 t 分佈微調後每組 64 人；考慮 15% 脫落，招募 64 除以 0.85 約 76 人每組。
+若 sigma 實際是 12 而非 10，d 降至 0.417，n 升至約 91 人——標準差估計誤差的代價是平方級的。
 
 ```python
-from statsmodels.stats.power import TTestIndPower, GofChisquarePower
-import matplotlib.pyplot as plt
+from statsmodels.stats.power import TTestIndPower
 
-# 功效曲線
 analysis = TTestIndPower()
-
-sample_sizes = np.arange(5, 200, 5)
-effect_sizes = [0.2, 0.5, 0.8]
-
-plt.figure(figsize=(10, 6))
-for d in effect_sizes:
-    powers = [analysis.power(effect_size=d, nobs=n, alpha=0.05, ratio=1) 
-              for n in sample_sizes]
-    plt.plot(sample_sizes, powers, label=f'd={d}')
-
-plt.axhline(y=0.80, color='k', linestyle='--', alpha=0.5)
-plt.xlabel('Sample Size per Group')
-plt.ylabel('Power')
-plt.title('Power Analysis for Two-Sample t-Test')
-plt.legend()
-plt.grid(True)
-plt.show()
+for d in [0.2, 0.5, 0.8]:
+    n = analysis.solve_power(effect_size=d, alpha=0.05, power=0.80, ratio=1)
+    print(f"d={d}: n per group = {n:.1f}")
+# Sensitivity: what power does a fixed budget of 40 per group buy at d=0.5?
+print("power at n=40, d=0.5:", round(analysis.power(0.5, 40, 0.05), 3))
 ```
 
----
+真實案例：FDA 與歐盟 MDR 對臨床評估要求樣本量理據寫入臨床研究計劃 CIP，
+效應假設須引文獻或先導數據；把 d 寫成 0.8 只為令 n 變小，
+審查時會被要求敏感度分析 sensitivity analysis，展示 d 等於 0.5 時檢定力跌至多少。
 
-## 深度自測問題詳解
-
-### 1. 假設檢定步驟
-
-**Q**: 描述完整的假設檢定步驟
-
-**Solution**:
-```latex
-1. 陳述假設：
-   - H₀: 具體的參數值或無差異
-   - H₁: 研究假設
-
-2. 選擇顯著性水平：
-   - α = 0.05 (標準)
-   - 單尾或雙尾？
-
-3. 選擇檢定方法：
-   - 根據數據類型和前提假設
-   - t檢定、ANOVA、非參數等
-
-4. 計算檢定統計量：
-   - 根據公式計算
-
-5. 確定p值或臨界值：
-   - p < α → 拒絕H₀
-   - p ≥ α → 不能拒絕H₀
-
-6. 結論：
-   - 統計結論
-   - 臨床/實際意義
+```mermaid
+classDiagram
+  class StudyDesign {
+    alpha
+    power
+    effectSize
+    sampleSize
+  }
+  class TTest {
+    independent
+    paired
+    welch
+  }
+  class ANOVA {
+    oneWay
+    twoWay
+    postHoc
+  }
+  class NonParametric {
+    mannWhitney
+    wilcoxon
+    kruskalWallis
+  }
+  StudyDesign --> TTest
+  StudyDesign --> ANOVA
+  StudyDesign --> NonParametric
 ```
 
----
+## 詳解 1 p 值不是 H0 為真的機率
 
-### 2. 配對vs獨立設計
+p 值定義為 P(數據至少同樣極端 given H0)，是數據的機率；「H0 為真的機率」
+是 P(H0 given 數據)，條件與事件對調，兩者之間隔著貝葉斯定理與先驗機率 prior。
+數值例：某新生物標誌物篩檢研究中，先驗上只有 10% 候選標誌物真有效，
+檢定力 80%、alpha 5%。陽性結果中真陽性比例等於 0.10 乘 0.80 除以
+(0.10 乘 0.80 加 0.90 乘 0.05)，等於 0.08 除以 0.125，等於 64%。
+即 p 小於 0.05 的「發現」仍有 36% 機會是假陽性——這正是探索性組學研究複製率低的數學原因。
+所以 p 等於 0.03 不等於「97% 機率效應為真」，缺的是先驗與檢定力兩項資訊。
 
-**Q**: 解釋為什麼配對設計通常更有效
+## 詳解 2 多重比較與校正方法的取捨
 
-**Solution**:
-```latex
-配對設計減少變異：
-1. 每個個體作為自己的對照
-2. 個體間的穩定差異被控制
-3. 殘差變異減少
+20 次獨立檢定至少一次假陽性機率等於 1 減 0.95 的 20 次方，約 64.2%；
+100 次時約 99.4%，「總有一項顯著」幾乎必然。Bonferroni 把 alpha 除以比較次數 m，
+控制整體錯誤率 family-wise error rate，簡單但保守，m 大時檢定力損失嚴重。
+Benjamini 1995 與 Hochberg 提出的 FDR 方法控制「顯著結果中假陽性的期望比例」，
+例如 q 等於 0.05 表示宣稱顯著的清單中平均至多 5% 是假的，適合基因表達、
+影像體素等探索場景。確證性試驗的主要終點用 Bonferroni 或階層檢定，
+探索性次要分析用 FDR 並明示，兩者不可混用來挑最好看的結果。
 
-數學表示：
-獨立設計的標準誤：SE = √(σ₁²/n₁ + σ₂²/n₂)
-配對設計的標準誤：SE_diff = √(σ_d²/n)
+## 詳解 3 配對與獨立的選擇及相關的定量作用
 
-其中 σ_d² = σ₁² + σ₂² - 2ρσ₁σ₂
-ρ 是相關係數
+判斷標準是數據結構而非偏好：同一受試者兩個測量、或刻意配對的兩名受試者，用配對；
+兩組互不相干的人，用獨立。誤用獨立檢定分析配對數據會把個人基線差異當噪聲，
+檢定力大跌；誤用配對檢定分析獨立數據則是虛構配對，結果無效。
+配對差的方差等於 sigma1 平方加 sigma2 平方減 2 r sigma1 sigma2。
+兩組 sigma 均為 10、r 等於 0.7 時，差的標準差等於 sqrt(100 加 100 減 140) 等於 sqrt 60 約 7.75，
+而獨立設計差的標準差為 sqrt 200 約 14.14，配對令噪聲近乎減半，
+同等檢定力所需人數約減至四分之一。r 接近零或為負時配對無益且損失自由度，
+例如左右手臂血壓 r 約 0.8 極適合配對，兩台儀器在不同病人身上的讀數則不然。
 
-當 ρ > 0.5 時，配對設計的SE明顯較小
-→ 更大的檢定力
-```
+## 詳解 4 ANOVA 假設檢查與替代方案
 
----
+三大假設：一、獨立性 independence，由隨機化與設計保證，統計檢定救不回來，
+同一病人多次測量當獨立樣本是偽重複 pseudoreplication；二、殘差常態性 normality，
+以 Shapiro-Wilk 檢定或 Q-Q 圖檢查，注意檢定的是殘差而非原始數據，
+n 大時中央極限定理令均值近似常態，ANOVA 對輕微非常態穩健；
+三、方差同質性 homogeneity of variance，以 Levene 檢定檢查。
+違反處置：方差不等用 Welch ANOVA 加 Games-Howell 事後檢定；
+嚴重偏態或順序量表用 Kruskal-Wallis 加 Dunn 檢定；可轉換數據先試對數轉換。
+範例數據三組各 n 5 時 Shapiro-Wilk 檢定力極低，「不顯著」不等於證明常態，
+應同時看圖形與數據生成機制，如住院日數天生右偏，不必等檢定告訴你。
 
-### 3. ANOVA事後檢驗
+## 詳解 5 效應大小三兄弟的分工
 
-**Q**: ANOVA顯著後為什麼需要事後檢驗？
+Cohen d 量度兩組均值差的標準化幅度，0.2、0.5、0.8 為小中大慣例；
+r 量度關聯強度，r 平方是解釋變異比例，r 等於 0.3 即解釋 9%；
+eta squared 量度 ANOVA 中組別解釋的總變異比例，0.01、0.06、0.14 為慣例門檻。
+三者可互換：d 等於 0.5 在等組 n 時約對應 r 等於 0.24。
+大樣本陷阱數值例：n 每組 10000、降壓差異 0.5 mmHg、sigma 10，
+標準誤約 0.141，t 約 3.54，p 約 0.0004 極顯著，但 d 等於 0.05，
+臨床上無人會為半個 mmHg 換藥。反之 n 每組 8、差異 8 mmHg、d 等於 0.8 的研究
+可能 p 等於 0.07 不顯著，卻值得擴大樣本追蹤。顯著性回答「有沒有」，
+效應大小加 CI 回答「有多大、多確定」，後者才是工程與臨床決策的輸入。
 
-**Solution**:
-```latex
-ANOVA告訴我們「至少有一對顯著不同」
-但沒有說哪一對或多對
+## 詳解 6 錯誤率膨脹與三種事後校正
 
-例如：組A、組B、組C
-ANOVA顯著後：
-- 可能是A vs B顯著
-- 可能是A vs C顯著
-- 可能是B vs C顯著
-- 可能三對都顯著
+膨脹來源是機率的補集運算：每次檢定 5% 假陽性，m 次全不犯錯的機率是 0.95 的 m 次方，
+隨 m 指數衰減。Tukey HSD 專為 ANOVA 後所有成對比較設計，用學生化全距分佈
+一次控制整體錯誤率，比較次數多時比 Bonferroni 有力；Bonferroni 通用於任何檢定組合、
+包括不同終點，代價保守；Scheffe 保護所有可能對比 contrast，包括事後想到的複雜組合，
+最保守，只在需要任意對比時值得。選擇原則：計劃內的成對比較用 Tukey，
+少量預先指定比較用 Bonferroni 或 Holm，探索性大量比較用 FDR，
+並在方法章節事前寫明，避免看完 p 值再挑校正方法。
 
-事後檢驗控制多重比較：
-- Tukey HSD：所有成對比較
-- Bonferroni：簡單但保守
-- Scheffé：最靈活也最保守
-```
+## 詳解 7 效應大小估計與先導研究陷阱
 
----
+四個來源按可信度排序：同類研究的統合分析 meta-analysis、已發表文獻的效應與標準差、
+臨床專家定義的最小重要差異 MCID、先導研究 pilot。先導陷阱在於小樣本效應估計極不穩，
+且只有「看起來有希望」的先導結果會被推進正式試驗，觀察效應系統性高估，
+稱為贏家詛咒 winners curse。數值例：先導 n 每組 12 得到 d 等於 0.9，
+據此算正式試驗每組只需 20 人；若真實 d 是 0.5，該設計檢定力只有約 34%。
+穩健做法：以 MCID 而非先導觀察值定效應、用先導數據主要估計標準差與脫落率、
+並做敏感度表列出 d 等於 0.3、0.5、0.8 三種情境的 n，讓資助方看見風險。
 
-## 總結
+## 詳解 8 配對方差縮減的完整計算
 
-### Week 10 核心要點
+配對差標準差公式 sigma_d 等於 sqrt(sigma1 平方加 sigma2 平方減 2 r sigma1 sigma2)，
+sigma 相等時簡化為 sigma 乘 sqrt(2 乘 (1 減 r))。與獨立設計相比，
+標準誤縮減因子為 sqrt(1 減 r)：r 等於 0.3 時因子 0.84，噪聲減 16%；
+r 等於 0.5 時因子 0.71，減 29%；r 等於 0.7 時因子 0.55，減 45%；
+r 等於 0.9 時因子 0.32，減 68%。由於 n 與標準誤平方成正比，
+r 等於 0.7 時所需樣本量約為獨立設計的 30%。代價是自由度減半與脫落風險：
+配對中一人退出損失一整對。ECG 演算法比較是典型配對場景——同一批心電圖
+分別跑新舊演算法，病人差異完全消去，r 往往高於 0.8。
 
-| 概念 | 關鍵公式 | BME應用 |
-|------|---------|---------|
-| 假設檢定 | H₀, H₁, α, β, Power | 臨床試驗設計 |
-| t檢定 | t = (x̄-μ)/(s/√n) | 兩組均值比較 |
-| ANOVA | F = MS_between/MS_within | 多組比較 |
-| 非參數檢定 | U, H, T統計量 | 非正態數據 |
-| 功效分析 | n = f(α, β, d) | 樣本量計算 |
+## 詳解 9 APA 格式報告的五個元素
 
----
+合格報告包含：描述統計（各組 M 與 SD 或中位數與 IQR）、檢定統計量連自由度、
+精確 p 值、效應大小、以及差異的信賴區間。t 檢定範例：
+藥物 B 組收縮壓顯著低於藥物 A 組，A 組 M 等於 129.6、SD 等於 3.2，
+B 組 M 等於 118.9、SD 等於 2.7，Welch t(17.5) 等於 8.08，p 小於 .001，
+差異 10.7 mmHg，95% CI 7.9 至 13.5，d 等於 3.6。
+ANOVA 範例：單因子 ANOVA 顯示鎮痛劑種類對疼痛分數有顯著效應，
+F(2, 27) 約 74，p 小於 .001，eta squared 約 .85；
+Tukey HSD 顯示 B 組低於 A 組 2.18 分、B 組低於 C 組 1.10 分，均顯著。
+注意 APA 寫法 p 值省略前導零、統計符號斜體、精確 p 優先於星號。
+
+## 詳解 10 優效性、非劣效性與等效性
+
+優效性 superiority：H0 為新療法不優於對照，差異小於或等於零；H1 為差異大於零，
+標準雙側檢定即屬此類。非劣效性 non-inferiority：H0 為新療法比對照差至少 delta，
+H1 為差異大於負 delta；delta 是事前定義、可接受的最大損失界限 margin。
+等效性 equivalence：H0 為差異絕對值大於或等於 delta，H1 為差異落在正負 delta 之內，
+以兩個單尾檢定 TOST 實施。醫療器械常用非劣效性的原因是新器械的賣點常是
+更便宜、更微創或更易用，療效只需「不差於」現有標準超過界限即可接受；
+例如新一代傷口敷料以癒合時間非劣效界限 2 天設計試驗。
+關鍵紀律：delta 必須事前由臨床理據定下，事後放寬界限等於移動球門，
+且非劣效性分析同時看意向治療與符合方案兩個族群，因為依從性差會把差異沖淡、
+反而有利於非劣效結論。
+
+## 本週總結與自測清單 Summary Checklist
+
+| 概念 | 關鍵公式或規則 | BME 應用 |
+|---|---|---|
+| 假設檢定 | alpha、beta、power 三角 | 臨床試驗設計與監管申報 |
+| t 檢定 | 差異除以標準誤，Welch 為預設 | 兩組器械或藥物比較 |
+| ANOVA | F 等於組間均方除以組內均方 | 多組劑量、裝置型號比較 |
+| 非參數檢定 | 秩和、U、H 統計量 | 偏態、順序量表、住院日數 |
+| 檢定力分析 | n 與 d 平方成反比 | 預算、招募與倫理審查 |
+
+自測時逐項確認：能否不看筆記寫出三種 t 檢定的分母、解釋 p 值條件方向、
+算出 20 次檢定的假陽性機率、為三組鎮痛劑選對檢定加事後方法、
+以及用 d 等於 0.5 反推每組 64 人的來源。五項全過，才算真正掌握本週，
+而非只認得公式的形狀。下一週的迴歸分析 regression 將把本週的「組別差異」
+推廣為「連續變量關係」，ANOVA 其實是迴歸的特例——帶著這個伏筆進入 Week 11。
 
 **Maintainer**: BME Bootcamp Agent | **Week 10** | **BMED3603: Biostatistics**
