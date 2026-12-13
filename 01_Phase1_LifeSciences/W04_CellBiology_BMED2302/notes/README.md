@@ -1,779 +1,552 @@
 # Week 4 Notes — Cell Biology & Tissue Structure (BMED2302)
 
-## 問題 1：這個領域所有專家共享的 5 個核心心智模型是什麼？
+> **週次 Week**: Week 4（BMED2302）　|　**檔案用途 File purpose**: 學習筆記 Notes：細胞結構、膜轉運、骨架與訊號傳導　|　**語言 Language**: 中英對照 Bilingual (繁體中文 + English)
 
-### 1. Singer-Nicolson 流動鑲嵌模型 (Fluid Mosaic Model)
-**Singer & Nicolson (1972)** — 細胞膜結構的里程碑論文
+## 本週定位與學習目標 Overview and Learning Objectives
 
-- **核心概念**: 細胞膜是二維液體，蛋白質如「島嶼」漂浮在磷脂雙層的「海洋」中
-- **數字**:
-  - 膜厚 ~7-10 nm
-  - 磷脂分子面積 ~0.5 nm²
-  - 蛋白質佔膜重量 40-50%
-  - 擴散係數 D ~1 μm²/s (lateral diffusion)
-- **結構組件**:
-  - 磷脂雙層 (phospholipid bilayer) — 疏水尾部相對
-  - 膽固醇 (cholesterol) — 調節膜流動性
-  - 膜蛋白 — 整合蛋白 (integral) vs 周邊蛋白 (peripheral)
-  - 糖萼 (glycocalyx) — 細胞表面碳水化合物
-- **BME 應用**: 藥物傳遞載體設計、膜蛋白藥物靶點、生物感測器膜
+本週筆記圍繞一個問題：細胞如何在約十微米的尺度裡，同時做到分隔、運輸、支撐與通訊。答案是膜、區室、骨架與訊號四套系統互相咬合。原文筆記已有流動鑲嵌、區室化、骨架、轉運與訊號五個模型，本版保留其正確事實並修正幾處錯誤：Hodgkin 與 Huxley 的定量膜電流論文是 1952 年而非 1939 年（1939 年是他們首次記錄魷魚巨軸突內電位）；肌動蛋白絲有明確極性（倒刺端與尖端），並非「沒有明顯極性」；粒線體內膜蛋白含量高但「80%」應視為近似上限而非定值。
 
-### 2. 區室化原理 (Compartmentalization)
-**Laplane (1970s)** — 細胞內膜系統
+Cell biology for engineers is systems design at the micrometre scale: membranes separate, compartments specialise, the cytoskeleton bears load and moves cargo, and signalling cascades amplify. Every drug-delivery, biosensor and tissue-engineering decision this term traces back to these four systems.
 
-- **核心概念**: 細胞通過膜包圍的區室執行不同功能
-- **主要細胞器**:
-  - 細胞核 (nucleus) — DNA儲存、轉錄
-  - 粒線體 (mitochondria) — ATP產生
-  - 內質網 (ER) — 蛋白質折疊/合成
-  - 高爾基體 (Golgi) — 蛋白質加工/分揀
-  - 溶酶體 (lysosome) — 細胞消化
-  - 過氧化物酶體 (peroxisome) — 脂肪酸氧化
-- **膜結構差異**:
-  - 粒線體內膜: 蛋白質含量 80%，皺褶結構 (cristae)
-  - ER膜: 粗糙ER vs 光滑ER
-  - 核膜: 雙層膜，核孔複合體 (NPC)
-- **BME 應用**: 藥物靶向特定細胞器、線粒體疾病治療
+完成本份教材後，你應該能夠：
 
-### 3. 細胞骨架系統 (Cytoskeleton)
-**Schliwa (1980s)** — 動力學基礎設施
+1. 描述流動鑲嵌模型與膜蛋白側向擴散的量測方法
+2. 用 Fick 定律與 Nernst 方程計算通量與平衡電位
+3. 比較三種骨架纖維的直徑、極性與馬達蛋白
+4. 追蹤蛋白由核糖體到溶酶體的分揀路徑
+5. 解釋 cAMP 第二信使的合成、放大與終止
 
-- **三種纖維**:
-  1. **微管 (Microtubules)**:
-     - 直徑 25 nm，中空管狀
-     - 由 α/β-tubulin 二聚體組裝
-     - 馬達蛋白: kinesin (+端移動), dynein (-端移動)
-     - 數字: 聚合速度 ~1 μm/min
-  2. **微絲 (Actin filaments)**:
-     - 直徑 7 nm，雙螺旋結構
-     - 由 G-actin 單體組裝
-     - 馬達蛋白: myosin
-     - 數字: 聚合速度 ~0.5 μm/min
-  3. **中間纖維 (Intermediate filaments)**:
-     - 直徑 10 nm，非極性
-     - 類型: vimentin, keratin, lamin, neurofilament
-- **功能**: 細胞形狀、極性、遷移、分裂
-- **BME 應用**: 細胞力學、組織工程、癌細胞轉移抑制
+After completing this material you should be able to state each objective in your own words,
+reproduce the key calculations without looking at the solutions, and explain where the model breaks down.
+建議讀法：先讀心智模型建立直覺，再做深度問題，最後才對照詳解；跳過推導直接背答案，考試換數字就會失效。
 
-### 4. 膜轉運機制 (Membrane Transport)
-**Hodgkin & Huxley (1939)** — 神經傳導基礎
+## 術語對照表 Bilingual Glossary
 
-- **被動轉運 (Passive)**:
-  - 簡單擴散: O₂, CO₂, N₂, 脂溶性分子
-  - 易化擴散: 離子通道 (ion channels)、載體蛋白 (carriers)
-  - 滲透 (osmosis): 水通道蛋白 (aquaporins)
-  - **Fick's Law**: J = -D × (dC/dx)
-- **主動轉運 (Active)**:
-  - 原發性主動轉運: Na⁺/K⁺-ATPase (每循環 3 Na⁺ out, 2 K⁺ in)
-  - 次發性主動轉運: 協同轉運 (symport), 反向轉運 (antiport)
-- **囊泡轉運**:
-  - 胞吐作用 (exocytosis): 分泌蛋白、神經遞質
-  - 胞吞作用 (endocytosis): receptor-mediated (clathrin-coated pits)
-- **數字**:
-  - 離子通道傳導率: 10⁶-10⁸ ions/s
-  - Na⁺/K⁺-ATPase: 每秒 100-200 循環
-- **BME 應用**: 離子通道藥物、血腦屏障轉運、基因治療載體
+| 中文術語 | English term | 一句定義 One-line definition |
+|---|---|---|
+| 流動鑲嵌模型 | fluid mosaic model | 膜為二維液體、蛋白如島嶼漂浮 |
+| 磷脂雙層 | phospholipid bilayer | 疏水尾相對的雙層膜骨架 |
+| 區室化 | compartmentalization | 膜包圍的功能分區 |
+| 細胞骨架 | cytoskeleton | 微管、微絲、中間纖維網絡 |
+| 被動轉運 | passive transport | 順梯度不耗 ATP 的跨膜移動 |
+| 主動轉運 | active transport | 逆梯度耗能的跨膜移動 |
+| 胞吞作用 | endocytosis | 膜內陷攝入胞外物質 |
+| 受體介導胞吞 | receptor-mediated endocytosis | 受體集中配體後內陷攝入 |
+| 第二信使 | second messenger | 細胞內放大訊號的小分子 |
+| 靜息膜電位 | resting membrane potential | 靜息時膜內外電位差約 −70 mV |
+| 糖萼 | glycocalyx | 細胞表面碳水化合物層 |
+| 核孔複合體 | nuclear pore complex | 核膜上的選擇性通道 |
 
-### 5. 細胞信號傳導 (Cell Signaling)
-**Sutherland (1960s)** — 第二信使系統
+## 5 個核心心智模型 Five Core Mental Models
 
-- **信號類型**:
-  - 內分泌 (endocrine): 激素 (insulin, cortisol)
-  - 旁分泌 (paracrine): 局部因子 (growth factors)
-  - 自分泌 (autocrine): 自分泌信號
-  - 突觸 (synaptic): 神經遞質
-- **受體類型**:
-  1. **離子通道偶聯受體** (ligand-gated ion channels)
-  2. **G蛋白偶聯受體 (GPCR)** — 最大家族 (~800 human genes)
-  3. **酶聯受體** (receptor tyrosine kinases)
-- **第二信使**:
-  - cAMP, cGMP, IP₃, DAG, Ca²⁺
-  - 訊號放大: 1 receptor → 100+ effectors
-- **BME 應用**: GPCR藥物設計 (~34% FDA批准藥物靶點)、酪氨酸激酶抑制劑 (imatinib)
+心智模型不是口號，而是專家用來預測與除錯的壓縮版理論：每個模型都標明提出者與年份、運作機制、
+在生物醫學工程的應用，以及可核查的具體數字。數字是模型的「指紋」，記住數量級比記住小數位重要。
 
----
+### 心智模型 1：流動鑲嵌模型 Fluid mosaic
 
-## 問題 2：3 個根本分歧
+- **學者與年份 Scholar and year**：Singer 1972 與 Nicolson 1972 提出流動鑲嵌模型
+- **機制 Mechanism**：磷脂雙層是二維液體，整合蛋白如冰山漂浮；膽固醇調節流動性，糖鏈朝外形成糖萼
+- **BME 應用 Application**：脂質體藥物載體、膜蛋白藥物靶點、生物感測器仿生膜
+- **具體數字 Key numbers**：膜厚 7–10 nm；磷脂面積約 0.5 nm²；蛋白佔膜重 40–50%；側向擴散係數約 1 μm²/s 量級（蛋白較慢，約 0.01–0.1）
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：脂筏與骨架籬笆使擴散受限，純自由漂浮高估混合速度
+- **證據鏈 Evidence chain**：支持「流動鑲嵌模型 Fluid mosaic」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（膜厚 7–10 nm；磷脂面積約 0.5 nm²；蛋白佔膜重 40–50%；側向擴散係數約 1 μm²/s 量級（蛋白較慢，約 0.01–0.1）），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。脂質體藥物載體、膜蛋白藥物靶點、生物感測器仿生膜 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
 
-### 分歧 1: 膜蛋白側向擴散 — 受限 vs 自由
-- **A 方**: Singer-Nicolson (1972) — 膜蛋白在磷脂雙層中自由側向擴散
-- **B 方**: Edidin (1990s) — 膜蛋白受細胞骨架約束，存在「島嶼式」(picket-fence) 組織
-- **實驗證據**: FRAP (Fluorescence Recovery After Photobleaching) vs single-particle tracking
-- **BME 影響**: 膜蛋白藥物靶點的給藥策略
+### 心智模型 2：區室化 Compartmentalization
 
-### 分歧 2: 胞吞機制 — clathrin-coated pits vs caveolae
-- **A 方**: Pearse (1975) — clathrin介導的胞吞是主要途徑
-- **B 方**: Rothberg et al. (1992) — caveolae (小窩)是另一重要途徑
-- **BME 影響**: 藥物載體的細胞攝取途徑
+- **學者與年份 Scholar and year**：de Duve 1955 發現溶酶體，奠定細胞器功能分工
+- **機制 Mechanism**：不同膜包區室維持不同 pH 與酶組合：溶酶體 pH 約 4.5–5、粒線體基質約 7.8、細胞質約 7.2
+- **BME 應用 Application**：溶酶體靶向藥物、粒線體疾病治療、pH 響應釋放系統
+- **具體數字 Key numbers**：粒線體內膜摺疊成嵴擴大面積；核孔複合體直徑約 120 nm
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：區室之間大量囊泡往來，分隔不是靜態牆而是流量平衡
+- **證據鏈 Evidence chain**：支持「區室化 Compartmentalization」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（粒線體內膜摺疊成嵴擴大面積；核孔複合體直徑約 120 nm），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。溶酶體靶向藥物、粒線體疾病治療、pH 響應釋放系統 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
 
-### 分歧 3: 粒線體起源 — 內共生假說 vs 其他理論
-- **A 方**: Margulis (1967) — 粒線體起源於內共生的α-變形菌
-- **B 方**: 某些研究認為內膜來自內吞作用
-- **證據**: 雙層膜、獨立的環形DNA、核糖體70S類似細菌
-- **BME 影響**: 粒線體疾病的治療策略
+### 心智模型 3：細胞骨架 Cytoskeleton
 
----
+- **學者與年份 Scholar and year**：Porter 1984 推廣細胞骨架概念與電子顯微鏡證據
+- **機制 Mechanism**：微管（25 nm）作軌道、肌動蛋白絲（7 nm）作收縮與突起、中間纖維（10 nm）抗拉；馬達蛋白沿軌道運貨
+- **BME 應用 Application**：細胞力學量測、組織工程支架剛度設計、抗癌遷移藥物
+- **具體數字 Key numbers**：微管生長約 1 μm/min 量級；kinesin 向正端、dynein 向負端；myosin 沿肌動蛋白移動
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：骨架在活細胞中不斷重組，固定標本的圖像會誤導剛度估計
+- **證據鏈 Evidence chain**：支持「細胞骨架 Cytoskeleton」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（微管生長約 1 μm/min 量級；kinesin 向正端、dynein 向負端；myosin 沿肌動蛋白移動），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。細胞力學量測、組織工程支架剛度設計、抗癌遷移藥物 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
 
-## 問題 3：10 個深度問題
+### 心智模型 4：膜轉運 Membrane transport
 
-1. 為什麼細胞膜的流動性對細胞功能至關重要？膜流動性改變會如何影響細胞信號和物質轉運？
+- **學者與年份 Scholar and year**：Skou 1957 發現 Na/K-ATPase，1997 年獲諾貝爾化學獎
+- **機制 Mechanism**：通道以 10⁶–10⁸ 離子/秒順梯度放行；泵以每秒約 100 次循環、每 ATP 送出 3 Na 換入 2 K 逆梯度工作
+- **BME 應用 Application**：離子通道藥物、血腦屏障穿越設計、透析膜與人工腎
+- **具體數字 Key numbers**：靜息電位約 −70 mV；細胞內 K 約 140 mM、Na 約 12 mM；胞外 Na 約 145 mM
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：通道與泵的速率受電壓、磷酸化與膜張力調節，非常數
+- **證據鏈 Evidence chain**：支持「膜轉運 Membrane transport」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（靜息電位約 −70 mV；細胞內 K 約 140 mM、Na 約 12 mM；胞外 Na 約 145 mM），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。離子通道藥物、血腦屏障穿越設計、透析膜與人工腎 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
 
-2. 計算：如果一個分子在半徑 r = 10 μm 的細胞內從一側擴散到另一側需要 1 秒，問相同分子在 r = 20 μm 的細胞中需要多少時間？(提示: t ∝ r²)
+### 心智模型 5：訊號傳導與第二信使 Signalling
 
-3. Na⁺/K⁺-ATPase 每消耗 1 個 ATP 分子，細胞淨輸出 1 個正電荷。解釋這如何建立靜息膜電位。
+- **學者與年份 Scholar and year**：Sutherland 1958 與 Rall 1958 確立 cAMP 為第二信使
+- **機制 Mechanism**：受體活化腺苷酸環化酶產 cAMP，逐級激酶放大：一分子激素可最終活化上萬效應分子
+- **BME 應用 Application**：GPCR 藥物（約三分之一上市藥物靶點）、酪氨酸激酶抑制劑如 imatinib
+- **具體數字 Key numbers**：人類 GPCR 約 800 個基因；放大倍數可達 10⁴–10⁶
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：放大同時放大噪聲，細胞靠負反饋與去敏感化壓制
+- **證據鏈 Evidence chain**：支持「訊號傳導與第二信使 Signalling」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（人類 GPCR 約 800 個基因；放大倍數可達 10⁴–10⁶），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。GPCR 藥物（約三分之一上市藥物靶點）、酪氨酸激酶抑制劑如 imatinib 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
 
-4. 比較 receptor-mediated endocytosis 和 phagocytosis 的機制差異。為什麼前者更有效率？
+## 3 個根本分歧 Three Fundamental Disagreements
 
-5. 解釋為什麼大多數藥物是脂溶性的（能穿過細胞膜）而非水溶性的。
+分歧不是誰對誰錯的投票，而是同一批證據在不同假設下的不同讀法。每個分歧都給出各方最強論點，
+以及什麼新證據能真正推進爭論——這是研究型思維與背誦型思維的分水嶺。
 
-6. 如果一個組織的滲透壓升高，會發生什麼？細胞如何應對高滲透壓環境？
+### 根本分歧 1：膜蛋白擴散：自由漂浮還是籬笆受限
 
-7. 比較微管和微絲的組裝動力學差異。為什麼微管有 + 端和 - 端的極性而微絲沒有明顯的極性差異？
+- **甲方的最強論點 Position A, strongest form**：流動鑲嵌原版預測自由側向擴散，FRAP 量到整體恢復支持流動性
+- **乙方的最強論點 Position B, strongest form**：單粒子追蹤顯示蛋白在約 40–300 nm 區間內跳躍式移動，受肌動蛋白籬笆與錨定蛋白限制
+- **關鍵證據 Decisive evidence**：Kusumi 1993 的單粒子追蹤與後續 hop diffusion 量測
+- **對 BME 的含義 Implication**：藥物靶點在膜上的聚集狀態影響給藥與抗體設計，不能假設均勻分布
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
 
-8. 描述蛋白質從核糖體到溶酶體的整個分揀途徑 (sorting pathway)。
+### 根本分歧 2：胞吞主道：clathrin 還是 caveolae
 
-9. 解釋第二信使 cAMP 的合成和降解途徑，以及它如何放大細胞信號。
+- **甲方的最強論點 Position A, strongest form**：Pearse 1975 發現 clathrin 包被小泡，是受體介導胞吞主道，速度快、容量大
+- **乙方的最強論點 Position B, strongest form**：Rothberg 1992 等顯示 caveolae 介導另一條不經溶酶體的路徑，對毒素與病毒重要
+- **關鍵證據 Decisive evidence**：不同貨物的攝入動力學與抑制劑敏感性對照
+- **對 BME 的含義 Implication**：奈米藥物選哪條路決定它進溶酶體被分解還是繞過去，粒徑與表面化學是開關
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
 
-10. 設計一個實驗來測量紅血球的膜流動性 (membrane fluidity)。
+### 根本分歧 3：粒線體起源：內共生還是內生
 
----
+- **甲方的最強論點 Position A, strongest form**：Margulis 1967 主張粒線體源於內共生 α-變形菌：雙層膜、環形 DNA、70S 核糖體皆支持
+- **乙方的最強論點 Position B, strongest form**：少數理論主張內膜系統內生演化，但基因組系統發生分析強烈支持細菌起源
+- **關鍵證據 Decisive evidence**：粒線體基因與 α-變形菌的序列親緣；大多數粒線體蛋白已轉移至核基因組
+- **對 BME 的含義 Implication**：抗生素對粒線體核糖體的交叉毒性、粒線體置換療法的倫理與設計都源於此
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
 
-# 核心概念深化（中英對照）
+## 10 個深度問題 Ten Deep Questions
 
-## 1. 流動鑲嵌模型示意圖 (Fluid Mosaic Model Diagram)
+先獨立作答、寫下數字與單位，再看後面的詳解。每題都故意要求計算或設計判斷，因為只寫定性敘述無法暴露理解漏洞。
 
-```mermaid
-graph TB
-    subgraph "Phospholipid Bilayer"
-        A[Extracellular space]
-        B[Polar head - Phospholipid outer leaflet]
-        C[Hydrophobic tails - Phospholipid inner leaflet]
-        D[Cytoplasm]
-    end
-    
-    E[Integral protein - α-helix transmembrane]
-    F[Peripheral protein - cytoplasmic side]
-    G[Cholesterol molecule - fluid regulator]
-    H[Glycoprotein - sugar chains facing outside]
-    I[Lipid-anchored protein]
-    
-    B --> E
-    C --> E
-    C --> F
-    B --> G
-    B --> H
-    C --> I
-    
-    style A fill:#e1f5fe
-    style D fill:#fff3e0
-    style B fill:#b3e5fc
-    style C fill:#b2dfdb
-    style E fill:#ffccbc
-    style F fill:#d1c4e9
-    style G fill:#c8e6c9
-    style H fill:#f8bbd0
-```
+1. 膜流動性為何對功能至關重要？流動性改變如何影響訊號與轉運？
+2. 分子在半徑 10 μm 細胞內擴散橫越需 1 秒，半徑 20 μm 時需多久？用 t 正比 r² 計算。
+3. Na/K-ATPase 每 ATP 淨輸出一個正電荷，如何建立靜息膜電位？給出 Nernst 計算。
+4. 比較受體介導胞吞與吞噬作用的機制與效率。
+5. 為何多數口服藥物設計成脂溶性？用分配係數與 Fick 定律說明。
+6. 組織滲透壓升高時細胞如何應對？計算 300 mOsm 升至 360 mOsm 的體積變化。
+7. 比較微管與肌動蛋白絲的組裝動力學與極性（注意：兩者都有極性）。
+8. 追蹤溶酶體酶由核糖體到溶酶體的分揀路徑，標出 mannose-6-phosphate 標記在哪一步加上。
+9. 說明 cAMP 的合成、放大與降解，並計算三級各放大 100 倍的總放大。
+10. 設計實驗量測紅血球膜流動性，寫出方法、對照與判讀。
 
-## 2. 細胞內膜系統示意圖
+## 核心方程 Core Equations（連變量定義與數字例）
+
+### 方程 1
+
+$$J=-D\frac{dC}{dx}$$
+
+- **變量定義 Variables**：J 通量（mol/m²/s）；D 擴散係數（m²/s）；dC/dx 濃度梯度
+- **數字例 Worked numbers**：D=10⁻⁹ m²/s、梯度 1 mol/m⁴ 時 J=10⁻⁹ mol/m²/s，顯示擴散在微米尺度快、毫米尺度慢
+
+### 方程 2
+
+$$E_K=\frac{RT}{F}\ln\frac{[K^+]_{out}}{[K^+]_{in}}\approx 61.5\log_{10}\frac{5}{140}\approx -89\ \mathrm{mV}$$
+
+- **變量定義 Variables**：E_K 鉀平衡電位；R、T、F 為常數；37 °C 時每十倍濃度差約 61.5 mV
+- **數字例 Worked numbers**：胞外 K 5 mM、胞內 140 mM 得 −89 mV；靜息電位 −70 mV 較正，因 Na 漏電導拉向其平衡電位 +60 mV
+
+### 方程 3
+
+$$\Pi=iCRT$$
+
+- **變量定義 Variables**：Π 滲透壓；i 解離因子；C 莫耳濃度；R、T 常數
+- **數字例 Worked numbers**：0.3 Osm、310 K 時 Π≈0.3×0.0821×310≈7.6 atm，細胞靠等滲環境與泵漏平衡維持體積
+
+### 方程 4
+
+$$t\approx\frac{r^2}{6D}$$
+
+- **變量定義 Variables**：t 三維擴散橫越時間；r 距離；D 擴散係數
+- **數字例 Worked numbers**：蛋白 D=10 μm²/s、r=10 μm 時 t≈1.7 s；r 加倍 t 變四倍，約 6.7 s
+
+## Deep Dive 1–5 深度專題
+
+### Deep Dive 1：Na/K-ATPase 細胞離子泵
+
+**中文講解**：每循環水解 1 ATP、送出 3 Na、換入 2 K，淨輸出正電荷且維持滲透平衡。強心苷類藥物抑制此泵，提高胞內 Na、間接升高 Ca 而增強心肌收縮，治療窗窄。
+
+**English**：The pump exports three sodium ions and imports two potassium ions per ATP, maintaining gradients that power secondary transport and excitability.
+
+**推導或例題 Derivation / worked example**：泵每秒約 100 循環，細胞膜上約 10⁶ 個泵時每秒送出 3×10⁸ Na；與通道漏入平衡，靜息耗能約佔細胞 ATP 預算的兩至三成，神經元更高。
+
+**真實案例 Real case**：地高辛中毒時高血鉀與心律不整並存，正是泵被過度抑制的臨床簽名。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「Na/K-ATPase 細胞離子泵」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 2：骨架三纖維與力學
+
+**中文講解**：微管抗壓、肌動蛋白抗拉與收縮、中間纖維抗大變形。細胞剛度多在 0.1–10 kPa，遠軟於骨（約 10 GPa）與鈦植入物（約 110 GPa），這是組織工程支架剛度匹配的核心數字。
+
+**English**：Microtubules resist compression, actin generates tension, intermediate filaments bear large strain; together they set cell stiffness in the kilopascal range.
+
+**推導或例題 Derivation / worked example**：肌動蛋白絲直徑 7 nm、微管 25 nm、中間纖維 10 nm；紫杉醇穩定微管阻止分裂，秋水仙素促解聚，兩者相反機制同為抗癌或抗痛風藥。
+
+**真實案例 Real case**：lamin 突變致早衰症，顯示中間纖維缺陷如何使核膜脆弱。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「骨架三纖維與力學」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 3：受體介導胞吞與 LDL
+
+**中文講解**：LDL 受體在 clathrin 包被小凹集中，內陷後在酸性內體釋放 LDL，受體回收再用。一輪約十分鐘，受體可重複使用數百次，效率遠高於非特異攝入。
+
+**English**：Receptors concentrate cargo in clathrin-coated pits, release it in acidified endosomes, and recycle, achieving high uptake at low extracellular concentration.
+
+**推導或例題 Derivation / worked example**：包被小泡直徑約 100 nm；家族性高膽固醇血症患者 LDL 受體缺陷，血 LDL 數倍升高，年輕即心肌梗塞。
+
+**真實案例 Real case**：Brown 1985 與 Goldstein 1985 因 LDL 受體研究獲諾貝爾獎，並催生他汀類藥物時代。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「受體介導胞吞與 LDL」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 4：膜電位與 Hodgkin-Huxley
+
+**中文講解**：靜息電位由 K 漏電導主導，動作電位由電壓門控 Na 通道正反饋開啟、K 通道延遲開啟復極。Hodgkin 1952 與 Huxley 1952 的方程至今仍是神經工程模型的骨架。
+
+**English**：Resting potential is set mainly by potassium leak; voltage-gated sodium and potassium channels generate the action potential described quantitatively in 1952.
+
+**推導或例題 Derivation / worked example**：Na 平衡電位約 +60 mV、K 約 −89 mV，動作電位峰值約 +40 mV，未達 Na 平衡因 K 電導已開啟。
+
+**真實案例 Real case**：深腦刺激與人工耳蝸的刺激參數設計都建立在此電生理模型上。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「膜電位與 Hodgkin-Huxley」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 5：GPCR 與 cAMP 放大
+
+**中文講解**：腎上腺素結合受體、活化 Gs、腺苷酸環化酶產 cAMP、蛋白激酶 A 磷酸化下游酶。每級放大約百倍，三級即百萬倍，代價是需要磷酸二酯酶與受體去敏感化及時煞車。
+
+**English**：One hormone-receptor event can yield millions of product molecules through cascaded amplification, terminated by phosphodiesterases and desensitisation.
+
+**推導或例題 Derivation / worked example**：咖啡因抑制磷酸二酯酶延長 cAMP 訊號；霍亂毒素鎖定 Gs 在活化態，腸細胞持續分泌氯與水致嚴重腹瀉。
+
+**真實案例 Real case**：β 阻斷劑與多數抗精神病藥都靶向 GPCR，顯示此家族的藥理權重。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「GPCR 與 cAMP 放大」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+## 筆記整理：組織層級與複習地圖 Notes Organisation
+
+### 由細胞到組織 From cell to tissue
+
+- 上皮組織：極性細胞緊密連接，屏障與分泌；緊密連接決定藥物旁細胞通透。
+- 結締組織：細胞外基質為主，膠原抗拉、彈性蛋白回彈、蛋白聚醣保水。
+- 肌肉組織：肌動蛋白與肌球蛋白滑動，骨骼肌、心肌、平滑肌調控各異。
+- 神經組織：神經元傳訊、膠質細胞支援；髓鞘使傳導速度由約 1 m/s 升至可達 100 m/s。
+
+### 筆記使用法
+
+1. 先畫一張細胞圖，把五個模型標在對應位置，講得出每個位置的數字才算懂。
+2. 每個轉運方式各舉一藥物例子：通道（局部麻醉劑）、泵（地高辛）、載體（葡萄糖轉運蛋白）、胞吞（抗體藥物偶聯物）。
+3. 把原文錯誤更正寫在頁邊：1952 而非 1939、肌動蛋白有極性、蛋白擴散係數分脂質與蛋白兩級。
+
+### 高頻考點
+
+| 考點 | 必背數字 |
+|---|---|
+| 膜厚 | 7–10 nm |
+| 靜息電位 | 約 −70 mV |
+| 泵化學計量 | 3 Na 出、2 K 入、1 ATP |
+| 纖維直徑 | 微管 25、微絲 7、中間纖維 10 nm |
+| 溶酶體 pH | 4.5–5 |
+
+## 圖解總覽 Diagrams（五種不同類型）
+
+### 圖 1：膜結構 flowchart
 
 ```mermaid
 flowchart LR
-    subgraph "Secretory Pathway"
-        A[Nucleus] -->|mRNA| B[Rough ER]
-        B -->|protein| C[Golgi apparatus]
-        C -->|vesicle| D[Plasma membrane]
-        D -->|secretion| E[Extracellular space]
-    end
-    
-    subgraph "Energy System"
-        F[Cytoplasm] -->|glucose| G[Mitochondria]
-        G -->|ATP| H[Cellular processes]
-    end
-    
-    subgraph "Degradation"
-        C -->|lysosomal enzyme| I[Lysosome]
-        I -->|digestion| J[Degraded products]
-    end
-    
-    style A fill:#e1f5fe
-    style G fill:#fff9c4
-    style I fill:#ffcdd2
+ A[胞外空間] --> B[糖萼]
+ B --> C[磷脂雙層]
+ C --> D[整合蛋白]
+ C --> E[膽固醇]
+ D --> F[細胞質]
 ```
 
-## 3. 主動轉運 vs 被動轉運示意圖
-
-```mermaid
-graph LR
-    subgraph "Outside"
-        O1[High Na⁺]
-        O2[Low K⁺]
-    end
-    
-    subgraph "Membrane"
-        M1[Na⁺/K⁺-ATPase]
-        M2[Ion Channel]
-    end
-    
-    subgraph "Inside"
-        I1[Low Na⁺]
-        I2[High K⁺]
-    end
-    
-    O1 -->|Na⁺ out| M1
-    M1 -->|Na⁺ in| I1
-    O2 -->|K⁺ in| M1
-    M1 -->|K⁺ out| I2
-    O1 -.->|Na⁺ passive| M2
-    I2 -.->|K⁺ passive| M2
-    
-    style M1 fill:#ff7043
-    style M2 fill:#66bb6a
-    style O1 fill:#e3f2fd
-    style I1 fill:#e8f5e9
-```
-
----
-
-## 4. 深度 Dive 1: Na⁺/K⁺-ATPase — 細胞的「離子泵」
-
-### 4.1 基本概念
-**Jens Skou (1957)** — 首次發現Na⁺/K⁺-ATPase，1997年諾貝爾化學獎
-
-- **化學方程式**:
-  ATP + 3 Na⁺(inside) + 2 K⁺(outside) → ADP + Pi + 3 Na⁺(outside) + 2 K⁺(inside)
-- **能量**: ΔG ≈ -50 kJ/mol (每循環)
-- **馬達效率**: ~100% (將化學能轉化為離子梯度)
-
-### 4.2 結構
-- **α-subunit**: 催化亞基，含有ATP結合位點和離子結合位點
-- **β-subunit**: 調節折疊和膜定位
-- **γ-subunit**: FXYD蛋白，調節活性
-- **結構數字**: ~1000氨基酸，10個跨膜α螺旋
-
-### 4.3 臨床相關
-- **心臟衰竭**: Digoxin抑制Na⁺/K⁺-ATPase，增加胞內Na⁺，間接增加心肌細胞Ca²⁺
-- **神經系統**: Ouabain作為神經毒素
-- **癌症**: 某些腫瘤細胞高表達Na⁺/K⁺-ATPase
-
-### 4.4 BME應用
-- **生物燃料電池**: 利用離子梯度發電
-- **藥物設計**: 心臟糖苷類藥物
-- **生物感測器**: 離子選擇性 electrodes
-
----
-
-## 5. 深度 Dive 2: 細胞骨架 — 動力學引擎
-
-### 5.1 微管 (Microtubules)
-
-**Shelanski & Taylor (1967)** — 發現tubulin
-
-- **結構**: α/β-tubulin異二聚體，13根原纖維圍繞空洞中心
-- **GTP動力學**:
-  - β-tubulin結合的GTP在聚合後水解為GDP
-  - GTP帽 (GTP cap) 穩定生長端
-- **藥物靶點**:
-  - 紫杉醇 (Taxol): 穩定微管，抑制解聚 → 抗癌藥
-  - 秋水仙素 (Colchicine): 抑制聚合 → 抗痛風
-
-### 5.2 微絲 (Actin Filaments)
-
-**Huxley (1954)** — 肌肉收縮的滑動絲模型
-
-- **結構**: G-actin單體，雙螺旋
-- **調控**:
-  - Arp2/3複合體: 分支形成
-  - Formin: 直線聚合
-  - Thymosin-β4: 單體隔離
-  - Profilin: 單體回收
-- **馬達蛋白**: Myosin II (肌肉收縮)
-- **臨床應用**: Cytochalasin D (抑制聚合)，Blebbistatin (抑制myosin)
-
-### 5.3 中間纖維
-
-**Lazarides & Hubbard (1976)** — 細胞機械穩定性
-
-- **類型與組織特異性**:
-  | 類型 | 組織 |
-  |------|------|
-  | Keratin | 上皮細胞 |
-  | Vimentin | 間質細胞、成纖維細胞 |
-  | Desmin | 肌肉細胞 |
-  | Neurofilament | 神經元 |
-  | Lamin | 細胞核膜 |
-
-### 5.4 BME應用
-- **組織工程**: 支架材料引導細胞骨架形成
-- **細胞力學**: Atomic Force Microscopy測量剛度
-- **藥物篩選**: 抗有絲分裂藥物 (微管抑制劑)
-
----
-
-## 6. 深度 Dive 3: 受體介導胞吞作用 (Receptor-Mediated Endocytosis)
-
-### 6.1 機制步驟
+### 圖 2：蛋白分揀 sequence
 
 ```mermaid
 sequenceDiagram
-    participant Ligand as Ligand (LDL)
-    participant Receptor as Receptor (LDL-R)
-    participant Clathrin as Clathrin coat
-    participant Vesicle as Endosome
-    participant Lysosome as Lysosome
-    
-    Ligand->>Receptor: Bind to receptor
-    Receptor->>Clathrin: Cluster in clathrin-coated pit
-    Note over Clathrin: ~100nm diameter
-    Clathrin->>Vesicle: Pinching (dynamin)
-    Vesicle->>Vesicle: Uncoating
-    Vesicle->>Vesicle: Maturation to early endosome
-    Note over Vesicle: pH ~6.0
-    Vesicle->>Vesicle: Sorting decisions
-    Vesicle->>Lysosome: Fusion for degradation
+ participant R as 核糖體
+ participant E as 內質網
+ participant G as 高爾基體
+ participant L as 溶酶體
+ R->>E: 共轉譯輸入
+ E->>G: 囊泡運輸
+ G->>L: 甘露糖磷酸標記分揀
 ```
 
-### 6.2 關鍵數字
-- **Clathrin-coated pits**: 直徑 ~100-200 nm
-- **Vesicle formation**: ~1 vesicle/second per clathrin-coated pit
-- **Endosome pH**: early ~6.0, late ~5.0
-- **Internalization rate**: ~100-200 molecules/pit/second
-
-### 6.3 生理功能
-- **LDL uptake**: 膽固醇攝取 (LDL receptor mutation → familial hypercholesterolemia)
-- **Transferrin receptor**: 鐵攝取
-- **Epidermal growth factor (EGF)**: 細胞增殖信號
-- **Insulin receptor**: 葡萄糖攝取
-
-### 6.4 BME應用
-- **藥物載體**: 修飾納米顆粒表面提高細胞攝取
-- **基因治療**: AAV vectors利用receptor-mediated endocytosis
-- **疫苗設計**: 納米顆粒模擬病原體尺寸
-
----
-
-## 7. 深度 Dive 4: 細胞膜的跨膜電位 (Transmembrane Potential)
-
-### 7.1 靜息膜電位 (Resting Membrane Potential)
-
-**Hodgkin & Huxley (1939)** — Nobel Prize 1963
-
-- **典型值**: 
-  - 哺乳動物神經元: -70 mV
-  - 骨骼肌: -90 mV
-  - 紅血球: -10 mV
-- ** Goldman Equation**:
-  ```
-  Vm = (RT/F) × ln[(PK⁺[K⁺]out + PNa⁺[Na⁺]out + PCl⁻[Cl⁻]in) / 
-              (PK⁺[K⁺]in + PNa⁺[Na⁺]in + PCl⁻[Cl⁻]out)]
-  ```
-- **離子電導**:
-  - PK⁺/PNa⁺ ≈ 30:1 (對K⁺高度選擇)
-  - K⁺平衡電位: -90 mV (最接近Vm)
-  - Na⁺平衡電位: +60 mV
-
-### 7.2 維持機制
-- **被動分布**: K⁺濃度細胞內高 (150 mM)，細胞外低 (5 mM)
-- **主動維持**: Na⁺/K⁺-ATPase維持離子梯度
-- **能量消耗**: 佔細胞ATP預算 ~25-30%
-
-### 7.3 BME應用
-- **神經假肢**: 閾值刺激 ~-55 mV
-- **心電圖 (ECG)**: 心肌細胞去極化同步化
-- **膜片鉗技術 (Patch clamp)**: 離子通道動力學研究
-
----
-
-## 8. 深度 Dive 5: 訊號傳導級聯 (Signal Transduction Cascade)
-
-### 8.1 GPCR信號途徑
+### 圖 3：膜電位狀態 state
 
 ```mermaid
-flowchart TB
-    L[Ligand - Epinephrine] --> R[GPCR - β-adrenergic]
-    R --> G[G-protein αs]
-    G --> AC[Adenylyl cyclase]
-    AC --> ATP[ATP]
-    ATP --> cAMP[cAMP]
-    cAMP --> PKA[Protein kinase A]
-    PKA --> Phospho[Phosphorylase kinase]
-    Phospho --> Glycogen[Glycogen phosphorylase]
-    Glycogen --> Glucose[Glucose-1-phosphate]
-    Glucose --> Energy[Energy for muscle]
-    
-    style L fill:#ffecb3
-    style R fill:#b3e5fc
-    style G fill:#c8e6c9
-    style cAMP fill:#f8bbd0
+stateDiagram-v2
+ [*] --> 靜息
+ 靜息 --> 去極化: 刺激達閾值
+ 去極化 --> 復極化: 鈉通道失活
+ 復極化 --> 過極化
+ 過極化 --> 靜息
 ```
 
-### 8.2 信號放大
-- **1 epinephrine** → **100 GPCR激活**
-- **100 GPCR** → **1000 G-protein激活**
-- **1000 G-protein** → **10,000 adenylyl cyclase激活**
-- **10,000 AC** → **1,000,000 cAMP分子**
-- **1,000,000 cAMP** → **10,000,000 PKA激活**
-- **放大倍數**: ~10⁷-10⁸
-
-### 8.3 信號終止
-- **GPCR磷酸化**: GRKs (GPCR kinases)
-- **β-arrestin招募**: 受體內吞/脫敏
-- **磷酸二酯酶 (PDE)**: cAMP → AMP
-
-### 8.4 BME應用
-- **β-blockers**: 心臟病藥物
-- **抗組織胺**: 抗過敏
-- **類鴉片藥物**: 鎮痛
-
----
-
-## 9. 10 個 Solution 解釋
-
-### Solution 1: Fick's Law 計算
-**問題**: 計算O₂在血漿中的擴散速率。血漿層厚 0.5 mm，O₂分壓差 60 mmHg，D = 1.5 × 10⁻⁵ cm²/s。
-
-**解答**:
-```
-J = -D × (dC/dx)
-
-Step 1: 轉換單位
-d = 0.5 mm = 0.05 cm
-ΔP = 60 mmHg
-D = 1.5 × 10⁻⁵ cm²/s
-
-Step 2: 應用 Henry's Law
-C = α × P, where α (O₂ solubility) = 0.031 ml O₂/100ml blood/mmHg
-
-ΔC = 60 mmHg × 0.031 ml/100ml/mmHg = 0.186 ml O₂/100ml
-
-Step 3: 計算通量
-J = -D × (ΔC/Δx)
-J = -1.5 × 10⁻⁵ cm²/s × (0.186 ml/100ml) / 0.05 cm
-J ≈ 5.6 × 10⁻⁶ ml O₂/cm²/s
-```
-
-### Solution 2: 滲透壓計算 (Van't Hoff)
-**問題**: 計算 0.9% NaCl 溶液的滲透壓。
-
-**解答**:
-```
-0.9% NaCl = 9 g NaCl / 1000 g H₂O
-
-Step 1: 計算摩爾濃度
-M(NaCl) = 58.5 g/mol
-Moles = 9 g / 58.5 g/mol = 0.154 mol
-
-Step 2: NaCl 解離 (van't Hoff factor i = 2)
-i × M = 2 × 0.154 = 0.308 osmol/L = 308 mOsm/L
-
-Step 3: 計算滲透壓
-π = i × M × R × T
-π = 0.308 osmol/L × 0.0821 L·atm/(mol·K) × 310 K
-π ≈ 7.84 atm ≈ 5500 mmHg ≈ 7.5 atm (≈ 580 mmHg)
-≈ 300 mOsm =  isotonic with plasma
-```
-
-### Solution 3: 膜電位計算 (Goldman Equation)
-**問題**: 計算細胞的靜息膜電位，假設 PK⁺ = 1, PNa⁺ = 0.04, PCl⁻ = 0.45。
-
-**解答**:
-```
-Given: [K⁺]in = 150 mM, [K⁺]out = 5 mM
-       [Na⁺]in = 15 mM, [Na⁺]out = 150 mM
-       [Cl⁻]in = 10 mM, [Cl⁻]out = 120 mM
-       T = 37°C = 310 K
-
-Vm = (RT/F) × ln(numerator/denominator)
-
-RT/F = (8.314 × 310) / 96485 = 0.0267 V = 26.7 mV
-
-Numerator = PK⁺[K⁺]out + PNa⁺[Na⁺]out + PCl⁻[Cl⁻]in
-          = 1×5 + 0.04×150 + 0.45×10
-          = 5 + 6 + 4.5 = 15.5
-
-Denominator = PK⁺[K⁺]in + PNa⁺[Na⁺]in + PCl⁻[Cl⁻]out
-            = 1×150 + 0.04×15 + 0.45×120
-            = 150 + 0.6 + 54 = 204.6
-
-Vm = 26.7 × ln(15.5/204.6) = 26.7 × ln(0.076)
-Vm = 26.7 × (-2.58) = -68.9 mV ≈ -70 mV
-```
-
-### Solution 4: Michaelis-Menten 動力學與轉運
-**問題**: 某離子通道的 Km = 2 mM，當底物濃度為 1 mM 時，轉運速率為多少（相對於Vmax）？
-
-**解答**:
-```
-v = Vmax × [S] / (Km + [S])
-v/Vmax = [S] / (Km + [S])
-       = 1 mM / (2 mM + 1 mM)
-       = 1/3 = 33.3%
-```
-
-### Solution 5: 滲透脆性與細胞溶血
-**問題**: 解釋為什麼紅血球在蒸餾水中會溶血而在 0.9% NaCl 中不會。
-
-**解答**:
-```
-蒸餾水: 
-- 外部 [NaCl] = 0 mOsm/L
-- 內部 [NaCl] ≈ 300 mOsm/L
-- 滲透壓差驅動水進入細胞
-- 細胞膨脹 → 膜破裂 → 溶血
-
-0.9% NaCl (生理鹽水):
-- 外部 [NaCl] ≈ 308 mOsm/L
-- 內部 [NaCl] ≈ 300 mOsm/L
-- 滲透壓基本平衡
-- 細胞形態維持穩定
-```
-
-### Solution 6: 協同轉運能量計算
-**問題**: 計算葡萄糖-鈉協同轉運 (SGLT1) 的能量需求。
-
-**解答**:
-```
-SGLT1: 2 Na⁺ + 1 glucose → cell
-
-ΔG總 = ΔGNa⁺ + ΔGglucose
-
-ΔGNa⁺ = RT × ln([Na⁺]in/[Na⁺]out) + F × Vm
-       = 8.314 × 310 × ln(15/150) + 96485 × (-0.07)
-       = 2577 × (-2.30) - 6754
-       = -5937 + (-6754) = -12.7 kJ/mol (favorable)
-
-ΔGglucose = RT × ln([glucose]in/[glucose]out)
-          ≈ 8.314 × 310 × ln(5/5) = 0 (假設濃度平衡)
-
-Net ΔG = -12.7 + 0 = -12.7 kJ/mol (spontaneous)
-
-結論: Na⁺梯度驅動葡萄糖逆濃度轉運
-```
-
-### Solution 7: 囊泡轉運速率
-**問題**: 計算神經元突觸囊泡釋放的神經遞質分子數量。
-
-**解答**:
-```
-典型突觸囊泡:
-- 直徑: 40 nm
-- 體積: (4/3)πr³ = (4/3)π × (20 nm)³ = 33,500 nm³ = 3.35 × 10⁻¹⁷ L
-- 神經遞質濃度 (e.g., glutamate): ~100 mM
-
-分子數量:
-N = C × V × NA
-  = 0.1 mol/L × 3.35 × 10⁻¹⁷ L × 6.02 × 10²³ molecules/mol
-  = 2.02 × 10⁶ molecules per vesicle
-
-每次動作電位釋放 10-30 個囊泡:
-≈ 2 × 10⁷ - 6 × 10⁷ 分子
-```
-
-### Solution 8: 受體佔據率
-**問題**: 受體Kd = 10 nM，當配體濃度為 5 nM 時，佔據率是多少？
-
-**解答**:
-```
-佔據率 = [L] / ([L] + Kd)
-       = 5 nM / (5 nM + 10 nM)
-       = 5/15 = 33.3%
-```
-
-### Solution 9: 藥物滲透性計算
-**問題**: 某藥物的油/水分配係數 (log P) = 3，估算其細胞膜滲透性。
-
-**解答**:
-```
-藥物滲透性與 log P 的關係:
-- log P < 0: 親水性，難以穿透膜
-- log P = 1-3: 最佳平衡 (Lieb & Stein, 1969)
-- log P > 5: 過於親脂，留在膜中不解離
-
-估算滲透係數 Pc:
-log Pc ≈ a × log P + b (經驗公式)
-
-假設 a = 0.5, b = -3
-log Pc ≈ 0.5 × 3 - 3 = -1.5
-Pc ≈ 0.03 cm/s
-
-結論: log P = 3 表示藥物有良好的膜滲透性
-```
-
-### Solution 10: 信號放大計算
-**問題**: 如果一個生長因子受體激活後產生 100 個第二信使分子，每個第二信使激活 1000 個效應蛋白，計算總放大倍數。
-
-**解答**:
-```
-總放大倍數 = 受體 × 第二信使 × 效應蛋白
-           = 1 × 100 × 1000
-           = 100,000 倍
-
-這意味著 1 個生長因子分子最終導致 10⁵ 個蛋白質被磷酸化
-```
-
----
-
-## 10. 5 個 Mermaid 示意圖
-
-### Diagram 1: 細胞膜結構總覽
-
-```mermaid
-mindmap
-  root((Cell Membrane))
-    Phospholipid Bilayer
-      Hydrophilic heads
-        Phosphate group
-        Choline/Glycerol
-      Hydrophobic tails
-        Fatty acid chains
-      Self-sealing property
-    Membrane Proteins
-      Integral Proteins
-        Transmembrane α-helix
-        β-barrel porins
-      Peripheral Proteins
-        Cytoskeletal attachment
-        Enzyme activity
-      Lipid-anchored
-        Myristoyl
-        Palmitoyl
-        Prenyl
-    Carbohydrates
-      Glycoproteins
-      Glycolipids
-      Glycocalyx
-    Cholesterol
-      Fluid modulator
-      Barrier to small molecules
-```
-
-### Diagram 2: 蛋白質分揀途徑
-
-```mermaid
-flowchart TB
-    A[mRNA] -->|Translation| B[Ribosome on Rough ER]
-    B -->|Protein synthesis| C[ER lumen/ER membrane]
-    C -->|Vesicle transport| D[Cis-Golgi]
-    D -->|Processing| E[Medial Golgi]
-    E -->|Further processing| F[Trans-Golgi Network]
-    F -->|Sorting| G{Destination?}
-    G -->|Secretory| H[Plasma membrane]
-    G -->|Lysosomal| I[Lysosome via MPR]
-    G -->|Membrane| J[Plasma membrane]
-    G -->|Endocytic| K[Early endosome]
-    
-    L[Nucleus] -->|mRNA export| B
-    
-    style A fill:#e1f5fe
-    style B fill:#b3e5fc
-    style C fill:#c8e6c9
-    style D fill:#fff9c4
-    style G fill:#f8bbd0
-```
-
-### Diagram 3: 動作電位與離子通道
-
-```mermaid
-graph TD
-    subgraph "Ion Channels"
-        A[Voltage-gated Na⁺ channel]
-        B[Voltage-gated K⁺ channel]
-    end
-    
-    subgraph "Membrane Potential Phases"
-        P1[Resting: -70mV]
-        P2[Depolarization: +30mV]
-        P3[Repolarization: -90mV]
-        P4[Hyperpolarization]
-        P5[Return to rest]
-    end
-    
-    A -->|Opens fast| P2
-    P2 -->|Na⁺ channel inactivation| P3
-    B -->|Delayed K⁺ opening| P3
-    P3 -->|K⁺ efflux| P4
-    P4 -->|Na⁺ channel reset| P5
-    P5 -->|K⁺ channel closing| P1
-    
-    style P1 fill:#e1f5fe
-    style P2 fill:#ffcdd2
-    style P3 fill:#c8e6c9
-    style P4 fill:#b3e5fc
-    style P5 fill:#e1f5fe
-```
-
-### Diagram 4: 細胞周期與細胞分裂
+### 圖 4：本週複習 gantt
 
 ```mermaid
 gantt
-    title Cell Cycle
-    dateFormat  X
-    axisFormat  %s h
-    
-    section G1
-    Cell growth           :g1, 0, 10h
-    section S
-    DNA replication       :s, 10, 16h
-    section G2
-    Preparation for mitosis :g2, 16, 22h
-    section M
-    Mitosis              :m, 22, 24h
-    Cytokinesis          :c, 23, 24h
+ title Week4 複習
+ dateFormat YYYY-MM-DD
+ section 概念
+ 膜與區室 :a1, 2026-01-12, 2d
+ 骨架與轉運 :a2, after a1, 2d
+ section 計算
+ 電位與滲透 :a3, after a2, 2d
 ```
 
-### Diagram 5: 離子泵與膜電位維持
+### 圖 5：細胞系統 mindmap
 
 ```mermaid
-graph LR
-    subgraph "Ion Distribution"
-        OUT[Outside: Na⁺=150mM, K⁺=5mM, Ca²⁺=1.5mM]
-        IN[Inside: Na⁺=15mM, K⁺=150mM, Ca²⁺=100nM]
-    end
-    
-    subgraph "Transporters"
-        NAP[Na⁺/K⁺-ATPase<br/>3Na⁺ out, 2K⁺ in<br/>1 ATP]
-        NCX[Na⁺/Ca²⁺ exchanger<br/>3Na⁺ in, 1Ca²⁺ out<br/>Passive]
-        HATP[H⁺-ATPase<br/>1H⁺ out<br/>1 ATP]
-    end
-    
-    subgraph "Equilibrium Potentials"
-        EK[K⁺ equilibrium: -90mV]
-        ENa[Na⁺ equilibrium: +60mV]
-        ECa[Ca²⁺ equilibrium: +120mV]
-    end
-    
-    OUT -->|Primary active| NAP
-    IN -->|Primary active| NAP
-    NAP -.->|Creates gradient| OUT
-    NAP -.->|Creates gradient| IN
-    
-    style NAP fill:#ff7043
-    style OUT fill:#e3f2fd
-    style IN fill:#fff3e0
+mindmap
+ root((細胞))
+  膜
+   雙層
+   通道與泵
+  區室
+   粒線體
+   溶酶體
+  骨架
+   微管
+   肌動蛋白
+  訊號
+   受體
+   第二信使
 ```
 
----
+## 詳解 1–10 Worked Solutions
 
-## 附錄: 關鍵術語表 (Bilingual Glossary)
+每題先重述要找的量，再列步驟與單位檢查，最後給結論。單位對不上時，答案幾乎必然錯誤——先修單位，再修數字。
 
-| English | 中文 | 定義 |
-|---------|------|------|
-| Fluid Mosaic Model | 流動鑲嵌模型 | 膜結構模型，蛋白質如島嶼漂浮在磷脂雙層中 |
-| Phospholipid bilayer | 磷脂雙層 | 細胞膜的基礎結構 |
-| Amphipathic | 兩親性 | 同時具有親水和疏水區域 |
-| Integral membrane protein | 整合膜蛋白 | 跨越磷脂雙層的蛋白質 |
-| Peripheral membrane protein | 周邊膜蛋白 | 附著於膜表面的蛋白質 |
-| Glycocalyx | 糖萼 | 細胞表面的糖類覆蓋層 |
-| Cytoskeleton | 細胞骨架 | 細胞內的蛋白質纖維網絡 |
-| Microtubule | 微管 | 由tubulin組成的空心管狀結構 |
-| Actin filament | 微絲 | 由actin組成的螺旋狀結構 |
-| Motor protein | 馬達蛋白 | 利用ATP水解沿細胞骨架移動的蛋白質 |
-| Passive transport | 被動轉運 | 不消耗能量的跨膜物質移動 |
-| Active transport | 主動轉運 | 消耗能量的跨膜物質移動 |
-| Osmosis | 滲透 | 水分子通過半透膜的擴散 |
-| Endocytosis | 胞吞作用 | 細胞攝取外界物質的過程 |
-| Exocytosis | 胞吐作用 | 細胞分泌物質的過程 |
-| Receptor | 受體 | 識別特定信號分子的蛋白質 |
-| Second messenger | 第二信使 | 細胞內傳遞信號的小分子 |
-| Resting membrane potential | 靜息膜電位 | 未興奮細胞的跨膜電位差 |
-| Depolarization | 去極化 | 膜電位向正值變化 |
-| Repolarization | 復極化 | 膜電位恢復到靜息水平 |
+### 詳解 1
+
+**題目重述 Restatement**：膜流動性與功能
+
+**步驟 Steps**：
+
+- 流動性使受體聚集、囊泡融合、蛋白構象變化得以進行
+- 過硬則訊號複合體組裝慢、轉運蛋白翻轉受阻
+- 膽固醇在高溫限制流動、低溫防止結晶，起緩衝作用
+
+**結論 Answer**：流動性是膜蛋白工作的物理前提，膽固醇是其恆溫器。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 2
+
+**題目重述 Restatement**：擴散時間與半徑
+
+**步驟 Steps**：
+
+- t 正比 r²，半徑加倍時間四倍
+- 10 μm 需 1 s，則 20 μm 需 4 s
+- 這解釋細胞大小上限與循環系統的必要性
+
+**結論 Answer**：4 秒；距離加倍、時間四倍是擴散的鐵律。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 3
+
+**題目重述 Restatement**：泵與靜息電位
+
+**步驟 Steps**：
+
+- K 平衡電位約 −89 mV、Na 約 +60 mV
+- 靜息膜對 K 通透性最高，電位接近 K 平衡但被 Na 漏拉正
+- 泵維持濃度梯度並以 3:2 計量直接貢獻數 mV
+
+**結論 Answer**：約 −70 mV 由選擇性通透與泵共同建立。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 4
+
+**題目重述 Restatement**：胞吞與吞噬比較
+
+**步驟 Steps**：
+
+- 受體介導胞吞：100 nm 小泡、特異、高效、可回收受體
+- 吞噬：大於 0.5 μm 顆粒、肌動蛋白驅動、免疫清除
+- 前者以濃縮機制在低濃度下仍高效攝入
+
+**結論 Answer**：特異濃縮使受體介導胞吞效率遠高於非特異攝入。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 5
+
+**題目重述 Restatement**：脂溶性與藥物設計
+
+**步驟 Steps**：
+
+- 膜核心疏水，水溶分子分配係數低、通量小
+- 通量正比分配係數乘擴散係數除膜厚
+- 但過脂溶則水溶性差、易被脂肪組織扣留，需平衡 logP 約 1–3
+
+**結論 Answer**：口服藥需在水溶與脂溶之間取平衡，不是越脂溶越好。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 6
+
+**題目重述 Restatement**：高滲與體積變化
+
+**步驟 Steps**：
+
+- 滲透壓 300 升 360 mOsm，細胞失水
+- 理想滲透計體積比約 300/360＝0.83
+- 細胞以攝入離子與有機滲透質做調節性體積增加
+
+**結論 Answer**：體積先縮至約 83%，再靠溶質累積回復。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 7
+
+**題目重述 Restatement**：微管與肌動蛋白動力學
+
+**步驟 Steps**：
+
+- 兩者都有極性：微管正負端、肌動蛋白倒刺端與尖端
+- 微管動態不穩定、GTP 帽；肌動蛋白踏車運動、ATP 水解
+- 生長速率與臨界濃度兩端不同，藥物可分別靶向
+
+**結論 Answer**：極性是兩者的共同設計，差別在核苷酸與動態模式。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 8
+
+**題目重述 Restatement**：溶酶體酶分揀路徑
+
+**步驟 Steps**：
+
+- 核糖體合成、內質網摺疊
+- 高爾基體加上 mannose-6-phosphate 標記
+- 受體辨識、囊泡送至晚期內體、酸性環境釋放
+
+**結論 Answer**：標記在高爾基體加上，是分揀的郵遞區號。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 9
+
+**題目重述 Restatement**：cAMP 放大計算
+
+**步驟 Steps**：
+
+- 腺苷酸環化酶每受體產大量 cAMP
+- 激酶級聯每級約百倍
+- 三級總放大 100³＝10⁶
+
+**結論 Answer**：百萬倍放大，靠磷酸二酯酶與去磷酸化終止。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 10
+
+**題目重述 Restatement**：量測紅血球膜流動性
+
+**步驟 Steps**：
+
+- 螢光探針 DPH 插入膜，量螢光各向異性
+- 各向異性越低、流動性越高
+- 對照：膽固醇增減、溫度梯度、已知流動化劑
+
+**結論 Answer**：以 DPH 各向異性量化流動性並設溫度與膽固醇對照。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+## 綜合複習：把模型、分歧與計算串起來 Synthesis
+
+複習時不要逐節重讀，而要沿著一條因果鏈走：先用五個心智模型預測系統行為，再用三個根本分歧檢查預測依賴哪些有爭議的假設，
+然後用十道深度問題的計算把預測變成數字，最後回到 Deep Dive 的真實案例看數字在現實中如何被噪聲、個體差異與量測限制改寫。
+能完整走完這條鏈，並且在每一步說出「如果假設錯了，結論會往哪邊偏多少」，就是達到本週標準的證據。
+
+**串連 1（流動鑲嵌模型 Fluid mosaic）**：機制的核心是「磷脂雙層是二維液體，整合蛋白如冰山漂浮；膽固醇調節流動性，糖鏈朝外形成糖萼」。它給出的可核查數字是「膜厚 7–10 nm；磷脂面積約 0.5 nm²；蛋白佔膜重 40–50%；側向擴散係數約 1 μm²/s 量級（蛋白較慢，約 0.01–0.1）」。
+在應用上它支撐「脂質體藥物載體、膜蛋白藥物靶點、生物感測器仿生膜」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：脂筏與骨架籬笆使擴散受限，純自由漂浮高估混合速度。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 2（區室化 Compartmentalization）**：機制的核心是「不同膜包區室維持不同 pH 與酶組合：溶酶體 pH 約 4.5–5、粒線體基質約 7.8、細胞質約 7.2」。它給出的可核查數字是「粒線體內膜摺疊成嵴擴大面積；核孔複合體直徑約 120 nm」。
+在應用上它支撐「溶酶體靶向藥物、粒線體疾病治療、pH 響應釋放系統」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：區室之間大量囊泡往來，分隔不是靜態牆而是流量平衡。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 3（細胞骨架 Cytoskeleton）**：機制的核心是「微管（25 nm）作軌道、肌動蛋白絲（7 nm）作收縮與突起、中間纖維（10 nm）抗拉；馬達蛋白沿軌道運貨」。它給出的可核查數字是「微管生長約 1 μm/min 量級；kinesin 向正端、dynein 向負端；myosin 沿肌動蛋白移動」。
+在應用上它支撐「細胞力學量測、組織工程支架剛度設計、抗癌遷移藥物」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：骨架在活細胞中不斷重組，固定標本的圖像會誤導剛度估計。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 4（膜轉運 Membrane transport）**：機制的核心是「通道以 10⁶–10⁸ 離子/秒順梯度放行；泵以每秒約 100 次循環、每 ATP 送出 3 Na 換入 2 K 逆梯度工作」。它給出的可核查數字是「靜息電位約 −70 mV；細胞內 K 約 140 mM、Na 約 12 mM；胞外 Na 約 145 mM」。
+在應用上它支撐「離子通道藥物、血腦屏障穿越設計、透析膜與人工腎」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：通道與泵的速率受電壓、磷酸化與膜張力調節，非常數。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 5（訊號傳導與第二信使 Signalling）**：機制的核心是「受體活化腺苷酸環化酶產 cAMP，逐級激酶放大：一分子激素可最終活化上萬效應分子」。它給出的可核查數字是「人類 GPCR 約 800 個基因；放大倍數可達 10⁴–10⁶」。
+在應用上它支撐「GPCR 藥物（約三分之一上市藥物靶點）、酪氨酸激酶抑制劑如 imatinib」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：放大同時放大噪聲，細胞靠負反饋與去敏感化壓制。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+### 七日複習排程 Seven-day review plan
+
+| 日 | 任務 | 產出 |
+|---|---|---|
+| 1 | 重讀五個心智模型 | 每個模型一句話加一個數字 |
+| 2 | 三個根本分歧各寫正反論點 | 每方最強論點各三行 |
+| 3 | 限時做深度問題 1–5 | 完整計算連單位 |
+| 4 | 限時做深度問題 6–10 | 完整計算連單位 |
+| 5 | 對照詳解訂正 | 錯誤分類表：概念／單位／算術 |
+| 6 | 重做 Deep Dive 例題並改一個常數 | 敏感度分析短段 |
+| 7 | 模擬口頭講解十分鐘 | 不看教材講完整條因果鏈 |
+
+錯誤分類比錯誤數量更重要：概念錯誤要回心智模型，單位錯誤要建立檢查清單，算術錯誤要放慢並分行書寫。
+把三類錯誤分別統計，你會發現自己的弱點通常集中在一類，針對性修正一週的收益高於盲目刷題一個月。
+
+## 本週收尾 Checklist
+
+- [ ] 五個模型各能說出學者年份與一個數字
+- [ ] Nernst 與 Fick 計算連單位完成
+- [ ] 原文三處錯誤已更正並註記
+- [ ] 蛋白分揀路徑能默寫
+- [ ] cAMP 合成放大終止齊全
+
+## References 參考文獻
+
+- Singer 1972 and Nicolson 1972, The fluid mosaic model of the structure of cell membranes, Science 175, 720-731
+- Hodgkin 1952 and Huxley 1952, A quantitative description of membrane current and its application to conduction and excitation in nerve, Journal of Physiology 117, 500-544
+- Skou 1957, The influence of some cations on an adenosine triphosphatase from peripheral nerves, Biochimica et Biophysica Acta 23, 394-401
+- Margulis 1967, On the origin of mitosing cells, Journal of Theoretical Biology 14, 255-274
+- Brown 1985 and Goldstein 1985, A receptor-mediated pathway for cholesterol homeostasis, Science 232, 34-47
+- Alberts 2022, Molecular Biology of the Cell, 7th edition, W. W. Norton
+- Kusumi 1993, Confined lateral diffusion of membrane receptors as studied by single particle tracking, Biophysical Journal 65, 2021-2040
+

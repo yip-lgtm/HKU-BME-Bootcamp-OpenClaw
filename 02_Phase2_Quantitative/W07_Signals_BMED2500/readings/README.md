@@ -1,77 +1,556 @@
 # Week 7 Readings — Biomedical Signals & Linear Systems (BMED2500)
 
-## Required Readings
+> **週次 Week**: Week 7（BMED2500）　|　**檔案用途 File purpose**: 註釋閱讀指南 Annotated readings：訊號與線性系統　|　**語言 Language**: 中英對照 Bilingual (繁體中文 + English)
 
-### Primary Textbooks
-- **Oppenheim, A.V. & Willsky, A.S.** (1997) *Signals and Systems*, 2nd ed. Prentice Hall — Chapters 1-3 (Signals, Systems, LTI Systems)
-- **Proakis, J.G. & Manolakis, D.G.** (2006) *Digital Signal Processing: Principles, Algorithms, and Applications*, 4th ed. Prentice Hall — Chapters 1-2
-- **Rangayyan, R.M.** (2015) *Biomedical Signal Analysis: A Case-Study Approach*, 2nd ed. Wiley-IEEE Press — Chapters 1-3
+## 本週定位與學習目標 Overview and Learning Objectives
 
-### HKU Course Materials
-- **BMED2500** — Signals and Systems for Biomedical Engineers (Course Outline, HKU SBME)
-- Course topics: CT/DT signals, Fourier series, Fourier transforms, Laplace transforms, z-transforms, LTI systems, convolution
+本週閱讀指南把四本教材與四篇歷史論文排成一條學習路徑：先用 Oppenheim 與 Willsky 建立連續與離散訊號的語言，再用 Rangayyan 把語言用到心電、腦電與血壓，最後回讀 Nyquist、Shannon 與 Hodgkin–Huxley 的原典，看取樣定理與動作電位模型如何誕生。原文所列 Bracewell 1956 年「Radio Astronomy」與摺積的關聯較弱，閱讀時應以其傅立葉變換專著的脈絡理解，不要把該條目當作摺積定理的出處。
 
-### Key Papers / Historical References
-1. **Nyquist, H.** (1928) "Certain Topics in Telegraph Transmission Theory" — *Transactions of the American Institute of Electrical Engineers*, 47(2), 617-644. DOI: 10.1109/T-AIEE.1928.505502 — Nyquist Sampling Theorem foundation
-2. **Shannon, C.E.** (1949) "Communication in the Presence of Noise" — *Proceedings of the IRE*, 37(1), 10-21. DOI: 10.1109/JRPROC.1949.232969 — Shannon-Nyquist Sampling Theorem
-3. **Bracewell, R.N.** (1956) "Radio Astronomy" — Strip integration and convolution in radio astronomy applications
-4. **Hodgkin, A.L. & Huxley, A.F.** (1952) "A Quantitative Description of Membrane Current" — *Journal of Physiology*, 117(4), 500-544. DOI: 10.1113/jphysiol.1952.sp004764 — Nobel Prize, action potentials as signals
+This guide sequences textbooks and primary papers so that definitions come before applications: classify signals, master convolution and LTI systems, then read the sampling theorem and the Hodgkin-Huxley model in the original.
 
-### Online Resources
-- MIT OpenCourseWare: **6.003 Signals and Systems** — https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/
-- MIT OpenCourseWare: **6.341 Discrete-Time Signal Processing** — https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/
-- Khan Academy: **Signals and Systems** — https://www.khanacademy.org/science/electrical-engineering/ee-signals
-- Academic Earth: **Signals and Systems** — Video lectures by Oppenheim (MIT)
-- Wolfram Demonstrations: **Convolution** — Interactive convolution visualizations
-- PhysioNet: **PhysioBank** — Real biomedical signal databases (ECG, EEG, blood pressure)
+完成本份教材後，你應該能夠：
 
-## Pre-Week Objectives (BMED2500 Week 7)
-By the end of Week 7, students should be able to:
-1. Classify signals: continuous-time (CT) vs discrete-time (DT), periodic vs aperiodic, energy vs power
-2. Perform signal operations: time shifting, scaling, reversal, convolution
-3. Explain LTI system properties: linearity, time-invariance, causality, stability
-4. Compute convolution integrals (CT) and convolution sums (DT)
-5. Understand basic signals: unit step u(t), unit impulse δ(t), exponentials
-6. Apply Fourier Series for periodic signals (CTFS)
-7. Recognize BME applications: ECG waveforms, neural action potentials, blood pressure signals
+1. 分類連續／離散、週期／非週期、能量／功率訊號
+2. 計算摺積積分與摺積和並解釋其物理意義
+3. 判斷線性、時不變、因果與 BIBO 穩定
+4. 寫出傅立葉級數並說明 Dirichlet 條件與 Gibbs 現象
+5. 把 ECG、神經棘波、血壓、EEG 對應到訊號模型
 
-## Mathematical Foundations
+After completing this material you should be able to state each objective in your own words,
+reproduce the key calculations without looking at the solutions, and explain where the model breaks down.
+建議讀法：先讀心智模型建立直覺，再做深度問題，最後才對照詳解；跳過推導直接背答案，考試換數字就會失效。
 
-### Core Equations (Week 7)
-1. **Unit Impulse**: δ(t) = 0 for t ≠ 0, ∫δ(t)dt = 1
-2. **Unit Step**: u(t) = 1 for t ≥ 0, 0 otherwise
-3. **Convolution Integral (CT)**: y(t) = x(t) * h(t) = ∫x(τ)h(t-τ)dτ
-4. **Convolution Sum (DT)**: y[n] = x[n] * h[n] = Σx[k]h[n-k]
-5. **Fourier Series (CTFS)**: x(t) = Σaₖe^(jkω₀t), where ω₀ = 2π/T
-6. **Complex Exponential**: e^(jθ) = cos(θ) + j sin(θ)
-7. **Euler's Formula**: cos(θ) = (e^(jθ) + e^(-jθ))/2
+## 術語對照表 Bilingual Glossary
 
-## BME-Specific Signal Examples
-- **ECG waveform**: P wave (~0.1s), QRS complex (~0.08s), T wave (~0.2s)
-- **Neural spike**: ~1ms duration, ~100mV amplitude
-- **Blood pressure**: ~120/80 mmHg systolic/diastolic, ~1Hz heart rate
-- **EEG rhythms**: Delta (0.5-4 Hz), Theta (4-8 Hz), Alpha (8-13 Hz), Beta (13-30 Hz)
+| 中文術語 | English term | 一句定義 One-line definition |
+|---|---|---|
+| 連續時間訊號 | continuous-time signal | 自變量連續的訊號 x(t) |
+| 離散時間訊號 | discrete-time signal | 只在整數點定義的 x[n] |
+| 線性時不變系統 | LTI system | 滿足疊加與時移不變的系統 |
+| 摺積 | convolution | 輸入與衝激響應的疊加積分 |
+| 衝激響應 | impulse response | 系統對單位衝激的輸出 h(t) |
+| 單位階躍 | unit step | t 大於等於零為一的訊號 |
+| 傅立葉級數 | Fourier series | 週期訊號的諧波分解 |
+| 取樣定理 | sampling theorem | 取樣率須大於兩倍最高頻率 |
+| 因果性 | causality | 輸出只依賴現在與過去輸入 |
+| BIBO 穩定 | BIBO stability | 有界輸入必產生有界輸出 |
+| 能量訊號 | energy signal | 總能量有限、平均功率為零 |
+| 功率訊號 | power signal | 平均功率有限非零 |
 
-## Assessment Alignment
-- BMED2500 Problem Set 1 (Week 8): Convolution, LTI systems
-- BMED2500 Quiz 1 (Week 9): Signal classification, Fourier Series
-- HKU SBME Lab 1: MATLAB signal generation and convolution
+## 5 個核心心智模型 Five Core Mental Models
 
-## Key Concepts for Deep Dive
-1. **LTI Systems and Convolution** — Why convolution fully characterizes LTI systems
-2. **Dirac Delta and Sampling** — The delta function as a mathematical idealization
-3. **Fourier Series Convergence** — Dirichlet conditions for convergence
-4. **Gibbs Phenomenon** — Overshoot near discontinuities (9% for Fourier Series)
-5. **Causality and Stability** — BIBO stability criterion
+心智模型不是口號，而是專家用來預測與除錯的壓縮版理論：每個模型都標明提出者與年份、運作機制、
+在生物醫學工程的應用，以及可核查的具體數字。數字是模型的「指紋」，記住數量級比記住小數位重要。
 
-## Supplementary Reading
-- **Hsu, H.P.** (2010) *Schaum's Outline of Signals and Systems*, 3rd ed. McGraw-Hill
-- **Lathi, B.P. & Green, R.** (2018) *Essentials of Digital Signal Processing* — Cambridge University Press
-- **Webster, J.G.** (2010) *Medical Instrumentation: Application and Design*, 4th ed. Wiley
+### 心智模型 1：LTI 與摺積 LTI and convolution
 
-## Reflection Questions
-1. Why is the impulse response h(t) sufficient to characterize any LTI system?
-2. What happens to Gibbs phenomenon as we add more Fourier terms?
-3. How does signal classification (CT vs DT, periodic vs aperiodic) affect our analysis approach?
-4. Why is causality important for real-time biomedical signal processing?
-5. How would you model an ECG signal as a combination of basic signals?
+- **學者與年份 Scholar and year**：Oppenheim 1997 與 Willsky 1997 系統化 LTI 理論於教科書
+- **機制 Mechanism**：任何輸入可分解為衝激的疊加，輸出即衝激響應的疊加，摺積因此完整刻畫 LTI 系統
+- **BME 應用 Application**：ECG 濾波器、心臟起搏器感測、超音波脈衝響應去摺積
+- **具體數字 Key numbers**：h(t) 一個函數決定全部輸入輸出關係；因果穩定要求 h 絕對可積
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：生理系統多為非線性時變，LTI 只是工作點附近的近似
+- **證據鏈 Evidence chain**：支持「LTI 與摺積 LTI and convolution」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（h(t) 一個函數決定全部輸入輸出關係；因果穩定要求 h 絕對可積），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。ECG 濾波器、心臟起搏器感測、超音波脈衝響應去摺積 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
+
+### 心智模型 2：取樣與混疊 Sampling and aliasing
+
+- **學者與年份 Scholar and year**：Nyquist 1928 奠基、Shannon 1949 完整證明取樣定理
+- **機制 Mechanism**：頻帶受限訊號以高於兩倍最高頻取樣可完美重建，否則高頻摺疊成假低頻
+- **BME 應用 Application**：ECG 取樣 250–1000 Hz、EEG 256 Hz 起、血壓波形取樣設計
+- **具體數字 Key numbers**：ECG 診斷頻寬 0.05–150 Hz，取樣至少 300 Hz，實務 500 Hz
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：真實訊號非嚴格頻帶受限，抗混疊濾波器必須先行
+- **證據鏈 Evidence chain**：支持「取樣與混疊 Sampling and aliasing」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（ECG 診斷頻寬 0.05–150 Hz，取樣至少 300 Hz，實務 500 Hz），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。ECG 取樣 250–1000 Hz、EEG 256 Hz 起、血壓波形取樣設計 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
+
+### 心智模型 3：傅立葉分解 Fourier decomposition
+
+- **學者與年份 Scholar and year**：Fourier 1822 提出熱傳導的諧波分解
+- **機制 Mechanism**：週期訊號分解為基頻整數倍諧波，係數大小與相位即頻譜
+- **BME 應用 Application**：心率變異頻譜、EEG 頻帶功率、呼吸率萃取
+- **具體數字 Key numbers**：心跳 1 Hz 的 ECG 諧波延伸至約 40 Hz 才刻畫 QRS 銳邊
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：有限長度截斷造成頻譜洩漏，需加窗並付出解析度代價
+- **證據鏈 Evidence chain**：支持「傅立葉分解 Fourier decomposition」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（心跳 1 Hz 的 ECG 諧波延伸至約 40 Hz 才刻畫 QRS 銳邊），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。心率變異頻譜、EEG 頻帶功率、呼吸率萃取 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
+
+### 心智模型 4：生理訊號即系統輸出 Physiological signals
+
+- **學者與年份 Scholar and year**：Hodgkin 1952 與 Huxley 1952 以電導模型重建動作電位
+- **機制 Mechanism**：膜電流由電壓門控電導決定，棘波是確定性動力系統的輸出而非噪聲
+- **BME 應用 Application**：神經介面、功能性電刺激、腦機介面解碼
+- **具體數字 Key numbers**：棘波約 1 ms、幅度約 100 mV；ECG QRS 約 80 ms、P 波約 100 ms
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：電極介面與運動偽影常主導量測，模型再好也救不回壞訊號
+- **證據鏈 Evidence chain**：支持「生理訊號即系統輸出 Physiological signals」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（棘波約 1 ms、幅度約 100 mV；ECG QRS 約 80 ms、P 波約 100 ms），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。神經介面、功能性電刺激、腦機介面解碼 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
+
+### 心智模型 5：能量與功率分類 Energy versus power
+
+- **學者與年份 Scholar and year**：Parseval 1799 的等式連結時域能量與頻域能量
+- **機制 Mechanism**：有限能量訊號用能量譜、持續週期訊號用功率譜，選錯工具會得無窮大
+- **BME 應用 Application**：植入裝置功耗預算、訊號品質指標設計
+- **具體數字 Key numbers**：週期 ECG 平均功率有限但總能量無窮，必須用功率描述
+- **如何使用 How to use it**：遇到新問題時先問「這個模型預測什麼方向、什麼數量級」，再決定要量測或計算什麼；若結果偏離預測一個數量級以上，先檢查假設而不是先懷疑儀器。
+- **失效邊界 Where it fails**：非平穩訊號的平均功率隨時間變，需時頻分析
+- **證據鏈 Evidence chain**：支持「能量與功率分類 Energy versus power」的證據不是單一實驗，而是量測、擾動與預測三者的閉環：先量到關鍵數字（週期 ECG 平均功率有限但總能量無窮，必須用功率描述），再改變一個變量看系統是否按機制預測的方向移動，最後用未參與建模的新數據驗證。讀文獻時把每篇論文標記為量測、擾動或預測三類之一，你會立刻看出證據缺口在哪裡。
+- **設計含義 Design implication**：把模型翻成工程規格時，要同時寫目標值、容許偏差與失效偵測方法。例如不能只寫「提升效能」，而要寫明在哪個量測條件下、由哪個數字變到哪個數字、以及用什麼感測或化驗確認。植入裝置功耗預算、訊號品質指標設計 這類應用之所以成立，正是因為它把機制變成了可量測的規格。
+
+## 3 個根本分歧 Three Fundamental Disagreements
+
+分歧不是誰對誰錯的投票，而是同一批證據在不同假設下的不同讀法。每個分歧都給出各方最強論點，
+以及什麼新證據能真正推進爭論——這是研究型思維與背誦型思維的分水嶺。
+
+### 根本分歧 1：連續還是離散先行教學
+
+- **甲方的最強論點 Position A, strongest form**：先連續後離散符合物理直覺，微分方程與拉普拉斯自然銜接
+- **乙方的最強論點 Position B, strongest form**：先離散更貼近實際數位裝置，學生立刻能寫程式驗證
+- **關鍵證據 Decisive evidence**：兩種課綱的學習成效研究無一致結論，關鍵在銜接取樣定理的時點
+- **對 BME 的含義 Implication**：BMED2500 兩者並行，作業應同時給 t 與 n 版本互譯
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
+
+### 根本分歧 2：Gibbs 現象是缺陷還是資訊
+
+- **甲方的最強論點 Position A, strongest form**：9% 過衝被視為截斷誤差，應加窗抑制
+- **乙方的最強論點 Position B, strongest form**：過衝位置標示不連續點，是邊緣偵測的訊號來源
+- **關鍵證據 Decisive evidence**：增加項數過衝幅度不減、只變窄，證明其為不連續的數學簽名
+- **對 BME 的含義 Implication**：影像銳化利用它，ECG 形態分析則要避免它偽造棘波
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
+
+### 根本分歧 3：因果濾波與零相位離線處理
+
+- **甲方的最強論點 Position A, strongest form**：即時監測必須因果，延遲直接影響警報與閉環控制
+- **乙方的最強論點 Position B, strongest form**：離線研究可用零相位雙向濾波保形態，但結果不可部署到即時裝置
+- **關鍵證據 Decisive evidence**：同一 ECG 以兩法處理的 QRS 時移與 ST 段差異量測
+- **對 BME 的含義 Implication**：論文方法節必須註明因果性，否則臨床轉譯時效能崩落
+- **你的判斷要寫什麼**：不要寫「兩邊都有道理」就停筆；要指出在哪個條件下甲占優、哪個條件下乙占優，並給出可量測的判別指標。
+
+## 10 個深度問題 Ten Deep Questions
+
+先獨立作答、寫下數字與單位，再看後面的詳解。每題都故意要求計算或設計判斷，因為只寫定性敘述無法暴露理解漏洞。
+
+1. 分類 x(t)=cos(2πt)+cos(3πt) 的週期性並求基本週期。
+2. 計算 u(t) 與 e 的負 t 次方 u(t) 的摺積，寫出分段結果。
+3. 判斷 y(t)=x(t-1)+x(1-t) 的線性、時不變與因果性。
+4. ECG 最高頻 150 Hz，取樣率下限與實務建議各多少？說明抗混疊濾波角色。
+5. 方波傅立葉級數加項時 Gibbs 過衝如何變化？給出百分比。
+6. 求 x[n] 為單位脈衝序列的能量與功率，判定訊號類別。
+7. 系統 h(t)=e 的負 2t 次方 u(t) 是否 BIBO 穩定？積分證明。
+8. EEG alpha 頻帶 8–13 Hz 以 100 Hz 取樣是否足夠？若肌電偽影達 200 Hz 呢？
+9. 用摺積解釋為何衝激響應足以刻畫 LTI 系統。
+10. 把血壓波形 120/80 mmHg、心率 1 Hz 建模為傅立葉級數，估計需幾諧波刻畫收縮峰。
+
+## 核心方程 Core Equations（連變量定義與數字例）
+
+### 方程 1
+
+$$y(t)=x(t)*h(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)\,d\tau$$
+
+- **變量定義 Variables**：y 輸出；x 輸入；h 衝激響應；τ 積分變量
+- **數字例 Worked numbers**：x=u(t)、h=e^{-t}u(t) 時 y=(1-e^{-t})u(t)，t=1 得 0.63，呈現一階系統充電曲線
+
+### 方程 2
+
+$$y[n]=\sum_{k=-\infty}^{\infty}x[k]h[n-k]$$
+
+- **變量定義 Variables**：離散摺積和；k 求和指標
+- **數字例 Worked numbers**：x=[1,2]、h=[1,1,1] 得 y=[1,3,3,2]，長度為兩序列長度和減一
+
+### 方程 3
+
+$$x(t)=\sum_{k=-\infty}^{\infty}a_k e^{jk\omega_0 t},\quad \omega_0=2\pi/T$$
+
+- **變量定義 Variables**：a_k 諧波係數；ω0 基頻角頻率；T 週期
+- **數字例 Worked numbers**：T=1 s 心跳 ω0=6.28 rad/s，第 10 諧波為 10 Hz，刻畫 QRS 需至約第 40 諧波
+
+### 方程 4
+
+$$f_s>2f_{max}$$
+
+- **變量定義 Variables**：f_s 取樣率；f_max 訊號最高頻率
+- **數字例 Worked numbers**：ECG f_max=150 Hz 需 f_s 大於 300 Hz；EEG 監測至 70 Hz 需大於 140 Hz，實務取 256 Hz
+
+## Deep Dive 1–5 深度專題
+
+### Deep Dive 1：摺積的翻轉滑動圖像
+
+**中文講解**：把 h 翻轉、平移、相乘、積分四步畫出來，摺積就不再是公式而是重疊面積。離散版同理，輸出每點是輸入與翻轉響應的內積。
+
+**English**：Convolution is flip, shift, multiply and integrate: the output at each instant is the overlap between input history and the reversed impulse response.
+
+**推導或例題 Derivation / worked example**：x 為寬 1 的矩形、h 為寬 1 的矩形，摺積為底寬 2、高 1 的三角形，峰值在重疊最大處。
+
+**真實案例 Real case**：超音波影像是組織反射率與系統點擴散函數的摺積，去摺積可提升解析度但放大噪聲。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「摺積的翻轉滑動圖像」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 2：Dirichlet 條件與收斂
+
+**中文講解**：傅立葉級數在滿足絕對可積、有限極值與有限不連續點時收斂，不連續點收斂到左右極限平均。生理訊號幾乎都滿足，例外是理想化衝激。
+
+**English**：Dirichlet conditions guarantee convergence except at discontinuities, where the series converges to the midpoint of the jump.
+
+**推導或例題 Derivation / worked example**：方波在跳變點級數值為中點，兩側 9% 過衝即 Gibbs 現象，加項只使過衝變窄。
+
+**真實案例 Real case**：ECG 的 QRS 銳邊以截斷級數重建會振鈴，形態量測須保留足夠諧波。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「Dirichlet 條件與收斂」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 3：衝激與階躍的關係
+
+**中文講解**：階躍微分是衝激、衝激積分是階躍；系統階躍響應微分得衝激響應，實驗上階躍較易施加，量測後微分但會放大高頻噪聲。
+
+**English**：The step response differentiates to the impulse response, trading measurement ease against noise amplification.
+
+**推導或例題 Derivation / worked example**：一階系統階躍響應 1-e^{-t/τ}，τ 為時間常數，t=τ 時達 63%，是儀器規格的標準讀法。
+
+**真實案例 Real case**：血壓感測器以階躍壓力測試響應時間，規格直接影響波形保真。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「衝激與階躍的關係」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 4：EEG 頻帶與臨床意義
+
+**中文講解**：delta 0.5–4、theta 4–8、alpha 8–13、beta 13–30 Hz 對應睡眠、嗜睡、放鬆清醒與專注。頻帶功率比是麻醉深度與癲癇監測的量化指標。
+
+**English**：EEG bands map loosely to brain states and their power ratios support anaesthesia and seizure monitoring.
+
+**推導或例題 Derivation / worked example**：alpha 峰 10 Hz 週期 100 ms；取樣 256 Hz 時每週期約 26 點，足以估計功率。
+
+**真實案例 Real case**：雙頻指數監測儀把 EEG 頻譜壓成 0–100 數字指導麻醉給藥。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「EEG 頻帶與臨床意義」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+### Deep Dive 5：Hodgkin-Huxley 作為訊號模型
+
+**中文講解**：1952 年論文以電壓鉗數據擬合鈉鉀電導的門控變量，方程重建動作電位形狀與傳導速度，是計算神經科學的起點，也是本週「生理即系統」的最佳原典。
+
+**English**：Voltage-clamp data yielded gating equations that reproduce the action potential, founding computational neuroscience.
+
+**推導或例題 Derivation / worked example**：模型預測傳導速度與軸突直徑平方根成正比，與實驗相符；髓鞘使速度再升一個數量級。
+
+**真實案例 Real case**：現代神經介面以此模型設計刺激波形與安全電荷上限。
+
+**自檢 Self-check**：合上教材，用一句話說出本專題的輸入、輸出與最脆弱的假設；說不出來就重讀推導段，而不是重讀結論句。
+
+**常見誤解 Common misconception**：讀「Hodgkin-Huxley 作為訊號模型」時最常見的錯誤是把相關當因果、把平均值當每個個體的值、或把模型在理想條件下的數字直接搬到臨床／實驗條件。修正方法是每次引用結論都同時引用條件：溫度、濃度、取樣率、樣本數或材料批次，缺了條件的數字不可比較。另一個誤解是只記方向不記數量級；方向對但差十倍，在工程上等於錯誤。
+
+**延伸研討 Extension**：把本專題與前面五個心智模型對照，指出它主要依賴哪一個模型、又在哪裡修正了該模型。再想一個反例：什麼實驗結果出現時，你會放棄目前解釋？能事先寫出推翻條件，才算真正理解而不是事後合理化。最後把推導中的一個常數改成兩倍或一半，重算結果並判斷結論是否仍然成立——這是敏感度分析的最小版本，也是所有 BME 設計報告都應該做的事。
+
+## 註釋閱讀路徑 Annotated Reading Path
+
+### 必讀順序
+
+1. Oppenheim 與 Willsky 1997 第 1–3 章：訊號分類、LTI、摺積。先讀定義與例題，習題做摺積與系統性質兩類。
+2. Rangayyan 2015 第 1–3 章：把定義對照 ECG、EEG、血壓的真實波形與噪聲來源。
+3. Proakis 與 Manolakis 2006 第 1–2 章：離散訊號與取樣，為下週傅立葉與濾波鋪路。
+4. 原典三篇：Nyquist 1928 看問題如何提出、Shannon 1949 看證明結構、Hodgkin 與 Huxley 1952 看模型如何由數據長出。
+
+### 每篇的閱讀任務
+
+| 文獻 | 要帶走的一句話 | 要重算的一個數字 |
+|---|---|---|
+| Nyquist 1928 | 取樣率與頻寬的關係源於電報傳輸 | 頻寬與符號率的兩倍關係 |
+| Shannon 1949 | 頻帶受限加足夠取樣等於可重建 | ECG 150 Hz 對 300 Hz 下限 |
+| Hodgkin 與 Huxley 1952 | 電導門控重建棘波 | 棘波 1 ms 與 100 mV 的尺度 |
+| Rangayyan 2015 | 生理訊號的噪聲有生理來源 | QRS 80 ms 與 P 波 100 ms |
+
+### 線上資源用法
+
+- MIT 6.003 講義對照 Oppenheim 章節，卡住時看講義例題而非跳章。
+- PhysioNet 下載一段真實 ECG，量 P、QRS、T 的寬度與原文數字對照。
+- Khan Academy 只作直覺補強，考試定義以教科書為準。
+
+### 評量對齊
+
+- Problem Set 1（Week 8）：摺積與 LTI，先完成本指南問題 2、3、7。
+- Quiz 1（Week 9）：訊號分類與傅立葉級數，對應問題 1、5、6。
+- Lab 1：MATLAB 訊號生成與摺積，先手算小序列再驗證程式輸出。
+
+## 圖解總覽 Diagrams（五種不同類型）
+
+### 圖 1：閱讀路徑 flowchart
+
+```mermaid
+flowchart LR
+ A[訊號分類] --> B[LTI與摺積]
+ B --> C[傅立葉級數]
+ C --> D[取樣定理]
+ D --> E[生理訊號應用]
+```
+
+### 圖 2：取樣流程 sequence
+
+```mermaid
+sequenceDiagram
+ participant S as 生理訊號
+ participant F as 抗混疊濾波
+ participant A as 類比數位轉換
+ participant D as 數位處理
+ S->>F: 連續波形
+ F->>A: 頻帶受限
+ A->>D: 離散序列
+```
+
+### 圖 3：系統性質判定 state
+
+```mermaid
+stateDiagram-v2
+ [*] --> 檢查線性
+ 檢查線性 --> 檢查時不變
+ 檢查時不變 --> 檢查因果
+ 檢查因果 --> 檢查穩定
+ 檢查穩定 --> [*]
+```
+
+### 圖 4：本週閱讀排程 gantt
+
+```mermaid
+gantt
+ title Week7 閱讀
+ dateFormat YYYY-MM-DD
+ section 教材
+ Oppenheim三章 :a1, 2026-02-16, 3d
+ Rangayyan三章 :a2, after a1, 2d
+ section 原典
+ Shannon與HH :a3, after a2, 2d
+```
+
+### 圖 5：訊號概念 mindmap
+
+```mermaid
+mindmap
+ root((生物醫學訊號))
+  分類
+   連續離散
+   能量功率
+  系統
+   LTI
+   摺積
+  頻域
+   傅立葉級數
+   取樣
+  應用
+   ECG
+   EEG
+```
+
+## 詳解 1–10 Worked Solutions
+
+每題先重述要找的量，再列步驟與單位檢查，最後給結論。單位對不上時，答案幾乎必然錯誤——先修單位，再修數字。
+
+### 詳解 1
+
+**題目重述 Restatement**：週期判定
+
+**步驟 Steps**：
+
+- cos(2πt) 週期 1、cos(3πt) 週期 2/3
+- 最小公倍週期為 2
+- 基頻 0.5 Hz
+
+**結論 Answer**：週期 2 秒，基頻 0.5 Hz。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 2
+
+**題目重述 Restatement**：摺積計算
+
+**步驟 Steps**：
+
+- y(t) 為 0 到 t 的 e^{-(t-τ)} 積分
+- 得 1-e^{-t}，t 小於零為零
+- 乘 u(t) 表示因果
+
+**結論 Answer**：y(t)=(1-e^{-t})u(t)。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 3
+
+**題目重述 Restatement**：系統性質
+
+**步驟 Steps**：
+
+- 兩項皆線性運算，系統線性
+- x(1-t) 含時間反轉，時變且非因果
+- x(t-1) 單獨看因果時不變
+
+**結論 Answer**：線性、時變、非因果。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 4
+
+**題目重述 Restatement**：ECG 取樣
+
+**步驟 Steps**：
+
+- 下限大於 300 Hz
+- 實務 500 Hz 留濾波過渡帶
+- 抗混疊濾波須在取樣前以類比電路完成
+
+**結論 Answer**：至少 300 Hz，建議 500 Hz 並先類比低通。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 5
+
+**題目重述 Restatement**：Gibbs 過衝
+
+**步驟 Steps**：
+
+- 過衝約跳變幅度的 9%
+- 加項不減幅度、只變窄並靠近不連續點
+- 加窗可抑制但犧牲解析度
+
+**結論 Answer**：約 9%，不隨項數消失。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 6
+
+**題目重述 Restatement**：脈衝序列能量功率
+
+**步驟 Steps**：
+
+- 每週期一個脈衝，能量隨時間線性累積至無窮
+- 平均功率有限
+- 屬功率訊號
+
+**結論 Answer**：功率訊號，平均功率為脈衝能量除週期。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 7
+
+**題目重述 Restatement**：BIBO 穩定
+
+**步驟 Steps**：
+
+- 積分 0 到無窮 e^{-2t} dt 等於 0.5
+- 絕對可積故 BIBO 穩定
+- 極點在左半平面一致
+
+**結論 Answer**：穩定，衝激響應絕對值積分 0.5。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 8
+
+**題目重述 Restatement**：EEG 取樣
+
+**步驟 Steps**：
+
+- alpha 上限 13 Hz，100 Hz 取樣足夠
+- 肌電 200 Hz 會混疊進 0–50 Hz 帶
+- 須先低通至 50 Hz 以下或提高取樣
+
+**結論 Answer**：對 alpha 足夠，但須先濾除肌電偽影。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 9
+
+**題目重述 Restatement**：衝激響應刻畫 LTI
+
+**步驟 Steps**：
+
+- 輸入分解為加權延遲衝激疊加
+- 線性與時不變使輸出為加權延遲 h 疊加
+- 極限即摺積
+
+**結論 Answer**：h(t) 含全部系統資訊，摺積是其證明。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+### 詳解 10
+
+**題目重述 Restatement**：血壓諧波數
+
+**步驟 Steps**：
+
+- 基頻 1 Hz，收縮峰寬約 0.1 s
+- 需諧波至約 10–15 Hz 刻畫峰形
+- 即約 10–15 個諧波
+
+**結論 Answer**：約十餘諧波可重建主要形態。
+
+**單位與數量級檢查 Unit and magnitude check**：把答案的單位寫全並與題目要求的量對照；再用另一條路徑估算數量級（例如每單位、每分鐘或百分比）交叉核對。兩條路徑差超過兩倍時，先找漏掉的換算或活化／背景扣除，不要急著改結論。考試與實驗報告的扣分多半不是概念錯誤，而是單位、指數或分母定義錯誤，這一步能攔下大部分。
+
+## 綜合複習：把模型、分歧與計算串起來 Synthesis
+
+複習時不要逐節重讀，而要沿著一條因果鏈走：先用五個心智模型預測系統行為，再用三個根本分歧檢查預測依賴哪些有爭議的假設，
+然後用十道深度問題的計算把預測變成數字，最後回到 Deep Dive 的真實案例看數字在現實中如何被噪聲、個體差異與量測限制改寫。
+能完整走完這條鏈，並且在每一步說出「如果假設錯了，結論會往哪邊偏多少」，就是達到本週標準的證據。
+
+**串連 1（LTI 與摺積 LTI and convolution）**：機制的核心是「任何輸入可分解為衝激的疊加，輸出即衝激響應的疊加，摺積因此完整刻畫 LTI 系統」。它給出的可核查數字是「h(t) 一個函數決定全部輸入輸出關係；因果穩定要求 h 絕對可積」。
+在應用上它支撐「ECG 濾波器、心臟起搏器感測、超音波脈衝響應去摺積」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：生理系統多為非線性時變，LTI 只是工作點附近的近似。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 2（取樣與混疊 Sampling and aliasing）**：機制的核心是「頻帶受限訊號以高於兩倍最高頻取樣可完美重建，否則高頻摺疊成假低頻」。它給出的可核查數字是「ECG 診斷頻寬 0.05–150 Hz，取樣至少 300 Hz，實務 500 Hz」。
+在應用上它支撐「ECG 取樣 250–1000 Hz、EEG 256 Hz 起、血壓波形取樣設計」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：真實訊號非嚴格頻帶受限，抗混疊濾波器必須先行。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 3（傅立葉分解 Fourier decomposition）**：機制的核心是「週期訊號分解為基頻整數倍諧波，係數大小與相位即頻譜」。它給出的可核查數字是「心跳 1 Hz 的 ECG 諧波延伸至約 40 Hz 才刻畫 QRS 銳邊」。
+在應用上它支撐「心率變異頻譜、EEG 頻帶功率、呼吸率萃取」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：有限長度截斷造成頻譜洩漏，需加窗並付出解析度代價。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 4（生理訊號即系統輸出 Physiological signals）**：機制的核心是「膜電流由電壓門控電導決定，棘波是確定性動力系統的輸出而非噪聲」。它給出的可核查數字是「棘波約 1 ms、幅度約 100 mV；ECG QRS 約 80 ms、P 波約 100 ms」。
+在應用上它支撐「神經介面、功能性電刺激、腦機介面解碼」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：電極介面與運動偽影常主導量測，模型再好也救不回壞訊號。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+**串連 5（能量與功率分類 Energy versus power）**：機制的核心是「有限能量訊號用能量譜、持續週期訊號用功率譜，選錯工具會得無窮大」。它給出的可核查數字是「週期 ECG 平均功率有限但總能量無窮，必須用功率描述」。
+在應用上它支撐「植入裝置功耗預算、訊號品質指標設計」。複習時請親手重算一次該數字，並寫下它最脆弱的假設：非平穩訊號的平均功率隨時間變，需時頻分析。
+若考試或報告換了條件，先判斷假設是否仍成立，再決定公式能不能直接套用；這比背誦結論更重要，也正是區分理解與記憶的地方。
+
+### 七日複習排程 Seven-day review plan
+
+| 日 | 任務 | 產出 |
+|---|---|---|
+| 1 | 重讀五個心智模型 | 每個模型一句話加一個數字 |
+| 2 | 三個根本分歧各寫正反論點 | 每方最強論點各三行 |
+| 3 | 限時做深度問題 1–5 | 完整計算連單位 |
+| 4 | 限時做深度問題 6–10 | 完整計算連單位 |
+| 5 | 對照詳解訂正 | 錯誤分類表：概念／單位／算術 |
+| 6 | 重做 Deep Dive 例題並改一個常數 | 敏感度分析短段 |
+| 7 | 模擬口頭講解十分鐘 | 不看教材講完整條因果鏈 |
+
+錯誤分類比錯誤數量更重要：概念錯誤要回心智模型，單位錯誤要建立檢查清單，算術錯誤要放慢並分行書寫。
+把三類錯誤分別統計，你會發現自己的弱點通常集中在一類，針對性修正一週的收益高於盲目刷題一個月。
+
+## 本週收尾 Checklist
+
+- [ ] 四本教材與三篇原典各寫一句帶走的話
+- [ ] 摺積手算與 MATLAB 結果一致
+- [ ] 取樣率計算含抗混疊說明
+- [ ] Gibbs 9% 與 Dirichlet 條件能默寫
+- [ ] PhysioNet ECG 實測寬度已記錄
+
+## References 參考文獻
+
+- Nyquist 1928, Certain topics in telegraph transmission theory, Transactions of the American Institute of Electrical Engineers 47, 617-644
+- Shannon 1949, Communication in the presence of noise, Proceedings of the IRE 37, 10-21
+- Hodgkin 1952 and Huxley 1952, A quantitative description of membrane current, Journal of Physiology 117, 500-544
+- Oppenheim 1997 and Willsky 1997, Signals and Systems, 2nd edition, Prentice Hall
+- Proakis 2006 and Manolakis 2006, Digital Signal Processing, 4th edition, Prentice Hall
+- Rangayyan 2015, Biomedical Signal Analysis: A Case-Study Approach, 2nd edition, Wiley-IEEE Press
+- Fourier 1822, Theorie analytique de la chaleur, Firmin Didot, Paris
+
