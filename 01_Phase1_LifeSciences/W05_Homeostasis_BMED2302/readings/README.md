@@ -1,46 +1,401 @@
-# Week 5 Readings — Homeostasis & Excitable Tissues
+# Week 5 Readings — Homeostasis & Excitable Tissues（穩態與可興奮組織）
 
-## Required Readings
+> **課程 Course**：HKU BMED2302 Cell Biology for Engineers — Homeostasis and Physiological Integration（HKU SBME）
+> **週次 Week**：01_Phase1_LifeSciences / W05_Homeostasis_BMED2302 / readings
+> **文件目的 Purpose**：annotated reading guide（註釋閱讀指南）。本文件保留原閱讀清單的全部正確事實，並把每一份閱讀材料連接到可計算、可設計、可臨床應用的生物醫學工程問題：負回饋控制、膜電位、動作電位、突觸與肌肉收縮、以及人工器官與閉環醫療器械的設計原則。
+> **評核對齊 Assessment**：BMED2302 Quiz 3（Week 6，穩態與動作電位生理學）；Midterm Exam（Week 7，涵蓋 Weeks 1–5）。
 
-### Primary Textbooks
-- **Campbell Biology, 11th ed.** (Reece et al., 2017) — Chapters 40-45 (Animal Form and Function, Animal Hormones, The Endocrine System, The Nervous System, Sensory and Motor Mechanisms)
-- **Guyton & Hall, Textbook of Medical Physiology, 14th ed.** (2020) — Units IV-V (Neurophysiology, Cardiovascular Physiology)
-- **Alberts et al., Molecular Biology of the Cell, 6th ed.** (2014) — Chapters 15-16 (Cell Communication, Integrated Genetic Networks)
+## 如何使用本閱讀指南 How to Use This Guide
 
-### HKU Course Materials
-- **BMED2302** — Cell Biology for Engineers: Homeostasis and Physiological Integration (HKU SBME)
+不要由第一頁順序讀到最後。工程師的讀法是先建立心智模型，再用方程驗證，最後用臨床案例檢查邊界條件。
 
-### Key Historical Papers
-1. **Cannon, W.B.** (1932) "The Wisdom of the Body" — Classic text on homeostasis
-2. **Hodgkin, A.L. & Huxley, A.F.** (1939) "Action potentials recorded from inside a nerve fibre" — *Nature*, 133, 867-868.
-3. **Hodgkin, A.L. & Huxley, A.F.** (1952) "A quantitative description of membrane current and its application to conduction and excitation in nerve" — *Journal of Physiology*, 117(4), 500-544.
-4. **Bernard, C.** (1878) "Leçons sur les Phénomènes de la Vie" — Foundation of homeostasis concept
+1. **先讀 Cannon 1932 與 Bernard 1878 的概念骨架**：什麼叫內環境（milieu intérieur）、什麼叫穩態（homeostasis），以及為什麼「穩定」不等於「靜止」。
+2. **再讀 Hodgkin 1952 的定量模型**：這是生物學第一次被完整寫成電路方程的經典，至今仍是神經工程、腦機介面與心臟電生理建模的起點。
+3. **用 Guyton 2020（Guyton & Hall, 14th ed.）補器官層次**：腎、心血管、呼吸如何把細胞層次的回饋放大成全身調控。
+4. **用 Campbell 2017（Campbell Biology, 11th ed.）與 Alberts 2014 補細胞訊號**：受體、第二信使、激素訊號如何改變離子通道的開閉機率。
+5. **最後做本文件的 10 個深度問題**：能獨立完成詳解中的計算，才算真正理解，而不是背誦名詞。
 
-### Supplementary Texts
-- **Kandel et al., Principles of Neural Science, 5th ed.** (2013) — The gold standard for neuroscience
-- **Sherwood, L. et al.** (2018) *Human Physiology: From Cells to Systems* — Excellent integration of concepts
-
-### Online Resources
-- Khan Academy: [Homeostasis](https://www.khanacademy.org/science/health-and-medicine/human-anatomy-and-physiology)
-- Khan Academy: [Neuron and nervous system](https://www.khanacademy.org/science/biology/human-biology/neuron-nervous-system)
-- MIT OpenCourseWare: [Neurophysiology](https://ocw.mit.edu/courses/brain-and-cognitive-sciences/9-01-neuroscience-spring-2005/)
-
-## Learning Objectives (from HKU BMED2302)
+### 學習目標 Learning Objectives（from HKU BMED2302）
 
 By the end of Week 5, students should be able to:
-1. Define homeostasis and explain its importance for life
-2. Describe the components of negative feedback loops
-3. Explain the ionic basis of the action potential
-4. Distinguish between absolute and relative refractory periods
-5. Understand the physiology of major excitable tissues (neurons, muscle)
-6. Connect cellular mechanisms to organ-level physiology
-7. Apply homeostasis principles to clinical scenarios
 
-## Assessment Alignment
-- BMED2302 Quiz 3 (Week 6): Homeostasis and action potential physiology
-- Midterm Exam covering Weeks 1-5 (Week 7)
+1. Define homeostasis and explain its importance for life（定義穩態並解釋其對生命的重要性）
+2. Describe the components of negative feedback loops（描述負回饋迴路的組成）
+3. Explain the ionic basis of the action potential（解釋動作電位的離子基礎）
+4. Distinguish between absolute and relative refractory periods（區分絕對與相對不應期）
+5. Understand the physiology of major excitable tissues (neurons, muscle)（理解神經元與肌肉等可興奮組織）
+6. Connect cellular mechanisms to organ-level physiology（把細胞機制連接到器官層次生理）
+7. Apply homeostasis principles to clinical scenarios（把穩態原則應用到臨床情境）
 
-## Pre-Reading Questions
-1. What is the "set point" in a homeostatic system?
-2. Why is negative feedback more common than positive feedback in biological systems?
-3. What is the difference between graded and all-or-none responses?
+### 預讀問題 Pre-Reading Questions（保留原題，答案見詳解）
+
+1. What is the "set point" in a homeostatic system?（設定點是什麼？見詳解 1、詳解 2）
+2. Why is negative feedback more common than positive feedback in biological systems?（為何負回饋較常見？見詳解 3）
+3. What is the difference between graded and all-or-none responses?（分級反應與全或無反應有何分別？見詳解 5）
+
+## 必讀與選讀清單 Annotated Reading List
+
+### Primary Textbooks（主要教科書）
+
+- **Campbell Biology, 11th ed.**（Reece et al., 2017）— Chapters 40–45（Animal Form and Function, Animal Hormones, The Endocrine System, The Nervous System, Sensory and Motor Mechanisms）。
+  - 註釋：Ch.40 是穩態與回饋的入門地圖；Ch.41–42 講激素如何作慢速、長距離的控制訊號；Ch.43–44 講神經系統的快速電訊號。閱讀時把兩者對比：激素是「廣播」，神經是「專線」；前者延遲以分鐘至小時計，後者以毫秒計。這個時間尺度差異直接決定人工胰島素泵與神經刺激器完全不同的控制策略。
+- **Guyton & Hall, Textbook of Medical Physiology, 14th ed.**（2020）— Units IV–V（Neurophysiology, Cardiovascular Physiology）。
+  - 註釋：Guyton 2020 的強項是器官整合與臨床數值，例如動脈壓約 100 mmHg 的長期調控主要靠腎臟的壓力利尿（pressure natriuresis），而非交感神經的即時反應。做 BME 設計時，這提醒我們：短期感測器再精準，也不能取代長期積分控制。
+- **Alberts et al., Molecular Biology of the Cell, 6th ed.**（2014）— Chapters 15–16（Cell Communication, Integrated Genetic Networks）。
+  - 註釋：Alberts 2014 把回饋寫成分子網絡：正回饋製造雙穩態（bistability），負回饋製造適應（adaptation）與振盪。讀的時候留意「延遲 + 高增益 = 振盪」這個在控制工程與細胞訊號中完全相同的結論。
+
+### HKU Course Materials（港大課程材料）
+
+- **BMED2302** — Cell Biology for Engineers: Homeostasis and Physiological Integration (HKU SBME)
+  - 註釋：本週是 Phase 1 由「細胞結構」轉向「系統整合」的轉折點。考試不只問定義，更會給數值情境：例如血鉀升高時靜息膜電位如何改變、血糖控制迴路增益不足時會出現什麼穩態誤差。
+
+### Key Historical Papers（關鍵歷史文獻）
+
+1. **Cannon 1932** — *The Wisdom of the Body*。穩態一詞的正式提出者。Cannon 1932 強調身體不是靠單一器官，而是靠多個協同機制把內環境維持在狹窄範圍，例如血糖約 70–110 mg/dL、核心體溫約 37 °C、血漿 pH 7.35–7.45。
+2. **Hodgkin 1939** 與 Huxley — "Action potentials recorded from inside a nerve fibre", *Nature*。首次在神經纖維內部記錄到動作電位超越零電位（overshoot），推翻了當時「膜電位只是歸零」的看法。
+3. **Hodgkin 1952** 與 Huxley — "A quantitative description of membrane current and its application to conduction and excitation in nerve", *Journal of Physiology*, 117(4), 500–544。電壓鉗（voltage clamp）數據 + 非線性微分方程，預測動作電位的形狀與傳導速度，後來獲諾貝爾獎。這是計算神經科學的奠基之作。
+4. **Bernard 1878** — *Leçons sur les Phénomènes de la Vie*。Bernard 1878 提出內環境（milieu intérieur）概念：自由生活的條件，是內環境的恆定。沒有這個概念，就沒有後來的穩態、人工腎、體外循環與重症監護監測。
+
+### Supplementary Texts（補充讀物）
+
+- **Kandel 2013** et al., *Principles of Neural Science*, 5th ed. — 神經科學的權威參考。特別值得讀離子通道、突觸傳遞與突觸可塑性章節；做神經介面設計時，電極記錄到的不是「思想」，而是大量神經元膜電流的總和。
+- **Sherwood 2018** et al., *Human Physiology: From Cells to Systems* — 整合寫得清晰，適合作為 Guyton 2020 的對照讀本，尤其在內分泌與腎生理的圖解上。
+
+### Online Resources（線上資源）
+
+- Khan Academy: Homeostasis — https://www.khanacademy.org/science/health-and-medicine/human-anatomy-and-physiology
+- Khan Academy: Neuron and nervous system — https://www.khanacademy.org/science/biology/human-biology/neuron-nervous-system
+- MIT OpenCourseWare: Neurophysiology — https://ocw.mit.edu/courses/brain-and-cognitive-sciences/9-01-neuroscience-spring-2005/
+
+使用建議：線上影片適合建立直覺，不適合代替計算。看完 Khan Academy 的動作電位影片後，立刻用本文件 Deep Dive 2 的 Nernst 方程親手算一次鉀離子平衡電位，否則考試時數字感會消失。
+
+## 中英對照術語表 Bilingual Terminology Table
+
+| English | 中文 | 一句話定義 / 典型數值 |
+|---|---|---|
+| Homeostasis | 穩態 | 內環境變量被主動維持在狹窄範圍，如 pH 7.35–7.45 |
+| Milieu intérieur | 內環境 | 細胞外液構成的內部環境，Bernard 1878 提出 |
+| Set point | 設定點 | 控制系統的目標值，可被調節，如發燒時體溫設定點上升 |
+| Negative feedback | 負回饋 | 輸出抑制自身產生，趨向穩定 |
+| Positive feedback | 正回饋 | 輸出放大自身產生，趨向快速完成或失控 |
+| Feedforward | 前饋 | 在擾動造成誤差前先行補償，如進食後胰島素預先分泌 |
+| Sensor / receptor | 感測器 / 受體 | 測量受控變量，如頸動脈竇壓力感受器 |
+| Effector | 效應器 | 執行修正的器官，如汗腺、血管平滑肌 |
+| Resting membrane potential | 靜息膜電位 | 神經元約 −70 mV，骨骼肌約 −90 mV |
+| Action potential | 動作電位 | 全或無的快速電位變化，峰值約 +30 至 +40 mV |
+| Threshold | 閾值 | 觸發動作電位的膜電位，約 −55 mV |
+| Refractory period | 不應期 | 動作電位後不能或難以再次激發的時期 |
+| Equilibrium potential | 平衡電位 | 單一離子淨通量為零時的膜電位，Nernst 方程計算 |
+| Voltage-gated channel | 電壓門控通道 | 開閉機率隨膜電位改變的離子通道 |
+| Myelin sheath | 髓鞘 | 絕緣軸突，提高傳導速度至可達 100 m/s 以上 |
+| Saltatory conduction | 跳躍式傳導 | 動作電位在 Ranvier 結之間跳躍傳播 |
+| Synapse | 突觸 | 神經元之間或神經與肌肉之間的訊號傳遞接點 |
+| Neurotransmitter | 神經遞質 | 如乙醯膽鹼、穀氨酸、GABA |
+| Excitation–contraction coupling | 興奮–收縮耦聯 | 膜去極化觸發 Ca²⁺ 釋放與肌肉收縮 |
+| Allostasis | 異穩態 | 透過改變設定點來適應預期需求，如運動前心率上升 |
+
+## 5 個核心心智模型 Five Core Mental Models
+
+### 模型 1：內環境恆定模型 — Bernard 1878
+
+- **學者與年份**：Bernard 1878，*Leçons sur les Phénomènes de la Vie*。
+- **機制 Mechanism**：多細胞生物的細胞不直接面對外界，而是浸泡在細胞外液（extracellular fluid, ECF）中。只要 ECF 的溫度、pH、滲透壓、葡萄糖與離子濃度穩定，細胞即使在外界劇變時也能正常工作。血漿約佔體重的 5%，組織間液約 15%，兩者合稱 ECF 約佔體重 20%，以 70 kg 成人計約 14 L。
+- **BME 應用**：所有體外支持系統本質上都是在人工維持內環境：血液透析維持鉀與尿素、體外膜氧合（ECMO）維持血氧與二氧化碳、細胞培養箱維持 37 °C 與 5% CO₂。設計規格表上的每一個參數，都對應 Bernard 1878 的一個內環境變量。
+- **具體數字**：血漿滲透壓約 285–295 mOsm/kg；偏離 ±10% 已足以令紅血球明顯腫脹或皺縮。血漿 Na⁺ 約 140 mmol/L，K⁺ 僅 4.5 mmol/L——這個 30 倍的濃度梯度正是後面所有膜電位的能量來源。
+
+### 模型 2：負回饋控制模型 — Cannon 1932
+
+- **學者與年份**：Cannon 1932，*The Wisdom of the Body*。
+- **機制 Mechanism**：感測器測量受控變量，控制中心比較測量值與設定點，效應器產生與誤差方向相反的修正。誤差越小，修正越弱，系統在設定點附近達成動態平衡，而非絕對靜止。
+- **BME 應用**：閉環胰島素泵（closed-loop insulin pump / artificial pancreas）就是 Cannon 1932 模型的工程實現：連續血糖監測（CGM）是感測器，控制演算法是控制中心，胰島素泵是效應器。起搏器、心臟除顫器、麻醉深度閉環控制同屬此類。
+- **具體數字**：健康人空腹血糖約 70–110 mg/dL（3.9–6.1 mmol/L）。若迴路增益不足，穩態誤差（steady-state error）會長期存在；增益過高加上感測延遲 10–15 分鐘（CGM 的組織間液延遲），則會造成血糖振盪甚至低血糖。
+
+### 模型 3：膜電位電路模型 — Hodgkin 1952
+
+- **學者與年份**：Hodgkin 1952 與 Huxley，烏賊巨大軸突電壓鉗實驗。
+- **機制 Mechanism**：細胞膜是一層脂質電容（約 1 µF/cm²），並聯著多條離子通道支路，每條支路是一個電導（conductance）串聯一個電池（該離子的平衡電位）。膜電位是這些電池按電導加權平均的結果。
+- **BME 應用**：心電圖（ECG）、腦電圖（EEG）、肌電圖（EMG）記錄的都是大量膜電流在體積導體中的總和；神經電極與深腦刺激（DBS）的劑量設計，本質上是計算要注入多少電荷才能把目標神經元膜電位推過閾值。
+- **具體數字**：神經元靜息電位約 −70 mV；Na⁺ 平衡電位約 +60 mV，K⁺ 平衡電位約 −90 mV。動作電位上升支中 Na⁺ 電導可在 0.5 ms 內增加約 100 倍，把膜電位拉向 +30 mV 左右。
+
+### 模型 4：全或無與不應期模型 — Adrian 1926
+
+- **學者與年份**：Adrian 1926，單一神經纖維記錄，證明神經衝動是全或無的離散事件，強度以頻率編碼。
+- **機制 Mechanism**：刺激低於閾值不產生動作電位；一旦超過閾值，動作電位幅度固定，不隨刺激增強而變大。絕對不應期（約 1 ms）內 Na⁺ 通道失活，任何刺激都無效；相對不應期內需要更強刺激。
+- **BME 應用**：頻率編碼是感測器設計的靈感來源，也是限制：神經最大放電頻率約 500–1000 Hz。心臟的不應期更長（心室肌約 250 ms），這是保護心臟不發生強直收縮、保證舒張充盈的關鍵，也是抗心律不整藥物的作用靶點。
+- **具體數字**：骨骼肌動作電位持續約 2–5 ms，心室肌約 250–300 ms，相差近 100 倍。這個差異不是偶然，而是功能需求的直接結果。
+
+### 模型 5：設定點可調與前饋模型 — Sterling 1988
+
+- **學者與年份**：Sterling 1988 與 Eyer 提出 allostasis（異穩態）概念。
+- **機制 Mechanism**：設定點不是固定常數。大腦會預測即將到來的需求，提前調整設定點與效應器輸出：運動開始前心率已上升，進食時胰島素在血糖升高前已開始分泌，發燒時體溫設定點被前列腺素上調至 39 °C，身體主動產熱追趕新設定點。
+- **BME 應用**：現代閉環系統正由純回饋走向回饋加前饋：人工胰臟加入進餐宣告（meal announcement）前饋，義肢控制加入意圖預測，ICU 預警系統用趨勢預測取代閾值警報。純回饋永遠慢擾動一步，前饋才能消除延遲。
+- **具體數字**：劇烈運動時心輸出量可由靜息約 5 L/min 上升至 25 L/min，約 5 倍；若只靠負回饋等血壓下跌才反應，運動初期會先暈厥。前饋使血壓在運動中反而輕微上升。
+
+```mermaid
+mindmap
+  root((Week 5 穩態))
+    內環境 Bernard
+      細胞外液
+      滲透壓與 pH
+    負回饋 Cannon
+      感測器
+      設定點
+      效應器
+    膜電位 Hodgkin
+      離子電導
+      平衡電位
+      動作電位
+    全或無 Adrian
+      閾值
+      不應期
+      頻率編碼
+    異穩態 Sterling
+      設定點可調
+      前饋預測
+```
+
+## 3 個根本分歧 Three Fundamental Disagreements
+
+### 分歧 1：穩態是固定設定點，還是預測性異穩態？
+
+- **甲方（經典穩態派）最強論證**：Cannon 1932 的模型可測量、可建模、可證偽。血糖、體溫、pH 的確圍繞相對固定的數值波動，用設定點加負回饋已能解釋絕大部分生理與臨床現象；引入「預測」容易變成無法量化的敘事。
+- **乙方（異穩態派）最強論證**：Sterling 1988 指出，固定設定點無法解釋發燒、運動前心率上升、晝夜節律與慢性壓力造成的代謝改變。身體調節的不是某個固定數值，而是依情境預測需求；長期異穩態負荷（allostatic load）更能解釋高血壓與代謝綜合症的累積損傷。
+- **意涵 Implication**：對 BME 而言，分歧直接影響控制器設計：純設定點控制器簡單、安全、易通過監管審批；預測型控制器性能更好，但驗證與失效模式分析困難得多。人工胰臟的演進正是從前者走向後者。
+
+### 分歧 2：動作電位是純離子電導現象，還是需要考慮機械與熱力學效應？
+
+- **甲方（Hodgkin–Huxley 派）最強論證**：Hodgkin 1952 的方程以 Na⁺、K⁺ 電導與漏電流，已能定量預測動作電位形狀、閾值與傳導速度，數十年來在神經、心臟、肌肉模型中反覆驗證成功。奧卡姆剃刀站在這一邊。
+- **乙方（soliton / 熱力學派）最強論證**：動作電位伴隨可測量的熱釋放與再吸收、軸突直徑的微小變化；Heimburg 等人提出脂質膜的孤子（soliton）模型，認為機械波與電訊號是同一現象的兩面，純電路模型忽略了膜的相變物理。
+- **意涵 Implication**：若乙方部分成立，麻醉機制、超聲神經調控（ultrasound neuromodulation）與機械刺激介面的設計基礎都要重估。目前主流工程實務仍用 Hodgkin 1952 框架，但設計新一代神經調控裝置時應保留機械效應的測量通道。
+
+### 分歧 3：慢性病是回饋失效，還是回饋在新環境下「正確」運作的結果？
+
+- **甲方（失效派）最強論證**：第二型糖尿病是胰島素抵抗導致回饋增益下降；高血壓是腎臟壓力利尿曲線右移。治療就是修復或繞過失效環節：降糖藥、降壓藥、人工器官替代。
+- **乙方（適應派）最強論證**：在食物稀缺的演化環境中，儲存脂肪、保留鈉與水分是生存優勢；同一套回饋在食物過剩、活動量低的現代環境中，忠實執行舊指令，結果是肥胖與高血壓。系統沒有壞，是環境變了。
+- **意涵 Implication**：甲方導向藥物與裝置替代，乙方導向環境與行為介入。BME 的機會在兩者之間：用可穿戴感測與閉環回饋改變使用者實際面對的「環境」，而不是只在末端補償。
+
+## 10 個深度問題 Ten Deep Questions
+
+1. 為什麼穩態不等於平衡（equilibrium）？一個處於熱力學平衡的身體為什麼是死的？
+2. 設定點（set point）到底存在於身體的哪個物理位置？如果找不到「設定點器官」，這個概念還成立嗎？
+3. 為什麼負回饋在生物系統中遠比正回饋常見？正回饋在什麼條件下反而是必需的？
+4. 靜息膜電位為什麼是 −70 mV，而不是 K⁺ 的平衡電位 −90 mV，也不是 Na⁺ 的 +60 mV？
+5. 分級電位（graded potential）與動作電位（all-or-none）在資訊編碼上有什麼根本分別？為什麼神經系統兩者都需要？
+6. 血鉀由 4.5 mmol/L 升至 7.0 mmol/L 時，靜息電位、興奮性與心臟風險如何連鎖變化？為什麼「去極化」先令人興奮、後令人麻痺？
+7. 有髓鞘軸突傳導速度可達無髓鞘的 50 倍以上，但直徑並未增加 50 倍。跳躍式傳導的物理本質是什麼？
+8. 絕對不應期如何同時決定最大放電頻率、傳導方向與心臟不發生強直收縮？三者是同一機制的三個後果嗎？
+9. 突觸傳遞為什麼要經過化學步驟（神經遞質），而不是全部用電突觸直連？化學突觸付出了什麼代價，又買到了什麼？
+10. 若要設計一個閉環人工器官（如人工胰臟），感測延遲、迴路增益與安全邊界三者如何互相制約？為什麼「增益越高控制越好」是危險的直覺？
+
+## Deep Dive 1 內環境與負回饋的控制論本質
+
+Bernard 1878 的洞見用控制工程語言重述就是：細胞是被控對象（plant），ECF 是它的工作環境，器官系統是控制器與執行器。Cannon 1932 補上了迴路結構：感測器、整合中心、效應器。
+
+關鍵區分是**穩態（homeostasis）與平衡（equilibrium）**。平衡是沒有淨通量的狀態，如一杯水與室溫相等；穩態是持續耗能維持的動態狀態，如體溫 37 °C 在 20 °C 房間中靠代謝產熱維持。身體停止耗能的那一刻，變量才真正走向平衡——那就是死亡。所以穩態的本質是「用能量對抗熵增」。
+
+負回饋的定量描述：設受控變量為 $x$，設定點為 $r$，擾動為 $d$，迴路增益為 $G$，則穩態誤差近似為：
+
+$$ e_{ss} = r - x = \frac{d}{1 + G} $$
+
+其中 $e_{ss}$ 是穩態誤差，$d$ 是擾動造成的開環偏移，$G$ 是無因次迴路增益。增益越大，誤差越小，但延遲存在時過大增益會振盪。
+
+**數值例**：進食後若無胰島素反應，血糖可由 90 mg/dL 升至約 270 mg/dL，即擾動 $d = 180$ mg/dL。健康人餐後血糖峰值約 140 mg/dL，誤差約 50 mg/dL，反推有效增益 $G \approx 180/50 - 1 = 2.6$。第二型糖尿病患者增益下降，同一餐後峰值可達 220 mg/dL 以上，誤差 130 mg/dL，$G \approx 0.38$。這就是「胰島素抵抗」在控制論上的意義：不是感測器壞了，是迴路增益塌陷。
+
+**真實案例**：發燒不是體溫控制失效，而是設定點被上調。細菌內毒素刺激下視丘釋放前列腺素 E2，設定點由 37 °C 升至 39 °C，身體主動寒顫產熱、收縮皮膚血管追趕新設定點，所以發燒初期病人覺得冷。退燒藥（NSAIDs）抑制前列腺素合成，把設定點調回正常，身體才開始出汗散熱。用錯模型（以為是散熱失效）就會用錯治療（只做物理降溫而病人繼續寒顫產熱）。
+
+```mermaid
+flowchart LR
+  A[擾動 Disturbance] --> B[受控變量 Controlled variable]
+  B --> C[感測器 Sensor]
+  C --> D[比較器 Comparator]
+  R[設定點 Set point] --> D
+  D --> E[控制中心 Controller]
+  E --> F[效應器 Effector]
+  F --> B
+```
+
+## Deep Dive 2 靜息膜電位：Nernst 與 Goldman 方程
+
+膜電位的能量來源是離子濃度梯度，由 Na⁺/K⁺-ATPase 維持：每消耗 1 個 ATP，泵出 3 個 Na⁺、泵入 2 個 K⁺。泵本身帶電（淨泵出 1 個正電荷），對靜息電位有約 −5 至 −10 mV 的直接貢獻，但主要貢獻來自離子沿梯度的被動擴散。
+
+單一離子的平衡電位由 Nernst 方程給出：
+
+$$ E_{ion} = \frac{RT}{zF} \ln \frac{[ion]_{out}}{[ion]_{in}} $$
+
+其中 $R$ 是氣體常數，$T$ 是絕對溫度，$z$ 是離子價數，$F$ 是法拉第常數。在體溫 37 °C（310 K）下，對一價陽離子可簡化為 $E = 61.5 \log_{10}([out]/[in])$ mV。
+
+**數值例**：K⁺ 胞外 4.5 mmol/L、胞內 140 mmol/L，$E_K = 61.5 \times \log_{10}(4.5/140) = 61.5 \times (-1.49) \approx -92$ mV。Na⁺ 胞外 145 mmol/L、胞內 15 mmol/L，$E_{Na} = 61.5 \times \log_{10}(145/15) = 61.5 \times 0.985 \approx +61$ mV。
+
+實際靜息電位是多種離子按通透性加權的結果，由 Goldman–Hodgkin–Katz 方程描述（Goldman 1943）：
+
+$$ V_m = \frac{RT}{F} \ln \frac{P_K [K^+]_{out} + P_{Na} [Na^+]_{out} + P_{Cl} [Cl^-]_{in}}{P_K [K^+]_{in} + P_{Na} [Na^+]_{in} + P_{Cl} [Cl^-]_{out}} $$
+
+其中 $P$ 是各離子的膜通透性。靜息時 $P_K : P_{Na} : P_{Cl} \approx 1 : 0.04 : 0.45$，K⁺ 通透性佔主導，所以 $V_m \approx -70$ mV，接近但不等於 $E_K$。動作電位上升支中 $P_{Na}$ 暴增約 100 倍，$V_m$ 被拉向 $E_{Na}$，峰值約 +30 至 +40 mV（未完全到達 +61 mV，因為 Na⁺ 通道很快失活、K⁺ 通道同時開啟）。
+
+**真實案例**：高血鉀（hyperkalemia）是腎衰竭的致命併發症。血鉀由 4.5 升至 7.0 mmol/L，$E_K$ 由 −92 mV 變為 $61.5 \times \log_{10}(7/140) = -80$ mV，靜息電位隨之去極化約 10 mV，心肌細胞先變得易興奮，繼而 Na⁺ 通道大量失活、傳導變慢，心電圖出現高尖 T 波、QRS 增寬，最終心搏停止。這是 Nernst 方程直接寫在心電圖上的例子。
+
+```mermaid
+graph TD
+  A[NaK ATPase 維持梯度] --> B[胞外高 Na 胞內高 K]
+  B --> C[K 漏通道開放]
+  C --> D[靜息電位約 -70 mV]
+  D --> E[刺激達閾值 -55 mV]
+  E --> F[Na 通道大量開啟]
+  F --> G[去極化至 +30 mV]
+  G --> H[K 通道開啟 Na 失活]
+  H --> D
+```
+
+## Deep Dive 3 動作電位：Hodgkin–Huxley 模型與傳導
+
+Hodgkin 1952 把膜寫成電路：電容電流等於各離子電流之和。
+
+$$ C_m \frac{dV}{dt} = -g_{Na}(V - E_{Na}) - g_K(V - E_K) - g_L(V - E_L) + I_{inj} $$
+
+其中 $C_m$ 是膜電容（約 1 µF/cm²），$g_{Na}$、$g_K$、$g_L$ 分別是鈉、鉀、漏電導，$E$ 是各自平衡電位，$I_{inj}$ 是注入電流。$g_{Na}$ 與 $g_K$ 本身是電壓與時間的函數，由門控變量 m、h、n 描述——這正是模型的天才之處：把通道蛋白的構象變化寫成一階動力學。
+
+動作電位四階段：
+
+1. **去極化至閾值**（約 −55 mV）：電壓門控 Na⁺ 通道開始開啟，正回饋啟動——這是生物系統中少數必需的正回饋，保證全或無的快速上升。
+2. **上升支**：Na⁺ 內流，膜電位在約 0.5 ms 內衝至 +30 mV，上升速率可達 500 V/s。
+3. **復極化**：Na⁺ 通道失活（h 門關閉），延遲整流 K⁺ 通道開啟，K⁺ 外流把電位拉回。
+4. **後超極化**：K⁺ 電導暫時過高，電位短暫低於靜息值，形成相對不應期。
+
+**傳導速度**：無髓鞘軸突速度與直徑平方根成正比，烏賊巨大軸突直徑約 500 µm，速度約 25 m/s；人類無髓鞘 C 纖維直徑約 1 µm，速度約 1 m/s。有髓鞘軸突靠跳躍式傳導，速度與直徑近似成正比，粗大的 Aα 纖維可達 100 m/s 以上。髓鞘的作用是把膜電容降低約 100 倍、膜電阻提高約 100 倍，訊號只需在 Ranvier 結（間距約 1 mm）重新放大。
+
+**真實案例**：多發性硬化症（multiple sclerosis）是免疫系統攻擊中樞髓鞘。髓鞘脫失後，軸突電容上升、漏電流增加，動作電位在裸露段衰減甚至傳導阻滯，臨床表現為視力模糊、肢體無力、感覺異常，且症狀在體溫升高時加重（Uhthoff 現象）——因為溫度升高令 Na⁺ 通道失活更快，本已勉強傳導的訊號徹底失敗。這是電纜理論（cable theory）的臨床版。
+
+```mermaid
+sequenceDiagram
+  participant S as 刺激 Stimulus
+  participant M as 膜 Membrane
+  participant Na as Na 通道
+  participant K as K 通道
+  S->>M: 去極化至閾值
+  M->>Na: 啟動門開啟
+  Na->>M: Na 內流快速去極化
+  Na->>Na: 失活門關閉
+  M->>K: 延遲開啟
+  K->>M: K 外流復極化
+  M->>M: 後超極化後回復靜息
+```
+
+## Deep Dive 4 突觸傳遞與興奮–收縮耦聯
+
+動作電位到達軸突末梢後，電訊號必須轉換為化學訊號（化學突觸）或直接傳遞（電突觸，gap junction）。化學突觸的步驟：去極化開啟電壓門控 Ca²⁺ 通道 → Ca²⁺ 內流 → 突觸囊泡與膜融合 → 神經遞質釋放至突觸間隙（約 20–40 nm）→ 結合突觸後受體 → 產生興奮性或抑制性突觸後電位（EPSP/IPSP）。
+
+EPSP 是分級電位：幅度隨釋放量增減，可在時間與空間上總和（summation）。單一 EPSP 約 0.5–1 mV，神經元需要數十至數百個輸入總和才能由 −70 mV 達到 −55 mV 閾值。這正是神經計算的基礎：神經元是一個加權求和加閾值的運算單元，人工神經網絡的靈感來源。
+
+神經肌肉接點（neuromuscular junction）是化學突觸的極端版本：乙醯膽鹼釋放量巨大，終板電位（end-plate potential）約 40–50 mV，遠超閾值，保證每次神經衝動都觸發肌纖維動作電位——安全係數（safety factor）約 3–5 倍。
+
+**興奮–收縮耦聯**：肌纖維動作電位沿 T 管傳入細胞內部，激活二氫吡啶受體（DHPR），觸發肌漿網 Ryanodine 受體釋放 Ca²⁺，胞質 Ca²⁺ 由靜息約 100 nmol/L 升至約 10 µmol/L（100 倍），Ca²⁺ 結合肌鈣蛋白，暴露肌動蛋白結合位點，肌球蛋白橫橋循環產生力量。舒張需要 SERCA 泵耗 ATP 把 Ca²⁺ 泵回肌漿網——所以肌肉舒張同樣耗能，屍僵（rigor mortis）正是 ATP 耗盡後橫橋無法脫離的結果。
+
+**真實案例**：重症肌無力（myasthenia gravis）是自體抗體攻擊乙醯膽鹼受體，終板電位幅度下降，安全係數消失，表現為活動後加重的肌無力（眼瞼下垂、複視）。治療用膽鹼酯酶抑制劑延長乙醯膽鹼在間隙的存活時間，補償受體數目不足——這是藥物動力學修復突觸安全係數的經典例子。
+
+```mermaid
+stateDiagram-v2
+  [*] --> 靜息
+  靜息 --> 去極化: 刺激達閾值
+  去極化 --> 絕對不應期: Na 通道失活
+  絕對不應期 --> 相對不應期: Na 通道回復
+  相對不應期 --> 靜息: K 電導回復正常
+  相對不應期 --> 去極化: 強刺激
+```
+
+## Deep Dive 5 由細胞到器官：心血管與內分泌整合
+
+單一細胞的回饋放大到器官層次，需要三種整合方式：神經快速整合（毫秒至秒）、激素慢速整合（分鐘至天）、以及局部自調節（autoregulation）。
+
+**血壓調控**是多時間尺度控制的範例。短期：頸動脈竇與主動脈弓壓力感受器偵測血壓變化，經延髓調整心率與血管阻力，反應在數秒內完成。長期：腎臟壓力利尿決定血容量，時間尺度以天計。Guyton 2020 的核心論點是，長期血壓的「設定點」實際上由腎臟決定，神經反射只能短期緩衝——這解釋了為什麼幾乎所有有效降壓藥最終都影響腎臟的鈉水處理或血管阻力。
+
+平均動脈壓的決定方程：
+
+$$ MAP = CO \times TPR = HR \times SV \times TPR $$
+
+其中 $MAP$ 是平均動脈壓，$CO$ 是心輸出量，$TPR$ 是總周邊阻力，$HR$ 是心率，$SV$ 是每搏輸出量。靜息時 $HR \approx 70$ /min，$SV \approx 70$ mL，$CO \approx 4.9$ L/min，$MAP \approx 93$ mmHg。
+
+**數值例**：失血 500 mL 後靜脈回流下降，$SV$ 降至 50 mL，若心率不變 $CO$ 降至 3.5 L/min，$MAP$ 跌至約 66 mmHg。壓力感受器反射在數秒內把心率升至 100 /min、血管收縮使 $TPR$ 上升 20%，$CO$ 回復至 5.0 L/min，$MAP$ 回復至約 95 mmHg 附近。這就是臨床上「代償性休克」期血壓看似正常、但心率與血管阻力已在全力補償的原因；一旦代償耗竭，血壓會崩潰式下跌。
+
+**內分泌整合**：下視丘–垂體軸是級聯放大器：下視丘釋放微量釋放激素，垂體放大，靶腺再放大，總放大可達百萬倍，同時靶腺激素以負回饋抑制上游。甲狀腺軸、腎上腺軸、生殖軸都用同一架構。級聯的好處是靈敏度與多點調控，代價是任何一級的腫瘤或抗體攻擊都會造成全軸紊亂。
+
+**真實案例**：敗血症（sepsis）是穩態整合全面失控的例子：感染觸發全身炎症，血管擴張令 $TPR$ 崩跌，毛細血管滲漏令血容量下降，體溫設定點紊亂，血糖控制失效。ICU 的治療本質上是人工接管多個回饋迴路：升壓藥維持 $MAP \geq 65$ mmHg、呼吸機維持氧合、胰島素維持血糖、透析維持電解質。理解穩態，就是理解重症醫學的全部邏輯。
+
+```mermaid
+classDiagram
+  class 感測器 Sensor
+  class 控制中心 Controller
+  class 效應器 Effector
+  class 受控變量 Variable
+  Sensor --> Controller: 測量訊號
+  Controller --> Effector: 控制指令
+  Effector --> Variable: 修正作用
+  Variable --> Sensor: 回饋
+```
+
+```mermaid
+flowchart TD
+  A[失血 500 mL] --> B[靜脈回流下降]
+  B --> C[每搏輸出量下降]
+  C --> D[平均動脈壓下降]
+  D --> E[壓力感受器放電減少]
+  E --> F[交感興奮]
+  F --> G[心率上升]
+  F --> H[血管收縮]
+  G --> I[血壓回復]
+  H --> I
+```
+
+## 詳解 1 穩態不等於平衡
+
+平衡是無淨通量、無需耗能的狀態；穩態是持續耗能、維持梯度的動態狀態。體溫 37 °C 對抗室溫 20 °C 需要代謝產熱約 80–100 W；膜電位 −70 mV 對抗離子梯度消散需要 Na⁺/K⁺-ATPase 持續工作，大腦約 20% 的能量消耗用於維持離子梯度。一旦 ATP 供應停止，梯度消散、電位歸零、體溫趨向室溫，系統到達真正的平衡——死亡。定量地說，穩態是低熵狀態，靠能量輸入維持；平衡是最大熵狀態。所以「穩定」在生理學中恰恰意味著「持續做功」，這與日常語言的直覺相反，也是設計人工器官時必須付出的能量代價：透析機、ECMO、心室輔助裝置都需要外部能源輸入來代替身體的代謝做功。
+
+## 詳解 2 設定點的物理位置
+
+多數系統找不到單一「設定點器官」。體溫調控的整合在下視丘，但設定點由前列腺素濃度、神經元放電閾值與多個感測器權重共同決定；血糖的「設定點」是胰島 β 細胞葡萄糖感測曲線、肝臟葡萄糖輸出與周邊攝取曲線的交點，沒有任何一處寫著「90 mg/dL」。控制論上，設定點可以是**湧現性質（emergent property）**：多個元件的劑量–反應曲線相交，交點就是穩態值。這個理解對 BME 至關重要：修復系統不一定要找到「設定點旋鈕」，改變任何一條曲線（例如用藥物提高胰島素敏感度）都能移動交點。反過來說，人工控制器強行 imposed 一個設定點時，必須與身體原有的湧現設定點協調，否則兩個控制器會互相對抗，例如起搏器與自主心律的競爭。
+
+## 詳解 3 負回饋為何常見、正回饋何時必需
+
+負回饋趨向穩定，適合維持變量；正回饋趨向放大，適合快速完成一個不可逆過程。身體大部分時間需要的是維持，所以負回饋佔絕大多數。正回饋的必需場景有三類：第一，快速開關，如動作電位上升支的 Na⁺ 通道正回饋，保證全或無與傳導可靠性；第二，放大至完成，如血液凝固級聯、分娩時催產素與子宮收縮互相放大；第三，製造雙穩態與記憶，如細胞分化的轉錄因子正回饋。所有生理正回饋都有終止機制：動作電位靠 Na⁺ 通道失活終止，分娩靠胎兒娩出終止，凝血靠抗凝系統限制範圍。沒有終止機制的正回饋就是病理：惡性高熱、瀰漫性血管內凝血、敗血症的炎症風暴。設計準則：用負回饋維持，用正回饋觸發，並永遠為正回饋設計獨立的終止通道。
+
+## 詳解 4 靜息電位為何是 −70 mV
+
+用 Goldman 方程計算。取 $P_K : P_{Na} : P_{Cl} = 1 : 0.04 : 0.45$，濃度（mmol/L）：K⁺ 外 4.5、內 140；Na⁺ 外 145、內 15；Cl⁻ 外 110、內 10。分子 $= 1 \times 4.5 + 0.04 \times 145 + 0.45 \times 10 = 4.5 + 5.8 + 4.5 = 14.8$。分母 $= 1 \times 140 + 0.04 \times 15 + 0.45 \times 110 = 140 + 0.6 + 49.5 = 190.1$。$V_m = 61.5 \times \log_{10}(14.8/190.1) = 61.5 \times (-1.109) \approx -68$ mV，與實測 −70 mV 吻合。它接近 $E_K$（−92 mV）因為 K⁺ 通透性最高；它偏離 $E_K$ 達 24 mV，因為 Na⁺ 漏入與 Cl⁻ 分布持續把電位往正方向拉。Na⁺/K⁺ 泵的直接電流再貢獻數 mV。結論：靜息電位是「加權平均」而非任何單一離子的平衡，這正是它可以被調節的原因——改變任何一種通透性（例如開啟 K⁺ 通道造成抑制性超極化）都能移動電位。
+
+## 詳解 5 分級電位與全或無的編碼分工
+
+分級電位幅度連續、可總和、可正可負，適合在單一細胞內做類比運算：樹突整合數千個突觸輸入，EPSP 與 IPSP 相加減，決定是否放電。它的弱點是衰減：被動電位沿軸突以長度常數 λ（約 0.1–1 mm）指數衰減，傳不了長距離。動作電位幅度固定、主動再生、不衰減，適合長距離數位傳輸，強度改以頻率編碼（Adrian 1926）。代價是資訊損失：幅度資訊被丟棄，只剩時間資訊。神經系統的架構因此是「類比整合 + 數位傳輸 + 化學轉換」：樹突是類比加法器，軸突是數位傳輸線，突觸是可調權重的轉換器。神經介面設計面對同一權衡：記錄分級電位（局部場電位 LFP）資訊豐富但空間分辨率低；記錄動作電位（spike）分辨率高但只能取樣少數神經元。
+
+## 詳解 6 高血鉀的連鎖效應
+
+血鉀 4.5 → 7.0 mmol/L：$E_K$ 由 −92 mV 變為 −80 mV，靜息電位由約 −70 mV 去極化至約 −60 mV，距離閾值 −55 mV 只剩 5 mV，細胞起初更易興奮。但電壓門控 Na⁺ 通道的失活門（h 門）同樣受電壓控制：持續去極化令越來越多 Na⁺ 通道進入失活狀態，可用通道數目下降，動作電位上升速率與幅度減小，傳導速度變慢。心肌傳導變慢表現為 PR 間期延長、QRS 增寬；復極化改變表現為高尖 T 波。血鉀升至 8–9 mmol/L 時，可用 Na⁺ 通道不足以支撐傳導，心室停搏或心室顫動。這解釋了「先興奮後麻痺」的悖論：興奮性取決於距閾值的距離與可用通道數目的乘積，兩者隨去極化反向變化。臨床處理也對應三個層次：鈣劑穩定膜電位（提高閾值）、胰島素加葡萄糖把 K⁺ 移入細胞、透析真正移除 K⁺。
+
+## 詳解 7 跳躍式傳導的物理本質
+
+傳導速度的瓶頸是膜電容充電時間：動作電位要傳播，必須先把前方一段膜充至閾值，所需電荷 $Q = C \Delta V$。髓鞘把有效膜厚度增加約 100 倍，電容降至約 1/100，同一股軸向電流能把前方膜充電快約 100 倍；同時膜電阻提高，電流不漏失，長度常數 λ 增大。Ranvier 結是裸露的再生站，間距約 1 mm，動作電位在結上重新放大，結間靠快速被動擴散「跳躍」。結果：直徑 10 µm 的有髓鞘纖維速度約 50–60 m/s，勝過直徑 500 µm 的烏賊無髓鞘軸突（約 25 m/s），體積效率相差數千倍。這是演化用絕緣代替增粗的工程解，與電纜工程用絕緣層提高訊號完整性完全同理。設計神經電極時，刺激有髓鞘粗纖維所需電荷遠少於細纖維，這是選擇性刺激的物理基礎，也是感覺異常（paresthesia）常先於運動反應出現的原因。
+
+## 詳解 8 不應期的三重後果
+
+絕對不應期約 1 ms（神經元），源於 Na⁺ 通道失活後需要時間回復。後果一，最大頻率：$f_{max} \approx 1 / 0.001 = 1000$ Hz，實際受相對不應期限制，持續放電約 200–500 Hz。後果二，傳導方向：剛放電過的膜段處於不應期，動作電位只能向未興奮方向傳播，保證單向傳導（除非人工在軸突中段刺激，才會雙向傳播）。後果三，心臟保護：心室肌不應期約 250 ms，與收縮期幾乎等長，新的刺激無法在收縮未完時疊加，杜絕強直收縮，保證舒張期充盈——心臟若像骨骼肌一樣強直收縮，泵功能立即歸零。三者確是同一機制（Na⁺ 通道失活與回復動力學）在不同時間尺度與器官的後果；心肌平台期 Ca²⁺ 內流把不應期由毫秒級延長至百毫秒級，是同一原理的參數調整。抗心律不整藥物多數正是調節這組參數。
+
+## 詳解 9 化學突觸的代價與收益
+
+代價：延遲（突觸延遲約 0.3–0.5 ms）、耗能、易疲勞、是毒素與藥物的攻擊點。收益有四：第一，單向傳遞，保證訊息流向；第二，放大，一個囊泡約 5,000 個遞質分子可開啟數千個受體通道，神經肌肉接點的放大更達安全係數 3–5 倍；第三，可調權重，受體數目與釋放機率可被學習改變，這是突觸可塑性與記憶的物理基礎，電突觸做不到；第四，符號反轉，同一動作電位經抑制性遞質可產生 IPSP，電突觸只能傳遞同號訊號。電突觸保留在需要同步與速度的場景：心肌細胞間的 gap junction 保證心房心室協同收縮，某些視網膜與腦幹迴路需要零延遲同步。結論：化學突觸買到的是「可塑性與計算能力」，付出的是「速度與可靠性」，這個權衡在神經形態晶片（neuromorphic chip）設計中原樣重現。
+
+## 詳解 10 閉環人工器官的三方制約
+
+以人工胰臟為例。感測延遲：CGM 測組織間液葡萄糖，滯後血液約 10–15 分鐘；胰島素皮下吸收再延遲 30–60 分鐘才達峰。總迴路延遲接近 1 小時，而餐後血糖 30 分鐘已明顯上升。迴路增益：增益太低，餐後高血糖長時間不回落；增益太高，控制器在看到效果前已注入過量胰島素，延遲過後血糖崩跌至低血糖——低血糖可在數十分鐘內致命，比高血糖危險得多。安全邊界：因此實際系統採用模型預測控制（model predictive control）加硬性安全約束（胰島素上限、低血糖預測自動停泵、進餐前饋宣告），寧可接受餐後峰值 180 mg/dL，也要把低血糖風險壓至最低。普遍原則：延遲決定可達到的最大安全增益；增益超過延遲允許的上限，負回饋會因相位滯後變成正回饋，系統振盪。這個結論在麻醉閉環、血壓閉環、呼吸機閉環中完全相同，也是監管機構審批閉環器械時最關注的失效模式。
+
+## 閱讀進度檢查表 Reading Checklist
+
+- [ ] 讀完 Cannon 1932 的穩態定義，能用自己的話區分穩態與平衡
+- [ ] 讀完 Bernard 1878 內環境概念，能列出 ECF 的組成與約 14 L 的估算
+- [ ] 讀完 Hodgkin 1952 摘要與結論，能寫出膜電流方程並解釋每一項
+- [ ] 完成 Campbell 2017 Ch.40 與 Ch.43，整理負回饋與正回饋各兩個例子
+- [ ] 完成 Guyton 2020 神經生理與心血管單位，整理血壓短期與長期調控
+- [ ] 親手計算 $E_K$、$E_{Na}$ 與 Goldman 方程各一次（見 Deep Dive 2）
+- [ ] 完成 10 個深度問題，先獨立作答再對照詳解 1–10
+- [ ] 準備 Quiz 3：動作電位階段、不應期、高血鉀心電圖變化
+
+## 本週小結 Summary
+
+Week 5 的核心不是背誦名詞，而是建立三個可遷移的工程直覺：第一，生命靠耗能維持梯度與設定點，人工系統接管時必須付出同樣的能量與控制代價；第二，膜電位是離子電導加權平均的結果，任何改變濃度或通透性的因素——疾病、藥物、電極刺激——都可由 Nernst 與 Goldman 方程定量預測；第三，回饋迴路的性能由增益、延遲與安全邊界共同決定，這條規律從胰島 β 細胞到人工胰臟、從壓力感受器反射到 ICU 閉環控制，完全一致。帶著這三個直覺進入 Week 6 的 Quiz 3 與後續器官系統，閱讀 Guyton 2020 與 Kandel 2013 時就不再是被動吸收，而是主動驗證模型。

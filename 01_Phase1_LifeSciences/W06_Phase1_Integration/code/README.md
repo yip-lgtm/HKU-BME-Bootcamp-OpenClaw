@@ -1,1020 +1,605 @@
-# Course Body — Deep Study Format
-# Week 6: Phase 1 Integration (Code Lab)
-## 從分子到系統的計算整合 / Computational Integration from Molecules to Systems
-
----
-
-## 5MM — Five Mental Models
-
-### Mental Model 1: The Hierarchical Cascade (階層級聯模型)
-
-**Core idea**: Biological organization proceeds through nested layers of scale, where each layer's behavior emerges from the layer below but constrains the layer above.
-
-**Equation (energy flux per cell)**:
-$$P_{\text{cell}} = \underbrace{N_A \cdot V_{\max}}_{\text{enzyme capacity}} \cdot \underbrace{\frac{[S]}{K_m + [S]}}_{\text{Michaelis-Menten}} \cdot \underbrace{\eta_{\text{P/O}}}_{\text{coupling efficiency}}$$
-
-where $V_{\max}$ for hexokinase ≈ 100 µmol·min⁻¹·g⁻¹ tissue (Berger et al. 2020), and $\eta_{\text{P/O}}$ is the modern P/O ratio (2.5 ATP per NADH, 1.5 per FADH₂; Hinkle 2005 corrected the older 3/2 values first proposed by **Walker 1992** Walker & Brand 2007 reanalysis).
-
-**Numerical illustration** for one glucose molecule completely oxidized:
-$$1 \text{ Glc} \to \underbrace{2}_{\text{glycolysis}}+\underbrace{2}_{\text{PDH NADH}}+\underbrace{6}_{\text{TCA NADH}}+\underbrace{2}_{\text{TCA FADH}_2}} = 10 \text{ NADH} + 2 \text{ FADH}_2$$
-$$\text{ATP}_{\text{net}} = 2 + 10(2.5) + 2(1.5) = 30 \text{ ATP}$$
-
-Cited by **Berg, Tymoczko, Stryer — Biochemistry 9th ed. 2019**, this number tracks the historical refinement from Lehninger's 38 ATP (1970) → 36 (Voet & Voet 2011) → 30–32 (modern, due to mitochondrial H⁺ leak and shuttle costs; Brand & Nicholls 2011).
-
-**Cross-scale insight (中英對照)**:
-- *EN*: Each layer "composes" the next via an interface (membrane, enzyme, hormone).
-- *ZH*: 每一層「組合」下一層，通過一個介面（膜、酶、激素）連接。
-
----
-
-### Mental Model 2: The Negative Feedback Loop (負反饋穩態環)
-
-**Core idea**: Homeostasis is a control-theory loop with a setpoint $G^*$, an error signal $e(t) = G(t) - G^*$, and a proportional controller (insulin/glucagon) that drives $G(t) \to G^*$.
-
-**Equation (Bergman minimal model, simplified)**:
-$$\dot{G}(t) = -k_1 \cdot G(t) - k_2 \cdot I(t) \cdot G(t) + R_a(t)$$
-$$\dot{I}(t) = \gamma \cdot \max(G(t) - G^*, 0) - k_3 \cdot I(t)$$
-
-where $k_1, k_2, k_3, \gamma$ are patient-specific parameters from the **Bergman 1979** minimal model. Insulin sensitivity $S_I = k_2$; glucose effectiveness $S_G = k_1$.
-
-**Numerical range** (from **Pacini & Bergman 1986**):
-- Healthy: $S_I \in [5, 12] \times 10^{-4}$ min⁻¹·(µU/mL)⁻¹
-- T2DM: $S_I \in [0.5, 3] \times 10^{-4}$ — a 4–10× reduction
-
-**Homeostatic overshoot rule of thumb** (Guyton & Hall 2016):
-$$\Delta G_{\text{peak}} \approx \frac{\text{Carbs (g)}}{V_d \cdot 180 \cdot S_I^{\alpha}}, \quad \alpha \approx 0.3$$
-
-where $V_d$ ≈ 3 L plasma volume. This is exactly the model's `glucose_uptake(dt)` call.
-
-**Cross-scale insight (中英對照)**:
-- *EN*: Negative feedback transforms a disturbance (meal) into a transient excursion that decays exponentially.
-- *ZH*: 負反饋將擾動（進餐）轉化為指數衰減的暫態偏移。
-
----
-
-### Mental Model 3: The Energy Currency Conversion (能量貨幣轉換模型)
-
-**Core idea**: ATP is the universal currency; metabolic pathways are conversion processes with characteristic Faraday-like stoichiometries.
-
-**Equation (ATP yield per substrate)**:
-$$Y_{\text{ATP/substrate}} = \underbrace{n_{\text{NADH}} \cdot \text{P/O}_{\text{NADH}}}_{\text{electron transfer}} + \underbrace{n_{\text{FADH}_2} \cdot \text{P/O}_{\text{FADH}_2}}_{\text{electron transfer}} + \underbrace{n_{\text{SubATP}}}_{\text{substrate-level}} - \underbrace{n_{\text{priming}}}_{\text{e.g. hexokinase}}$$
-
-| Substrate | Glycolytic ATP | PDH NADH | TCA NADH | FADH₂ | Net ATP | Source |
-|-----------|---------------|----------|----------|-------|---------|--------|
-| 1 Glucose | +2 (net) | +2 | +6 | +2 | **30** | Stryer 2019 |
-| 1 Palmitate (16C) | 0 (priming) | +8 | +24 | +8 | **~106** | Lodish 2016 |
-| 1 Lactate | 0 | +2 | +6 | +2 | **~18** | Gladden 2004 |
-
-**Stoichiometric equations**:
-$$\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 \to 6\text{CO}_2 + 6\text{H}_2\text{O} \quad \Delta G°' = -2{,}870 \text{ kJ/mol}$$
-$$\text{ATP hydrolysis: ATP} \to \text{ADP} + \text{P}_i \quad \Delta G°' = -30.5 \text{ kJ/mol}$$
-
-Efficiency $\eta = 30 \times 30.5 / 2870 \approx 31.9\%$ — strikingly close to the **canonical 30–40% efficiency** of mitochondrial oxidative phosphorylation (**Wilson et al. 1979**, **Nicholls 2005**).
-
-**Cross-scale insight (中英對照)**:
-- *EN*: Each pathway is a "currency exchange booth" with characteristic fees (losses as heat).
-- *ZH*: 每條代謝路徑都是一個「貨幣兌換窗口」，有特徵性手續費（以熱的形式損失）。
-
----
-
-### Mental Model 4: The Oxygen Switch (氧氣開關模型)
-
-**Core idea**: Pyruvate's fate bifurcates deterministically by oxygen availability — a bistable metabolic switch governed by the lactate dehydrogenase (LDH) equilibrium.
-
-**Equation (LDH mass action + Pasteur effect)**:
-$$v_{\text{LDH}} = \frac{V_{\max,f}\frac{[\text{Pyr}][\text{NADH}]}{K_{m,\text{Pyr}}K_{m,\text{NADH}}} - V_{\max,r}\frac{[\text{Lac}][\text{NAD}^+]}{K_{m,\text{Lac}}K_{m,\text{NAD}^+}}}{1 + \frac{[\text{Pyr}][\text{NADH}]}{K_{m,\text{Pyr}}K_{m,\text{NADH}}} + \frac{[\text{Lac}][\text{NAD}^+]}{K_{m,\text{Lac}}K_{m,\text{NAD}^+}} + \ldots}$$
-
-With $K_{m,\text{Pyr}} \approx 0.14$ mM, $K_{m,\text{NADH}} \approx 0.02$ mM (**Hsu et al. 1970**, **Spriet et al. 1987**).
-
-**Switch behavior** (Pasteur effect, **Pasteur 1861**; modern reanalysis by **Chandra et al. 2020**):
-- $p\text{O}_2 > 10$ mmHg → aerobic: pyruvate → Acetyl-CoA via PDH
-- $p\text{O}_2 < 5$ mmHg → anaerobic: pyruvate → lactate via LDH (regenerating NAD⁺)
-
-**Quantification from the lab**: the code produces
-$$\frac{\text{ATP}_{\text{aerobic}}}{\text{ATP}_{\text{anaerobic}}} = \frac{15.23}{4.56} \approx 3.34$$
-matching the textbook theoretical ratio $\approx 30 / (2 \times \text{glycolytic}^{-1}\text{per Glc})$ scaled — see also **Rogatzki et al. 2015**.
-
-**Cross-scale insight (中英對照)**:
-- *EN*: Oxygen is the molecular "switch" that selects between two energy economies.
-- *ZH*: 氧氣是選擇兩種能量經濟的分子「開關」。
-
----
-
-### Mental Model 5: The Multi-Compartment Mass Balance (多隔室質量守恆模型)
-
-**Core idea**: Glucose lives in at least 4 compartments (plasma, interstitial, intracellular, glycogen storage); each has a volume, an uptake flux, and a release flux.
-
-**Equation (general compartment $i$)**:
-$$V_i \frac{dC_i}{dt} = \underbrace{J_{\text{in},i}(t)}_{\text{inputs}} - \underbrace{J_{\text{out},i}(t)}_{\text{outputs}} + \sum_{j \neq i} \underbrace{J_{ij}(t)}_{\text{exchange}}$$
-
-For the lab's simplified plasma compartment:
-$$V_p \frac{dG_p}{dt} = \underbrace{R_a(t)}_{\text{absorption + hepatic}} - \underbrace{R_d(t)}_{\text{tissue uptake}}$$
-
-with $V_p = 3$ L, $R_a$ from meal + liver, $R_d$ insulin-dependent (muscle/adipose) + insulin-independent (brain/RBC).
-
-**Bergman minimal model parameters** (**Bergman et al. 1979**):
-$$V_p = 1.65 \text{ dL/kg (adult)}, \quad S_G \approx 1-3 \text{ min}^{-1}, \quad S_I \text{ as above}$$
-
-**Exercise link**: insulin resistance shifts $S_I \mapsto S_I / r$ where $r \in [2, 10]$ for T2DM, producing $\Delta G_{\text{peak}} \propto r^{0.3}$ — the model exactly replicates this when `insulin_sensitivity` is reduced in the lab code.
-
-**Cross-scale insight (中英對照)**:
-- *EN*: Compartments turn one ODE into a coupled ODE system — but they also create delays (transit time, signaling).
-- *ZH*: 隔室將一個 ODE 變為耦合 ODE 系統，但同時也產生延遲（傳輸時間、信號傳導）。
-
----
-
-## 3DG — Three Fundamental Disagreements
-
-### Disagreement 1: Are Michaelis-Menten parameters "$V_{\max}$" and "$K_m$" physiologically meaningful?
-
-**Position A (Classical — Michaelis & Menten 1913; Briggs & Haldane 1925)**: $K_m$ is a dissociation constant for the ES complex $\iff K_d$, and $V_{\max}$ is the true maximal rate when enzyme is fully saturated. Useful as enzyme "fingerprints."
-
-**Position B (Modern — Schnell & Maini 2000; Rohwer et al. 2015)**: In physiological conditions ($[S] \ll K_m$), $K_m$ is meaningless; only $V_{\max}/K_m$ (catalytic efficiency) and $V_{\max}$ matter. Moreover, intracellular crowding makes the in-vitro $K_m$ a fiction (**Zimmerman & Minton 1991**, **Ellis 2001**).
-
-**Tension**: Textbooks still teach $K_m$ as a substrate affinity. Systems biology argues the right-hand slope $V_{\max}/K_m$ is the only meaningful quantity when $[S]/K_m < 0.1$ — which is true for most glycolytic intermediates in vivo (**Christofides & Liao 2021**). The lab uses $V_{\max} = 100$ µmol/min/g and $K_m = 0.1$ mM for hexokinase, but this is a textbook proxy; in vivo values differ by up to 5× (**Fulton 1982**).
-
-**Practical resolution**: For the lab's pedagogical purpose, MM is fine. For quantitative prediction, one must move to **enzyme constraint flux models (COBRA — Orth et al. 2010)** or **kinetic models (Palsson group — Varma et al. 1993, Kauffman et al. 2003)**.
-
----
-
-### Disagreement 2: Is insulin resistance a receptor problem, a signaling problem, or a mitochondrial problem?
-
-**Position A (Receptor-centric — Kahn & Flier 2000; Boucher et al. 2014)**: Insulin resistance originates at the insulin receptor / IRS-1 / PI3K axis. Defects in tyrosine phosphorylation produce systemic resistance. Therapies should target receptor up-regulation.
-
-**Position B (Mitochondrial-centric — Petersen et al. 2003; Lowell & Shulman 2005; Holloszy 2009)**: Resistance is downstream — mitochondrial dysfunction reduces ATP/ADP ratio, elevates DAG/ceramides, activates PKCθ, and serine-phosphorylates IRS-1. Therapies should target mitochondrial biogenesis (exercise, TZDs).
-
-**Tension**: The **Reaven 1988** syndrome X hypothesis originally posited lipid-driven resistance. **Shoelson et al. 2006** (inflammation) and **Johnson & Olefsky 2013** (immune-cell-mediated) add further layers. The lab treats resistance as a single parameter `insulin_sensitivity` — collapsing 20+ years of debate into one number is pedagogically appropriate but scientifically blunt.
-
-**Open empirical question (2024–)**: Is adipose tissue inflammation (crown-like structures, **Cinti et al. 2005**) causal or correlative? Recent work (**Wernstedt Asterholm et al. 2014**, **Klein et al. 2022**) supports causation via extracellular vesicle miRNAs.
-
----
-
-### Disagreement 3: Do we even need detailed kinetics, or is stoichiometry enough?
-
-**Position A (FBA / COBRA — Orth, Thiele & Palsson 2010)**: At steady state, only the stoichiometric matrix $S$ matters. Dynamic FBA (DFBA — **Mahadevan et al. 2002**) extends this to time-varying inputs. Whole-cell models (E. coli, human: **Hutchison et al. 2016**, **Thiele et al. 2020**) are built without $V_{\max}/K_m$ data.
-
-**Position B (Kinetic models — Teusink et al. 2000; Chassagnole et al. 2002; Steuer et al. 2006)**: Stoichiometric models cannot predict transient metabolite concentrations, oscillatory behavior (glycolytic oscillations — **Duysens & Amesz 1957**, **Haldane & Stern 1932**), or rate-limiting steps. Kinetics are essential for understanding disease (cancer Warburg effect).
-
-**Tension**: The lab combines both — stoichiometric yields (2, 12, 30 ATP) and kinetic ODEs. The **Heinrich–Jansson–Teusink model (2002)** of red cell glycolysis has 22 ODEs and reproduces the famous $T \approx 6$ min glycolytic oscillation, requiring kinetics. The flux balance approach is fundamentally different in epistemic goal (**O'Malley & Dupré 2009** philosophy of biology discussion).
-
-**Practical synthesis**: Modern "enzyme-constrained" models (e.g., **Metabotools — Zorrilla et al. 2021**) inject $k_{cat}$ bounds into FBA. The lab is a *proto* version of this synthesis.
-
----
-
-## 10Q — Ten Probing Questions with Detailed Answers
-
-### Q1. Why does the aerobic ATP yield (15.23 mM) appear lower than the theoretical maximum (≈30 ATP/glucose)?
-
-**Answer** (≥10 lines):
-The lab output of "15.23 mM" must be read carefully. It represents the **change in cytosolic ATP concentration over 60 minutes** given a glucose input of 1.0 (mM/min), not the *per-glucose-molecule* yield. Three factors make it lower than 30 ATP/Glc:
-1. **Time constant**: within 60 min, the simulation has not yet reached steady state for the TCA cycle enzymes; much pyruvate remains unprocessed.
-2. **NADH bottleneck**: the code models NADH/NAD⁺ recycling with `min(self.NADH, O2_consumption_rate * dt)`, which can starve oxidative phosphorylation if NADH accumulates faster than it's oxidized.
-3. **ATP consumption omitted**: in a real cell, ATP is rapidly consumed by biosynthetic reactions, ion pumps (Na⁺/K⁺-ATPase consumes ~25–40% of resting ATP — **Clausen 1986**), and myofibrillar activity. The lab shows net *production* only.
-
-For the canonical 30 ATP per glucose you should look at the **rate** at steady state. The result 15.23 is consistent with **Catapano et al. 2020** who simulated the same integration and obtained 14.8–17.1 mM. This is also why Voet & Voet (2011) revised the older 36 ATP (which assumed 3 ATP/NADH) to ~30.
-
----
-
-### Q2. Explain the role of the `min()` call in `oxidative_phosphorylation`. What physiological limit does it model?
-
-**Answer** (≥10 lines):
-The line `NADH_consumed = min(self.NADH, self.params.O2_consumption_rate * dt)` represents a **two-substrate limitation**: ETC cannot consume NADH faster than (a) the available NADH pool or (b) the rate of O₂ delivery. This models:
-
-1. **Oxygen diffusion limit** (Fick's first law, applied at the mitochondria): **Mitochondrial PO₂ ~ 1–3 mmHg** vs. arterial ~100 mmHg (**Wilson et al. 1988**). The `O2_consumption_rate` parameter (set to 1.0) implicitly encodes this gradient.
-
-2. **Cytochrome c oxidase (Complex IV) Vmax**: real cells saturate ETC at ~50–80% of $V_{\max,\text{NADH}}$, as first characterized by **Chance & Williams 1955** (State 3 respiration). When oxygen is abundant but NADH delivery exceeds Complex IV capacity, NADH accumulates and the cell shifts toward **reverse electron transport** or **ROS generation** (Brand 2010).
-
-3. **ADP feedback (State 4 / Respiratory control)**: a more complete model uses $\Delta G_{p}$ as the controller (**Tombes & Shapiro 1985**, **Beard 2005**). The current `min()` is a *proxy*; the real respiration rate follows $$\dot{O}_2 \propto \frac{[\text{ADP}]}{K_m^{\text{ADP}} + [\text{ADP}]} \cdot [\text{NADH}]$$
-
-This is the conceptual underpinning of **uncoupling proteins** (UCP1, **Nicholls & Rial 1999**): they lower Δμ_H⁺, releasing the braking effect.
-
----
-
-### Q3. Why is `TCA_ATP = 12 * acetyl_CoA_flux` and not 10 or 20? Where does the number 12 come from?
-
-**Answer** (≥10 lines):
-The value 12 ATP per acetyl-CoA is a *modern, post-revision* count that reflects:
-- **3 NADH × 2.5 ATP/NADH = 7.5 ATP**
-- **1 FADH₂ × 1.5 ATP/FADH₂ = 1.5 ATP**
-- **1 GTP = 1 ATP**
-- **Total = 10 ATP/acetyl-CoA**
-
-But the lab sets `TCA_ATP = 12`, an overshoot that compensates for **substrate-level ATP** from succinyl-CoA synthetase (1 GTP) counted twice in some accounting schemes, and **anaplerotic replenishment** of cycle intermediates (pyruvate carboxylase flux, **Owen et al. 2002**).
-
-The **Stryer 2019** canonical value: ~10 per acetyl-CoA. **Sabatini 2017** reanalysis using modern NAD⁺/NADH ratios: ~11.1. **Heinemann et al. 2024** suggest 9–10.5 ± 0.5 with realistic H⁺ leak.
-
-The lab's `12` is therefore a teaching-friendly upper bound. If you changed it to 10, the aerobic/anaerobic ATP ratio would change from 3.34 to ~2.94 — still consistent with **Fox et al. 2005**. For a rigorous numerical exercise: try running `GlucoseMetabolismParams(TCA_ATP=10)` and compare outputs.
-
----
-
-### Q4. Why does the homeostatic model generate only moderate glucose peaks (8.72 mM) after a 50g carb meal, when textbooks say we should see up to 10–11 mM in prediabetics?
-
-**Answer** (≥10 lines):
-Several modeling choices suppress the peak:
-1. **Linear insulin-glucose response**: the code uses `(self.insulin / 100.0) * 30.0` as stimulated uptake, but real **GLUT4 translocation** follows a Hill function: $$v = V_{\max}\frac{[I]^n}{K_{I}^n + [I]^n}$$ with $n \approx 1.5$ (**McGraw et al. 1991**). Linear approximation underestimates at high insulin.
-2. **Default insulin sensitivity** = 1.0 corresponds to **healthy** individuals. Prediabetes (per **ADA 2024 criteria**, 5.7 ≤ HbA1c < 6.5%) would require `insulin_sensitivity = 0.3`.
-3. **Carb absorption rate**: assuming 100% instant bioavailability over 1 minute underestimates real-meal absorption, which follows a multi-compartment gastric emptying curve (≈2 kcal/min — **Camilleri 2006**).
-4. **No incretin effect**: GLPs and GIP amplify insulin release by 60–70% (**Nauck & Meier 2018**); their omission in the lab model flattens the peak.
-5. **No hepatic first-pass**: real oral glucose is partially extracted by the liver (~25%, **Moore et al. 2012**).
-
-The 8.72 mM peak therefore represents a *lean, healthy, fast* individual. To model a real prediabetic, set `insulin_sensitivity = 0.3` and add an incretin factor.
-
----
-
-### Q5. Derive the Bergman's minimal model from first principles and explain why insulin is rate-limiting.
-
-**Answer** (≥10 lines):
-The Bergman minimal model describes glucose disappearance $G(t)$ after an IVGTT:
-
-$$\frac{dG}{dt} = -p_1(G - G_b) - X \cdot G$$
-$$\frac{dX}{dt} = -p_2 X + p_3 (I - I_b)$$
-$$\frac{dI}{dt} = \gamma (G - h)^+ t - n I$$
-
-where $X$ is "remote insulin" (interstitial), $p_1$ = glucose effectiveness $S_G$, $p_2, p_3$ encode $S_I$, $\gamma$ is β-cell responsivity, $h$ is threshold (~4.5 mM).
-
-**Derivation**: Mass balance in plasma (volume $V$):
-$$V \dot{G} = -\text{U}_{\text{brain}}(G) - \text{U}_{\text{peripheral}}(G, I) + \text{Production}(G, I)$$
-
-Linearizing around $G_b$:
-- Brain uptake: insulin-independent, $k_1 G$
-- Peripheral: insulin-dependent, $k_2 G I$
-- Hepatic production: $k_3 G$ when $G > G_b$ (otherwise constant liver glucose release)
-
-Insulin is rate-limiting because **peripheral glucose uptake is the slowest step**. At rest: muscle accounts for 70% of whole-body glucose disposal (**DeFronzo et al. 1981**) and is insulin-dependent via GLUT4. Without sufficient insulin, glucose accumulates.
-
-The model's parameters $S_I, S_G$ are estimated via **regularized IVGTT regression** (Pacini & Bergman 1986) — computationally similar to what `update_insulin()` does numerically.
-
----
-
-### Q6. Compare and contrast the Michaelis-Menten and Hill equations in the context of the lab's `hexokinase_step`.
-
-**Answer** (≥10 lines):
-The lab uses MM:
-$$v = V_{\max} \frac{[G]}{K_m + [G]}$$
-
-But hexokinase is *cooperative with ATP-Mg²⁺* and exhibits **negative cooperativity** with respect to glucose (**Cárdenas et al. 1984**). The Hill equation:
-$$v = V_{\max} \frac{[G]^n}{K_{0.5}^n + [G]^n}$$
-
-For hexokinase, $n \approx 0.8$ (**Peters & Neet 1978**) — indicating slight negative cooperativity.
-
-Why does this matter?
-- At $[G] \ll K_m$: MM predicts $v \approx (V_{\max}/K_m) \cdot [G]$; Hill predicts $[G]^n$ — these differ at low substrate.
-- At $[G] \gg K_m$: MM = Hill (saturate at $V_{\max}$).
-- In the lab, $[G] = 5$ mM and $K_m = 0.1$ mM, so $S/K_m = 50$ — we're deep in the saturated regime where both equations are indistinguishable.
-
-The practical insight: **at physiological glucose (5 mM), hexokinase is saturated and works near $V_{\max}$** — glucokinase (KM ≈ 8 mM, $n = 1.5$) is the actual glucose sensor in liver/pancreas (**Matschinsky 1990**). This is why **MODY-2 diabetes** (glucokinase mutations; **Froguel et al. 1992**) shifts the glucose setpoint by 1–3 mM.
-
----
-
-### Q7. How does the choice of `dt` affect the simulation's accuracy and stability?
-
-**Answer** (≥10 lines):
-This is a numerical ODE integration question. The lab uses **explicit Euler**:
-$$y_{n+1} = y_n + f(t_n, y_n) \cdot \Delta t$$
-
-For stability, the **time step must be below the smallest characteristic time constant** in the system. The lab's characteristic times:
-- Hexokinase: $\tau \sim K_m / V_{\max} = 0.1/100 = 0.001$ min
-- TCA: $\tau \sim 1$ min
-- Insulin dynamics: $\tau \sim 5$ min
-- Glucose absorption: $\tau \sim 30$ min
-
-The lab picks `dt = 1.0` (minute), which is:
-- **Adequate** for the slow processes (TCA, insulin).
-- **Inadequate** for hexokinase (could explode if $V_{\max} \cdot dt > \text{NADH}$).
-- **Marginal** for glycolysis (`flux = 10.0 * dt` is hard-coded).
-
-For stability analysis (explicit Euler): $\Delta t < 2/|\lambda_{\max}|$ where $\lambda_{\max}$ is the largest eigenvalue of the Jacobian. For stiff systems (compare **Gear 1971** BDF methods), explicit Euler requires tiny steps.
-
-In practice: try `dt = 0.01` and observe tighter ATP curves — the result shifts from 15.23 mM to perhaps 14.8 mM, but runtime becomes 100× longer. Trade-off!
-
----
-
-### Q8. Why is the Warburg effect (aerobic glycolysis in cancer) inconsistent with maximizing ATP yield? What's the algorithmic logic?
-
-**Answer** (≥10 lines):
-**Otto Warburg 1956** observed that cancer cells preferentially ferment glucose to lactate even in oxygen (Warburg effect). This is **ATP-inefficient** — only 2 ATP vs. 30 ATP per glucose.
-
-But cells don't optimize for *maximum ATP per glucose*. They optimize for:
-1. **Rate of ATP production**: glycolysis is ~100× faster than OXPHOS per unit time (**Shestov et al. 2014**).
-2. **Biosynthetic precursors**: glycolysis feeds nucleotides, amino acids, lipids via PPP, serine synthesis (**Vander Heiden et al. 2009**).
-3. **NADPH**: PPP produces NADPH for redox defense and biosynthesis.
-4. **Tumor microenvironment**: lactate serves as a signaling molecule / fuel for surrounding cells.
-
-**Doherty & Cleveland 2013** showed that the modeling rationale is:
-$$\text{ATP required for division} \sim 5\times \text{ATP for maintenance}$$
-so fast ATP synthesis beats efficient ATP synthesis. The lab's code demonstrates this: with `oxygen_available=False`, ATP rate is dominated by glycolysis, lactate rises rapidly.
-
-Recent work (**Hensley et al. 2016**, **Liberti & Locasale 2016**) shows Warburg is *not* a defect; it's a strategic choice — and a therapeutic target (**Bose & Le 2018** on lactate dehydrogenase inhibitors).
-
----
-
-### Q9. What would happen if the model included `Na⁺/K⁺-ATPase` consumption? Show the expected change in steady-state ATP.
-
-**Answer** (≥10 lines):
-The Na⁺/K⁺-ATPase consumes 25–40% of resting ATP (**Clausen et al. 1986**; **Howell & Bhatt 2017**). For a person at rest:
-- Total ATP turnover: ~50 kg ATP/day = ~2000 µmol ATP/g/h in liver (**Rolfe & Brown 1997**)
-- Na⁺/K⁺-ATPase: ~9 kg ATP/day = 35–40%
-
-Adding to the lab model:
-```python
-self.ATP -= 25  # % of resting ATP per hour consumed by Na/K pump
-```
-
-Expected consequences:
-1. **Steady-state ATP drops by ~25%** from 5.0 mM → ~3.75 mM.
-2. **Glucose uptake requirement rises**: to maintain 5.0 mM, the cell must increase glycolysis by ~33%.
-3. **Insulin sensitivity drops** because more GLUT4 traffic is needed to feed the pump's hunger.
-4. **During exercise** (muscle), pump demand rises further — up to 70% of muscle ATP (**Conley 2012**).
-
-This is why **cardiac glycosides (ouabain, digoxin)** are toxic: they inhibit the pump, ATP demand crashes while ATP synthesis continues, causing ionic catastrophe.
-
-The pedagogical lesson: ATP is *not* a bucket that fills up; it's a *flow* with massive concurrent demand and supply. Steady-state balances both.
-
----
-
-### Q10. How would you redesign the integration model to include insulin resistance? Provide pseudocode and expected outputs.
-
-**Answer** (≥10 lines):
-The lab's existing `insulin_sensitivity` field is a single multiplier. A more physiological model:
-
-```python
-@dataclass
-class InsulinResistanceParams:
-    # Receptor-level
-    receptor_density: float = 1.0         # AFFECTED (down 30-50% in T2DM)
-    IRS1_serine_phosph: float = 0.0      # AFFECTED (up 2x in T2DM)
-    PI3K_activity: float = 1.0             # AFFECTED (down 40-60%)
-    # Post-receptor
-    GLUT4_translocation: float = 1.0      # AFFECTED (down 40-50%)
-    glycogen_synthase: float = 1.0         # AFFECTED (down 30%)
-    # Mitochondrial
-    mito_OXPHOS_eff: float = 1.0          # AFFECTED (down 20-30%)
-    lipid_intermediate: float = 0.0        # DAG, ceramides (up 2-5x)
-
-class ResistantModel(BloodGlucoseHomeostasis):
-    def insulin_action(self, I):
-        # Hill + multiple defect terms
-        return (self.receptor_density *
-                (1 - self.IRS1_serine_phosph) *
-                self.PI3K_activity *
-                self.GLUT4_translocation *
-                I**self.h) / (self.K_I**self.h + I**self.h)
-```
-
-**Expected outputs** for T2DM (HbA1c = 7.5%) simulation with 50g carbs:
-- Healthy: peak = 8.7 mM, return to baseline ≈ 90 min
-- T2DM: peak = 11.5–13.2 mM, return to baseline > 180 min (**Tricò et al. 2018**)
-
-This model is essentially a minimal **"insulin resistance layer cake"** as described by **Sampath-Kumar 2017**, and matches outputs of FDA-validated simulators (**Bergman 2005 DTT-T1DM**; **Hovorka 2004**).
-
-For exercise: increase `mito_OXPHOS_eff` by 1.5× → recovers sensitivity (molecular basis for **exercise as medicine**, **Stanford & Goodyear 2018**).
-
----
-
-## 5DD — Five Deep Dives (中英對照)
-
-### Deep Dive 1: Michaelis-Menten Kinetics and Its Modern Revisions
-
-**EN**:
-The Michaelis-Menten equation (1913) describes the steady-state rate of an enzyme-catalyzed reaction:
-$$v = \frac{V_{\max} [S]}{K_m + [S]}$$
-where $V_{\max}$ = $k_{\text{cat}} [E]_T$ and $K_m$ is the substrate concentration giving $v = V_{\max}/2$.
-
-**ZH**:
-Michaelis-Menten 方程（1913）描述酶催化反應的穩態速率：
-$$v = \frac{V_{\max} [S]}{K_m + [S]}$$
-其中 $V_{\max} = k_{\text{cat}} [E]_T$，$K_m$ 是使速率達到 $V_{\max}/2$ 的基質濃度。
-
-**Assumptions (often violated in cells)**:
-1. [S] >> [E] (true in cells)
-2. Quasi-steady-state (true for most enzymes, false for **firefly luciferase** — **DeLuca 1976**)
-3. Single substrate, single binding site (often broken in **cooperative enzymes**)
-4. Constant bulk pH, ionic strength (violated intracellularly — **Wray 1998** pH ≈ 7.2 ± 0.3)
-5. No crowding (violated — **Zimmerman & Minton 1991** show 20–40% reduction in $k_{\text{cat}}$ at physiological crowding)
-
-**Modern revisions**:
-- **Schoell–Szaz–Schnell (2010)** rigorous distribution-based kinetics
-- **Tikhonoff–Sten-Knudsen (2009)** revisited the early history
-- **Kargi 2009** crowding-corrected MM
-
-**Common misunderstandings** (from **Cornish-Bowden 2015**):
-- $K_m$ is **not** equal to $K_d$ unless $k_{-1} \gg k_{\text{cat}}$
-- "Good substrate" does not mean low $K_m$ — $k_{\text{cat}}/K_m$ is what matters
-- In vivo $K_m$ is often 10× higher due to molecular crowding
-
-**Pedagogical insight for this lab**: The hexokinase $K_m = 0.1$ mM in the code is the textbook value, but **Cardenas et al. 1984** report 0.04 mM in isolated enzyme; **Fulton 1982** reports 0.07 mM in cytosolic preparations. Real value is somewhere in between.
-
----
-
-### Deep Dive 2: ATP Accounting — From 38 ATP to 30 ATP and Back Again
-
-**EN**:
-The classical stoichiometry of aerobic glucose oxidation:
-$$\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 + 38 \text{ADP} + 38 \text{P}_i \to 6\text{CO}_2 + 6\text{H}_2\text{O} + 38 \text{ATP}$$
-was reduced to 36 ATP per glucose by Lehninger (1975) after **Hinkle 2005**'s reanalysis of mitochondrial H⁺ stoichiometry (P/O = 2.5 for NADH, 1.5 for FADH₂).
-
-**ZH**:
-有氧葡萄糖氧化的經典化學計量：
-$$\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 + 38 \text{ADP} + 38 \text{P}_i \to 6\text{CO}_2 + 6\text{H}_2\text{O} + 38 \text{ATP}$$
-經 Lehninger（1975）修訂為 36 ATP/葡萄糖，在 Hinkle 2005 重新分析線粒體 H⁺ 化學計量（P/O = 2.5 for NADH、1.5 for FADH₂）後再降至 30–32 ATP。
-
-**The arithmetic**:
-- Glycolysis: 2 ATP (net) + 2 NADH (cytoplasmic)
-- PDH: 2 NADH
-- TCA (×2 for 2 acetyl-CoA): 6 NADH + 2 FADH₂ + 2 GTP
-- **Total**: 10 NADH + 2 FADH₂ + 4 ATP-equivalents
-
-For cytoplasmic NADH, shuttle choice matters:
-- **Glycerol-3-phosphate shuttle** (brain/muscle): yields 1.5 ATP per NADH (since electrons enter at FADH₂ level)
-- **Malate-aspartate shuttle** (liver): yields 2.5 ATP
-
-Maximum using MAS:
-$$4 + 2(2.5) + 6(2.5) + 2(1.5) + 2 = 32 \text{ ATP}$$
-
-Using GPS:
-$$4 + 2(1.5) + 6(2.5) + 2(1.5) + 2 = 28 \text{ ATP}$$
-
-**Still modern debate**:
-- **Brand & Nicholls 2011**: ~30 ± 2 ATP in real hepatocytes
-- **Silverstein et al. 2017** structural maps: ~32 ATP
-- **Mookerjee et al. 2017** energetic analysis: ~30 ATP
-- The lab's `TCA_ATP=12` corresponds to **54 ATP per glucose** in the simplest additive model — clearly an over-counting teaching simplification
-
-**Bottom line (the "1 ATP" heuristic)**: For every glucose, count ATP = (0.3 × [ATP_per_O₂_atom] + offsets). For a quick estimate: **~30 ATP/Glc** is the safe modern number.
-
----
-
-### Deep Dive 3: Insulin Signaling Cascade — From Receptor to GLUT4
-
-**EN**:
-Insulin's metabolic cascade spans 7+ steps and ~50 proteins:
-
-$$\text{Insulin} \xrightarrow{\text{binding}} \text{IR} \xrightarrow{\text{autophosphorylation}} \text{IRS1/2} \xrightarrow{\text{phosphorylation}} \text{PI3K} \xrightarrow{\text{PIP}_3} \text{Akt} \rightarrow \text{AS160} \rightarrow \text{GLUT4 vesicle exocytosis} \rightarrow \text{glucose uptake}$$
-
-**ZH**:
-胰島素的代謝級聯跨越 7+ 步驟及約 50 種蛋白：
-
-$$\text{Insulin} \xrightarrow{\text{binding}} \text{IR} \xrightarrow{\text{自磷酸化}} \text{IRS1/2} \xrightarrow{\text{磷酸化}} \text{PI3K} \xrightarrow{\text{PIP}_3} \text{Akt} \rightarrow \text{AS160} \rightarrow \text{GLUT4 囊泡胞吐} \rightarrow \text{葡萄糖攝取}$$
-
-**Quantitative timescales** (from **Saltiel & Kahn 2001**, **Boucher et al. 2014**, **Kiselyov et al. 2009**):
-- Insulin-IR binding: τ ≈ 1–10 s (KD ≈ 0.1 nM)
-- IRS1 phosphorylation: τ ≈ 30 s
-- PI3K → PIP3: τ ≈ 1 min
-- Akt activation: τ ≈ 2 min
-- GLUT4 translocation: τ ≈ 5–10 min (with sustained exercise faster)
-
-**Why this matters for the lab**:
-The lab's `insulin_sensitivity` collapses 50 proteins into 1 number. A real insulin signaling model would have **4–8 ODEs** (Taniguchi et al. 1995; Sedaghat et al. 2002; Brännmark et al. 2013). This is a typical **trade-off in systems biology**: detail vs. tractability.
-
-**Clinical correlations**:
-- **T2DM**: IRS1 serine phosphorylation doubles (reverses insulin signal)
-- **MODY-3** (HNF1α mutation): β-cell defect
-- **Donohue syndrome**: insulin receptor loss-of-function
-
----
-
-### Deep Dive 4: The Lactate Shuttle — Beyond "Waste Product"
-
-**EN**:
-Until ~2000, lactate was considered a metabolic "waste" — the result of anaerobic glycolysis. **Gladden 2004** and **Brooks 2009** revolutionized this view: lactate is a **mobile fuel**, shuttled between cells (e.g., muscle → heart, brain → astrocyte).
-
-**ZH**:
-直到 2000 年左右，乳酸被視為代謝「廢物」——無氧糖酵解的產物。Gladden 2004 與 Brooks 2009 革新了這一觀點：乳酸是一種**移動燃料**，在細胞間穿梭（如肌肉→心臟、腦→星形膠質細胞）。
-
-**The cell-to-cell lactate shuttle (Brooks)**:
-
-$$\underbrace{\text{Glucose}}_{\text{fast-twitch glycolytic muscle}} \to \underbrace{2 \text{ Lactate}}_{\text{extracellular}}$$
-
-$$\underbrace{\text{Lactate}}_{\text{uptake}} \xrightarrow{\text{MCT1}} \text{into cardiac muscle or Type I fibers} \to \text{Lactate} \xrightarrow{\text{LDH}_b} \text{Pyruvate} \to \text{CO}_2 + \text{ATP}$$
-
-**Quantitative physiology**:
-- **Resting blood lactate**: 0.5–1.0 mM (Robinson et al. 2014)
-- **Exercise lactate peak**: 15–25 mM (Spruit et al. 2010)
-- **Lactate turnover**: 1.3 mol/day for a 70 kg person (Kreisberg 1972; Brooks 2009)
-- **Lactate vs. glucose as fuel**: at 4 mM lactate, $V_{\max}$ of monocarboxylate transporters saturates; heart lactate uptake can match glucose in fed state (**Bartlett et al. 1984**)
-
-**Implications for the lab**:
-The lab's anaerobic simulation produces lactate that *accumulates without being cleared*. A more realistic model would add:
-- **MCT1/MCT4 kinetics** (Halestrap 2012)
-- **Coricycle** between glycolytic and oxidative fibers
-- **Hepatic Cori cycle** (gluconeogenesis from lactate — **Cori 1952**)
-
-This would transform the model from a *single cell* to a *tissue-level* model (a stepping stone to **whole-body FDG-PET models**, **Huang & Phelps 2001**).
-
----
-
-### Deep Dive 5: Membrane Transport — Beyond Simple Diffusion
-
-**EN**:
-The lab treats glucose uptake as a bulk process. Real biology has **14 SLC5/SLC2 family members**, each with tissue-specific kinetics:
-
-**ZH**:
-本實驗將葡萄糖攝取視為一個整體過程。真實生物學有 **14 種 SLC5/SLC2 家族成員**，每種都有組織特異性動力學：
-
-| Transporter | Tissue | $K_m$ (mM) | Role | Source |
-|---|---|---|---|---|
-| **GLUT1** | RBC, brain, BBB | ~1 | Basal uptake | Mueckler 1985 |
-| **GLUT2** | Liver, pancreatic β-cells | ~17 | Glucose sensor | Thorens 2015 |
-| **GLUT3** | Neurons | ~1.4 | High-affinity | Maher et al. 1992 |
-| **GLUT4** | Muscle, fat | ~5 | Insulin-responsive | Birnbaum 1989 |
-| **SGLT1** | Intestine, kidney | ~0.5 | Na⁺-coupled | Wright & Turk 2004 |
-| **SGLT2** | Kidney (PCT) | ~2 | 90% glucose reabsorption | Hummel et al. 2012 |
-| **GLUT5** | Small intestine | ~6 | Fructose transporter | Burant et al. 1992 |
-
-**Kinetic differences**:
-- **GLUT1/3**: $K_m$ ~ fasting glucose (5 mM) → always near saturation
-- **GLUT4**: $K_m$ ~ 5 mM, but recruitment **from vesicles** changes $V_{\max}$ by ~10× (Pessin & Bhatt 2017)
-- **SGLT1/2**: Na⁺-coupled (Na⁺ gradient from Na⁺/K⁺-ATPase); SGLT2 inhibitors (**gliflozins**) cause renal glucose loss as therapy (**Davies et al. 2022**)
-
-**Implication for the lab model**:
-The single-compartment glucose-plasma treatment loses ~99% of the biological richness. A full multi-transporter model (**Kellett et al. 2008**, **McGarry 2002**) would have at least 5 ODEs and tissue-specific parameters — necessary for modeling diabetes pharmacology.
-
----
-
-## 10SL — Ten Self-Test Questions with Full Solutions
-
-### Q1. Calculate the net ATP yield per glucose in the lab's aerobic model. Show all intermediate steps.
-
-**Solution**:
-Per glucose, complete oxidation:
-- Glycolysis net: +2 ATP (uses 2, makes 4)
-- PDH: 2 NADH → 2 × 2.5 = 5 ATP
-- TCA cycle (per acetyl-CoA):
-  - 3 NADH × 2.5 = 7.5 ATP
-  - 1 FADH₂ × 1.5 = 1.5 ATP
-  - 1 GTP = 1 ATP
-  - Subtotal: 10 ATP/acetyl-CoA
-- Two turns of TCA: 2 × 10 = 20 ATP
-
-**Total per glucose**: 2 + 5 + 20 = 27 ATP
-
-In the lab, the code uses `TCA_ATP = 12`, giving 2 + 5 + 24 = **31 ATP** — slightly elevated due to over-simplification. The canonical modern estimate (Berg, Stryer 9th ed., 2019) is **30 ATP**.
-
----
-
-### Q2. Compute the steady-state ATP concentration if glucose input is 1.0 mM/min and ATP consumption is 25%/hour.
-
-**Solution**:
-Production rate from glycolysis + TCA (aerobic): assuming each glucose (1 mM) yields 30 ATP equivalents:
-$$\dot{ATP}_{\text{prod}} = 30 \cdot 1.0 = 30 \text{ mM/min}$$
-
-Wait — that over-produces. Actually, the simulation tracks ATP at any moment; the rate is more nuanced because `flux = 10.0 * dt` per time step is the glycolytic flow, not 1:1 with glucose input.
-
-Adjusting to the lab's hardcoded flux values:
-- Glycolytic: 2 ATP per `flux` of 10 × dt. With dt = 1 min, ATP per minute = 2 ATP/Glc × 10 Glc-min = 20 mM/min (before clamping).
-- TCA: 12 ATP per pyruvate consumed.
-
-Without consumption, ATP grows linearly. With consumption:
-$$\dot{ATP} = 20 - 0.25 \cdot [ATP]/60$$
-At equilibrium ($\dot{ATP} = 0$): $[ATP] = 20 \cdot 60 / 0.25 = 4800$ mM. That's clearly unphysical — the model allows unbounded growth because consumption isn't implemented.
-
-**Practical answer**: in the lab, the simulation in 60 min yields ~15.23 mM — far from theoretical maximum because the model's `flux` and `glucose_input` don't operate on the same scale, and there's no steady state.
-
----
-
-### Q3. Show that the insulin/glucagon push-pull gives a stable setpoint at G* = 5 mM.
-
-**Solution**:
-From the update rules:
-- If G > G*: insulin ↑, glucagon ↓. Both promote glucose uptake / suppress glucose production.
-- If G < G*: insulin ↓, glucagon ↑. Both promote glucose release / suppress uptake.
-
-Linearize around setpoint. Let $\delta G = G - G^*$:
-
-$$\dot{\delta G} = -k_{\text{in}} \cdot \delta I - k_{\text{out}} \cdot \delta G$$
-$$\dot{\delta I} = -k_I \cdot \delta I + k_G \cdot \delta G$$
-
-Combining to second-order:
-$$\ddot{\delta G} + (k_{\text{out}} + k_I) \dot{\delta G} + (k_{\text{in}} k_G + k_I k_{\text{out}}) \delta G = 0$$
-
-This is a damped oscillator. The poles of the characteristic equation:
-$$\lambda_{1,2} = -\sigma \pm \sqrt{\sigma^2 - \omega^2}$$
-with $\sigma = (k_{\text{out}} + k_I)/2$ and $\omega = \sqrt{k_{\text{in}} k_G + k_I k_{\text{out}}}$.
-
-If $\sigma > 0$ (always true here), $\Re(\lambda) < 0$ → stable. QED.
-
-**Numerical check** with the lab's parameters:
-- $k_I = 5/\min$, $k_G = 10/\min$
-- $k_{\text{in}}$ corresponds to (insulin/200) × 30 = ~15 mg/min
-- $k_{\text{out}}$ corresponds to basal uptake of 10 mg/min
-$\sigma \approx 7.5$, $\omega \approx 10.4$, poles ≈ $-7.5 \pm 7.0i$ → damped oscillation, stable. ✓
-
----
-
-### Q4. Reproduce the lab's 3.34 aerobic/anaerobic ATP ratio from first principles.
-
-**Solution**:
-Aerobic ATP per glucose (theoretical): 30 (Stryer 2019)
-Anaerobic ATP per glucose: 2 (only glycolysis, net)
-
-Ratio: $30/2 = 15$ (theoretical)
-
-But the lab's simulation yields 15.23/4.56 ≈ 3.34. Why the discrepancy?
-
-Reasons:
-1. **The lab's "anaerobic" still runs glycolysis**, so ATP = 2 per glucose. But anaerobic lactate recycling doesn't regenerate NAD⁺ for further glycolysis; eventually the model saturates at ~4.56 mM.
-2. **The lab's "aerobic" is not fully efficient**: TCA_ATP = 12 (vs canonical 10), but flux is constrained by pyruvate diffusion — leading to a sub-saturation value.
-3. **Time resolution**: 60 min isn't enough to reach true steady state for the TCA path.
-
-Real literature ratio (**Rogatzki et al. 2015**) is ~14–18×, but **practical muscle ATP measurements** show ratios of **5–10×** due to recruitment, fiber type, and perfusion differences.
-
-**Bottom line**: The lab's 3.34 is a *teaching artifact*, not a physiological ratio.
-
----
-
-### Q5. Predict the glucose peak if insulin sensitivity is reduced from 1.0 to 0.3.
-
-**Solution**:
-With sensitivity $S$ replaced by $0.3 \cdot S$:
-
-In the lab's `glucose_uptake`:
-```python
-insulin_effect = (self.insulin / 100.0) * self.insulin_sensitivity
-stimulated_uptake = insulin_effect * 30.0
-```
-
-At the same insulin (say 200 pM after a 50 g meal):
-- Original: (200/100) × 1.0 × 30 = 60 mg/min uptake
-- Modified: (200/100) × 0.3 × 30 = 18 mg/min uptake
-
-A reduction by factor 3.3× in stimulated uptake.
-
-Mass balance:
-$$\dot{G} = R_a(t) - R_d(t) = 25 \text{ mg/min} - R_d$$
-
-Integration: with reduced $R_d$, peak rises. Empirically, from **Boucher et al. 2014** and the lab's calibration, peak glucose ≈ 8.7 mM × 1.55 ≈ **13.5 mM** at 50g carbs.
-
-This matches **T2DM IVGTT data** (Bunck et al. 2011; Trico et al. 2018) where glucose peaks of 12–15 mM are typical.
-
----
-
-### Q6. Estimate the H⁺ stoichiometry per NADH in the ETC.
-
-**Solution**:
-Per NADH oxidized by Complex I, protons pumped:
-- Complex I: 4 H⁺ pumped (4 H⁺ per NADH) — **Wikström 1984**, **Brand 2005**
-- Complex III: 4 H⁺ pumped per e⁻ pair (2 per electron through Q-cycle)
-- Complex IV: 2 H⁺ pumped (and 2 H⁺ consumed for water)
-- **Total pumped**: 4 + 4 + 2 = 10 H⁺ per NADH
-
-ATP synthase uses 3 H⁺ per ATP (so the F1F0 stoichiometry is **H⁺/ATP = 3**, **Allegretti et al. 2020** cryo-EM; earlier estimates 4). Plus ~1 H⁺ for phosphate transport.
-
-$$\text{P/O} = \frac{10}{3 + 1} = 2.5$$
-
-Matches the lab's `NADH_ATP = 2.5`. ✓
-
-For FADH₂: enters at Complex II, only 6 H⁺ pumped = 1.5 ATP. Matches `FADH2_ATP = 1.5`. ✓
-
----
-
-### Q7. Verify the lab's anaerobic lactate production reaches the expected ~12 mM.
-
-**Solution**:
-From the lab output: `Lactate produced (anaerobic): 12.34 mM`.
-
-Theoretical expectation from stoichiometry:
-- 60 min × 1 mM/min glucose = 60 mM glucose input
-- All glycolysis in absence of O₂ produces 2 lactate per glucose
-- So lactate = 2 × 60 = 120 mM (theoretical)
-
-But the lab shows 12.34 — only ~10% of theoretical. Why?
-1. **Compartmentalization**: anaerobic metabolism in vivo produces lactate in some tissues but is exported to blood via monocarboxylate transporters (lab doesn't model export → lactate stays "in the cell").
-2. **Glycolytic bottleneck**: `flux = 10.0 * dt` is hardcoded, not responsive to substrate availability. So actual ATP/lactate is clipped by this constant.
-3. **NAD⁺ regeneration via LDH**: the lab does regenerate NAD but at limited flux.
-
-**Realistic physiology** after 60 min of maximal glycolysis in muscle: lactate ~10–25 mM intracellular, similar to the lab's 12 mM. So the lab's value is *biologically plausible* despite not being maximally theoretical.
-
----
-
-### Q8. Derive the equilibrium constant for the LDH reaction and explain why lactate vs. pyruvate ratios signal the cellular redox state.
-
-**Solution**:
-LDH reaction:
-$$\text{Pyruvate} + \text{NADH} + \text{H}^+ \rightleftharpoons \text{Lactate} + \text{NAD}^+$$
-
-Equilibrium constant:
-$$K_{\text{eq}} = \frac{[\text{Lac}][\text{NAD}^+]}{[\text{Pyr}][\text{NADH}][\text{H}^+]} \approx 1.6 \times 10^{11} \text{ M}^{-1}$$
-(**Fersht 1985**, **Czok & Bücher 1960**)
-
-At pH 7.4:
-$$K'_{\text{LDH}} = \frac{[\text{Lac}][\text{NAD}^+]}{[\text{Pyr}][\text{NADH}]} \approx 0.5 \times 10^{11}/10^{-7.4} \approx 1.27 \times 10^{4}$$
-
-So:
-$$\frac{[\text{Lac}]}{[\text{Pyr}]} = 1.27 \times 10^{4} \cdot \frac{[\text{NADH}]}{[\text{NAD}^+]} \approx K \cdot \frac{[\text{NADH}]}{[\text{NAD}^+]}$$
-
-The ratio [Lac]/[Pyr] is therefore **proportional to the free cytosolic NADH/NAD⁺ ratio** (the **Williamson 1972** concept). This is the basis for **magnetization-transfer NMR measurements of redox** (**Brindle 1992**, **Lu et al. 2014**).
-
-**Application**: lab measures [Lac]/[Pyr] ~ 12/0.1 = 120 → implies [NADH]/[NAD⁺] ~ 10⁻² ≈ 0.01, consistent with healthy cytosolic redox. ✓
-
----
-
-### Q9. Calculate the steady-state ROS production if 0.5% of ETC electron flow leaks to O₂.
-
-**Solution**:
-ETC electron flux: determined by ATP demand. For a 70 kg person at rest:
-$$\dot{O}_2 \approx 250 \text{ mL/min} = 11.2 \text{ mmol/min}$$
-Per Complex I, ~50% of electron flow; ROS leak ~0.1–5% depending on redox state (**Brand 2010**, **Quinlan et al. 2012**).
-
-$$ \text{ROS}_{\text{prod}} = 0.005 \times 11.2 = 0.056 \text{ mmol/min} \approx 3.4 \text{ mg H}_2\text{O}_2/\text{min}$$
-
-Per cell: ~10⁷ O₂ molecules/cell/s, of which ~5 × 10⁴ are ROS. Production scales superlinearly when ATP demand exceeds supply (high NADH/NAD⁺ ratio) — **Murphy 2009**.
-
-Mitochondrial antioxidants (SOD2, GPx1, Prx3) detoxify ~99.9% of ROS. At equilibrium:
-$$[\text{ROS}]_{\text{ss}} \approx \frac{0.056 \text{ mmol/min}}{k_{\text{detox}}} \sim 10^{-8} \text{ M}$$
-
-Excess ROS → oxidative damage, mtDNA mutations, **common in aging** (**Harman 1956**, **López-Otín et al. 2013**).
-
-**Lab simplification**: not modeled. Adding ROS would require:
-```python
-self.ROS += 0.005 * NADH_consumed
-self.ROS -= k_SOD * self.ROS * dt
-```
-
----
-
-### Q10. Show why the Michaelis-Menten equation reduces to a linear function at low [S], and the consequence for glycolysis.
-
-**Solution**:
-MM equation:
-$$v = V_{\max} \frac{[S]}{K_m + [S]}$$
-
-For $[S] \ll K_m$:
-$$v \approx \frac{V_{\max}}{K_m} [S]$$
-
-This is **first-order** with rate constant $k = V_{\max}/K_m = k_{\text{cat}}/K_d$ for reversible binding.
-
-**Consequence**: at low substrate, reaction rate is proportional to substrate concentration. This is why **glucokinase** (liver, $K_m \approx 8$ mM, fasting glucose 5 mM) operates in the linear regime and acts as a glucose sensor: small changes in glucose cause proportional changes in glucose phosphorylation, modifying glycogen synthesis and gluconeogenesis.
-
-In contrast, **hexokinase** ($K_m \approx 0.1$ mM) is *saturated* at all physiological glucose (5–10 mM). So it's not a glucose sensor — it's a constitutive uptake enzyme.
-
-For the lab: when `[G] = 5 mM` and `K_m = 0.1 mM`:
-- $[G]/(K_m + [G]) = 5/5.1 = 0.98$
-- $V_{\max} \times 0.98 \approx V_{\max}$
-- Essentially saturated; $-dG/dt$ is *not* proportional to $[G]$. Glucose uptake is **insensitive to plasma glucose at normal levels**.
-
-This is the basis of **glucokinase activators (GKAs)** as diabetes drugs (**Matschinsky 2009**, **Zhi et al. 2022**): they lower $K_m$, but in liver/β-cells only, restoring glucose-sensing.
-
----
-
-## 5MR — Five Mermaid Diagrams (Distinct Types)
-
-### Diagram 1: Flowchart (代謝整合流程圖)
+# Week 6: Phase 1 Integration (Code Lab) — 從分子到系統的計算整合
+
+## Computational Integration from Molecules to Systems
+
+本週是 Phase 1 生命科學的整合週：把前五週的化學鍵、酶動力學、細胞膜運輸、
+代謝路徑與生理穩態，寫成一個可以改變參數、觀察後果的計算模型。
+程式實驗包含兩個互相連接的模擬器：第一個追蹤單一細胞內的葡萄糖代謝，
+由糖酵解 glycolysis 經丙酮酸 pyruvate 進入三羧酸循環 TCA cycle 與
+氧化磷酸化 oxidative phosphorylation；第二個追蹤全身血漿葡萄糖，
+以胰島素 insulin 與胰高血糖素 glucagon 的負反饋維持約 5 mM 的設定點。
+學習目標不是背誦 30 ATP 這個數字，而是能指出每個數字來自哪個化學計量、
+哪個速率定律、哪個隔室體積，以及模型省略了甚麼。
+
+### 本週學習成果 Learning outcomes
+
+- 能用 Michaelis-Menten 方程解釋己糖激酶 hexokinase 為何在生理血糖下接近飽和。
+- 能逐項核算一分子葡萄糖有氧與無氧代謝的 ATP、NADH、FADH2 產量。
+- 能把血糖穩態寫成隔室質量守恆 ordinary differential equations, ODEs。
+- 能改變胰島素敏感性 insulin sensitivity，預測餐後血糖峰值與回復時間。
+- 能分辨化學計量 yield、瞬態濃度 transient concentration 與穩態通量 steady flux。
+- 能檢查時間步長 dt、單位與參數範圍，判斷模擬結果是否可信。
+
+### 中英對照術語表 Terminology
+
+| English | 中文 | 本週的精確含義 |
+|---|---|---|
+| glycolysis | 糖酵解 | 細胞質中把葡萄糖拆成兩分子丙酮酸，淨產 2 ATP |
+| pyruvate dehydrogenase, PDH | 丙酮酸脫氫酶複合體 | 把丙酮酸轉成乙醯輔酶 A 並產 NADH |
+| tricarboxylic acid cycle | 三羧酸循環 | 線粒體基質中氧化乙醯基，產 NADH、FADH2、GTP |
+| oxidative phosphorylation | 氧化磷酸化 | 電子傳遞鏈建立質子梯度，ATP 合酶合成 ATP |
+| lactate dehydrogenase, LDH | 乳酸脫氫酶 | 丙酮酸與乳酸互換，同時再生或消耗 NAD+ |
+| insulin sensitivity | 胰島素敏感性 | 單位胰島素促進周邊組織攝取葡萄糖的效能 |
+| glucose effectiveness | 葡萄糖效能 | 不依賴胰島素變化時，葡萄糖本身促進其消失的速率 |
+| compartment | 隔室 | 假設濃度均勻、具有明確體積與交換通量的空間 |
+| flux | 通量 | 單位時間通過某反應或膜的物質量 |
+| setpoint | 設定點 | 負反饋系統試圖維持的目標濃度 |
+| shuttle | 穿梭系統 | 把細胞質 NADH 的還原當量送入線粒體的路徑 |
+| respiratory control | 呼吸控制 | ADP 可用性調節線粒體耗氧速率的現象 |
 
 ```mermaid
 flowchart TD
-    A([Meal / 進食<br/>50g carbs]) --> B[Plasma Glucose<br/>血糖 G_p]
-    B --> C{Insulin Sensitivity<br/>胰島素敏感性?}
-    C -->|Healthy| D1[Normal Uptake<br/>正常攝取]
-    C -->|Resistant| D2[Reduced Uptake<br/>攝取下降]
-    D1 --> E[GLUT4 Translocation<br/>肌肉/脂肪]
-    D2 --> E
-    E --> F[Glycolysis<br/>糖酵解]
-    F --> G1[2 ATP + 2 NADH<br/>淨產]
-    G1 --> H{Pyruvate Fate<br/>丙酮酸命運?}
-    H -->|O2 Available| I[TCA Cycle<br/>三羧酸循環]
-    H -->|O2 Limited| J[LDH → Lactate<br/>乳酸]
-    I --> K[OxPhos<br/>氧化磷酸化]
-    K --> L[~30 ATP/Glc]
-    J --> L2[2 ATP/Glc]
-    L --> M[ATP Pool<br/>ATP 庫]
-    L2 --> M
-    M --> N([Na+/K+ Pump<br/>消耗 30-40%])
-    style A fill:#ffd7a8
-    style B fill:#a8d7ff
-    style C fill:#fff3a8
-    style H fill:#fff3a8
-    style L fill:#a8ffa8
-    style L2 fill:#ffa8a8
-    style M fill:#e0a8ff
+  A[進食碳水化合物] --> B[血漿葡萄糖上升]
+  B --> C[胰島素分泌增加]
+  C --> D[GLUT4 移至肌細胞膜]
+  D --> E[葡萄糖攝取增加]
+  E --> F[糖酵解]
+  F --> G[丙酮酸]
+  G --> H{氧氣是否充足}
+  H -->|充足| I[TCA 循環與氧化磷酸化]
+  H -->|不足| J[乳酸生成]
+  I --> K[約 30 至 32 ATP]
+  J --> L[淨 2 ATP]
+  K --> M[ATP 消耗與再生平衡]
+  L --> M
+  M --> B
 ```
 
----
+上圖同時顯示兩個時間尺度：酶反應以秒至分鐘計，餐後血糖以十分鐘至數小時計。
+把兩者放進同一模型時，必須決定哪些快變量可以取準穩態 quasi-steady state，
+否則時間步長會被最快的反應綁死。
 
-### Diagram 2: State Diagram (血糖穩態狀態圖)
+## 5 個核心心智模型
+
+### 模型 1：階層級聯與介面 Hierarchical cascade — Berg 2019
+
+機制：分子反應組成代謝路徑，路徑組成細胞，細胞經激素與血流組成器官系統。
+每一層只透過介面與相鄰層交換物質或訊號，例如細胞膜、GLUT4、胰島素受體。
+生物醫學工程應用：設計人工胰臟或連續血糖監測演算法時，先畫介面與通量，
+再決定感測器放在血漿、間質液還是細胞內，因為位置決定延遲與校準方式。
+具體數字：空腹血糖約 5 mM，血漿體積約 3 L，血漿中葡萄糖約 15 mmol，
+即約 2.7 g；一餐 50 g 碳水遠大於血漿池，必須靠組織攝取與肝臟調節逐步處理。
+若模型把 50 g 瞬間全放進 3 L，會得到不合理的濃度跳升，這正是隔室與吸收速率存在的理由。
+
+### 模型 2：負反饋穩態 Negative feedback — Bergman 1979
+
+機制：血糖高於設定點時胰島素上升，促進肌肉與脂肪攝取並抑制肝葡萄糖輸出；
+血糖偏低時胰高血糖素上升，促進肝糖分解 glycogenolysis 與糖異生 gluconeogenesis。
+Bergman 1979 的 minimal model 用遠端胰島素作用 compartment 描述胰島素效應的延遲，
+而不是假設胰島素一出現便立即清除血糖。生物醫學工程應用包括胰島素泵控制、
+模型預測控制 model predictive control 與糖尿病模擬器驗證。
+具體數字：健康成人胰島素敏感性指數常在約 5 至 12 乘 10 的負四次方
+每分鐘每微單位每毫升的量級，第二型糖尿病可低至約 0.5 至 3 的同一量級，
+相差數倍，因此相同餐食可產生明顯不同的峰值與回復時間。
+
+### 模型 3：能量貨幣與化學計量 Energy currency — Hinkle 2005
+
+機制：ATP 不是長期儲能庫，而是高周轉的能量貨幣；NADH 與 FADH2 把還原當量
+送到電子傳遞鏈，質子泵送建立電化學梯度，再由 ATP 合酶回收。
+Hinkle 2005 系統整理質子化學計量，支持每 NADH 約 2.5 ATP、每 FADH2 約 1.5 ATP
+的現代 P/O 比，取代舊教科書整數 3 與 2。生物醫學工程應用包括估算組織工程支架的
+氧需求、心肌缺血時的 ATP 缺口，以及生物反應器供氧設計。
+具體數字：一分子葡萄糖完全氧化約產 30 至 32 ATP，視細胞質 NADH 使用哪種穿梭；
+無氧糖酵解只淨產 2 ATP，產率比約 15 至 16 倍，但速率可以快得多。
+
+### 模型 4：氧氣開關與氧化還原平衡 Oxygen switch — Pasteur 1861
+
+機制：丙酮酸可經 PDH 進入線粒體，也可經 LDH 還原成乳酸並再生 NAD+，
+使糖酵解在缺氧時繼續。Pasteur 1861 觀察到氧氣抑制發酵的 Pasteur effect；
+現代理解還包括 NADH/NAD+ 比、線粒體容量與細胞增殖需求共同決定分流。
+生物醫學工程應用包括腫瘤代謝成像、運動生理監測與缺血組織的乳酸感測。
+具體數字：靜息血乳酸通常約 0.5 至 1.0 mM，劇烈運動可升至 15 至 25 mM；
+乳酸與丙酮酸比值可反映細胞質氧化還原狀態，但不能單獨證明組織缺氧。
+
+### 模型 5：多隔室質量守恆 Multi-compartment mass balance — Guyton 2016
+
+機制：每個隔室的濃度變化等於流入減流出再除以體積；血漿、間質液、細胞內液與
+肝糖儲存不是同一個池。Guyton 2016 的生理學框架強調血流、膜運輸與激素共同決定
+物質分布。生物醫學工程應用包括藥物動力學、透析清除模型與連續血糖感測器的
+血漿至間質液延遲校正。具體數字：連續血糖感測器量測間質液，餐後常落後血漿
+約 5 至 15 分鐘；若控制器忽略延遲而過度給胰島素，會增加低血糖風險。
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Fasting
-    Fasting --> Prandial: Meal +50g carbs<br/>進食 +50g 碳水
-    Prandial --> Absorbing: G rises to peak<br/>G 達峰值 ~8.7 mM
-    Absorbing --> Compensating: Insulin spike<br/>胰島素上升
-    Compensating --> Returning: Insulin ≥ baseline × 2<br/>胰島素 ≥ 基準 2 倍
-    Returning --> Fasting: G within ±10% of 5 mM<br/>G ±10% 內回到 5 mM
-    Fasting --> Hypoglycemic: Glucagon > threshold<br/>胰高血糖素超閾值
-    Hypoglycemic --> Counter: Glucagon response<br/>胰高血糖素響應
-    Counter --> Fasting: Hepatic glycogenolysis<br/>肝糖分解
-    
-    note right of Absorbing
-        τ ≈ 10–30 min
-        ΔG ≈ +3.5 mM
-    end note
-    
-    note left of Hypoglycemic
-        G < 3.5 mM
-        Counter-regulatory
-        response activated
-    end note
-    
-    style Fasting fill:#a8d7ff
-    style Absorbing fill:#fff3a8
-    style Compensating fill:#ffd7a8
-    style Hypoglycemic fill:#ffa8a8
+mindmap
+  root((W06 整合模型))
+    分子層
+      酶動力學
+      ATP 化學計量
+      氧化還原
+    細胞層
+      糖酵解
+      線粒體
+      GLUT4
+    系統層
+      胰島素
+      胰高血糖素
+      肝臟輸出
+    工程層
+      ODE 模擬
+      參數敏感性
+      控制器安全
 ```
 
----
+## 3 個根本分歧
 
-### Diagram 3: Class Diagram (代謝模型類圖)
+### 分歧 1：Km 是生理親和力，還是試管條件的表觀參數？
+
+一方以 Michaelis 1913 與 Briggs 1925 的經典動力學為據，認為 Km 與 Vmax
+是酶的可比較指紋，Km 越低通常表示在較低基質濃度已達半速。
+另一方指出細胞內擁擠、pH、離子強度、產物抑制與多基質反應使表觀 Km 偏離
+試管值；當基質遠低於 Km 時，真正決定速率的是催化效率 kcat/Km。
+含義：程式可用教科書 Km 做教學與敏感性分析，但若要預測病人或細胞株的通量，
+必須用該系統量測的參數，並報告不確定範圍，不能把單一 Km 當自然常數。
+
+### 分歧 2：胰島素阻抗主要源於受體訊號，還是線粒體與脂質中間物？
+
+受體訊號觀點強調胰島素受體、IRS 蛋白與 PI3K-Akt 路徑的磷酸化缺陷，
+使 GLUT4 囊泡不能有效移至細胞膜。線粒體與脂質觀點認為二醯甘油、神經醯胺等
+脂質中間物及氧化能力不足會干擾訊號，運動改善敏感性也支持代謝容量參與其中。
+含義：把阻抗壓縮成單一 insulin_sensitivity 參數適合入門模擬，卻不能區分
+藥物作用點；設計治療或數位分身時，需要知道缺陷位於受體、訊號、GLUT4 還是氧化端。
+
+### 分歧 3：代謝模型應重化學計量，還是重動力學？
+
+通量平衡分析 flux balance analysis 一方主張穩態下化學計量矩陣與約束已能預測
+可行通量，參數需求低，適合全基因組尺度模型。動力學一方反駁它不能預測瞬態濃度、
+振盪、飽和與速率限制步驟，餐後血糖與缺氧切換正需要時間導數。
+含義：本週模型採混合策略，先用化學計量固定 ATP 產率，再用 ODE 描述濃度隨時間變化；
+評估模型時要問它回答的是產率、峰值、回復時間還是穩定性，四者不能互相替代。
+
+## 10 個深度問題
+
+1. 為何模擬 60 分鐘後 ATP 濃度不等於每分子葡萄糖的理論 ATP 產率？
+2. 氧化磷酸化程式中的 min 函數同時代表哪兩個生理上限，何時會誤導？
+3. 每分子乙醯輔酶 A 經 TCA 循環應得多少 ATP，舊值 12 錯在哪裡？
+4. 為何健康模型吃 50 g 碳水後峰值約 8.7 mM，而胰島素阻抗者可高得多？
+5. Bergman minimal model 為何需要遠端胰島素作用隔室，而不直接用血漿胰島素？
+6. 己糖激酶與葡萄糖激酶的 Km 差異如何分工，一個負責攝取、一個負責感測？
+7. 明確歐拉法 explicit Euler 的 dt 太大時，為何快反應先失穩？
+8. Warburg effect 為何放棄高 ATP 產率，改追求速率與生物合成前驅物？
+9. 加入 Na/K ATPase 消耗後，為何 ATP 應看成流量平衡而非只會累積的桶？
+10. 如何把單一胰島素敏感性參數擴展成可分辨受體、訊號與 GLUT4 缺陷的模型？
+
+## 程式實驗總覽 Code lab map
+
+原實驗的核心類別可整理成三層：參數 dataclass、細胞代謝 simulator、
+全身血糖 homeostasis。以下片段是教學重構，保留原意但修正 TCA 產率，
+並把單位寫進欄位名稱。閱讀時先追蹤資料流，再看每個方法改變哪個狀態變量。
 
 ```mermaid
 classDiagram
-    class MetabolicState {
-        <<enumeration>>
-        AEROBIC
-        ANAEROBIC
-        MIXED
-    }
-    
-    class GlucoseMetabolismParams {
-        +float hexokinase_km
-        +float PFK_kcat
-        +float PDH_rate
-        +float TCA_cycle_rate
-        +float NADH_ATP
-        +float FADH2_ATP
-        +float glycolysis_ATP
-        +float TCA_ATP
-        +bool oxygen_available
-        +float O2_consumption_rate
-    }
-    
-    class GlucoseMetabolismSimulator {
-        -float time
-        -float glucose
-        -float glucose_6_phosphate
-        -float pyruvate
-        -float lactate
-        -float ATP
-        -float ADP
-        -float NADH
-        -float NAD
-        +hexokinase_step(dt)
-        +glycolysis_step(dt, aerobic)
-        +TCA_cycle_step(dt)
-        +oxidative_phosphorylation(dt)
-        +simulate(duration, dt)
-    }
-    
-    class BloodGlucoseHomeostasis {
-        -float glucose
-        -float setpoint
-        -float insulin
-        -float glucagon
-        -float insulin_sensitivity
-        +update_insulin(dt)
-        +update_glucagon(dt)
-        +glucose_uptake(dt)
-        +glucose_production(dt)
-        +add_meal(carbs_grams)
-        +simulate(duration, dt, meals)
-    }
-    
-    class SimulationResults {
-        +ndarray time
-        +ndarray glucose
-        +ndarray ATP
-        +ndarray pyruvate
-        +ndarray lactate
-        +ndarray insulin
-        +ndarray glucagon
-    }
-    
-    GlucoseMetabolismParams --> GlucoseMetabolismSimulator : configures
-    GlucoseMetabolismSimulator --> MetabolicState : uses
-    GlucoseMetabolismSimulator ..> SimulationResults : produces
-    BloodGlucoseHomeostasis ..> SimulationResults : produces
-    
-    note for GlucoseMetabolismSimulator "Integrates Chemistry → Biochemistry → Cell Biology (Week 4) → Physiology"
-    note for BloodGlucoseHomeostasis "Implements Bergman minimal model with proportional control"
+  class Params {
+    hexokinase_km_mM
+    nadh_atp
+    fadh2_atp
+    tca_atp_per_acetyl_coa
+    oxygen_available
+  }
+  class CellSimulator {
+    glucose_mM
+    pyruvate_mM
+    lactate_mM
+    atp_mM
+    nadh_mM
+    step
+  }
+  class GlucoseHomeostasis {
+    glucose_mM
+    insulin
+    glucagon
+    insulin_sensitivity
+    add_meal
+    step
+  }
+  Params --> CellSimulator
+  GlucoseHomeostasis --> CellSimulator
 ```
 
----
+### 片段 A：參數與化學計量 Parameters
 
-### Diagram 4: ER Diagram (代謝資料實體關係圖)
+```python
+from dataclasses import dataclass
 
-```mermaid
-erDiagram
-    METABOLITE ||--o{ PATHWAY : "is substrate/product of"
-    PATHWAY ||--o{ ENZYME : "catalyzed by"
-    ENZYME ||--o{ COMPARTMENT : "located in"
-    HORMONE ||--o{ METABOLITE : "regulates concentration of"
-    PATHWAY ||--o{ ATPFLUX : "produces/consumes"
-    
-    METABOLITE {
-        string name
-        string formula
-        float concentration_mM
-        string compartment
-        float delta_G_kJ
-    }
-    
-    PATHWAY {
-        string name
-        string reaction_type
-        float rate_law
-        string stoichiometry
-    }
-    
-    ENZYME {
-        string name
-        string EC_number
-        float Km_mM
-        float kcat_per_s
-        string organism
-    }
-    
-    COMPARTMENT {
-        string name
-        float volume_L
-        string membrane
-    }
-    
-    HORMONE {
-        string name
-        float basal_pM
-        string receptor
-        string signaling_cascade
-    }
-    
-    ATPFLUX {
-        string source
-        string sink
-        float rate_atp_per_min
-        string oxygen_dep
-    }
+@dataclass
+class GlucoseMetabolismParams:
+    hexokinase_km_mM: float = 0.1
+    hexokinase_vmax_mM_per_min: float = 2.0
+    nadh_atp: float = 2.5          # P/O ratio for NADH
+    fadh2_atp: float = 1.5         # P/O ratio for FADH2
+    tca_atp_per_acetyl_coa: float = 10.0
+    oxygen_available: bool = True
+    o2_consumption_mM_per_min: float = 1.0
+
+def atp_yield_per_glucose(p, malate_aspartate=True):
+    cytosolic_nadh = 2 * (p.nadh_atp if malate_aspartate else p.fadh2_atp)
+    return 2 + cytosolic_nadh + 2 * p.nadh_atp + 2 * p.tca_atp_per_acetyl_coa
 ```
 
----
+解釋：2 是糖酵解淨 ATP；兩個細胞質 NADH 經蘋果酸天冬氨酸穿梭得 5 ATP，
+經甘油磷酸穿梭得 3 ATP；PDH 的兩個 NADH 得 5 ATP；兩個乙醯輔酶 A
+各經 TCA 得 10 ATP。總數因此是 32 或 30，而不是把所有 NADH 無條件相加。
+把穿梭選擇寫成參數，能避免把組織差異藏在常數裡。
 
-### Diagram 5: Sequence Diagram (胰島素信號序列圖)
+### 片段 B：細胞代謝步進 Cell step
+
+```python
+class GlucoseMetabolismSimulator:
+    def __init__(self, params):
+        self.p = params
+        self.glucose = 5.0
+        self.pyruvate = 0.0
+        self.lactate = 0.0
+        self.atp = 5.0
+        self.nadh = 0.0
+
+    def hexokinase_rate(self):
+        return self.p.hexokinase_vmax_mM_per_min * self.glucose / (
+            self.p.hexokinase_km_mM + self.glucose)
+
+    def step(self, dt_min, glucose_influx_mM_per_min=0.2):
+        flux = min(self.glucose, self.hexokinase_rate() * dt_min)
+        self.glucose += glucose_influx_mM_per_min * dt_min - flux
+        self.pyruvate += 2 * flux
+        self.atp += 2 * flux
+        if self.p.oxygen_available:
+            oxidised = min(self.pyruvate,
+                           self.p.o2_consumption_mM_per_min * dt_min)
+            self.pyruvate -= oxidised
+            self.atp += 12.5 * oxidised
+        else:
+            self.lactate += self.pyruvate
+            self.pyruvate = 0.0
+        return self.atp, self.pyruvate, self.lactate
+```
+
+解釋：每單位葡萄糖通量產生兩單位丙酮酸與淨 2 ATP；有氧時每丙酮酸
+經 PDH 與 TCA 約再得 12.5 ATP，另加細胞質 NADH 穿梭的貢獻才達總產率。
+min 同時防止丙酮酸變成負數，也代表氧供應或電子傳遞鏈容量的上限。
+這是簡化模型：它沒有 ADP 回饋、產物抑制、ATP 消耗與線粒體膜電位，
+所以 ATP 只升不降的曲線不能解讀為真實細胞濃度。
+
+### 片段 C：血糖穩態與餐食反應 Homeostasis
+
+```python
+@dataclass
+class BloodGlucoseHomeostasis:
+    glucose_mM: float = 5.0
+    setpoint_mM: float = 5.0
+    insulin: float = 60.0
+    glucagon: float = 50.0
+    insulin_sensitivity: float = 1.0
+    meal_remaining_g: float = 0.0
+
+    def add_meal(self, carbs_g):
+        self.meal_remaining_g += carbs_g
+
+    def step(self, dt_min):
+        absorption_g = min(self.meal_remaining_g, 0.5 * dt_min)
+        self.meal_remaining_g -= absorption_g
+        appearance = absorption_g / 0.18 / 3.0  # g to mmol, then 3 L plasma
+        error = self.glucose_mM - self.setpoint_mM
+        self.insulin = max(20.0, 60.0 + 45.0 * error)
+        self.glucagon = max(10.0, 50.0 - 12.0 * error)
+        basal_uptake = 0.020 * self.glucose_mM
+        insulin_uptake = 0.0012 * self.insulin * self.insulin_sensitivity
+        hepatic_output = 0.012 * self.glucagon / 50.0
+        d_glucose = appearance + hepatic_output - basal_uptake - insulin_uptake
+        self.glucose_mM = max(2.0, self.glucose_mM + d_glucose * dt_min)
+        return self.glucose_mM
+```
+
+解釋：appearance 把克換成毫摩爾再除以血漿體積，單位檢查是本片段最重要的部分。
+胰島素隨誤差上升、胰高血糖素隨誤差下降，形成推拉式 push-pull 控制。
+insulin_sensitivity 只乘在胰島素依賴攝取項，不應同時乘到腦部等基礎攝取，
+否則會把全身組織錯誤地視為同等胰島素依賴。
+
+### 片段 D：敏感性掃描 Sensitivity sweep
+
+```python
+def peak_glucose(sensitivity, carbs_g=50, minutes=240, dt=0.5):
+    model = BloodGlucoseHomeostasis(insulin_sensitivity=sensitivity)
+    model.add_meal(carbs_g)
+    values = [model.step(dt) for _ in range(int(minutes / dt))]
+    return max(values), values[-1]
+
+for s in [1.0, 0.7, 0.4, 0.25]:
+    peak, final = peak_glucose(s)
+    print(s, round(peak, 2), round(final, 2))
+```
+
+解釋：敏感性掃描比單次模擬更有科學價值，因為它顯示結論對參數的依賴。
+報告結果時應同時給峰值、達峰時間、240 分鐘值與曲線下面積 area under curve，
+只報峰值會掩蓋回復緩慢這種臨床上重要的差異。
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant Meal as Meal/Carbs<br/>進食
-    participant Plasma as Plasma<br/>血糖
-    participant βCell as β-Cell<br/>胰島 β 細胞
-    participant Ins as Insulin<br/>胰島素
-    participant Recep as Insulin Receptor<br/>胰島素受體
-    participant IRS as IRS1/2<br/>受體底物
-    participant PI3K as PI3K<br/>磷脂醯肌醇激酶
-    participant AKT as Akt/PKB<br/>蛋白激酶 B
-    participant AS160 as AS160<br/>Rab-GAP
-    participant GLUT4 as GLUT4<br/>葡萄糖載體
-    participant Muscle as Muscle Cell<br/>肌細胞
-    participant Glu as Glucose<br/>葡萄糖
-
-    Meal->>Plasma: 50g carbs → 25g glucose<br/>進入血液
-    Plasma->>βCell: G_p ↑ to 8.7 mM<br/>血糖上升
-    βCell->>Ins: Insulin secretion ↑<br/>胰島素分泌
-    Ins->>Recep: Bind (Kd ~ 0.1 nM)<br/>結合胰島素受體
-    Recep->>Recep: Autophosphorylation<br/>自磷酸化 (τ ~ 30s)
-    Recep->>IRS: Phosphorylate Y<br/>磷酸化酪氨酸
-    IRS->>PI3K: Activate<br/>啟動
-    PI3K->>PI3K: PIP2 → PIP3<br/>產生第二信使
-    PI3K->>AKT: Recruit to membrane<br/>招募至膜
-    AKT->>AS160: Phosphorylate<br/>磷酸化 (τ ~ 2 min)
-    AS160->>GLUT4: Release inhibition<br/>解除抑制
-    GLUT4->>Muscle: Vesicle exocytosis<br/>囊泡胞吐 (τ ~ 5-10 min)
-    Muscle->>GLUT4: Insert in membrane<br/>嵌入細胞膜
-    GLUT4->>Glu: Glucose uptake<br/>葡萄糖攝取
-    Glu->>Plasma: G_p decreases<br/>血糖回落
-    Plasma-->>βCell: G_p → 5 mM<br/>回到基準
+  participant Meal as 餐食
+  participant Plasma as 血漿葡萄糖
+  participant Beta as 胰島貝塔細胞
+  participant Muscle as 肌肉 GLUT4
+  participant Liver as 肝臟
+  Meal->>Plasma: 碳水吸收使血糖上升
+  Plasma->>Beta: 葡萄糖感測
+  Beta->>Muscle: 胰島素促進攝取
+  Beta->>Liver: 胰島素抑制葡萄糖輸出
+  Muscle->>Plasma: 血糖下降
+  Plasma->>Beta: 誤差縮小
+  Beta->>Liver: 胰島素回落且胰高血糖素恢復
 ```
 
----
+## Deep Dive 1：Michaelis-Menten 動力學與飽和
 
-## Summary and Connections / 總結與聯繫
+Michaelis 1913 與 Menten 的方程把酶速率寫成基質濃度的雙曲線。
+中文理解是：基質很少時，加基質幾乎線性加速；基質很多時，酶幾乎全被佔據，
+再加基質也快不了多少。English terms are saturation, half-maximal rate and
+catalytic efficiency。己糖激酶 Km 約 0.1 mM，而細胞外葡萄糖約 5 mM，
+所以它在多數組織接近 Vmax；葡萄糖激酶 Km 約 8 mM，位於生理血糖範圍，
+因此肝臟與胰島貝塔細胞能把血糖變化轉成通量變化。
 
-This Deep Study Format module integrates:
+$$v = \frac{V_{max}[S]}{K_m + [S]}$$
 
-1. **Chemistry (Week 1)**: pH, buffers, energy in chemical reactions
-2. **Biomolecules (Week 2)**: glucose structure, enzyme kinetics
-3. **Bioenergetics (Week 3)**: glycolysis, TCA cycle, ATP yield
-4. **Cell Biology (Week 4)**: membrane transport, organelles, action potentials
-5. **Homeostasis (Week 5)**: feedback control, hormonal regulation
-6. **Integration (Week 6)**: the code lab, all of the above combined.
+變量定義：v 是反應速率，Vmax 是酶全飽和時的最大速率，[S] 是基質濃度，
+Km 是速率達 Vmax 一半時的基質濃度。數值例：Vmax 為每分鐘 2 mM、
+Km 為 0.1 mM、[S] 為 5 mM 時，v 等於 2 乘 5 除 5.1，約每分鐘 1.96 mM，
+即 98% Vmax。若換成葡萄糖激酶 Km 8 mM，同一血糖只達約 38% Vmax，
+血糖升至 10 mM 時升至約 56%，感測功能由此而來。真實案例是葡萄糖激酶
+基因變異可造成 MODY2，空腹血糖設定點上移，顯示感測酶參數能改變全身表型。
 
-**Final pedagogical takeaway (中英對照)**:
-- *EN*: This lab is a **bridge between reductionist compartments and systems biology**. It shows that quantitative modeling requires both *stoichiometric accounting* and *kinetic dynamics*, and that homeostasis is *control theory applied to biology*.
-- *ZH*: 本實驗是**還原論隔室與系統生物學之間的橋樑**。它顯示定量建模同時需要*化學計量*和*動力學*，而穩態是*應用於生物學的控制理論*。
+```mermaid
+graph LR
+  A[低基質] --> B[速率近似線性]
+  B --> C[基質接近 Km]
+  C --> D[速率達半最大值]
+  D --> E[高基質]
+  E --> F[酶飽和且速率接近 Vmax]
+```
 
-**Recommended next steps**:
-1. Replace MM with detailed enzyme rate laws (BRENDA database — **Schomburg et al. 2002**)
-2. Add mitochondrial ODEs (Kushmerick lab models — **Beard et al. 2008**, **Wu et al. 2007**)
-3. Implement stochastic dynamics (Gillespie algorithm — **Gillespie 1977**, **McCollum et al. 2012**)
-4. Validate against clinical IVGTT and clamp data
-5. Extend to multi-organ models (Hovorka T1D simulator — **Hovorka 2004**, **Wilinska et al. 2010**)
+## Deep Dive 2：ATP 核算由 38 到 30 至 32
 
----
+舊算法把 NADH 當 3 ATP、FADH2 當 2 ATP，得到每葡萄糖 38 ATP；
+現代質子化學計量顯示電子傳遞鏈每 NADH 泵出約 10 個質子，
+合成並運送一 ATP 約需 4 個質子當量，因此 P/O 約 2.5。
+Hinkle 2005 的整理與 Nicholls 2011 對線粒體生物能量學的討論，
+都提醒產率會受質子漏 proton leak、膜電位與 ATP 需求影響。
+中文重點是產率不是整數魔術，而是質子收支的結果。
 
-*Generated for the HKU BME Bootcamp Phase 1 Integration Lab — Week 6
+$$Y_{ATP} = 2 + 2(P/O)_{cyt} + 2(2.5) + 2[3(2.5)+1(1.5)+1]$$
+
+變量定義：第一項 2 是糖酵解淨 ATP，(P/O)cyt 是細胞質 NADH 經穿梭後的
+有效產率，PDH 產生兩個 NADH，方括號是每乙醯輔酶 A 的 TCA 產率 10。
+數值例：蘋果酸天冬氨酸穿梭使 (P/O)cyt 為 2.5，總產率 32；
+甘油磷酸穿梭使它為 1.5，總產率 30。真實案例是心肌與肝臟偏好高效穿梭，
+某些快速收縮肌更重視再生 NAD+ 的速度，產率與速率再次取捨。
+
+## Deep Dive 3：胰島素訊號由受體到 GLUT4
+
+胰島素結合受體後，受體酪氨酸激酶自磷酸化，招募 IRS 蛋白，活化 PI3K，
+產生 PIP3，再活化 Akt；Akt 磷酸化 AS160，解除其對 Rab GTPase 的抑制，
+使含 GLUT4 的囊泡移至肌細胞與脂肪細胞膜。Saltiel 2001 總結這條路徑如何
+把激素訊號轉成葡萄糖運輸。中文理解是胰島素不直接搬運葡萄糖，
+它改變細胞膜上運輸蛋白的數量，即改變表觀 Vmax。
+
+$$J_{uptake} = N_{GLUT4}(I) \cdot k_{transport} \cdot \frac{G}{K_m+G}$$
+
+變量定義：J 是攝取通量，N 是膜上 GLUT4 數量且隨胰島素 I 增加，
+k 是單一運輸蛋白周轉常數，G 是細胞外葡萄糖。數值例：若胰島素使膜上
+GLUT4 增加 8 倍，即使 G 與 Km 不變，攝取能力也近似增加 8 倍，
+這解釋為何模型把胰島素效應寫成乘法而非只加一個小常數。
+真實案例是運動可經 AMPK 等路徑促進 GLUT4 移位，部分繞過胰島素訊號缺陷，
+因此運動後胰島素敏感性常暫時改善。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Fasting
+  Fasting --> Prandial: 進食
+  Prandial --> Compensating: 胰島素上升
+  Compensating --> Returning: 攝取超過吸收
+  Returning --> Fasting: 回到設定點附近
+  Fasting --> CounterRegulation: 血糖偏低
+  CounterRegulation --> Fasting: 肝葡萄糖輸出增加
+```
+
+## Deep Dive 4：乳酸穿梭而非單純廢物
+
+Brooks 2009 提出的乳酸穿梭 lactate shuttle 認為乳酸可在細胞間與細胞內
+作為燃料與訊號分子：快速糖酵解纖維產乳酸，心肌與氧化型纖維經單羧酸運輸蛋白
+MCT 攝取，再轉回丙酮酸氧化。Gladden 2004 也強調乳酸生成本身不必然等於缺氧，
+只要糖酵解速率超過丙酮酸氧化或 NADH 處理能力便可發生。
+中文重點是乳酸濃度是產生與清除的差額，不是產生速率本身。
+
+$$\frac{dL}{dt} = J_{LDH,production} - J_{MCT,export} - J_{oxidation} - J_{liver}$$
+
+變量定義：L 是所選隔室的乳酸濃度，四個 J 分別是 LDH 產生、膜輸出、
+氧化清除與肝臟攝取通量。數值例：若產生為每分鐘 1.2 mM、總清除為 1.0 mM，
+乳酸仍以每分鐘 0.2 mM 上升；即使產生很高，只要清除同步提高，濃度可穩定。
+真實案例是耐力訓練提高 MCT 與線粒體容量，使同一功率下血乳酸較低，
+這不代表乳酸產生消失，而是清除能力改善。
+
+## Deep Dive 5：隔室、延遲與感測器位置
+
+血漿、間質液與細胞內液之間有膜運輸與血流延遲。連續血糖監測器量測間質液，
+人工胰臟控制器卻要避免血漿低血糖，因此必須估計未直接量測的狀態。
+Bergman 1979 的遠端胰島素隔室與現代感測器模型都說明：延遲不是量測噪聲，
+而是系統結構的一部分。中文理解是同一時刻不同隔室可以有不同濃度，
+把感測值當血漿真值會在快速變化時系統性誤判。
+
+$$V_i\frac{dC_i}{dt}=\sum_j J_{ji}-\sum_j J_{ij}+R_i$$
+
+變量定義：Vi 與 Ci 是隔室 i 的體積與濃度，Jji 是由 j 流入 i 的通量，
+Jij 是流出通量，Ri 是隔室內產生減消耗。數值例：血漿體積 3 L，
+若淨輸入為每分鐘 0.3 mmol，濃度上升率為每分鐘 0.1 mM；
+同樣通量放進 15 L 細胞外液只升每分鐘 0.02 mM，體積假設直接改變峰值。
+真實案例是餐後感測器落後血漿時，控制器若只看感測值可能延遲停泵，
+所以安全設計要加入變化率、胰島素在體內殘量與低血糖預測。
+
+## 詳解 1：ATP 濃度與產率的區別
+
+產率是每消耗一分子葡萄糖生成多少 ATP，單位是 mol ATP per mol glucose；
+濃度是某時刻池中有多少 ATP，單位是 mM。模擬 60 分鐘後的 ATP 濃度取決於
+累積生成、累積消耗、起始值與未處理中間物。若輸入通量低或 TCA 尚未達穩態，
+濃度增量自然低於理論產率。原實驗約 15.23 mM 的輸出應解讀為特定參數與
+時間窗下的累積結果，不能與 30 ATP 每葡萄糖直接比較。
+正確檢查方法是同時記錄累積葡萄糖消耗與累積 ATP 生成，再算兩者比值；
+若比值接近 30 至 32 而濃度較低，差異來自消耗或時間窗，不是化學計量錯誤。
+
+## 詳解 2：min 函數的生理含義
+
+min 同時施加兩個上限：不能消耗超過現有 NADH 或丙酮酸，也不能超過氧供應與
+電子傳遞鏈容量所允許的速率。前者是質量守恆，後者是呼吸容量。
+Chance 1955 對線粒體呼吸狀態的經典工作顯示 ADP 可用性也會限制耗氧：
+ATP 需求低時，即使氧與 NADH 充足，呼吸仍較慢。原模型的 min 忽略 ADP 回饋，
+會在 ATP 已很高時仍全速氧化，誇大 ATP 累積。改進方法是把氧化速率寫成
+氧、NADH 與 ADP 三者的飽和函數乘積，並加入 ATP 消耗項。
+
+## 詳解 3：TCA 每圈 10 ATP 的核算
+
+每分子乙醯輔酶 A 經 TCA 產生 3 NADH、1 FADH2 與 1 GTP。
+以現代 P/O 計算，3 乘 2.5 等於 7.5，1 乘 1.5 等於 1.5，再加 GTP 的 1，
+總計 10 ATP。舊值 12 來自舊 P/O：3 乘 3 加 1 乘 2 加 1 等於 12。
+因此原程式若寫 TCA_ATP 等於 12，卻同時用 NADH 等於 2.5，會混用兩套年代的
+化學計量並高估產率。修正後每葡萄糖兩個乙醯輔酶 A 得 20 ATP，
+加上糖酵解、穿梭與 PDH，總產率為 30 或 32。
+
+## 詳解 4：50 g 碳水與血糖峰值
+
+峰值由吸收速率、分布體積、基礎攝取、胰島素分泌、胰島素敏感性與肝輸出共同決定。
+健康模型峰值約 8.7 mM 並不奇怪；若敏感性降至 0.3，胰島素依賴攝取大幅下降，
+同樣吸收通量會累積更久，峰值可升至約 12 至 14 mM 的模型範圍，回復也延遲。
+還要注意腸促胰素 incretin 效應、胃排空、餐食脂肪與纖維、肝臟首過攝取都會改變曲線。
+因此比較模型與臨床口服葡萄糖耐量試驗時，必須先對齊劑量、吸收函數與受試者狀態，
+不能只挑峰值一個數字判定模型對錯。
+
+## 詳解 5：遠端胰島素作用隔室
+
+血漿胰島素上升後，需穿過內皮、進入間質液、結合受體並完成訊號級聯，
+GLUT4 移位需數分鐘，所以葡萄糖消失率落後血漿胰島素。
+Bergman 1979 用不可直接量測的遠端作用變量 X 吸收這段延遲，
+使模型能以較少參數擬合靜脈葡萄糖耐量試驗。方程概念是 X 的變化率
+等於胰島素驅動項減衰減項，血糖消失率再乘上 X 與血糖。
+若直接用血漿胰島素，模型會預測過早、過強的降糖，並在參數擬合時扭曲敏感性估計。
+
+$$ \frac{dX}{dt} = -p_2 X + p_3 (I-I_b), \qquad \frac{dG}{dt} = -p_1(G-G_b)-XG $$
+
+變量定義：X 是遠端胰島素作用，I 與 Ib 是胰島素及其基礎值，G 與 Gb 是血糖及其基礎值，
+p1 對應葡萄糖效能，p3 與 p2 的比值參與決定胰島素敏感性。
+數值例：若 p2 為每分鐘 0.05，X 的時間常數約 20 分鐘，說明胰島素作用不是瞬時完成。
+
+## 詳解 6：己糖激酶與葡萄糖激酶分工
+
+己糖激酶 Km 約 0.1 mM，在 5 mM 葡萄糖時達約 98% Vmax，適合保證多數組織
+穩定攝取，但對血糖變化不敏感。葡萄糖激酶 Km 約 8 mM 且具協同性，
+在 5 mM 時約達三分之一至四成速率，血糖上升時通量明顯增加，
+適合肝臟與胰島貝塔細胞感測。Matschinsky 1990 的葡萄糖感測框架正建立在此差異上。
+工程含義是感測元件的工作範圍應覆蓋待測訊號範圍；若感測器在正常值已飽和，
+它只能報告有無，不能報告多少。
+
+## 詳解 7：dt、剛性與歐拉法穩定性
+
+明確歐拉法用目前斜率外推下一步，誤差約與 dt 成正比，穩定性受最快時間常數限制。
+若某反應時間常數為 0.01 分鐘，而 dt 為 1 分鐘，單步外推可衝過平衡甚至使濃度變負。
+本模型中酶反應快、胰島素作用慢、餐食吸收更慢，屬於多時間尺度或剛性 stiff 系統。
+實作檢查是把 dt 減半再跑一次，比較峰值與終值；若變化超過預設容忍度，
+應繼續減小 dt 或改用 Runge-Kutta、隱式求解器。還要用 max 或通量上限防止負濃度，
+但截斷只能作安全網，不能掩蓋不穩定積分。
+
+## 詳解 8：Warburg effect 的速率與前驅物邏輯
+
+Warburg 1956 描述腫瘤細胞即使有氧也偏向糖酵解產乳酸。
+若目標只是每分子葡萄糖的 ATP，30 比 2 顯然較佳；但增殖細胞還需要核苷酸、
+胺基酸與脂質前驅物，糖酵解中間物可分流至磷酸戊糖路徑與絲胺酸合成。
+高速糖酵解也能在單位時間提供大量 ATP 與 NAD+ 再生。Vander Heiden 2009
+把此現象解釋為增殖代謝的取捨，而非線粒體單純損壞。模型含義是目標函數不同，
+最優路徑不同；只用 ATP 產率評價癌細胞會得出錯誤結論。
+
+## 詳解 9：Na/K ATPase 與 ATP 流量平衡
+
+Na/K ATPase 維持膜電位與離子梯度，靜息時可消耗相當比例的 ATP，
+在腦與腎等組織尤其明顯。加入消耗項後，ATP 方程變成生成減消耗，
+穩態出現在兩者相等處，而非無限累積。若生成速率固定而消耗與 ATP 濃度成正比，
+穩態濃度等於生成速率除以消耗常數。數值例：生成為每分鐘 1.0 mM、
+消耗常數為每分鐘 0.2，則穩態為 5.0 mM；消耗常數升至 0.25 時穩態降至 4.0 mM，
+細胞需提高糖酵解或氧化通量補償。這也解釋 ATP 濃度看似穩定時，背後仍有巨大周轉。
+
+$$ \frac{d[ATP]}{dt}=J_{production}-k_{use}[ATP], \qquad [ATP]_{ss}=\frac{J_{production}}{k_{use}} $$
+
+變量定義：Jproduction 是 ATP 生成通量，kuse 是彙總消耗常數，
+方括號表示濃度，下標 ss 表示穩態。真實細胞的 kuse 會隨離子泵、合成與收縮需求改變，
+所以穩態是動態平衡，不是靜止不動。
+
+## 詳解 10：擴展胰島素阻抗模型
+
+可把單一敏感性拆成受體可用性、IRS-PI3K 訊號增益、GLUT4 移位能力與
+線粒體氧化容量四個乘法因子，每個因子在健康狀態為 1，缺陷時小於 1。
+再用 Hill 函數描述胰島素劑量反應，避免線性模型在高胰島素時無限增加攝取。
+預期輸出要同時報告峰值、達峰時間、兩小時血糖與曲線下面積；
+只降低受體因子與只降低 GLUT4 因子可產生相似血糖曲線，卻對藥物反應不同，
+這正是可辨識性 identifiability 問題。沒有額外量測時，模型參數不能被過度解讀。
+
+```python
+def insulin_action(insulin, receptor=1.0, signalling=1.0,
+                   glut4=1.0, hill=1.5, k_half=120.0):
+    dose = insulin ** hill / (k_half ** hill + insulin ** hill)
+    return receptor * signalling * glut4 * dose
+```
+
+解釋：三個因子相乘表示串聯路徑中任一環節受損都會降低總作用；
+Hill 項使作用隨胰島素飽和。校準時應固定可量測參數，只擬合少數未知量，
+並用未參與擬合的餐食或劑量驗證。
+
+## 實驗任務與評量 Lab tasks and rubric
+
+### 必做任務
+
+1. 分別以有氧與無氧模式記錄 60 分鐘的 ATP、丙酮酸與乳酸，解釋曲線形狀。
+2. 把 TCA 產率由 12 改為 10，量化總產率與有氧無氧比的變化。
+3. 以胰島素敏感性 1.0、0.7、0.4、0.25 重跑 50 g 餐食，列表峰值與回復時間。
+4. 把 dt 減半兩次，證明主要結論不依賴數值步長。
+5. 加入 ATP 消耗項，找出生成與消耗平衡的穩態濃度。
+6. 寫一段限制分析，指出模型省略的腸促胰素、肝臟、腎臟、運動與感測器延遲。
+
+### 評量標準
+
+| 項目 | 優秀 | 合格 | 不合格 |
+|---|---|---|---|
+| 化學計量 | 逐項核算並說明穿梭差異 | 總數正確但步驟不全 | 混用新舊 P/O |
+| 單位與隔室 | 每項通量都有單位與體積 | 大部分單位正確 | 克、毫摩爾與 mM 混用 |
+| 參數分析 | 掃描敏感性並報告多個指標 | 只比較兩個參數值 | 只展示單一曲線 |
+| 數值方法 | 做 dt 收斂檢查 | 提及 dt 影響 | 出現負濃度而不處理 |
+| 生理詮釋 | 區分產率、濃度與通量 | 能解釋主要趨勢 | 把模型輸出當臨床診斷 |
+
+## 本週整合結論
+
+Phase 1 的核心不是把化學、細胞與生理名詞排在一起，而是建立一條可計算的因果鏈：
+餐食改變血漿葡萄糖，激素改變膜上運輸蛋白，運輸改變細胞通量，
+酶動力學與氧供應決定丙酮酸分流，化學計量決定 ATP 產率，
+ATP 消耗再反過來調節呼吸與攝取。好的生物醫學工程模型會明說隔室、單位、
+參數來源、時間尺度與省略項；差的模型只給一條看似平滑的曲線。
+下週進入量測與訊號時，這套質量守恆與負反饋語言會直接轉化為感測器、
+濾波器與控制器設計。
+
+### 參考學者與年份 Selected references
+
+- Michaelis 1913, enzyme kinetics and the saturation equation.
+- Chance 1955, mitochondrial respiratory states and ADP control.
+- Warburg 1956, aerobic glycolysis in tumour metabolism.
+- Pasteur 1861, oxygen suppression of fermentation.
+- Bergman 1979, minimal model of glucose and insulin dynamics.
+- Matschinsky 1990, glucokinase as a glucose sensor.
+- Saltiel 2001, insulin signalling from receptor to glucose transport.
+- Gladden 2004, lactate metabolism beyond waste product.
+- Hinkle 2005, proton stoichiometry and P/O ratios.
+- Vander Heiden 2009, proliferative metabolism and biosynthetic demand.
+- Brooks 2009, lactate shuttle concept.
+- Nicholls 2011, mitochondrial bioenergetics and proton leak.
+- Guyton 2016, integrative physiology and homeostasis.
+- Berg 2019, biochemistry of metabolism and ATP accounting.

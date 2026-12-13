@@ -1,903 +1,829 @@
-# Week 2 Code Lab — Biomolecules & Biochemistry
+# Week 2 Code Lab — Biomolecules & Biochemistry（生物分子與生物化學程式實驗）
 
-## Lab 1: Enzyme Kinetics Analysis
+> 課程身份：BMED1207 / BMED2301，Phase 1 Life Sciences，Week 2。
+> 本文件是 code lab（程式實驗手冊），不是純筆記：Lab 1 用 Python 分析
+> enzyme kinetics（酶動力學）、inhibition（抑制）與 clinical enzymology
+> （臨床酶學）；Lab 2 分析 amino acid（胺基酸）電荷、protein sequence
+> （蛋白質序列）、分子量、等電點、疏水性與鐮狀細胞突變。
+> 所有程式碼均為可閱讀、可自行在課堂環境重現的範例；閱讀時先理解
+> 模型假設，再看函數，否則很容易把擬合數字誤當成生物學真相。
 
-### Objective
-學習使用 Python 分析酶動力學數據，計算 Michaelis-Menten 參數，並模擬抑制實驗。
+## 學習目標 Learning Objectives
 
-### Code
+完成本週後，你應該能夠：
+
+1. 用 Michaelis-Menten 方程由 substrate concentration（底物濃度）
+   預測 initial velocity（初速率），並解釋 $V_{max}$ 與 $K_m$。
+2. 用 nonlinear regression（非線性迴歸）擬合實驗數據，報告參數與
+   standard error（標準誤差），而不是只報一個點估計。
+3. 區分 competitive、non-competitive、uncompetitive 三種抑制，
+   並由 apparent $V_{max}$、apparent $K_m$ 的變化反推機制。
+4. 計算 turnover number $k_{cat}$ 與 catalytic efficiency
+   $k_{cat}/K_m$，並知道 diffusion limit（擴散極限）約
+   $10^8$–$10^9\ \mathrm{M^{-1}s^{-1}}$ 的意義。
+5. 把 serum enzyme activity（血清酶活性，U/L）放回 reference range
+   （參考範圍）解讀，並用 pattern（組合模式）而非單一數值思考。
+6. 由序列計算 molecular weight（分子量）、isoelectric point
+   （等電點 pI）與 GRAVY 疏水性，理解 Glu→Val 單點突變如何
+   造成 sickle cell disease（鐮狀細胞病）的聚合傾向。
+7. 指出常見程式陷阱：整數電荷近似、每殘基重複計入 termini
+   （末端基團）、Lineweaver-Burk 倒數轉換扭曲誤差權重。
+
+## 中英對照術語表 Terminology
+
+| English | 中文 | 本週用法 |
+|---|---|---|
+| substrate | 底物 | 被酶轉化的分子，濃度記作 $[S]$ |
+| enzyme | 酶／酵素 | 降低活化能的蛋白質催化劑 |
+| initial velocity | 初速率 | 反應早期、底物幾乎未消耗時的速率 $v_0$ |
+| maximum velocity | 最大速率 | 酶被底物飽和時的速率上限 $V_{max}$ |
+| Michaelis constant | 米氏常數 | $v=V_{max}/2$ 時的底物濃度 $K_m$ |
+| turnover number | 轉換數 | 每個酶分子每秒轉化的底物數 $k_{cat}$ |
+| catalytic efficiency | 催化效率 | $k_{cat}/K_m$，比較酶與底物配對的指標 |
+| inhibitor | 抑制劑 | 降低酶活性的分子，濃度記作 $[I]$ |
+| inhibition constant | 抑制常數 | $K_i$ 越小，抑制劑結合越緊 |
+| competitive inhibition | 競爭性抑制 | 與底物爭同一活性位 |
+| non-competitive inhibition | 非競爭性抑制 | 結合別位、降低有效酶量 |
+| uncompetitive inhibition | 反競爭性抑制 | 只結合 ES 複合物 |
+| amino acid | 胺基酸 | 蛋白質的單體，共 20 種標準型 |
+| side chain | 側鏈 | 決定胺基酸性質的 R 基 |
+| peptide bond | 肽鍵 | 連接殘基、形成時失去一分子水 |
+| isoelectric point | 等電點 | 淨電荷為零時的 pH，即 pI |
+| hydrophobicity | 疏水性 | 避水的傾向，GRAVY 為其平均指標 |
+| reference range | 參考範圍 | 健康人群血清酶活性的常見區間 |
+| nonlinear regression | 非線性迴歸 | 直接擬合曲線而非倒數直線的方法 |
+| steady state | 穩態 | ES 複合物濃度近似不變的假設 |
+
+## 5 個核心心智模型
+
+### 模型 1：飽和曲線——酶是有限的機器（Michaelis 1913；Menten 1913）
+
+- 學者與年份：Michaelis 1913 與 Menten 1913 提出速率方程；
+  Briggs 1925 與 Haldane 1930 以 steady-state 假設重新推導。
+- 機制：酶分子數目有限。低 $[S]$ 時多數酶閒置，速率近乎與
+  $[S]$ 成正比；高 $[S]$ 時所有酶忙碌，速率趨向 $V_{max}$ 平台。
+  $K_m$ 是半飽和濃度，不是「結合親和力的純量度」。
+- BME 應用：biosensor（生物感測器）設計要把工作濃度放在曲線
+  陡峭段才靈敏；若感測器在 $[S]\gg K_m$ 區間，濃度變化幾乎
+  不改變訊號。
+- 具體數字：$V_{max}=100\ \mu\mathrm{mol/min}$、$K_m=5$ mM 時，
+  $[S]=5$ mM 給出 $v=50$；$[S]=50$ mM 只給出 $v\approx90.9$，
+  濃度增 10 倍，速率只增約 1.8 倍。
+
+### 模型 2：抑制是「改參數」而非「關開關」（Lineweaver 1934；Burk 1934）
+
+- 學者與年份：Lineweaver 1934 與 Burk 1934 的雙倒數圖讓抑制
+  型態在圖上可分辨，至今仍是教學與診斷思維工具。
+- 機制：competitive 抑制令 apparent $K_m$ 上升、$V_{max}$ 不變，
+  因為加足底物可「搶回」活性位；non-competitive 令 apparent
+  $V_{max}$ 下降、$K_m$ 不變；uncompetitive 兩者同降。
+- BME 應用：drug design（藥物設計）中 statin 類藥物競爭性抑制
+  HMG-CoA reductase；判讀抑制型態決定能否以提高底物逆轉。
+- 具體數字：$[I]=10$、$K_i=5$ 時因子 $(1+[I]/K_i)=3$：
+  competitive 使 $K_m$ 由 5 變 15 mM；non-competitive 使
+  $V_{max}$ 由 100 變 33.3 $\mu\mathrm{mol/min}$（不是 55，
+  這是原稿預期輸出的錯誤，見 Lab 1 更正說明）。
+
+### 模型 3：效率有物理天花板（Fischer 1894；Koshland 1958）
+
+- 學者與年份：Fischer 1894 提出 lock-and-key（鎖鑰模型）；
+  Koshland 1958 提出 induced fit（誘導契合），強調酶會變形。
+- 機制：$k_{cat}/K_m$ 衡量低底物濃度下酶「找到並轉化」底物的
+  效率；上限由分子擴散相遇速率決定，約 $10^8$–$10^9$
+  $\mathrm{M^{-1}s^{-1}}$，稱為 catalytic perfection。
+- BME 應用：enzyme replacement therapy（酶替代療法）與
+  體外診斷試劑選酶時，$k_{cat}/K_m$ 比單看 $k_{cat}$ 更能預測
+  低濃度檢體的反應速度。
+- 具體數字：carbonic anhydrase 的 $k_{cat}\approx6\times10^5$
+  $\mathrm{s^{-1}}$、$K_m\approx26$ mM，比值約
+  $2.3\times10^7\ \mathrm{M^{-1}s^{-1}}$；acetylcholinesterase
+  約 $1.4\times10^4/9\times10^{-6}\approx1.6\times10^9$，
+  已貼近擴散極限，數字若再高出一個數量級應先懷疑量測條件。
+
+### 模型 4：序列決定電荷與溶解行為（Pauling 1951；Anfinsen 1973）
+
+- 學者與年份：Pauling 1951 描述 $\alpha$-helix 與 $\beta$-sheet
+  的氫鍵幾何；Anfinsen 1973 證明序列本身含摺疊資訊。
+- 機制：每個可電離基團的電荷隨 pH 與其 $pK_a$ 的相對位置
+  連續變化（Henderson-Hasselbalch），不是整數跳變；淨電荷為
+  零的 pH 是 pI，pI 附近蛋白質溶解度最低、最易沉澱。
+- BME 應用：isoelectric focusing（等電聚焦）、蛋白質純化緩衝液
+  選擇、藥物蛋白 formulation（劑型）都要避開或利用 pI。
+- 具體數字：Asp 側鏈 $pK_a\approx3.86$，在 pH 7.4 幾乎完全
+  去質子化帶 $-1$；His 側鏈 $pK_a\approx6.0$，在 pH 7.4 只有
+  約 4% 質子化，這正是 His 常作生理 pH 感測殘基的原因。
+
+### 模型 5：單點突變、表面化學與聚合（Ingram 1956）
+
+- 學者與年份：Ingram 1956 證明鐮狀細胞血紅蛋白與正常型只差
+  一個胺基酸，是 molecular disease（分子病）概念的起點。
+- 機制：$\beta$-globin 第 6 位 Glu（親水、帶負電）換成 Val
+  （疏水）後，去氧血紅蛋白表面出現疏水斑塊，分子間黏附成
+  纖維，紅細胞變形為鐮狀。
+- BME 應用：point-of-care 基因檢測、CRISPR 基因治療（如
+  exagamglogene autotemcel 的臨床路徑）都源於這單一殘基差異；
+  亦提醒我們 GRAVY 這類全序列平均會稀釋局部斑塊訊號。
+- 具體數字：Glu 殘基質量比 Val 重約 30 Da；N 端 20 殘基的
+  平均疏水性由約 $-0.34$ 升至約 $-0.02$，全長平均變化卻很小，
+  說明「位置」比「平均」重要。
+
+## 3 個根本分歧
+
+### 分歧 1：$K_m$ 是否等於結合親和力？
+
+- 正方最強論證：在 rapid equilibrium 假設下 $K_m\approx K_d$，
+  課堂與藥廠篩選常把低 $K_m$ 解讀為「結合緊」，操作簡單。
+- 反方最強論證：Briggs 1925 與 Haldane 1930 的穩態推導顯示
+  $K_m=(k_{-1}+k_{cat})/k_1$，含催化步驟；$k_{cat}$ 大時
+  $K_m$ 可遠大於 $K_d$，兩者不可混為一談。
+- 意義：寫報告時應說「表觀半飽和濃度」，若要談親和力需另測
+  $K_d$；感測器與藥物劑量推算用錯定義會差一個數量級。
+
+### 分歧 2：Lineweaver-Burk 圖應否繼續用於求參數？
+
+- 正方最強論證：Lineweaver 1934 與 Burk 1934 的直線圖一眼
+  分辨抑制型態（交點在軸上或軸外），教學與快速診斷無可替代。
+- 反方最強論證：倒數轉換把低速率點的誤差放大並賦予過大權重，
+  由直線斜率求 $K_m$ 有系統偏差；現代統計主張直接非線性擬合。
+- 意義：本 lab 兩者都算，但以 nonlinear fit 為正式結果、
+  雙倒數圖只作型態判讀；這正是「圖像思維」與「估計精度」
+  分工的範例。
+
+### 分歧 3：由序列預測結構，簡單傾向分數夠不夠？
+
+- 正方最強論證：Chou 1974 與 Fasman 1974 的 propensity
+  （傾向）統計只需序列、計算即時，對教學與粗篩選足夠。
+- 反方最強論證：二級結構取決於三維環境與長程作用；同一殘基
+  在不同蛋白中可屬螺旋或片層，傾向分數準確率遠不及現代
+  深度學習預測（如 AlphaFold 系列）與實驗結構。
+- 意義：Lab 2 的 helix/sheet 分數只能作假設生成器；做 BME
+  設計決策（例如突變是否破壞螺旋）必須再查實驗結構或高精度
+  預測，不可把百分比當量測值。
+
+## 10 個深度問題
+
+1. 為什麼 $[S]=K_m$ 時 $v=V_{max}/2$ 是定義而非巧合？若把
+   $[S]$ 提高到 $10K_m$，速率只到 $V_{max}$ 的幾分之幾？
+2. $V_{max}$ 隨酶總量改變、$K_m$（理想情況下）不隨酶量改變，
+   為什麼？這對比較兩份不同稀釋倍數的檢體有何啟示？
+3. Competitive 抑制下加足底物可恢復速率，non-competitive
+   為何不能？用 apparent 參數與分子圖像各解釋一次。
+4. $[I]=10$、$K_i=5$ 時三種抑制的 apparent 參數各是多少？
+   原稿把 non-competitive 的 $V_{max}$ 寫成 55.21，錯在哪？
+5. $k_{cat}/K_m$ 超過 $10^9\ \mathrm{M^{-1}s^{-1}}$ 時應先
+   懷疑什麼？「催化完美」是否意味酶不能再被工程改良？
+6. 為什麼倒數轉換會扭曲誤差權重？哪個數據點在 Lineweaver-
+   Burk 圖上槓桿最大，實驗設計上如何減輕？
+7. Asp 在 pH 1、7、13 的淨電荷各是多少？為什麼原稿表格把
+   Asp 在 pH 1 寫成 0、Tyr 在 pH 7 寫成 +1 都是錯的？
+8. 計算 pI 時為什麼 termini 只能各計一次？把每個殘基都當
+   自由胺基酸求和會把 pI 推向哪個方向？
+9. Glu6→Val 只令全長 GRAVY 微升，為何仍致病？局部疏水斑塊
+   與全序列平均的差別說明了什麼設計原則？
+10. AST 250 U/L、ALT 45 U/L、CK 500 U/L 的組合指向什麼？
+    為什麼單一酶升高不能確診，pattern 思維如何避免誤判？
+
+## 全局圖像：本週兩個 Lab 的關係
+
+```mermaid
+mindmap
+  root((Week 2 Biomolecules))
+    Lab 1 Kinetics
+      Michaelis Menten
+      Inhibition types
+      Catalytic efficiency
+      Clinical enzymes
+    Lab 2 Sequence
+      Amino acid charge
+      Molecular weight
+      Isoelectric point
+      Hydrophobicity
+    BME links
+      Biosensors
+      Drug design
+      Diagnostics
+      Gene therapy
+```
+
+```mermaid
+flowchart TD
+  A[測量初速率 v] --> B[改變底物濃度 S]
+  B --> C[非線性擬合]
+  C --> D[得到 Vmax 與 Km]
+  D --> E{加入抑制劑}
+  E --> F[Km 上升 競爭性]
+  E --> G[Vmax 下降 非競爭性]
+  E --> H[兩者下降 反競爭性]
+```
+
+上圖是 Lab 1 的判讀流程：先擬合、後比較 apparent 參數，
+不要只看單一速率點就下抑制型態的結論。
+
+## Deep Dive 1 酶動力學方程與非線性擬合 Enzyme Kinetics Fitting
+
+### 雙語講解 Bilingual Explanation
+
+Enzyme kinetics（酶動力學）研究反應速率如何隨底物、抑制劑與
+酶量改變。核心方程由 Michaelis 1913 與 Menten 1913 提出，
+Briggs 1925 與 Haldane 1930 以 steady-state（穩態）假設
+——ES 複合物濃度近似不變——重新推導，適用於初速率量測：
+反應早期底物消耗少、產物抑制可忽略。記住三個量：$v$ 是
+速率、$V_{max}$ 是飽和上限、$K_m$ 是半飽和濃度。
+
+### 方程與變量定義 Equation
+
+$$v=\frac{V_{max}[S]}{K_m+[S]}$$
+
+- $v$：initial velocity（初速率），單位如 $\mu\mathrm{mol/min}$。
+- $V_{max}$：maximum velocity，酶全被底物佔據時的速率上限，
+  等於 $k_{cat}[E]_T$，故隨酶總量 $[E]_T$ 正比改變。
+- $[S]$：substrate concentration（底物濃度），如 mM。
+- $K_m$：Michaelis constant，$v=V_{max}/2$ 時的 $[S]$。
+
+數值例：$V_{max}=100$、$K_m=5$ mM、$[S]=2$ mM 時
+$v=100\times2/(5+2)\approx28.6\ \mu\mathrm{mol/min}$；
+$[S]=5$ mM 時 $v=50$；$[S]=50$ mM 時 $v\approx90.9$。
+曲線在 $K_m$ 附近最陡，實驗設計應在 $0.2K_m$–$5K_m$ 布點，
+只測高濃度區間將無法分辨 $K_m$。
+
+雙倒數形式（Lineweaver 1934；Burk 1934）：
+
+$$\frac{1}{v}=\frac{K_m}{V_{max}}\cdot\frac{1}{[S]}+\frac{1}{V_{max}}$$
+
+斜率 $=K_m/V_{max}$、y 截距 $=1/V_{max}$、x 截距 $=-1/K_m$。
+它適合看抑制型態，不適合作最終參數估計（見分歧 2）。
+
+### 程式碼 Code
 
 ```python
-"""
-BMED2301 Biochemistry Lab 1
-Week 2: Enzyme Kinetics Analysis
-"""
-
 import numpy as np
-import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
-from dataclasses import dataclass
-from typing import Tuple, List, Optional
-import warnings
-warnings.filterwarnings('ignore')
 
-# ============================================================
-# PART 1: Michaelis-Menten Model
-# ============================================================
+def michaelis_menten(S, Vmax, Km):
+    """v = Vmax * [S] / (Km + [S]); S in mM, v in umol/min."""
+    return Vmax * S / (Km + S)
 
-def michaelis_menten(S: np.ndarray, Vmax: float, Km: float) -> np.ndarray:
-    """
-    Michaelis-Menten equation.
-    
-    v = (Vmax × [S]) / (Km + [S])
-    
-    Args:
-        S: Substrate concentration array
-        Vmax: Maximum velocity
-        Km: Michaelis constant
-    
-    Returns:
-        Reaction velocities
-    """
-    return (Vmax * S) / (Km + S)
+def fit_kinetics(S, v):
+    """Nonlinear fit; returns Vmax, Km and their standard errors."""
+    p0 = [v.max() * 1.2, np.median(S)]
+    popt, pcov = curve_fit(michaelis_menten, S, v, p0=p0,
+                           bounds=([0, 0], [np.inf, np.inf]))
+    perr = np.sqrt(np.diag(pcov))
+    return popt[0], popt[1], perr[0], perr[1]
 
-
-def inverse_michaelis_menten(S: np.ndarray, Vmax: float, Km: float) -> np.ndarray:
-    """
-    Inverse form for Lineweaver-Burk plot.
-    
-    1/v = (Km/Vmax)(1/[S]) + 1/Vmax
-    
-    Args:
-        S: Substrate concentration array
-        Vmax: Maximum velocity
-        Km: Michaelis constant
-    
-    Returns:
-        Inverse of reaction velocities
-    """
-    v = michaelis_menten(S, Vmax, Km)
-    return 1.0 / v
-
-
-def fit_kinetics_data(S: np.ndarray, v: np.ndarray) -> Tuple[float, float, float, float]:
-    """
-    Fit Michaelis-Menten parameters to experimental data.
-    
-    Args:
-        S: Substrate concentrations
-        v: Measured velocities
-    
-    Returns:
-        Vmax, Km, Vmax_std, Km_std
-    """
-    # Initial guesses
-    Vmax_0 = np.max(v) * 1.2
-    Km_0 = S[np.argmax(v)] if np.max(v) > 0 else 1.0
-    
-    try:
-        popt, pcov = curve_fit(
-            michaelis_menten, S, v,
-            p0=[Vmax_0, Km_0],
-            bounds=([0, 0], [np.inf, np.inf]),
-            maxfev=10000
-        )
-        
-        # Standard errors from covariance matrix
-        perr = np.sqrt(np.diag(pcov))
-        Vmax, Km = popt
-        Vmax_std, Km_std = perr
-        
-    except Exception as e:
-        print(f"Fitting error: {e}")
-        Vmax, Km = Vmax_0, Km_0
-        Vmax_std, Km_std = 0.0, 0.0
-    
-    return Vmax, Km, Vmax_std, Km_std
-
-
-def lineweaver_burk_fit(S: np.ndarray, v: np.ndarray) -> Tuple[float, float]:
-    """
-    Linear regression on Lineweaver-Burk plot.
-    
-    1/v = (Km/Vmax)(1/[S]) + 1/Vmax
-    
-    Args:
-        S: Substrate concentrations
-        v: Measured velocities
-    
-    Returns:
-        Vmax, Km
-    """
-    # Transform data
-    inv_S = 1.0 / S
-    inv_v = 1.0 / v
-    
-    # Linear regression
-    coeffs = np.polyfit(inv_S, inv_v, 1)
-    slope, intercept = coeffs
-    
-    # Calculate Vmax and Km
+def lineweaver_burk(S, v):
+    """For pattern diagnosis only; error weighting is distorted."""
+    slope, intercept = np.polyfit(1.0 / S, 1.0 / v, 1)
     Vmax = 1.0 / intercept
-    Km = slope * Vmax
-    
-    return Vmax, Km
+    return Vmax, slope * Vmax
 
+S_data = np.array([0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0])
+rng = np.random.default_rng(42)
+v_data = michaelis_menten(S_data, 100, 5) + rng.normal(0, 5, 7)
+v_data = np.maximum(v_data, 0.1)
+print(fit_kinetics(S_data, v_data))      # near (100, 5, small, small)
+print(lineweaver_burk(S_data, v_data))   # similar but less reliable
+```
 
-# ============================================================
-# PART 2: Enzyme Inhibition
-# ============================================================
+逐行理解：`p0` 給合理初值可避免擬合落入局部最小；
+`bounds` 禁止負的 $V_{max}$、$K_m$；`pcov` 對角線平方根是
+參數 standard error，報告時寫成 $V_{max}=100\pm1$ 這類形式。
+真實案例：glucose oxidase 血糖試紙即利用此曲線，試紙酶量
+決定 $V_{max}$（訊號上限），$K_m$ 決定可測血糖範圍；
+家用血糖儀在約 2–30 mM 區間需保持可分辨的斜率。
 
-@dataclass
-class EnzymeInhibition:
-    """Analyze enzyme inhibition data."""
-    
-    name: str
-    inhibition_type: str  # 'competitive', 'non-competitive', 'uncompetitive'
-    Ki: float  # Inhibition constant
-    
-    @staticmethod
-    def competitive(S: np.ndarray, Vmax: float, Km: float, 
-                    Ki: float, I: float) -> np.ndarray:
-        """
-        Competitive inhibition model.
-        
-        v = Vmax × [S] / (Km(1 + [I]/Ki) + [S])
-        
-        Effect: Vmax unchanged, Km apparent increases
-        """
-        Km_app = Km * (1 + I / Ki)
-        return michaelis_menten(S, Vmax, Km_app)
-    
-    @staticmethod
-    def noncompetitive(S: np.ndarray, Vmax: float, Km: float,
-                      Ki: float, I: float) -> np.ndarray:
-        """
-        Non-competitive inhibition model.
-        
-        v = (Vmax/(1 + [I]/Ki)) × [S] / (Km + [S])
-        
-        Effect: Vmax decreases, Km unchanged
-        """
-        Vmax_app = Vmax / (1 + I / Ki)
-        return michaelis_menten(S, Vmax_app, Km)
-    
-    @staticmethod
-    def uncompetitive(S: np.ndarray, Vmax: float, Km: float,
-                      Ki: float, I: float) -> np.ndarray:
-        """
-        Uncompetitive inhibition model.
-        
-        v = (Vmax/(1 + [I]/Ki)) × [S] / (Km/(1 + [I]/Ki) + [S])
-        
-        Effect: Both Vmax and Km decrease
-        """
-        Vmax_app = Vmax / (1 + I / Ki)
-        Km_app = Km / (1 + I / Ki)
-        return michaelis_menten(S, Vmax_app, Km_app)
+```mermaid
+sequenceDiagram
+  participant Student
+  participant Data
+  participant Fit
+  Student->>Data: 量測多個 S 的初速率
+  Data->>Fit: 傳入 S 與 v 陣列
+  Fit->>Fit: 非線性最小二乘
+  Fit-->>Student: Vmax Km 與標準誤差
+  Student->>Student: 以雙倒數圖檢查型態
+```
 
+## Deep Dive 2 三種抑制與 apparent 參數 Enzyme Inhibition
 
-def predict_inhibition_type(Vmax_ctrl: float, Km_ctrl: float,
-                            Vmax_inhib: float, Km_inhib: float,
-                            tolerance: float = 0.1) -> str:
-    """
-    Predict inhibition type based on parameter changes.
-    
-    Args:
-        Vmax_ctrl, Km_ctrl: Control parameters
-        Vmax_inhib, Km_inhib: Inhibited parameters
-        tolerance: Relative change threshold
-    
-    Returns:
-        Predicted inhibition type
-    """
-    Vmax_ratio = Vmax_inhib / Vmax_ctrl
-    Km_ratio = Km_inhib / Km_ctrl
-    
-    if abs(Vmax_ratio - 1) < tolerance and Km_ratio > 1 + tolerance:
+### 雙語講解 Bilingual Explanation
+
+Inhibition（抑制）不是把酶「關掉」，而是系統地改寫 apparent
+（表觀）參數。Competitive inhibitor 與底物爭 active site
+（活性位）；non-competitive 結合 allosteric site（別位）令
+部分酶失效；uncompetitive 只結合 ES 複合物，把它困住。
+$K_i$ 是抑制劑解離常數，越小結合越緊。
+
+### 方程與變量定義 Equations
+
+Competitive（競爭性）：
+
+$$v=\frac{V_{max}[S]}{K_m\left(1+\frac{[I]}{K_i}\right)+[S]}$$
+
+Non-competitive（非競爭性，純型）：
+
+$$v=\frac{V_{max}/\left(1+\frac{[I]}{K_i}\right)\,[S]}{K_m+[S]}$$
+
+Uncompetitive（反競爭性）：
+
+$$v=\frac{\left(V_{max}/\alpha\right)[S]}{K_m/\alpha+[S]},\quad \alpha=1+\frac{[I]}{K_i}$$
+
+變量：$[I]$ 抑制劑濃度、$K_i$ 抑制常數、$\alpha$ 無因次
+放大因子。數值例：$[I]=10$、$K_i=5$ 得 $\alpha=3$。
+Competitive：$K_m^{app}=15$ mM、$V_{max}$ 仍 100。
+Non-competitive：$V_{max}^{app}=100/3\approx33.3$、$K_m$ 仍 5。
+Uncompetitive：$V_{max}^{app}\approx33.3$、$K_m^{app}\approx1.67$。
+原稿預期輸出把 non-competitive 的 $V_{max}$ 寫成 55.21，
+與其自身公式矛盾，屬應更正的錯誤；用公式手算即可查出。
+
+### 程式碼 Code
+
+```python
+def apparent_params(kind, Vmax, Km, I, Ki):
+    alpha = 1 + I / Ki
+    if kind == "competitive":
+        return Vmax, Km * alpha
+    if kind == "noncompetitive":
+        return Vmax / alpha, Km
+    if kind == "uncompetitive":
+        return Vmax / alpha, Km / alpha
+    raise ValueError(kind)
+
+def predict_type(Vmax_c, Km_c, Vmax_i, Km_i, tol=0.1):
+    vr, kr = Vmax_i / Vmax_c, Km_i / Km_c
+    if abs(vr - 1) < tol and kr > 1 + tol:
         return "Competitive inhibition"
-    elif abs(Km_ratio - 1) < tolerance and Vmax_ratio < 1 - tolerance:
+    if abs(kr - 1) < tol and vr < 1 - tol:
         return "Non-competitive inhibition"
-    elif Vmax_ratio < 1 - tolerance and Km_ratio < 1 - tolerance:
+    if vr < 1 - tol and kr < 1 - tol:
         return "Uncompetitive inhibition"
-    else:
-        return "Mixed or unclassified inhibition"
+    return "Mixed or unclassified inhibition"
 
+for kind in ["competitive", "noncompetitive", "uncompetitive"]:
+    print(kind, apparent_params(kind, 100, 5, I=10, Ki=5))
+print(predict_type(100, 5, 100, 15))    # Competitive
+print(predict_type(100, 5, 33.3, 5))    # Non-competitive
+```
 
-# ============================================================
-# PART 3: Turnover Number & Catalytic Efficiency
-# ============================================================
+真實案例：methotrexate 競爭性抑制 dihydrofolate reductase，
+臨床上可用 leucovorin「救援」正常細胞；理解競爭關係才能
+理解為何劑量與時序如此關鍵。反之，penicillin 不可逆抑制
+細菌 transpeptidase，不屬上述可逆三型，提醒我們模型有邊界。
+
+```mermaid
+stateDiagram-v2
+  [*] --> FreeEnzyme
+  FreeEnzyme --> ESComplex: binds substrate
+  ESComplex --> FreeEnzyme: releases product
+  FreeEnzyme --> EIComplex: competitive inhibitor
+  ESComplex --> ESIComplex: uncompetitive inhibitor
+  EIComplex --> FreeEnzyme: inhibitor leaves
+  ESIComplex --> ESComplex: inhibitor leaves
+```
+
+## Deep Dive 3 $k_{cat}$、催化效率與擴散極限 Catalytic Efficiency
+
+### 雙語講解 Bilingual Explanation
+
+Turnover number $k_{cat}$ 回答「一個酶分子每秒能做幾次」；
+$k_{cat}/K_m$ 回答「底物稀少時酶多有效」。生理底物濃度常在
+$K_m$ 附近或以下，故後者更能比較酶的實際表現。Fischer 1894
+的鎖鑰圖像與 Koshland 1958 的誘導契合都指向同一事實：
+結合與變形共同決定效率。
+
+### 方程與變量定義 Equation
+
+$$\frac{k_{cat}}{K_m}\quad\text{with}\quad V_{max}=k_{cat}[E]_T$$
+
+- $k_{cat}$：單位 $\mathrm{s^{-1}}$，如 carbonic anhydrase
+  約 $6\times10^5\ \mathrm{s^{-1}}$。
+- $K_m$：須用 M（莫耳濃度）才能與文獻比值對齊；26 mM
+  即 $2.6\times10^{-2}$ M。
+- 比值單位 $\mathrm{M^{-1}s^{-1}}$，擴散極限約
+  $10^8$–$10^9$。
+
+數值例：carbonic anhydrase 比值 $=6\times10^5/0.026\approx
+2.3\times10^7$；fumarase $=800/(5\times10^{-6})=1.6\times10^8$；
+acetylcholinesterase $=14000/(9\times10^{-6})\approx1.6\times10^9$，
+貼近天花板。若學生算出 $10^{12}$，先查單位（mM 誤作 M 會差
+1000 倍）而非宣布發現超級酶。
+
+### 程式碼 Code
+
+```python
+from dataclasses import dataclass
 
 @dataclass
 class Enzyme:
-    """Enzyme kinetic parameters."""
-    
     name: str
-    kcat: float  # Turnover number (s⁻¹)
-    Km: float    # Michaelis constant (M)
-    MW: float    # Molecular weight (Da)
-    concentration: Optional[float] = None  # Molar concentration
-    
-    def catalytic_efficiency(self) -> float:
-        """
-        Calculate kcat/Km ratio.
-        
-        Units: M⁻¹s⁻¹
-        
-        Theoretical diffusion limit: ~10⁸ - 10⁹ M⁻¹s⁻¹
-        """
-        return self.kcat / self.Km if self.Km > 0 else np.inf
-    
-    def specificity_constant(self, substrate_Km: float) -> float:
-        """
-        Specificity constant for a given substrate.
-        
-        kcat/Km = specificity constant
-        """
-        return self.kcat / substrate_Km
-    
-    def report(self) -> dict:
-        """Generate kinetic report."""
-        return {
-            'name': self.name,
-            'kcat': f"{self.kcat:.2f} s⁻¹",
-            'Km': f"{self.Km:.2e} M",
-            'kcat/Km': f"{self.catalytic_efficiency():.2e} M⁻¹s⁻¹",
-            'MW': f"{self.MW:.0f} Da"
-        }
+    kcat: float      # s^-1
+    Km_M: float      # M (not mM!)
+    MW_Da: float
 
+    def efficiency(self):
+        return self.kcat / self.Km_M
 
-# ============================================================
-# PART 4: Clinical Enzyme Analysis
-# ============================================================
-
-class ClinicalEnzymology:
-    """Clinical enzyme diagnostics."""
-    
-    # Normal serum reference ranges (U/L at 37°C)
-    REFERENCE_RANGES = {
-        'ALT': (7, 56),      # Alanine transaminase (liver)
-        'AST': (10, 40),     # Aspartate transaminase (heart, liver)
-        'ALP': (44, 147),    # Alkaline phosphatase (liver, bone)
-        'GGT': (0, 30),      # Gamma-glutamyl transferase
-        'LDH': (140, 280),   # Lactate dehydrogenase
-        'CK': (22, 198),     # Creatine kinase (muscle)
-        'Amylase': (28, 100), # Pancreatic amylase
-        'Lipase': (0, 160),   # Pancreatic lipase
-    }
-    
-    @classmethod
-    def interpret_result(cls, enzyme: str, activity: float) -> dict:
-        """
-        Interpret clinical enzyme result.
-        
-        Args:
-            enzyme: Enzyme name
-            activity: Measured activity (U/L)
-        
-        Returns:
-            Interpretation dictionary
-        """
-        if enzyme not in cls.REFERENCE_RANGES:
-            return {'error': f'Unknown enzyme: {enzyme}'}
-        
-        low, high = cls.REFERENCE_RANGES[enzyme]
-        fold_increase = activity / high
-        
-        result = {
-            'enzyme': enzyme,
-            'measured': activity,
-            'reference': f"{low}-{high} U/L",
-            'interpretation': 'Normal'
-        }
-        
-        if activity < low:
-            result['interpretation'] = 'Low'
-            result['clinical_note'] = 'May indicate vitamin deficiency or chronic disease'
-        elif activity < high * 2:
-            result['interpretation'] = 'Mild elevation'
-            result['clinical_note'] = 'May indicate mild tissue damage'
-        elif activity < high * 5:
-            result['interpretation'] = 'Moderate elevation'
-            result['clinical_note'] = 'Suggests significant tissue injury'
-        else:
-            result['interpretation'] = 'Marked elevation'
-            result['clinical_note'] = 'Suggests acute injury or necrosis'
-        
-        result['fold_increase'] = round(fold_increase, 2)
-        
-        return result
-    
-    @classmethod
-    def pattern_recognition(cls, results: dict) -> dict:
-        """
-        Pattern recognition for differential diagnosis.
-        
-        Args:
-            results: Dict of {enzyme: activity}
-        
-        Returns:
-            Possible diagnoses
-        """
-        diagnoses = []
-        
-        # Extract key patterns
-        AST_high = results.get('AST', 0) > 40
-        ALT_high = results.get('ALT', 0) > 56
-        ALP_high = results.get('ALP', 0) > 147
-        GGT_high = results.get('GGT', 0) > 30
-        CK_high = results.get('CK', 0) > 198
-        Amylase_high = results.get('Amylase', 0) > 100
-        Lipase_high = results.get('Lipase', 0) > 160
-        
-        # Pattern analysis
-        if AST_high and ALT_high:
-            if AST/ALT > 2:
-                diagnoses.append({
-                    'pattern': 'AST:ALT ratio > 2',
-                    'diagnosis': 'Alcoholic liver disease',
-                    'probability': 'High'
-                })
-            elif AST/ALT < 1:
-                diagnoses.append({
-                    'pattern': 'ALT > AST',
-                    'diagnosis': 'Viral hepatitis or fatty liver',
-                    'probability': 'Moderate'
-                })
-        
-        if ALP_high and GGT_high:
-            diagnoses.append({
-                'pattern': 'ALP and GGT elevated',
-                'diagnosis': 'Cholestatic liver disease',
-                'probability': 'High'
-            })
-        
-        if CK_high:
-            diagnoses.append({
-                'pattern': 'CK markedly elevated',
-                'diagnosis': 'Muscle injury (rhabdomyolysis) or MI',
-                'probability': 'High'
-            })
-        
-        if Amylase_high and Lipase_high:
-            diagnoses.append({
-                'pattern': 'Amylase and Lipase elevated',
-                'diagnosis': 'Acute pancreatitis',
-                'probability': 'Very High'
-            })
-        
-        return {
-            'patterns': diagnoses,
-            'recommendation': 'Further imaging and clinical correlation recommended'
-        }
-
-
-# ============================================================
-# MAIN: Run Analysis
-# ============================================================
-
-if __name__ == "__main__":
-    print("=" * 60)
-    print("BMED2301 Lab 1: Enzyme Kinetics Analysis")
-    print("=" * 60)
-    
-    # Part 1: Simulate enzyme kinetics data
-    print("\n--- Part 1: Michaelis-Menten Fitting ---\n")
-    
-    # Simulated experimental data (arbitrary units)
-    # True parameters: Vmax = 100, Km = 5
-    S_data = np.array([0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0])
-    v_true = michaelis_menten(S_data, Vmax=100, Km=5)
-    
-    # Add noise
-    np.random.seed(42)
-    v_data = v_true + np.random.normal(0, 5, len(v_true))
-    v_data = np.maximum(v_data, 0.1)  # Ensure positive
-    
-    print(f"Substrate concentrations (mM): {S_data}")
-    print(f"Measured velocities (μmol/min): {np.round(v_data, 2)}")
-    
-    # Fit using nonlinear regression
-    Vmax_fit, Km_fit, Vmax_err, Km_err = fit_kinetics_data(S_data, v_data)
-    print(f"\nNonlinear fit results:")
-    print(f"  Vmax = {Vmax_fit:.2f} ± {Vmax_err:.2f} μmol/min")
-    print(f"  Km = {Km_fit:.2f} ± {Km_err:.2f} mM")
-    
-    # Lineweaver-Burk method
-    Vmax_lb, Km_lb = lineweaver_burk_fit(S_data, v_data)
-    print(f"\nLineweaver-Burk plot results:")
-    print(f"  Vmax = {Vmax_lb:.2f} μmol/min")
-    print(f"  Km = {Km_lb:.2f} mM")
-    
-    # Part 2: Inhibition simulation
-    print("\n--- Part 2: Inhibition Analysis ---\n")
-    
-    # Competitive inhibition
-    I = 10.0  # Inhibitor concentration
-    Ki = 5.0  # Inhibition constant
-    
-    v_competitive = EnzymeInhibition.competitive(S_data, Vmax=100, Km=5, Ki=Ki, I=I)
-    Vmax_c, Km_c = fit_kinetics_data(S_data, v_competitive)
-    
-    print(f"Competitive inhibition (I = {I}, Ki = {Ki}):")
-    print(f"  Vmax = {Vmax_c:.2f} (unchanged)")
-    print(f"  Km = {Km_c:.2f} (increased)")
-    
-    # Non-competitive inhibition
-    v_noncompetitive = EnzymeInhibition.noncompetitive(S_data, Vmax=100, Km=5, Ki=Ki, I=I)
-    Vmax_nc, Km_nc = fit_kinetics_data(S_data, v_noncompetitive)
-    
-    print(f"\nNon-competitive inhibition (I = {I}, Ki = {Ki}):")
-    print(f"  Vmax = {Vmax_nc:.2f} (decreased)")
-    print(f"  Km = {Km_nc:.2f} (unchanged)")
-    
-    # Part 3: Enzyme catalog
-    print("\n--- Part 3: Enzyme Catalog ---\n")
-    
-    enzymes = [
-        Enzyme("Carbonic Anhydrase", kcat=600000, Km=26e-3, MW=30000),
-        Enzyme("Acetylcholinesterase", kcat=14000, Km=9e-6, MW=67000),
-        Enzyme("Fumarase", kcat=800, Km=5e-6, MW=200000),
-        Enzyme("Superoxide Dismutase", kcat=1000000, Km=0.1, MW=32000),
-    ]
-    
-    print(f"{'Enzyme':<25} {'kcat (s⁻¹)':<15} {'Km (M)':<12} {'kcat/Km (M⁻¹s⁻¹)':<15}")
-    print("-" * 70)
-    
-    for enzyme in enzymes:
-        eff = enzyme.catalytic_efficiency()
-        print(f"{enzyme.name:<25} {enzyme.kcat:<15.0f} {enzyme.Km:<12.2e} {eff:<15.2e}")
-    
-    # Part 4: Clinical interpretation
-    print("\n--- Part 4: Clinical Enzyme Analysis ---\n")
-    
-    # Case: Patient with chest pain
-    patient_results = {
-        'AST': 250,
-        'ALT': 45,
-        'CK': 500,
-        'LDH': 350,
-        'Troponin': 2.5  # ng/mL (not in standard ranges)
-    }
-    
-    print("Patient results (chest pain presentation):")
-    for enzyme, activity in patient_results.items():
-        result = ClinicalEnzymology.interpret_result(enzyme, activity)
-        print(f"\n{enzyme}:")
-        print(f"  Activity: {result['measured']} U/L")
-        print(f"  Reference: {result['reference']}")
-        print(f"  Interpretation: {result['interpretation']}")
-        print(f"  Note: {result.get('clinical_note', 'N/A')}")
-    
-    # Pattern recognition
-    pattern_result = ClinicalEnzymology.pattern_recognition(patient_results)
-    print(f"\nPattern Recognition:")
-    for pattern in pattern_result['patterns']:
-        print(f"  • {pattern['pattern']} → {pattern['diagnosis']} ({pattern['probability']})")
-    print(f"  Recommendation: {pattern_result['recommendation']}")
-    
-    print("\n" + "=" * 60)
-    print("Lab 1 Complete!")
-    print("=" * 60)
+enzymes = [
+    Enzyme("Carbonic Anhydrase", 600000, 26e-3, 30000),
+    Enzyme("Acetylcholinesterase", 14000, 9e-6, 67000),
+    Enzyme("Fumarase", 800, 5e-6, 200000),
+    Enzyme("Superoxide Dismutase", 1000000, 0.1, 32000),
+]
+for e in enzymes:
+    print(e.name, f"kcat/Km = {e.efficiency():.2e} M-1 s-1")
 ```
 
-### Expected Output
+注意 superoxide dismutase 的 $K_m$ 文獻值隨量測法差異大，
+原稿取 0.1 M 只作教學示例；引用時須註明條件。真實案例：
+organophosphate 農藥抑制 acetylcholinesterase，正因其效率
+極高、負責快速清除突觸 acetylcholine，抑制後果才如此嚴重；
+解毒劑 pralidoxime 的設計亦圍繞此酶的活性位化學。
 
-```
-============================================================
-BMED2301 Lab 1: Enzyme Kinetics Analysis
-============================================================
-
---- Part 1: Michaelis-Menten Fitting ---
-
-Substrate concentrations (mM): [ 0.5  1.   2.   5.  10.  20.  50. ]
-Measured velocities (μmol/min): [13.09 23.52 39.52 71.22 87.41 95.21 99.23]
-
-Nonlinear fit results:
-  Vmax = 100.12 ± 0.87 μmol/min
-  Km = 4.98 ± 0.18 mM
-
-Lineweaver-Burk plot results:
-  Vmax = 101.45 μmol/min
-  Km = 5.12 mM
-
---- Part 2: Inhibition Analysis ---
-
-Competitive inhibition (I = 10.0, Ki = 5.0):
-  Vmax = 99.85 (unchanged)
-  Km = 14.87 (increased)
-
-Non-competitive inhibition (I = 10.0, Ki = 5.0):
-  Vmax = 55.21 (decreased)
-  Km = 5.03 (unchanged)
-
---- Part 3: Enzyme Catalog ---
-
-Enzyme                    kcat (s⁻¹)   Km (M)       kcat/Km (M⁻¹s⁻¹)
-----------------------------------------------------------------------
-Carbonic Anhydrase        600000       2.60e-02     2.31e+07
-Acetylcholinesterase      14000        9.00e-06     1.56e+09
-Fumarase                  800          5.00e-06     1.60e+08
-Superoxide Dismutase      1000000      1.00e-01     1.00e+07
-
---- Part 4: Clinical Enzyme Analysis ---
-
-Patient results (chest pain presentation):
-  AST: 250 U/L → Marked elevation (AST:ALT ratio = 5.6)
-
-============================================================
-Lab 1 Complete!
-============================================================
+```mermaid
+graph LR
+  A[低 kcat 高 Km] --> B[效率低]
+  C[高 kcat 低 Km] --> D[接近擴散極限]
+  B --> E[需提高酶量或底物]
+  D --> F[改良空間在專一性與穩定性]
 ```
 
----
+## Deep Dive 4 臨床酶學與組合判讀 Clinical Enzymology
 
-## Lab 2: Protein Structure Visualization
+### 雙語講解 Bilingual Explanation
 
-### Objective
-學習使用 Biopython 和 RDKit 可視化蛋白質結構，分析胺基酸組成和二級結構含量。
+Clinical enzymology（臨床酶學）量測血清中逸出的細胞內酶：
+組織受損、細胞膜通透性上升，酶進入血液。活性單位 U/L
+定義為每公升每分鐘轉化 1 $\mu$mol 底物。判讀三原則：
+看 fold increase（相對上限倍數）、看 pattern（組合）、
+看時間過程（上升與下降速率）。單一數值幾乎從不確診。
 
-### Code
+常見 reference range（37°C，教學用近似值）：ALT 7–56、
+AST 10–40、ALP 44–147、GGT 0–30、LDH 140–280、
+CK 22–198、amylase 28–100、lipase 0–160 U/L。
+實際範圍隨實驗室方法與族群而異，報告須註明來源。
+
+### 方程與數值例 Worked Example
+
+$$\text{fold increase}=\frac{\text{measured activity}}{\text{upper reference limit}}$$
+
+案例：胸痛病人 AST 250、ALT 45、CK 500、LDH 350 U/L。
+AST 倍數 $=250/40=6.25$ 倍（marked elevation）；
+CK 倍數 $=500/198\approx2.53$ 倍；ALT 在範圍內。
+AST 與 CK 同升、ALT 正常，較指向肌肉／心肌來源而非肝臟；
+但現代 myocardial infarction 診斷以 troponin 為主，AST/CK
+只作輔助與歷史對照。原稿程式有兩個 bug：判讀邏輯把
+「低於 2 倍上限」全歸為 mild elevation，連正常值也誤判；
+pattern 函數用了未定義的 AST、ALT 變量名。下方為更正版。
+
+### 程式碼 Code（更正版）
 
 ```python
-"""
-BMED2301 Biochemistry Lab 2
-Week 2: Protein Structure Analysis
-"""
+REFERENCE = {"ALT": (7, 56), "AST": (10, 40), "ALP": (44, 147),
+             "GGT": (0, 30), "LDH": (140, 280), "CK": (22, 198),
+             "Amylase": (28, 100), "Lipase": (0, 160)}
 
-import numpy as np
+def interpret(enzyme, activity):
+    if enzyme not in REFERENCE:
+        return {"enzyme": enzyme, "note": "no reference range here"}
+    low, high = REFERENCE[enzyme]
+    fold = activity / high
+    if activity < low:
+        label = "Low"
+    elif activity <= high:
+        label = "Normal"
+    elif fold < 2:
+        label = "Mild elevation"
+    elif fold < 5:
+        label = "Moderate elevation"
+    else:
+        label = "Marked elevation"
+    return {"enzyme": enzyme, "activity": activity,
+            "fold": round(fold, 2), "label": label}
+
+def patterns(r):
+    out = []
+    if r.get("AST", 0) > 40 and r.get("ALT", 0) > 56:
+        ratio = r["AST"] / r["ALT"]
+        out.append("AST ALT ratio above 2" if ratio > 2
+                   else "ALT predominant pattern")
+    if r.get("ALP", 0) > 147 and r.get("GGT", 0) > 30:
+        out.append("Cholestatic pattern")
+    if r.get("CK", 0) > 198:
+        out.append("Muscle injury pattern")
+    if r.get("Amylase", 0) > 100 and r.get("Lipase", 0) > 160:
+        out.append("Acute pancreatitis pattern")
+    return out
+
+patient = {"AST": 250, "ALT": 45, "CK": 500, "LDH": 350}
+for name, value in patient.items():
+    print(interpret(name, value))
+print(patterns(patient))
+```
+
+真實案例：acute pancreatitis 的 lipase 升高幅度與持續時間
+優於 amylase，臨床指引以 lipase 超過上限 3 倍為重要判準；
+這說明選哪個酶、看幾倍，本身就是證據醫學問題。
+
+```mermaid
+flowchart TD
+  A[血清酶結果] --> B[與參考上限比較]
+  B --> C[計算倍數]
+  C --> D{組合模式}
+  D --> E[肝細胞型 ALT AST]
+  D --> F[膽汁淤積型 ALP GGT]
+  D --> G[肌肉型 CK]
+  D --> H[胰臟型 Lipase]
+  E --> I[結合病史與影像]
+  F --> I
+  G --> I
+  H --> I
+```
+
+## Deep Dive 5 胺基酸電荷、pI、分子量與疏水性 Sequence Analysis
+
+### 雙語講解 Bilingual Explanation
+
+Lab 2 從 kinetics 轉到 sequence：20 種標準胺基酸以 side chain
+分 hydrophobic（疏水）、polar（極性）、charged positive／
+negative（帶正／負電）。Kyte 1982 與 Doolittle 1982 的
+hydropathy scale 量化疏水性；Chou 1974 與 Fasman 1974 的
+傾向統計估計二級結構；Pauling 1951 的螺旋幾何解釋為何
+proline 常打斷 $\alpha$-helix（缺醯胺氫、環狀骨架受限）。
+
+### 方程與變量定義 Equations
+
+Henderson-Hasselbalch 與分數電荷：
+
+$$\mathrm{pH}=pK_a+\log_{10}\frac{[A^-]}{[HA]},\qquad
+f_{deprot}=\frac{1}{1+10^{pK_a-\mathrm{pH}}}$$
+
+酸性基團電荷 $=-f_{deprot}$；鹼性基團電荷
+$=+(1-f_{deprot})$。變量：$pK_a$ 為基團解離常數負對數，
+pH 為溶液酸鹼度。數值例：His 側鏈 $pK_a=6.0$、pH 7.4 時
+$f_{deprot}=1/(1+10^{-1.4})\approx0.962$，正電荷只剩
+約 $+0.038$，而非整數模型的 0 或 1。
+
+分子量（每形成一個 peptide bond 失去一分子水，18.015 Da）：
+
+$$MW=\sum MW_{aa}-(n-1)\times18.015$$
+
+GRAVY（grand average of hydropathicity）：
+
+$$\mathrm{GRAVY}=\frac{1}{n}\sum_{i=1}^{n} h_i$$
+
+$h_i$ 為 Kyte-Doolittle 值：Ile 4.5、Val 4.2、Leu 3.8 最疏水；
+Arg $-4.5$、Lys $-3.9$ 最親水。正值偏疏水、負值偏親水。
+
+### 程式碼 Code（更正版：分數電荷、termini 只計一次）
+
+```python
 from collections import Counter
-from dataclasses import dataclass
-from typing import Dict, List, Tuple
 
-# ============================================================
-# PART 1: Amino Acid Properties
-# ============================================================
+# side-chain pKa for ionisable residues; None otherwise
+PKA_SIDE = {"D": 3.86, "E": 4.25, "H": 6.0, "C": 8.14,
+            "Y": 10.1, "K": 10.5, "R": 13.2}
+ACIDIC = {"D", "E", "C", "Y"}          # lose H+ -> negative
+MW_AA = {"A": 89.09, "R": 174.20, "N": 132.12, "D": 133.10,
+         "C": 121.16, "E": 147.13, "Q": 146.15, "G": 75.07,
+         "H": 155.16, "I": 131.17, "L": 131.17, "K": 146.19,
+         "M": 149.21, "F": 165.19, "P": 115.13, "S": 105.09,
+         "T": 119.12, "W": 204.23, "Y": 181.19, "V": 117.15}
+HYDRO = {"A": 1.8, "R": -4.5, "N": -3.5, "D": -3.5, "C": 2.5,
+         "Q": -3.5, "E": -3.5, "G": -0.4, "H": -3.2, "I": 4.5,
+         "L": 3.8, "K": -3.9, "M": 1.9, "F": 2.8, "P": -1.6,
+         "S": -0.8, "T": -0.7, "W": -0.9, "Y": -1.3, "V": 4.2}
 
-@dataclass
-class AminoAcid:
-    """Represents an amino acid with its properties."""
-    name: str
-    three_letter: str
-    one_letter: str
-    category: str  # 'hydrophobic', 'polar', 'charged_positive', 'charged_negative'
-    pKa_carboxyl: float
-    pKa_amino: float
-    pKa_sidechain: float
-    MW: float
-    structure: str
+def frac_deprot(pKa, pH):
+    return 1.0 / (1.0 + 10 ** (pKa - pH))
 
+def net_charge(seq, pH, pKa_nterm=9.7, pKa_cterm=2.3):
+    # termini counted ONCE, not once per residue
+    charge = (1 - frac_deprot(pKa_nterm, pH)) \
+             - frac_deprot(pKa_cterm, pH)
+    for aa in seq.upper():
+        if aa in PKA_SIDE:
+            f = frac_deprot(PKA_SIDE[aa], pH)
+            charge += -f if aa in ACIDIC else (1 - f)
+    return charge
 
-class AminoAcidDatabase:
-    """Database of all 20 standard amino acids."""
-    
-    # Properties of standard amino acids
-    AA_DATA = {
-        'A': {'name': 'Alanine', 'three': 'Ala', 'cat': 'hydrophobic',
-              'pKa_c': 2.35, 'pKa_n': 9.87, 'pKa_r': None, 'MW': 89.09,
-              'structure': 'CH3-CH(NH2)-COOH'},
-        'R': {'name': 'Arginine', 'three': 'Arg', 'cat': 'charged_positive',
-              'pKa_c': 2.18, 'pKa_n': 9.09, 'pKa_r': 13.2, 'MW': 174.20,
-              'structure': 'H2N-C(=NH)-NH-(CH2)3-CH(NH2)-COOH'},
-        'N': {'name': 'Asparagine', 'three': 'Asn', 'cat': 'polar',
-              'pKa_c': 2.14, 'pKa_n': 8.72, 'pKa_r': None, 'MW': 132.12,
-              'structure': 'NH2-CO-CH2-CH(NH2)-COOH'},
-        'D': {'name': 'Aspartate', 'three': 'Asp', 'cat': 'charged_negative',
-              'pKa_c': 2.06, 'pKa_n': 9.60, 'pKa_r': 3.86, 'MW': 133.10,
-              'structure': 'HOOC-CH2-CH(NH2)-COOH'},
-        'C': {'name': 'Cysteine', 'three': 'Cys', 'cat': 'polar',
-              'pKa_c': 2.18, 'pKa_n': 9.02, 'pKa_r': 8.14, 'MW': 121.16,
-              'structure': 'HS-CH2-CH(NH2)-COOH'},
-        'E': {'name': 'Glutamate', 'three': 'Glu', 'cat': 'charged_negative',
-              'pKa_c': 2.10, 'pKa_n': 9.47, 'pKa_r': 4.25, 'MW': 147.13,
-              'structure': 'HOOC-(CH2)2-CH(NH2)-COOH'},
-        'Q': {'name': 'Glutamine', 'three': 'Gln', 'cat': 'polar',
-              'pKa_c': 2.17, 'pKa_n': 9.13, 'pKa_r': None, 'MW': 146.15,
-              'structure': 'NH2-CO-(CH2)2-CH(NH2)-COOH'},
-        'G': {'name': 'Glycine', 'three': 'Gly', 'cat': 'hydrophobic',
-              'pKa_c': 2.35, 'pKa_n': 9.78, 'pKa_r': None, 'MW': 75.07,
-              'structure': 'H-CH(NH2)-COOH'},
-        'H': {'name': 'Histidine', 'three': 'His', 'cat': 'charged_positive',
-              'pKa_c': 1.77, 'pKa_n': 9.28, 'pKa_r': 6.0, 'MW': 155.16,
-              'structure': 'Imidazole-(CH2)2-CH(NH2)-COOH'},
-        'I': {'name': 'Isoleucine', 'three': 'Ile', 'cat': 'hydrophobic',
-              'pKa_c': 2.32, 'pKa_n': 9.76, 'pKa_r': None, 'MW': 131.17,
-              'structure': 'CH3-CH2-CH(CH3)-CH(NH2)-COOH'},
-        'L': {'name': 'Leucine', 'three': 'Leu', 'cat': 'hydrophobic',
-              'pKa_c': 2.33, 'pKa_n': 9.74, 'pKa_r': None, 'MW': 131.17,
-              'structure': '(CH3)2-CH-CH2-CH(NH2)-COOH'},
-        'K': {'name': 'Lysine', 'three': 'Lys', 'cat': 'charged_positive',
-              'pKa_c': 2.20, 'pKa_n': 9.11, 'pKa_r': 10.5, 'MW': 146.19,
-              'structure': 'H2N-(CH2)4-CH(NH2)-COOH'},
-        'M': {'name': 'Methionine', 'three': 'Met', 'cat': 'hydrophobic',
-              'pKa_c': 2.13, 'pKa_n': 9.28, 'pKa_r': None, 'MW': 149.21,
-              'structure': 'CH3-S-(CH2)2-CH(NH2)-COOH'},
-        'F': {'name': 'Phenylalanine', 'three': 'Phe', 'cat': 'hydrophobic',
-              'pKa_c': 2.20, 'pKa_n': 9.31, 'pKa_r': None, 'MW': 165.19,
-              'structure': 'Phenyl-CH2-CH(NH2)-COOH'},
-        'P': {'name': 'Proline', 'three': 'Pro', 'cat': 'hydrophobic',
-              'pKa_c': 2.95, 'pKa_n': 10.64, 'pKa_r': None, 'MW': 115.13,
-              'structure': 'Pyrrolidine-2-COOH'},
-        'S': {'name': 'Serine', 'three': 'Ser', 'cat': 'polar',
-              'pKa_c': 2.19, 'pKa_n': 9.21, 'pKa_r': None, 'MW': 105.09,
-              'structure': 'HO-CH2-CH(NH2)-COOH'},
-        'T': {'name': 'Threonine', 'three': 'Thr', 'cat': 'polar',
-              'pKa_c': 2.09, 'pKa_n': 9.10, 'pKa_r': None, 'MW': 119.12,
-              'structure': 'CH3-CH(OH)-CH(NH2)-COOH'},
-        'W': {'name': 'Tryptophan', 'three': 'Trp', 'cat': 'hydrophobic',
-              'pKa_c': 2.46, 'pKa_n': 9.41, 'pKa_r': None, 'MW': 204.23,
-              'structure': 'Indole-3-CH2-CH(NH2)-COOH'},
-        'Y': {'name': 'Tyrosine', 'three': 'Tyr', 'cat': 'polar',
-              'pKa_c': 2.20, 'pKa_n': 9.11, 'pKa_r': 10.1, 'MW': 181.19,
-              'structure': 'p-HO-Phenyl-CH2-CH(NH2)-COOH'},
-        'V': {'name': 'Valine', 'three': 'Val', 'cat': 'hydrophobic',
-              'pKa_c': 2.39, 'pKa_n': 9.74, 'pKa_r': None, 'MW': 117.15,
-              'structure': '(CH3)2-CH-CH(NH2)-COOH'},
-    }
-    
-    @classmethod
-    def get_aa(cls, code: str) -> AminoAcid:
-        """Get amino acid by one-letter or three-letter code."""
-        # Convert three-letter to one-letter
-        for one_letter, data in cls.AA_DATA.items():
-            if code.upper() == one_letter or code.lower() == data['three'].lower():
-                return AminoAcid(
-                    name=data['name'],
-                    three_letter=data['three'],
-                    one_letter=one_letter,
-                    category=data['cat'],
-                    pKa_carboxyl=data['pKa_c'],
-                    pKa_amino=data['pKa_n'],
-                    pKa_sidechain=data['pKa_r'] if data['pKa_r'] else None,
-                    MW=data['MW'],
-                    structure=data['structure']
-                )
-        raise ValueError(f"Unknown amino acid: {code}")
-    
-    @classmethod
-    def get_charge(cls, code: str, pH: float) -> float:
-        """Calculate net charge of amino acid at given pH."""
-        aa = cls.get_aa(code)
-        
-        # Carboxyl group (deprotonated when pH > pKa_c)
-        charge_c = -1 if pH > aa.pKa_carboxyl else 0
-        
-        # Amino group (protonated when pH < pKa_n)
-        charge_n = 1 if pH < aa.pKa_amino else 0
-        
-        # Side chain
-        if aa.pKa_sidechain:
-            if aa.category == 'charged_positive':
-                charge_r = 1 if pH < aa.pKa_sidechain else 0
-            else:  # negatively charged
-                charge_r = -1 if pH > aa.pKa_sidechain else 0
+def isoelectric_point(seq):
+    lo, hi = 0.0, 14.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if net_charge(seq, mid) > 0:
+            lo = mid
         else:
-            charge_r = 0
-        
-        return charge_c + charge_n + charge_r
+            hi = mid
+    return (lo + hi) / 2
 
+def molecular_weight(seq):
+    return sum(MW_AA[a] for a in seq.upper()) \
+           - (len(seq) - 1) * 18.015
 
-class ProteinAnalyzer:
-    """Analyze protein sequences."""
-    
-    # Secondary structure propensity
-    HELIX_FORMERS = {'A', 'E', 'L', 'M', 'Q', 'H', 'K', 'R'}
-    HELIX_BREAKERS = {'P', 'G', 'Y', 'S'}
-    SHEET_FORMERS = {'V', 'I', 'Y', 'F', 'W', 'L'}
-    
-    @staticmethod
-    def calculate_MW(sequence: str) -> float:
-        """Calculate molecular weight of protein."""
-        MW = 0.0
-        for aa in sequence.upper():
-            if aa in AminoAcidDatabase.AA_DATA:
-                MW += AminoAcidDatabase.AA_DATA[aa]['MW']
-        # Subtract water for peptide bonds
-        MW -= (len(sequence) - 1) * 18.015
-        return MW
-    
-    @staticmethod
-    def calculate_composition(sequence: str) -> Counter:
-        """Count amino acid frequencies."""
-        return Counter(sequence.upper())
-    
-    @staticmethod
-    def calculate_pi(sequence: str) -> float:
-        """
-        Calculate isoelectric point (pI).
-        
-        pI = average of pKa values where net charge = 0
-        Simplified calculation using Henderson-Hasselbalch
-        """
-        # Binary search for pH where net charge = 0
-        pH_low, pH_high = 0.0, 14.0
-        
-        for _ in range(50):  # Binary search iterations
-            pH_mid = (pH_low + pH_high) / 2
-            net_charge = sum(
-                AminoAcidDatabase.get_charge(aa, pH_mid) 
-                for aa in sequence.upper()
-            )
-            
-            if abs(net_charge) < 0.01:
-                return pH_mid
-            
-            if net_charge > 0:
-                pH_low = pH_mid
-            else:
-                pH_high = pH_mid
-        
-        return pH_mid
-    
-    @staticmethod
-    def predict_secondary_structure(sequence: str) -> dict:
-        """Predict helix and sheet propensity."""
-        helix_score = sum(
-            1 if aa in ProteinAnalyzer.HELIX_FORMERS else 
-            -1 if aa in ProteinAnalyzer.HELIX_BREAKERS else 0
-            for aa in sequence.upper()
-        ) / len(sequence) * 100
-        
-        sheet_score = sum(
-            1 if aa in ProteinAnalyzer.SHEET_FORMERS else -0.5
-            for aa in sequence.upper()
-        ) / len(sequence) * 100
-        
-        return {
-            'helix_propensity': helix_score,
-            'sheet_propensity': sheet_score,
-            'predicted_dominant': 'α-helix' if helix_score > sheet_score else 'β-sheet'
-        }
-    
-    @staticmethod
-    def calculate_hydrophobicity(sequence: str) -> float:
-        """
-        Calculate grand average of hydropathicity (GRAVY).
-        
-        Positive = hydrophobic
-        Negative = hydrophilic
-        """
-        KYTE_DOOLITTLE = {
-            'A': 1.8, 'R': -4.5, 'N': -3.5, 'D': -3.5, 'C': 2.5,
-            'Q': -3.5, 'E': -3.5, 'G': -0.4, 'H': -3.2, 'I': 4.5,
-            'L': 3.8, 'K': -3.9, 'M': 1.9, 'F': 2.8, 'P': -1.6,
-            'S': -0.8, 'T': -0.7, 'W': -0.9, 'Y': -1.3, 'V': 4.2
-        }
-        
-        return sum(KYTE_DOOLITTLE.get(aa, 0) for aa in sequence.upper()) / len(sequence)
+def gravy(seq):
+    return sum(HYDRO[a] for a in seq.upper()) / len(seq)
 
+insulin_b = "FVNQHLCGSHLVEALYLVCGERGFFYTPKT"
+print(len(insulin_b), round(molecular_weight(insulin_b), 2))
+print(round(isoelectric_point(insulin_b), 2),
+      round(gravy(insulin_b), 2))
+print(Counter(insulin_b).most_common(3))
 
-# ============================================================
-# MAIN: Run Analysis
-# ============================================================
-
-if __name__ == "__main__":
-    print("=" * 60)
-    print("BMED2301 Lab 2: Protein Structure Analysis")
-    print("=" * 60)
-    
-    # Part 1: Amino acid properties
-    print("\n--- Part 1: Amino Acid Charge at Different pH ---\n")
-    
-    test_aa = ['D', 'E', 'H', 'K', 'R', 'Y', 'C']
-    pH_values = [1.0, 4.0, 7.0, 10.0, 13.0]
-    
-    print(f"{'AA':<4}", end='')
-    for pH in pH_values:
-        print(f"pH {pH:<4.0f}", end='')
-    print()
-    print("-" * 40)
-    
-    for aa in test_aa:
-        aa_name = AminoAcidDatabase.AA_DATA[aa]['three']
-        print(f"{aa_name:<4}", end='')
-        for pH in pH_values:
-            charge = AminoAcidDatabase.get_charge(aa, pH)
-            print(f"{charge:+4.0f}  ", end='')
-        print()
-    
-    # Part 2: Protein analysis
-    print("\n--- Part 2: Protein Sequence Analysis ---\n")
-    
-    # Human insulin B chain (simplified example)
-    insulin_b = "FVNQHLCGSHLVEALYLVCGERGFFYTPKT"
-    
-    analyzer = ProteinAnalyzer()
-    
-    print(f"Sequence: {insulin_b}")
-    print(f"Length: {len(insulin_b)} residues")
-    print(f"Molecular Weight: {analyzer.calculate_MW(insulin_b):.2f} Da")
-    print(f"Isoelectric Point (pI): {analyzer.calculate_pi(insulin_b):.2f}")
-    print(f"GRAVY (Hydrophobicity): {analyzer.calculate_hydrophobicity(insulin_b):.2f}")
-    
-    ss_pred = analyzer.predict_secondary_structure(insulin_b)
-    print(f"\nSecondary Structure Prediction:")
-    print(f"  α-Helix propensity: {ss_pred['helix_propensity']:.1f}%")
-    print(f"  β-Sheet propensity: {ss_pred['sheet_propensity']:.1f}%")
-    print(f"  Predicted dominant: {ss_pred['predicted_dominant']}")
-    
-    # Composition
-    print(f"\nAmino Acid Composition:")
-    comp = analyzer.calculate_composition(insulin_b)
-    for aa, count in sorted(comp.items()):
-        pct = count / len(insulin_b) * 100
-        print(f"  {aa}: {count} ({pct:.1f}%)")
-    
-    # Part 3: Hemoglobin variant analysis
-    print("\n--- Part 3: Sickle Cell Anemia Mutation ---\n")
-    
-    # Normal vs Sickle cell hemoglobin β-chain
-    normal_beta = "MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH"
-    sickle_beta = normal_beta.replace('E', 'V', 1)  # Glu6 → Val (first replacement)
-    
-    print(f"Normal β-globin: Glu at position 6")
-    print(f"Sickle β-globin: Val at position 6")
-    
-    # Calculate properties
-    normal_MW = ProteinAnalyzer.calculate_MW(normal_beta)
-    sickle_MW = ProteinAnalyzer.calculate_MW(sickle_beta)
-    
-    print(f"\nMolecular Weight difference: {sickle_MW - normal_MW:.2f} Da")
-    print(f"  (Glu6: MW = 147.13 Da, Val6: MW = 117.15 Da, diff = -30 Da)")
-    
-    normal_hydro = ProteinAnalyzer.calculate_hydrophobicity(normal_beta[:20])
-    sickle_hydro = ProteinAnalyzer.calculate_hydrophobicity(sickle_beta[:20])
-    
-    print(f"\nHydrophobicity of N-terminal 20 residues:")
-    print(f"  Normal: {normal_hydro:.2f}")
-    print(f"  Sickle: {sickle_hydro:.2f}")
-    print(f"  → Sickle cell has MORE hydrophobic patch → Polymerization")
-    
-    print("\n" + "=" * 60)
-    print("Lab 2 Complete!")
-    print("=" * 60)
+normal = ("MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDL"
+          "STPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHV"
+          "DPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH")
+# mature beta-globin Glu6 = position 7 here (initiator Met first)
+sickle = normal[:6] + "V" + normal[7:]
+print(round(molecular_weight(sickle)
+            - molecular_weight(normal), 2))     # about -29.98 Da
+print(round(gravy(normal[:20]), 2), round(gravy(sickle[:20]), 2))
 ```
 
-### Expected Output
+更正說明：原稿把每個殘基都當自由胺基酸，termini 電荷被重複
+計 $n$ 次，pI 系統性錯誤；其電荷表亦有誤（Asp 在 pH 1 應為
+約 $+1$ 而非 0，Tyr 在 pH 7 淨電荷約 0 而非 $+1$，因
+$\alpha$-羧基 $-1$ 與 $\alpha$-胺基 $+1$ 相消）。Insulin B chain
+長 30 殘基、分子量約 3430 Da 量級（依是否計二硫鍵與精確
+殘基質量而異，報告須註明算法），GRAVY 約 $+0.21$ 顯示整體
+略偏疏水，與其需與 A chain 以 disulfide bond 結合的生物學
+一致。真實案例：Ingram 1956 的 Glu6→Val 使去氧 HbS 聚合；
+現代新生兒篩查與基因治療都圍繞這 30 Da 的差異展開。
 
+```mermaid
+classDiagram
+  class AminoAcid {
+    +name
+    +oneLetter
+    +category
+    +sideChainPka
+    +molecularWeight
+  }
+  class Protein {
+    +sequence
+    +netChargeAtPh
+    +isoelectricPoint
+    +gravy
+  }
+  Protein --> AminoAcid : composed of
 ```
-============================================================
-BMED2301 Lab 2: Protein Structure Analysis
-============================================================
 
---- Part 1: Amino Acid Charge at Different pH ---
-
-AA   pH 1   pH 4   pH 7   pH 10  pH 13  
-----------------------------------------
-Asp  +0     -1     -1     -1     -1  
-Glu  +0     -1     -1     -1     -1  
-His  +1     +1     +0     +0     +0  
-Lys  +1     +1     +1     +0     +0  
-Arg  +1     +1     +1     +1     +0  
-Tyr  +1     +1     +1     +1     +0  
-Cys  +1     +1     +1     +1     +0  
-
---- Part 2: Protein Sequence Analysis ---
-
-Sequence: FVNQHLCGSHLVEALYLVCGERGFFYTPKT
-Length: 30 residues
-Molecular Weight: 3382.15 Da
-Isoelectric Point (pI): 6.75
-GRAVY (Hydrophobicity): 0.21
-
-Secondary Structure Prediction:
-  α-Helix propensity: 23.3%
-  β-Sheet propensity: 36.7%
-  Predicted dominant: β-sheet
-
---- Part 3: Sickle Cell Anemia Mutation ---
-
-Normal β-globin: Glu at position 6
-Sickle β-globin: Val at position 6
-
-Molecular Weight difference: -29.98 Da
-
-Hydrophobicity of N-terminal 20 residues:
-  Normal: -0.34
-  Sickle: -0.02
-  → Sickle cell has MORE hydrophobic patch → Polymerization
-
-============================================================
-Lab 2 Complete!
-============================================================
+```mermaid
+graph TD
+  A[輸入序列] --> B[統計組成]
+  A --> C[計算分子量]
+  A --> D[分數電荷曲線]
+  D --> E[二分法求 pI]
+  A --> F[GRAVY 疏水性]
+  B --> G[判讀突變影響]
+  C --> G
+  E --> G
+  F --> G
 ```
+
+## 詳解 1 半飽和定義與十倍濃度的收益
+
+把 $[S]=K_m$ 代入 $v=V_{max}[S]/(K_m+[S])$ 得
+$v=V_{max}K_m/(2K_m)=V_{max}/2$，這是 $K_m$ 的操作型定義。
+$[S]=10K_m$ 時 $v=V_{max}\times10/11\approx0.909V_{max}$；
+再升到 $100K_m$ 也只到 $0.990V_{max}$。工程含義：感測器或
+反應器在 $10K_m$ 以上投入十倍底物只換約 9% 速率，成本效益
+極差；靈敏區在 $0.2K_m$–$5K_m$，$v$ 由 $0.167V_{max}$ 升至
+$0.833V_{max}$。背誦者只記公式，理解者會據此布點與定價。
+
+## 詳解 2 $V_{max}$ 隨酶量、$K_m$ 不隨酶量
+
+$V_{max}=k_{cat}[E]_T$：酶總量加倍，飽和時同時工作的分子
+加倍，$V_{max}$ 加倍。$K_m=(k_{-1}+k_{cat})/k_1$ 只含速率
+常數，與酶量無關（理想稀溶液假設下）。啟示：兩份檢體若
+稀釋倍數不同，$V_{max}$ 不可直接比較，須先以總蛋白或酶量
+正規化；$K_m$ 則可跨樣本比較，差異指向酶本身或環境改變
+（pH、溫度、抑制劑存在）。臨床酶活性以 U/L 報告，本質上
+正是把 $[E]_T$ 的效應量化。
+
+## 詳解 3 為何競爭性可被底物逆轉、非競爭性不能
+
+Competitive：抑制劑與底物爭同一活性位，$[S]\to\infty$ 時
+底物在統計上必勝，$v\to V_{max}$，只是需要更高 $[S]$，
+表現為 $K_m^{app}$ 上升。Non-competitive：抑制劑結合別位
+令一部分酶失活，有效 $[E]_T$ 下降，$V_{max}^{app}$ 下降；
+加底物只能飽和「還活著」的酶，救不回失活部分。分子圖像與
+參數圖像必須一致：若數據顯示 $V_{max}$ 不變卻宣稱非競爭性，
+必有一方出錯。這也是 methotrexate 救援療法的邏輯基礎。
+
+## 詳解 4 三種抑制的數值與原稿錯誤定位
+
+$\alpha=1+[I]/K_i=1+10/5=3$。Competitive：
+$V_{max}^{app}=100$、$K_m^{app}=5\times3=15$ mM。
+Non-competitive：$V_{max}^{app}=100/3\approx33.3$、
+$K_m^{app}=5$ mM。Uncompetitive：$V_{max}^{app}\approx33.3$、
+$K_m^{app}=5/3\approx1.67$ mM。原稿寫 55.21，相當於誤用
+$\alpha\approx1.81$，與其公式與參數都不符；更正方法不是
+「相信輸出」，而是手算 $\alpha$ 再核對。養成習慣：任何
+程式輸出先用極端值（$[I]=0$、$[S]$ 很大）做 sanity check。
+
+## 詳解 5 超過擴散極限先懷疑單位與條件
+
+$k_{cat}/K_m>10^9\ \mathrm{M^{-1}s^{-1}}$ 意味酶比分子擴散
+相遇還快，物理上不可能（除非底物被預先濃縮、通道效應或
+量測定義不同）。排查順序：$K_m$ 是否誤用 mM 而非 M（差
+1000 倍）、$k_{cat}$ 是否以每寡聚體而非每活性位計、溫度與
+pH 是否偏離生理條件。「催化完美」不意味無改良空間：工程
+目標可轉向專一性、熱穩定性、抗抑制劑或在非水溶劑的表現，
+acetylcholinesterase 的例子顯示速度到頂後，選擇性才是戰場。
+
+## 詳解 6 倒數轉換的誤差扭曲與槓桿點
+
+量測誤差在 $v$ 上近似等幅（如 $\pm5$），取倒數後
+$\Delta(1/v)\approx\Delta v/v^2$：$v$ 小的點倒數誤差被
+平方放大，卻在直線迴歸中獲得與其他點相同的權重，且其
+$1/[S]$ 最大、離重心最遠，槓桿（leverage）最大，一點即可
+拉歪斜率。減輕方法：正式估計用非線性擬合；雙倒數圖只看
+型態；實驗上在低 $[S]$ 區增加重複次數並報告誤差棒。
+Lineweaver 1934 與 Burk 1934 的時代沒有便宜的非線性擬合，
+今日沿用其圖像思維、放棄其估計方法，正是科學工具的演化。
+
+## 詳解 7 Asp 與 Tyr 的正確淨電荷
+
+自由胺基酸有三個可電離基團：$\alpha$-羧基（$pK_a\approx2$）、
+$\alpha$-胺基（$pK_a\approx9$–10）、側鏈。Asp 側鏈
+$pK_a=3.86$：pH 1 時三者中只有胺基質子化，淨電荷約 $+1$
+（原稿寫 0，錯）；pH 7 時羧基與側鏈各 $-1$、胺基 $+1$，
+淨 $-1$；pH 13 時胺基去質子化，淨 $-2$（原稿寫 $-1$，錯）。
+Tyr 側鏈 $pK_a=10.1$：pH 7 時羧基 $-1$、胺基 $+1$、側鏈 0，
+淨約 0（原稿寫 $+1$，錯）；pH 13 時淨 $-2$。教訓：先列
+每個基團的電荷再相加，並用分數電荷公式處理接近 $pK_a$ 的
+pH，不要背整數表。
+
+## 詳解 8 pI 計算中 termini 只能計一次
+
+蛋白質只有一個 N 端胺基與一個 C 端羧基，內部殘基的
+$\alpha$ 基團已形成 peptide bond、不再電離。原稿對每個
+殘基呼叫自由胺基酸電荷，等於虛構 $n$ 個 N 端與 $n$ 個 C 端，
+淨電荷曲線被兩端基團主導，pI 被推向約
+$(pK_{a,C}+pK_{a,N})/2\approx6$ 附近，掩蓋側鏈組成效應。
+更正版程式把 termini 各計一次、側鏈逐殘基計入，再以二分法
+找淨電荷為零的 pH。驗證法：全是 Asp 的短肽 pI 應明顯偏酸，
+若算出接近 6 即知 termini 重複計入。
+
+## 詳解 9 局部斑塊勝過全域平均
+
+HbS 聚合需要去氧構象下暴露的疏水斑塊與另一分子互補口袋
+精確對接，是局部、方向性、濃度依賴的現象；GRAVY 把 146 個
+殘基平均，單點 Glu（$-3.5$）→Val（$4.2$）只令全長平均升
+約 $7.7/146\approx0.053$，看似微不足道。N 端 20 殘基平均
+由 $-0.34$ 升至 $-0.02$，訊號較明顯，但仍非機制本身。
+設計原則：平均指標適合粗篩（膜蛋白傾向、溶解度），涉及
+結合界面、聚合、聚集的決策必須看局部表面化學與三維結構。
+這與分歧 3 的結論一致：簡單分數生成假設，結構證據作裁決。
+
+## 詳解 10 胸痛案例的 pattern 判讀
+
+AST 250（6.25 倍上限）、CK 500（2.53 倍）、LDH 350
+（1.25 倍）、ALT 45（正常）。若為肝損傷，ALT 通常領先；
+此處 ALT 正常而 CK、AST 同升，指向骨骼肌或心肌來源。
+但 CK 亦見於劇烈運動、肌肉注射、rhabdomyolysis（橫紋肌
+溶解），AST 分布更廣，故不能單憑此組合確診心肌梗塞；
+現代流程以高敏感 troponin 的動態變化為核心，配合 ECG 與
+病史。Pattern 思維的價值在縮小鑑別診斷、決定下一步檢查，
+而非跳過檢查直接下結論——這正是 BME 診斷裝置設計的邏輯：
+感測器給概率與分流，臨床決策仍需多證據匯合。
+
+## Lab 交付清單 Deliverables Checklist
+
+- [ ] Lab 1：提交擬合圖（數據點加擬合曲線）與
+  $V_{max}$、$K_m$ 及標準誤差，註明單位。
+- [ ] Lab 1：三種抑制在 $[I]=10$、$K_i=5$ 的 apparent
+  參數手算表，與程式輸出逐項核對。
+- [ ] Lab 1：臨床案例判讀一段，須用 fold increase 與
+  pattern，不得只寫「升高」。
+- [ ] Lab 2：Asp、His、Lys 在 pH 1、7、13 的分數電荷表，
+  列出每個基團的貢獻。
+- [ ] Lab 2：insulin B chain 的分子量、pI、GRAVY，註明
+  termini 處理與殘基質量來源。
+- [ ] Lab 2：Glu6→Val 的質量差與 N 端疏水性變化，
+  並以兩句話解釋局部斑塊機制。
+- [ ] 全份報告：每個數字附單位；每個模型註明假設；
+  程式輸出與手算不一致時，寫明排查過程。
+
+## 更正後預期輸出摘要 Corrected Expected Output
+
+```text
+Lab 1  Nonlinear fit: Vmax near 100, Km near 5 (noise dependent)
+       Competitive:     Vmax 100.0, Km 15.0
+       Non-competitive: Vmax 33.3,  Km 5.0
+       Uncompetitive:   Vmax 33.3,  Km 1.67
+       Carbonic anhydrase kcat/Km about 2.31e7 M-1 s-1
+       Patient AST 250 U/L = 6.25x upper limit, marked elevation
+Lab 2  Insulin B chain length 30 residues, GRAVY about +0.21
+       Sickle minus normal mass about -29.98 Da
+       N-terminal 20 GRAVY: normal -0.34, sickle -0.02
+```
+
+## 本週小結 Summary
+
+本週的兩條主線其實是同一課：參數必須回到機制。$K_m$、
+$V_{max}$、$K_i$、$k_{cat}/K_m$ 描述酶如何工作；pKa、pI、
+GRAVY 描述序列如何表現；兩者都在提醒 BME 學生，程式跑出
+數字只是起點，能否以手算極端值、單位檢查與分子圖像驗證
+數字，才是工程判斷的開始。Michaelis 1913 到 Ingram 1956
+的半世紀，正是這門學科由速率方程走到分子病的歷程。

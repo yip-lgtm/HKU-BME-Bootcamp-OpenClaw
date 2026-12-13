@@ -1,234 +1,679 @@
-# Week 5 Deliverables — Homeostasis & Excitable Tissues
+# Week 5 Deliverables — Homeostasis & Excitable Tissues（穩態與可興奮組織）
 
-## Overview
-本周交付物旨在整合穩態生理學的理論知識與實際應用，包括動作電位模擬報告和血糖調節案例研究。
+> BMED2302 Week 5 | HKU BME Bootcamp | 2026-07
+> 本文件是交付物說明（deliverables brief）：列明三項作業的題目、格式、評分準則、
+> 提交清單，並附足夠的雙語教學內容，讓學生在動手前先建立正確的心智模型，
+> 避免只抄公式而不知道每個數字代表甚麼生理意義。
 
-## Deliverable 1: Action Potential Simulation Report
+## Overview 總覽
 
-### Description
-撰寫一份完整的 Hodgkin-Huxley 動作電位模擬實驗報告。
+本周交付物旨在整合穩態生理學（homeostasis physiology）的理論知識與實際應用，
+包括動作電位模擬報告（action potential simulation report）和血糖調節案例研究
+（blood glucose regulation case study），再加一幅負反饋迴路圖
+（negative feedback loop diagram）。
 
-### Report Structure
+三項交付物其實是同一個主題的三種尺度：
 
-```
-1. Abstract (摘要)
-   - Key findings and significance
+- **分子與細胞尺度**：離子通道開關如何產生動作電位——交付物一。
+- **器官與系統尺度**：胰島素與升糖素如何把血糖拉回設定點——交付物二。
+- **控制論尺度**：感測器、整合中心、效應器如何組成閉環——交付物三。
 
-2. Introduction (引言)
-   - Historical background (Hodgkin & Huxley, 1939-1952)
-   - Objectives of the simulation
+生物醫學工程（biomedical engineering, BME）的核心技能，正是把這三個尺度
+翻譯成可量度、可建模、可設計的系統：感測器對應受體，控制器對應整合中心，
+致動器對應效應器，而病人本身就是那個被控制的受控對象（plant）。
 
-3. Methods (方法)
-   - HH model equations
-   - Simulation parameters
-   - Numerical methods
+### 中英對照術語表 Terminology Table
 
-4. Results (結果)
-   - Action potential waveform
-   - Gating variable dynamics
-   - Ionic currents
-   - Refractory periods
+| 中文 | English | 本周用法 |
+|---|---|---|
+| 穩態 | homeostasis | 內環境相對恆定的動態平衡 |
+| 設定點 | set point | 系統要維持的目標值，如空腹血糖約 5 mmol/L |
+| 負反饋 | negative feedback | 輸出抑制自身成因的迴路 |
+| 正反饋 | positive feedback | 輸出放大自身成因，如動作電位上升相 |
+| 動作電位 | action potential | 膜電位快速去極化再復極化的全有全無訊號 |
+| 靜息膜電位 | resting membrane potential | 約 −70 mV，由鉀離子通透性主導 |
+| 門控變量 | gating variable | Hodgkin–Huxley 模型中 m、h、n 的開關概率 |
+| 不應期 | refractory period | 動作電位後不能或難以再興奮的時段 |
+| 胰島素抵抗 | insulin resistance | 周邊組織對胰島素反應下降 |
+| 糖化血紅蛋白 | HbA1c | 反映過去 2–3 個月平均血糖 |
+| 連續血糖監測 | continuous glucose monitoring, CGM | 組織間液葡萄糖感測 |
+| 人工胰臟 | artificial pancreas | CGM 加胰島素泵的閉環控制系統 |
+| 閉環控制 | closed-loop control | 以量測值即時調整輸出的控制方式 |
+| 增益 | gain | 輸出變化與誤差之比，決定校正強度 |
+| 效應器 | effector | 執行校正的肌肉、腺體或器官 |
 
-5. Discussion (討論)
-   - Comparison with experimental data
-   - Model limitations
-   - Clinical applications
+## 5 個核心心智模型 Five Core Mental Models
 
-6. Conclusion (結論)
+### 模型 1：內環境恆定——身體是受控的化學反應器
 
-7. References (參考文獻)
-```
+- **學者**：Bernard 1865 提出內環境（milieu intérieur）概念；
+  Cannon 1929 正式命名 homeostasis 並總結其調節原則。
+- **機制**：細胞不直接面對外界，而是浸泡在成分受控的組織液中。
+  溫度約 37 °C、血漿 pH 約 7.40、空腹血糖約 5 mmol/L、
+  血漿鈉約 140 mmol/L，這些數值被主動維持在窄範圍內。
+- **BME 應用**：設計植入式感測器時要問的第一條問題，
+  就是它量度的是哪個受控變量、正常範圍多寬、偏離多少才算病理。
+- **具體數字**：血糖由 5 mmol/L 升至 10 mmol/L（即 90 升至 180 mg/dL）
+  已是明顯高血糖；但同一幅度放在血漿鈉上（140 升至 280 mmol/L）則不可能存活。
+  不同變量的容許波動差異極大，感測器解析度必須配合。
 
-### Technical Requirements
-- Length: 2000-3000 words
-- Figures: At least 4 (from simulation output)
-- References: Minimum 5 peer-reviewed sources
+### 模型 2：負反饋迴路——誤差驅動校正
 
-### Submission Format
-- PDF: `W05_AP_simulation_report.pdf`
+- **學者**：Wiener 1948 把控制論（cybernetics）系統化；
+  其反饋概念隨後被生理學家廣泛用於描述內分泌與自主神經調節。
+- **機制**：感測器量度受控變量，與設定點比較產生誤差訊號，
+  整合中心把誤差翻譯成指令，效應器執行校正，校正結果再被感測，
+  形成閉環。誤差越大，校正通常越強。
+- **BME 應用**：人工胰臟就是把這條迴路外置化：CGM 是感測器，
+  演算法是整合中心，胰島素泵是效應器，病人是受控對象。
+- **具體數字**：若迴路增益為 9，擾動造成的穩態誤差只剩原來的
+  1/(1+9) = 10%。增益太低校正不足，增益太高加延遲則會震盪。
 
----
+### 模型 3：膜電位是離子梯度與選擇性通透的折衷
 
-## Deliverable 2: Homeostasis Case Study — Blood Glucose Regulation
+- **學者**：Goldman 1943 與 Hodgkin 1949 分別發展出
+  描述多離子膜電位的方程式框架。
+- **機制**：鈉鉀泵（Na⁺/K⁺-ATPase）以 3 個鈉出、2 個鉀入的比例
+  維持梯度；靜息時膜對鉀通透性最高，所以膜電位被拉向鉀平衡電位
+  約 −90 mV，但因少量鈉漏入，實際約 −70 mV。
+- **BME 應用**：心電圖、腦電圖、肌電圖量到的都是大量細胞膜電位
+  同步變化在體表形成的電場；電極設計與訊號放大都由此出發。
+- **具體數字**：細胞內鉀約 140 mmol/L、細胞外約 4 mmol/L；
+  細胞外鈉約 145 mmol/L、細胞內約 12 mmol/L。
+  梯度方向相反，通透性決定誰說了算。
 
-### Case Study: Type 2 Diabetes Mellitus
+### 模型 4：動作電位是正反饋與負反饋的接力
 
-**Patient Presentation**:
-Mr. Chen, 58-year-old male
-- Chief complaint: Fatigue, increased thirst, frequent urination for 2 months
-- PMH: Hypertension (controlled), obesity (BMI 32)
-- Family history: Father had Type 2 DM
-- Fasting blood glucose: 180 mg/dL (normal < 100 mg/dL)
-- HbA1c: 8.5% (normal < 5.7%)
+- **學者**：Hodgkin 1952 與 Huxley 1952 以烏賊巨大軸突的
+  電壓鉗實驗建立定量模型，至今仍是計算神經科學的基石。
+- **機制**：去極化打開電壓門控鈉通道，鈉流入造成更大去極化——
+  這是正反饋，解釋上升相的爆發性與全有全無特性；
+  隨後鈉通道失活、鉀通道打開，鉀流出使膜復極化——這是負反饋接力。
+- **BME 應用**：心律調節器、深部腦刺激、神經義肢的刺激參數
+  （脈寬、幅度、頻率）都受閾值與不應期約束。
+- **具體數字**：典型神經動作電位由 −70 mV 衝至約 +30 mV，
+  全程約 1–2 ms；絕對不應期約 1 ms，限制最高發放頻率約 500–1000 Hz。
 
-### Questions
+### 模型 5：血糖調節是雙激素推拉系統
 
-#### Question 1: Normal Glucose Homeostasis (15 points)
-Explain how normal blood glucose homeostasis is maintained, including:
-- The role of insulin and glucagon
-- Target tissues (liver, muscle, adipose)
-- Key enzymes regulated
-- Feedback mechanisms
+- **學者**：Banting 1922 與同事成功分離胰島素並用於治療糖尿病；
+  Bergman 1979 提出葡萄糖—胰島素最小模型（minimal model），
+  使胰島素敏感度可以由靜脈葡萄糖耐量試驗定量估計。
+- **機制**：餐後血糖升，胰臟 β 細胞分泌胰島素，促進肌肉與脂肪
+  經 GLUT4 攝取葡萄糖、促進肝醣合成、抑制肝臟葡萄糖輸出；
+  空腹血糖降，α 細胞分泌升糖素，促進肝醣分解與糖質新生。
+  兩種激素一推一拉，比單一激素更能雙向快速校正。
+- **BME 應用**：CGM 演算法、胰島素劑量計算、糖尿病風險模型
+  都建立在這套推拉動力學之上。
+- **具體數字**：正常空腹血糖 4.4–6.1 mmol/L（80–110 mg/dL）；
+  餐後 2 小時應低於 7.8 mmol/L（140 mg/dL）；
+  HbA1c 正常低於 5.7%，糖尿病診斷門檻為 6.5% 或以上。
 
-#### Question 2: Pathophysiology of Type 2 DM (20 points)
-Using the concept of homeostasis, explain what goes wrong in Type 2 DM:
-- Insulin resistance vs. β-cell dysfunction
-- Which part of the negative feedback loop is impaired?
-- Why does hyperglycemia occur despite high insulin levels?
-
-#### Question 3: Treatment Rationale (25 points)
-The physician prescribes metformin 500 mg twice daily. Explain:
-- Mechanism of action of metformin
-- How this addresses the pathophysiology
-- Why lifestyle modification (diet + exercise) is also essential
-- Expected HbA1c reduction with treatment
-
-#### Question 4: Complication Risk Assessment (20 points)
-Mr. Chen is at risk for both microvascular and macrovascular complications.
-- List and explain the major complications
-- Which homeostatic systems are affected?
-- What monitoring is recommended?
-
-#### Question 5: Integration Essay (20 points)
-Connect Week 4 (cell biology) and Week 5 (homeostasis) concepts:
-- How does hyperglycemia affect cellular function?
-- What happens to membrane transport in diabetes?
-- How does this relate to the clinical presentation?
-
-### Answer Key
-
-**Q1: Normal Glucose Homeostasis**
-```
-Key Points:
-1. Insulin (β cells) - anabolic hormone
-   - ↑ GLUT4 translocation → ↑ glucose uptake
-   - ↑ Glycogen synthesis (liver, muscle)
-   - ↓ Gluconeogenesis (liver)
-   - ↑ Lipogenesis (adipose)
-
-2. Glucagon (α cells) - catabolic hormone
-   - ↑ Glycogenolysis (liver)
-   - ↑ Gluconeogenesis (liver)
-   - ↓ Glycogen synthesis
-
-3. Set point: ~5 mM (90 mg/dL) fasting
-4. Normal range: 4.4-6.1 mM (80-110 mg/dL)
-```
-
-**Q2: Pathophysiology of Type 2 DM**
-```
-Normal feedback loop:
-Stimulus → ↑ Glucose → β cells → ↑ Insulin → ↓ Glucose → Negative feedback
-
-Type 2 DM:
-1. Insulin resistance (primary defect)
-   - ↓ Insulin receptor signaling
-   - ↓ GLUT4 translocation
-   - ↓ Glucose uptake despite normal insulin
-
-2. Compensatory hyperinsulinemia
-   - β cells try to overcome resistance
-   - ↑ Insulin secretion
-
-3. β-cell exhaustion (secondary defect)
-   - ↓ Insulin production over time
-   - β-cell apoptosis
-
-4. Result: Hyperglycemia despite high insulin
+```mermaid
+mindmap
+  root((Homeostasis 穩態))
+    Sensing 感測
+      Receptor 受體
+      Sensor 感測器
+    Control 控制
+      Set point 設定點
+      Negative feedback 負反饋
+    Action 行動
+      Effector 效應器
+      Hormone 激素
+    Excitable tissue 可興奮組織
+      Action potential 動作電位
+      Refractory period 不應期
 ```
 
-**Q3: Treatment Rationale**
+## 3 個根本分歧 Three Fundamental Disagreements
+
+### 分歧 1：設定點是真實存在的目標，還是湧現的平衡？
+
+- **甲方（設定點論）**：下視丘等整合中心內有可辨識的神經元群
+  編碼目標溫度或目標血糖，發燒時設定點被前列腺素上調，
+  病人因此發抖產熱——這證明設定點可被獨立操控。
+- **乙方（平衡論）**：許多所謂設定點只是多條反饋曲線相交的平衡點，
+  並無單一神經元「知道」目標值；改變任一條曲線的斜率，
+  平衡點就會移動，外觀上像設定點改變。
+- **含意**：設計閉環醫療裝置時，若相信設定點論，會把目標值寫死；
+  若相信平衡論，則要容許目標隨生理狀態（運動、感染、晝夜）漂移，
+  演算法需具備自適應能力。
+
+### 分歧 2：二型糖尿病的主因是胰島素抵抗還是 β 細胞衰竭？
+
+- **甲方（抵抗優先）**：DeFronzo 2009 總結證據指出，
+  肌肉與肝臟的胰島素抵抗在血糖升高前多年已存在，
+  β 細胞先代償性多分泌，最後不勝負荷才衰竭。
+- **乙方（β 細胞優先）**：部分族群體重不高卻患二型糖尿病，
+  顯示胰島素分泌能力先天較弱；沒有 β 細胞功能不足，
+  單靠抵抗只會造成高胰島素血症而非高血糖。
+- **含意**：治療次序不同：抵抗優先者先用二甲雙胍與減重改善敏感度；
+  β 細胞優先者可能更早需要促泌劑或胰島素。現代共識是兩者並存、
+  比例因人而異，精準醫療要先分型再用藥。
+
+### 分歧 3：Hodgkin–Huxley 模型應追求生物真實還是計算效率？
+
+- **甲方（生物物理派）**：每個門控變量都對應真實通道動力學，
+  模型才能預測藥物阻斷、突變或溫度改變的後果，
+  對心臟與神經藥物開發不可或缺。
+- **乙方（簡化派）**：大規模網絡模擬中，逐個通道計算成本太高；
+  FitzHugh 1961 等簡化模型以兩個變量重現興奮性，
+  在研究同步與波傳播時已足夠。
+- **含意**：BME 選模型要先問用途：設計刺激電極或評估通道藥物，
+  用生物物理模型；模擬全腦網絡或即時控制，用簡化模型換速度。
+
+## 10 個深度問題 Ten Deep Questions
+
+1. 為甚麼靜息膜電位是 −70 mV 而不是鉀平衡電位的 −90 mV？
+   哪個離子的少量通透造成這 20 mV 差距？
+2. 動作電位的上升相是正反饋，為甚麼它不會無限放大下去？
+   哪兩個機制先後煞停？
+3. 絕對不應期如何同時保證動作電位單向傳播與限制最高發放頻率？
+   用數字估算上限。
+4. 若細胞外鉀由 4 mmol/L 升至 8 mmol/L，靜息電位與興奮性
+   各會如何變化？為甚麼高鉀血症危險？
+5. 負反饋迴路增益提高為甚麼不一定更好？延遲與增益如何聯手造成震盪？
+6. 二型糖尿病病人胰島素水平可以高於常人，血糖卻仍然高，
+   用反饋迴路語言解釋這並不矛盾。
+7. HbA1c 8.5% 對應的平均血糖約是多少？為甚麼它比單次空腹血糖
+   更能反映長期控制？
+8. 二甲雙胍主要作用在肝臟而非肌肉，為甚麼仍能降低空腹血糖？
+   空腹血糖的來源是甚麼？
+9. CGM 量度的是組織間液而非血液葡萄糖，這帶來甚麼延遲與誤差？
+   閉環演算法如何補償？
+10. 心律調節器與人工胰臟都是閉環裝置，但控制週期相差幾個數量級，
+    為甚麼？各自的感測與致動延遲是多少？
+
+## Deliverable 1: Action Potential Simulation Report 動作電位模擬報告
+
+### Description 說明
+
+撰寫一份完整的 Hodgkin–Huxley 動作電位模擬實驗報告。
+報告必須展示你理解模型每一項的生理意義，而不只是貼上模擬截圖。
+
+### Report Structure 報告結構
+
+1. **Abstract（摘要）**：關鍵發現與意義，200 字內。
+2. **Introduction（引言）**：歷史背景（Hodgkin 與 Huxley 1939–1952 年的工作）、
+   模擬目標、研究問題。
+3. **Methods（方法）**：HH 模型方程式、參數表、數值方法
+   （如歐拉法或 Runge–Kutta，步長須交代，建議 0.01 ms 或更小）。
+4. **Results（結果）**：動作電位波形、門控變量 m/h/n 動態、
+   鈉鉀離子電流、不應期量測。
+5. **Discussion（討論）**：與實驗數據比較、模型限制、臨床應用。
+6. **Conclusion（結論）**：回應引言的研究問題。
+7. **References（參考文獻）**：APA 格式，至少 5 篇同行評審來源。
+
+### Technical Requirements 技術要求
+
+- Length 篇幅：2000–3000 words。
+- Figures 圖表：至少 4 幅，全部來自自己的模擬輸出，並附圖注說明參數。
+- References 參考文獻：最少 5 篇同行評審來源。
+- 每幅圖必須標明軸單位：電位 mV、時間 ms、電流密度 µA/cm²。
+- 必須報告閾值刺激強度與不應期量測方法，不能只給波形圖。
+
+### Submission Format 提交格式
+
+- PDF：`W05_AP_simulation_report.pdf`
+
+```mermaid
+flowchart TD
+    A[Stimulus current 刺激電流] --> B[Membrane depolarises 去極化]
+    B --> C[Threshold reached 達閾值]
+    C --> D[Sodium channels open 鈉通道打開]
+    D --> E[Rapid upstroke 快速上升]
+    E --> F[Sodium inactivation 鈉通道失活]
+    F --> G[Potassium efflux 鉀外流]
+    G --> H[Repolarisation 復極化]
+    H --> I[Refractory period 不應期]
+    I --> A
 ```
-Metformin mechanism:
-1. Activates AMP-kinase (AMPK)
-2. ↓ Hepatic gluconeogenesis (major effect)
-3. ↑ Insulin sensitivity (peripheral)
-4. ↓ Intestinal glucose absorption (minor)
-5. Weight neutral or slight loss
 
-Expected HbA1c reduction: 1-1.5%
-(From 8.5% → ~7-7.5%)
+## Deliverable 2: Homeostasis Case Study — Blood Glucose Regulation 血糖調節案例
 
-Lifestyle modification:
-- 5-7% weight loss → 0.5-1% HbA1c reduction
-- ↑ Physical activity → ↑ GLUT4 expression
-- ↑ Insulin sensitivity
+### Case Study: Type 2 Diabetes Mellitus 二型糖尿病病例
+
+**Patient Presentation 病人陳述**：Mr. Chen，58 歲男性。
+
+- 主訴：疲倦、口渴加劇、頻尿，持續 2 個月。
+- 既往史：高血壓（受控）、肥胖（BMI 32）。
+- 家族史：父親患二型糖尿病。
+- 空腹血糖：180 mg/dL（正常低於 100 mg/dL），即 10.0 mmol/L。
+- HbA1c：8.5%（正常低於 5.7%）。
+
+### Questions 題目
+
+#### Question 1: Normal Glucose Homeostasis（15 分）
+
+解釋正常血糖穩態如何維持，包括胰島素與升糖素的角色、
+目標組織（肝、肌肉、脂肪）、受調控的關鍵酶、反饋機制。
+
+#### Question 2: Pathophysiology of Type 2 DM（20 分）
+
+用穩態概念解釋二型糖尿病出了甚麼問題：胰島素抵抗與 β 細胞功能障礙
+各佔甚麼位置？負反饋迴路哪一環受損？
+為甚麼胰島素水平高，血糖仍然高？
+
+#### Question 3: Treatment Rationale（25 分）
+
+醫生處方二甲雙胍（metformin）500 mg，每日兩次。解釋其作用機制、
+如何針對病理生理、為甚麼生活方式改變（飲食加運動）同樣必要、
+預期 HbA1c 下降幅度。
+
+#### Question 4: Complication Risk Assessment（20 分）
+
+Mr. Chen 同時面臨微血管與大血管併發症風險。
+列出並解釋主要併發症、受影響的穩態系統、建議監測項目。
+
+#### Question 5: Integration Essay（20 分）
+
+連繫 Week 4（細胞生物學）與 Week 5（穩態）概念：
+高血糖如何影響細胞功能？糖尿病中膜運輸有何變化？
+這與臨床表現有何關係？
+
+### Answer Key 參考答案要點
+
+**Q1 正常血糖穩態**：
+
+- 胰島素（β 細胞分泌，合成代謝激素）：促進 GLUT4 轉位至細胞膜、
+  增加葡萄糖攝取、促進肝與肌肉肝醣合成、抑制肝糖質新生、
+  促進脂肪組織脂質合成。
+- 升糖素（α 細胞分泌，分解代謝激素）：促進肝醣分解、
+  促進糖質新生、抑制肝醣合成。
+- 設定點：空腹約 5 mmol/L（90 mg/dL）；正常範圍 4.4–6.1 mmol/L。
+
+**Q2 二型糖尿病病理生理**：
+
+- 正常迴路：血糖升 → β 細胞感測 → 胰島素升 → 血糖降 → 負反饋關閉分泌。
+- 胰島素抵抗（主要缺陷）：胰島素受體訊號減弱、GLUT4 轉位減少、
+  即使胰島素正常，葡萄糖攝取仍不足。
+- 代償性高胰島素血症：β 細胞加倍分泌試圖克服抵抗。
+- β 細胞衰竭（次要缺陷）：長期過勞加糖毒性，分泌下降、細胞凋亡。
+- 結果：高胰島素與高血糖並存——迴路不是斷了，而是效應器不聽話。
+
+**Q3 治療理據**：
+
+- 二甲雙胍激活 AMPK，主要抑制肝臟糖質新生（減少肝葡萄糖輸出），
+  次要改善周邊胰島素敏感度、輕微減少腸道葡萄糖吸收；
+  體重中性或輕微下降，不引起低血糖。
+- 預期 HbA1c 下降 1.0–1.5 個百分點，即由 8.5% 降至約 7.0–7.5%。
+- 生活方式：減重 5–7% 可再降 HbA1c 約 0.5–1.0 個百分點；
+  運動增加 GLUT4 表達與胰島素敏感度，效果與藥物互補。
+
+**Q4 併發症風險**：
+
+- 微血管：視網膜病變（致盲主因之一）、腎病變（蛋白尿至腎衰竭）、
+  周邊神經病變（麻痺、足部潰瘍）。
+- 大血管：冠心病、中風、周邊動脈疾病——心血管事件是主要死因。
+- 受影響系統：血管內皮穩態、腎臟濾過、神經傳導、傷口癒合。
+- 監測：HbA1c 每 3–6 個月、血壓、血脂、尿白蛋白肌酐比、
+  眼底檢查、足部檢查。
+
+**Q5 整合論述要點**：
+
+- 高血糖使細胞經多元醇途徑產生山梨醇，滲透壓改變傷及晶狀體與神經；
+  晚期糖化終產物（AGE）交聯蛋白，令血管壁僵硬。
+- GLUT4 轉位受損是膜運輸層面的核心病變；與此同時，
+  不依賴胰島素的組織（如神經、腎小球）被迫攝取過多葡萄糖而受損。
+- 口渴與頻尿來自滲透性利尿：血糖超過腎糖閾（約 10 mmol/L），
+  葡萄糖漏入尿液帶走水分——這正是 Mr. Chen 空腹 10.0 mmol/L 的臨床後果。
+
+```mermaid
+sequenceDiagram
+    participant Meal as Meal 進食
+    participant Blood as Blood glucose 血糖
+    participant Beta as Beta cell 胰島貝他細胞
+    participant Tissue as Muscle and liver 肌肉與肝
+    Meal->>Blood: Glucose rises 血糖上升
+    Blood->>Beta: Sensed by GLUT2 感測
+    Beta->>Tissue: Insulin released 分泌胰島素
+    Tissue->>Blood: Uptake increases 攝取增加
+    Blood->>Beta: Glucose falls 血糖下降
+    Beta->>Beta: Secretion stops 停止分泌
 ```
 
----
+## Deliverable 3: Negative Feedback Loop Diagram 負反饋迴路圖
 
-## Deliverable 3: Negative Feedback Loop Diagram
+### Description 說明
 
-### Description
-Create a visual diagram showing the negative feedback loop for ONE of the following systems:
-1. Blood glucose regulation
-2. Body temperature regulation
-3. Blood pressure regulation
-4. Thyroid hormone regulation
+為以下其中一個系統繪製負反饋迴路圖：
 
-### Requirements
-- Format: Digital (Miro, PowerPoint, or hand-drawn scanned)
-- Must include all components:
-  - Stimulus
-  - Receptor/Sensor
-  - Integrating center
-  - Effector
-  - Response
-  - Negative feedback arrow
-- Include specific values (set points, normal ranges)
-- Color code different components
-- Add BME clinical application
+1. 血糖調節（blood glucose regulation）
+2. 體溫調節（body temperature regulation）
+3. 血壓調節（blood pressure regulation）
+4. 甲狀腺激素調節（thyroid hormone regulation）
 
-### Evaluation Criteria
+### Requirements 要求
 
-| Component | Points | Description |
-|-----------|--------|-------------|
-| Completeness | 20 | All 6 components present |
-| Accuracy | 30 | Scientifically correct |
-| Clarity | 20 | Clear visual hierarchy |
-| Clinical relevance | 15 | Includes BME application |
-| Creativity | 15 | Visual appeal and organization |
+- 格式：數碼（Miro、PowerPoint 或手繪掃描均可）。
+- 必須包含全部組件：刺激（stimulus）、受體或感測器（receptor/sensor）、
+  整合中心（integrating center）、效應器（effector）、
+  反應（response）、負反饋箭頭（negative feedback arrow）。
+- 標明具體數值：設定點與正常範圍。
+- 不同組件以顏色區分。
+- 加入一項 BME 臨床應用（如人工胰臟、植入式血壓感測器）。
 
----
+### Evaluation Criteria 評分準則
 
-## Submission Checklist
+| 組件 Component | 分數 Points | 說明 Description |
+|---|---|---|
+| 完整性 Completeness | 20 | 六個組件齊全 |
+| 準確性 Accuracy | 30 | 科學正確，數值無誤 |
+| 清晰度 Clarity | 20 | 視覺層次清楚 |
+| 臨床相關性 Clinical relevance | 15 | 包含 BME 應用 |
+| 創意 Creativity | 15 | 視覺吸引力與組織 |
 
-- [ ] Action Potential Simulation Report (PDF)
-- [ ] Case Study Answers (all 5 questions)
-- [ ] Negative Feedback Loop Diagram (PDF or image)
-- [ ] References in APA format
-- [ ] All files named correctly
+```mermaid
+graph LR
+    S[Stimulus 刺激] --> R[Receptor 感測器]
+    R --> C[Integrating center 整合中心]
+    C --> E[Effector 效應器]
+    E --> P[Response 反應]
+    P --> S
+    P -.->|Negative feedback 負反饋| C
+```
 
----
+## Deep Dive 1 靜息膜電位與 Nernst 方程
 
-## Grading Rubric (Total: 100 points)
+單一離子的平衡電位由 Nernst 方程給出：化學梯度推離子向一邊，
+電場把它拉回，兩者平衡時的電位就是該離子的平衡電位。
 
-| Deliverable | Points |
-|-------------|--------|
-| AP Simulation Report | 35 |
-| Case Study | 40 |
-| Feedback Loop Diagram | 25 |
+$$E_{ion} = \frac{RT}{zF} \ln \frac{[ion]_{out}}{[ion]_{in}}$$
 
----
+其中 R 是氣體常數，T 是絕對溫度（310 K），z 是離子價數，
+F 是法拉第常數。37 °C 時換成以 10 為底，係數約為 61.5 mV。
 
-## BME Real-World Connections
+**數值例**：鉀離子細胞外 4 mmol/L、細胞內 140 mmol/L，
+E_K = 61.5 × log10(4/140) = 61.5 × (−1.544) ≈ −95 mV
+（教科書常引約 −90 mV，差異來自濃度取值）。
+鈉離子細胞外 145、細胞內 12，
+E_Na = 61.5 × log10(145/12) ≈ +66 mV。
+靜息電位 −70 mV 靠近 E_K 而遠離 E_Na，
+因為靜息時鉀通透性約為鈉的 20–40 倍。
 
-本周作業與以下 BME 應用相關：
+**真實案例**：腎衰竭病人高鉀血症，細胞外鉀升至 7–8 mmol/L，
+E_K 升至約 −80 至 −76 mV，靜息電位去極化，
+心肌細胞先變得易興奮、繼而因鈉通道失活而傳導阻滯，
+心電圖出現高尖 T 波，嚴重時心搏停止——這是急症室必須即時處理
+高鉀血症的原因，也是血液透析機要精確控制透析液鉀濃度的原因。
 
-### Medical Devices
-- **胰島素泵**: 連續皮下胰島素輸注 (CSII)
-- **連續血糖監測 (CGM)**: 組織間液葡萄糖感測器
-- **心律調節器**: 電子心臟節律管理
+## Deep Dive 2 Hodgkin–Huxley 方程與門控變量
 
-### Computational Biology
-- **生理系統建模**: Ordinary differential equation models
-- **藥物動力學模擬**: PK/PD modeling
-- **系統生物學**: Network analysis of physiological systems
+Hodgkin 1952 與 Huxley 1952 把膜看成電容與三條離子電流支路並聯：
 
-### Clinical Engineering
-- **遠程監測**: 家庭血壓、血糖監測
-- **人工胰臟**: 閉環控制系統
-- **康復工程**: 生物反饋訓練
+$$C_m \frac{dV}{dt} = I_{stim} - \bar{g}_{Na} m^3 h (V - E_{Na}) - \bar{g}_{K} n^4 (V - E_K) - g_L (V - E_L)$$
+
+其中 C_m 是膜電容（約 1 µF/cm²），m 是鈉激活門控（快開），
+h 是鈉失活門控（慢關），n 是鉀激活門控（慢開），
+g 上橫線代表最大電導。m 的三次方與 n 的四次方來自實驗擬合，
+後來被理解為通道有多個亞基須同時開啟。
+
+**數值例**：若刺激電流把膜由 −70 mV 推至閾值約 −55 mV，
+m 在 0.1 ms 內由約 0.05 升至接近 1，鈉電導暴增，
+dV/dt 可達數百 mV/ms，膜電位衝向 E_Na 方向至約 +30 mV
+（未達 +66 mV，因為 h 已開始關閉、n 已開始打開）。
+模擬時步長取 0.01 ms，1 ms 上升相約有 100 步，足夠解析。
+
+**真實案例**：局部麻醉藥（如利多卡因）阻斷電壓門控鈉通道，
+等於把模型中的最大鈉電導調低；河豚毒素（tetrodotoxin）同理，
+奈摩爾濃度已可阻斷。藥物開發中用 HH 類模型預測阻斷劑
+對心肌動作電位時程的影響，可篩走致心律失常的化合物。
+
+```mermaid
+stateDiagram-v2
+    [*] --> Resting 靜息
+    Resting --> Depolarising 去極化中: stimulus 刺激
+    Depolarising --> Peak 峰值: sodium influx 鈉流入
+    Peak --> Repolarising 復極化中: potassium efflux 鉀流出
+    Repolarising --> Refractory 不應期
+    Refractory --> Resting: recovery 恢復
+```
+
+## Deep Dive 3 反饋增益、延遲與震盪
+
+線性化負反饋迴路的穩態誤差由增益決定：
+
+$$e_{ss} = \frac{d}{1 + L}$$
+
+其中 d 是擾動大小，L 是迴路增益（loop gain）。
+**數值例**：進食相當於把血糖擾動 +6 mmol/L；
+若迴路增益 L = 5，穩態誤差只剩 6/6 = 1 mmol/L；
+若胰島素抵抗使有效增益跌至 L = 1，誤差變成 3 mmol/L，
+餐後血糖長期偏高——這正是二型糖尿病的控制論表述。
+
+但增益不是越高越好。感測與致動都有延遲：CGM 延遲約 5–15 分鐘，
+皮下胰島素起效約 15–30 分鐘。若控制器增益過高，
+它會在看到效果之前再加碼，血糖衝過頭變低血糖，
+然後反向修正，形成震盪。人工胰臟演算法因此普遍採用
+模型預測控制（model predictive control），預先模擬未來數小時
+再決定劑量，而不是簡單的比例控制。
+
+**真實案例**：早期閉環試驗中，激進的 PID 參數曾造成餐後
+先高後低的血糖擺盪；現代系統加入胰島素作用曲線模型與
+安全約束（預測低血糖即暫停輸注）後，夜間低血糖大幅減少。
+
+## Deep Dive 4 HbA1c 與平均血糖的換算
+
+HbA1c 是血紅蛋白被葡萄糖非酶糖化的比例，
+紅血球壽命約 120 天，所以它積分了過去 2–3 個月的血糖暴露。
+估計平均血糖（estimated average glucose, eAG）的經驗關係為：
+
+$$eAG\ (mg/dL) = 28.7 \times HbA1c\ (\%) - 46.7$$
+
+**數值例**：Mr. Chen 的 HbA1c 為 8.5%，
+eAG = 28.7 × 8.5 − 46.7 = 243.95 − 46.7 ≈ 197 mg/dL，
+即約 10.9 mmol/L。這比他的空腹血糖 180 mg/dL 還高，
+說明餐後血糖峰值把平均拉高，單看空腹會低估病情。
+若治療把 HbA1c 降至 7.0%，eAG 約為 154 mg/dL（8.6 mmol/L）；
+降至 6.5% 則約 140 mg/dL（7.8 mmol/L）。
+
+**真實案例**：貧血、血紅蛋白變異、近期輸血都會扭曲 HbA1c，
+因為紅血球壽命改變了積分時間窗。BME 角度看，
+HbA1c 是一個低通濾波器：它抹去日內波動，
+所以 CGM 的「目標範圍內時間」（time in range）
+正逐漸成為補充指標，兩者一起看才完整。
+
+## Deep Dive 5 葡萄糖—胰島素最小模型與胰島素敏感度
+
+Bergman 1979 的最小模型用兩條微分方程描述靜脈葡萄糖耐量試驗：
+
+$$\frac{dG}{dt} = -(p_1 + X)G + p_1 G_b, \qquad \frac{dX}{dt} = -p_2 X + p_3 (I - I_b)$$
+
+其中 G 是血糖，X 是遠端胰島素作用，I 是血漿胰島素，
+下標 b 代表基礎值；胰島素敏感度指數 S_I = p_3/p_2。
+**數值例**：健康人 S_I 約為 5 × 10⁻⁴ min⁻¹/(µU/mL) 量級，
+二型糖尿病病人可跌至其三分之一或更低；
+S_I 跌一半，同一劑量胰島素清除葡萄糖的速率約減半，
+β 細胞須分泌雙倍胰島素才能維持同一血糖——
+這把「代償性高胰島素血症」量化了。
+
+**真實案例**：人工胰臟的模型預測控制內部就跑著這類
+葡萄糖—胰島素動力學模型，參數依病人體重、基礎率與
+碳水化合物比例個人化；模型參數估錯，劑量就會系統性偏差，
+所以臨床試驗要報告參數辨識方法，而不只是控制結果。
+
+```mermaid
+classDiagram
+    class Sensor 感測器 {
+        +measure()
+    }
+    class Controller 控制器 {
+        +computeError()
+        +dose()
+    }
+    class Pump 胰島素泵 {
+        +infuse()
+    }
+    class Patient 病人 {
+        +glucose
+    }
+    Sensor --> Controller
+    Controller --> Pump
+    Pump --> Patient
+    Patient --> Sensor
+```
+
+## 詳解 1 為甚麼靜息電位不是 −90 mV
+
+因為靜息膜不是只通透鉀。Goldman 方程把各離子通透性加權：
+鉀通透性最高，膜電位被拉向 E_K 約 −90 至 −95 mV；
+但鈉有少量漏電導，E_Na 約 +66 mV，把電位往正方向拉；
+氯離子平衡電位約 −65 mV 也參與。加權結果約 −70 mV。
+**計算直覺**：若鈉鉀通透比由 1:25 變成 1:5，
+膜電位會明顯去極化；這正是興奮性組織在通道表達改變時
+靜息電位漂移的原因。鈉鉀泵本身 3 出 2 入的淨電流
+只貢獻數 mV，它的主要作用是維持梯度而非直接造電位。
+
+## 詳解 2 正反饋為甚麼會煞停
+
+兩個煞車先後作用。第一，鈉通道失活門 h 隨去極化緩慢關閉，
+約 1 ms 內把鈉電導壓下去，即使膜仍去極化，鈉也流不進來。
+第二，鉀通道 n 門緩慢打開，鉀外流把膜拉回 E_K 方向。
+再加上膜電位接近 E_Na 時鈉的驅動力（V − E_Na）變小，
+上升自動減速。所以動作電位是正反饋點火、
+負反饋與失活共同收尾的自限事件，峰值約 +30 mV 而非 +66 mV。
+
+## 詳解 3 不應期與單向傳播、最高頻率
+
+絕對不應期內鈉通道處於失活狀態，任何強度刺激都不能再引發
+動作電位。剛傳導過的膜段正處於不應期，訊號只能向未興奮的
+前方傳播，保證單向。若絕對不應期約 1 ms，
+理論最高頻率約 1/0.001 = 1000 Hz；計入相對不應期與
+傳導安全係數，實際持續發放通常低於 500 Hz。
+心肌不應期長達約 250 ms，所以心率上限約 240 次/分鐘量級，
+同時防止心肌強直收縮，保證舒張充盈——這是生理設計而非缺陷。
+
+## 詳解 4 細胞外鉀升高至 8 mmol/L 的後果
+
+E_K = 61.5 × log10(8/140) ≈ 61.5 × (−1.243) ≈ −76 mV，
+比正常約 −95 mV（以 4 mmol/L 計）去極化了約 19 mV。
+靜息電位隨之由 −70 mV 移向約 −55 mV，初期更接近閾值、
+更易興奮；但持續去極化令鈉通道大量失活，
+可用通道減少，傳導變慢甚至阻滯。
+心臟表現為 T 波高尖、QRS 增寬，最終心室顫動或停搏。
+這解釋了為甚麼高鉀血症要用鈣劑穩定膜、胰島素加葡萄糖
+把鉀推入細胞、再以透析或利尿真正移除鉀。
+
+## 詳解 5 增益與延遲如何造成震盪
+
+負反饋靠「看到誤差才修正」運作。若修正效果要延遲才出現，
+控制器在等待期間會誤以為修正不足而加碼；
+等效果到來時總修正過量，誤差反號，控制器再反向加碼，
+形成來回擺盪。增益越高、延遲越長，越容易震盪，
+這是控制論的相位裕度問題。生理例子包括
+某些心衰病人的 Cheyne–Stokes 呼吸（化學感受器迴路延遲加高增益）
+與人工胰臟參數過激時的血糖擺盪。解法是降低增益、
+加入預測模型，或引入微分作用提前煞車。
+
+## 詳解 6 高胰島素與高血糖並存不矛盾
+
+迴路語言：感測器（β 細胞）正常甚至超常工作，
+控制器輸出（胰島素）很高，但效應器（肌肉、肝、脂肪）
+對指令的反應增益下降。誤差（高血糖）持續存在，
+正是因為校正作用不足，β 細胞才被迫維持高輸出。
+這與暖氣開到最大房間仍冷一樣：不是恆溫器壞了，
+而是牆壁漏風或暖氣功率不足。量度胰島素水平只能告訴你
+控制器多努力，不能告訴你迴路是否成功；成功與否看血糖。
+
+## 詳解 7 HbA1c 8.5% 的平均血糖
+
+用 eAG = 28.7 × 8.5 − 46.7 ≈ 197 mg/dL，約 10.9 mmol/L。
+單次空腹血糖 180 mg/dL 只是一個時間點，受前一晚飲食、
+黎明現象與壓力影響；HbA1c 積分 2–3 個月，
+與微血管併發症風險的關係經大型試驗驗證，
+所以治療目標以 HbA1c 為主（如多數成人低於 7%）。
+但它看不見波動：兩名病人 HbA1c 同為 7%，
+一人平穩、一人高低擺盪，低血糖風險完全不同，
+這是 CGM 指標興起的原因。
+
+## 詳解 8 二甲雙胍作用在肝臟為何降空腹血糖
+
+空腹時沒有食物葡萄糖入血，血糖完全靠肝臟輸出維持：
+肝醣分解加糖質新生，速率約每分鐘每公斤體重 2 mg 葡萄糖。
+二型糖尿病病人即使空腹，肝臟仍過量輸出葡萄糖，
+因為胰島素抑制不住糖質新生。二甲雙胍激活 AMPK、
+抑制肝糖質新生，直接減少這條來源，
+所以空腹血糖下降最明顯。它不刺激胰島素分泌，
+故單用極少引起低血糖，體重中性，是多數指引的一線藥物。
+
+## 詳解 9 CGM 的組織間液延遲與補償
+
+CGM 感測器植入皮下，量度組織間液葡萄糖；
+血液葡萄糖要經毛細血管擴散到組織間液，
+生理延遲約 5–15 分鐘，血糖快速升降時誤差最大，
+可達每分鐘變化率乘以延遲時間。例如血糖以
+2 mg/dL/min 下降、延遲 10 分鐘，CGM 讀數會比真實血糖高約 20 mg/dL。
+演算法補償方法包括趨勢箭頭、變化率預測、
+卡爾曼濾波去噪，以及在預測將低血糖時提前暫停胰島素。
+報告 CGM 準確度時要用平均絕對相對差（MARD），
+現代感測器約 8–10%。
+
+## 詳解 10 心律調節器與人工胰臟的週期差異
+
+心臟電活動週期約 1 秒，感測到心室電訊號後
+毫秒級決定是否起搏，致動（電刺激）即時生效，
+所以控制迴路以毫秒至秒計。血糖動力學慢得多：
+進食升糖以十分鐘計，皮下胰島素起效 15–30 分鐘、
+峰值約 60–90 分鐘，CGM 每 1–5 分鐘一個讀數已足夠，
+控制週期以分鐘計。兩者都是閉環，但受控對象的時間常數
+相差約三個數量級；把心律調節器的快速邏輯搬到血糖控制
+只會因延遲而震盪，把人工胰臟的慢邏輯搬到心臟則會錯過
+每一次心搏。BME 設計的第一課：先量度對象的時間常數。
+
+## Submission Checklist 提交清單
+
+- [ ] Action Potential Simulation Report（PDF，2000–3000 字，至少 4 圖）
+- [ ] Case Study Answers（全部 5 題，總分 100 分配見題目）
+- [ ] Negative Feedback Loop Diagram（PDF 或圖片，六組件齊全）
+- [ ] References in APA format（APA 格式參考文獻，至少 5 篇）
+- [ ] All files named correctly（檔案命名正確）
+- [ ] 圖表軸單位齊全（mV、ms、mg/dL 或 mmol/L 註明換算）
+- [ ] 血糖數值同時給 mg/dL 與 mmol/L（換算：mg/dL 除以 18）
+
+## Grading Rubric 評分總表（Total: 100 points）
+
+| Deliverable 交付物 | Points 分數 |
+|---|---|
+| AP Simulation Report 動作電位模擬報告 | 35 |
+| Case Study 案例研究 | 40 |
+| Feedback Loop Diagram 反饋迴路圖 | 25 |
+
+報告 35 分內部建議分配：方法與參數交代 10 分、結果圖表質素 10 分、
+討論深度（與實驗比較、限制、臨床意義）10 分、寫作與引用 5 分。
+案例 40 分按五題比例縮放；迴路圖 25 分按前述準則表比例縮放。
+
+## BME Real-World Connections 與真實 BME 的連繫
+
+### Medical Devices 醫療裝置
+
+- **胰島素泵（insulin pump）**：連續皮下胰島素輸注（CSII），
+  基礎率加餐前大劑量，是人工胰臟的致動器。
+- **連續血糖監測（CGM）**：組織間液葡萄糖感測器，
+  每 1–5 分鐘一讀數，MARD 約 8–10%。
+- **心律調節器（pacemaker）**：感測心內電訊號，
+  在不應期與閾值約束下按需起搏，電子心臟節律管理。
+
+### Computational Biology 計算生物學
+
+- **生理系統建模**：常微分方程模型，如 HH 方程與最小模型。
+- **藥物動力學模擬（PK/PD modeling）**：劑量、血藥濃度與效應的定量關係。
+- **系統生物學（systems biology）**：生理系統的網絡分析。
+
+### Clinical Engineering 臨床工程
+
+- **遠程監測**：家庭血壓、血糖監測與數據上傳。
+- **人工胰臟**：CGM 加演算法加胰島素泵的閉環控制系統。
+- **康復工程**：生物反饋訓練，把生理訊號變成病人可見的學習訊號。
+
+## 常見失分位 Common Pitfalls
+
+- 把靜息電位寫成鉀平衡電位，忘記鈉漏電導的貢獻。
+- 模擬圖沒有單位、沒有參數，讀者無法重現。
+- 案例題只背藥物名稱，不解釋它修復迴路的哪一環。
+- 迴路圖漏畫負反饋箭頭，或箭頭方向畫反變成正反饋。
+- 血糖單位混淆：180 mg/dL 是 10.0 mmol/L，不是 18 mmol/L。
+- 引用不存在的文獻或錯誤年份；寧可少引，不可捏造。
 
 ---
 

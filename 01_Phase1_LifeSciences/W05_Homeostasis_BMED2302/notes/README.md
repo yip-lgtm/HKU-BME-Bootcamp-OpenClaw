@@ -1,891 +1,509 @@
 # Week 5 Notes — Homeostasis & Excitable Tissues (BMED2302)
 
-## 問題 1：這個領域所有專家共享的 5 個核心心智模型是什麼？
+> 本週主線：身體如何用負反饋守住內環境（homeostasis 穩態），以及可興奮細胞
+> （excitable tissues，如神經元與心肌）如何用離子通道把「偏差」變成快速電訊號。
+> 讀完本筆記，你應能定量計算膜電位、傳導速度、心輸出量與血糖調節，
+> 並把這些模型對應到 CGM、人工胰臟、心律調節器與神經接口等 BME 裝置。
 
-### 1. 負反饋系統 (Negative Feedback Loops)
-**Walter Cannon (1932)** — "The Wisdom of the Body"
+## 中英對照術語表 Bilingual Terminology
 
-- **核心概念**: 生理系統通過檢測偏差並自動糾正來維持穩態
-- **三大組成**:
-  1. **感測器 (Sensor)**: 檢測實際值與設定點的偏差
-  2. **控制中心 (Integrating center)**: 比較設定點與實際值，決定響應
-  3. **效應器 (Effector)**: 產生反應以糾正偏差
-- **範例**: 體溫調節
-  - 設定點: 37°C
-  - 感測器: 體溫受體 (thermoreceptors)
-  - 整合中樞: 下丘腦 (hypothalamus)
-  - 效應器: 血管 (vasodilation/vasoconstriction), 汗腺, 顫抖
-- **數字**:
-  - 正常體溫範圍: 36.5-37.5°C
-  - 發燒閾值: 37.5°C (100.4°F)
-  - 極限溫度: 42°C (神經元损伤阈值)
-- **BME 應用**: 體溫調節義肢、反饋控制的藥物輸注系統、生物反馈治疗
+| English | 中文 | 一句定義 |
+|---|---|---|
+| Homeostasis | 穩態／恆定性 | 維持內環境相對穩定的動態平衡 |
+| Milieu intérieur | 內環境 | 細胞浸泡其中的細胞外液環境 |
+| Set point | 設定點 | 調節系統要守住的目標值或範圍 |
+| Negative feedback | 負反饋 | 輸出抑制初始偏差的迴路 |
+| Positive feedback | 正反饋 | 輸出放大初始偏差的迴路 |
+| Sensor / receptor | 感測器／感受器 | 偵測實際值的結構 |
+| Integrating centre | 整合中樞 | 比較設定點與實際值並下指令 |
+| Effector | 效應器 | 執行糾正反應的器官或組織 |
+| Resting membrane potential | 靜息膜電位 | 未興奮時膜內外的電位差 |
+| Action potential | 動作電位 | 膜電位的快速全或無瞬變 |
+| Depolarisation | 去極化 | 膜電位向正值移動 |
+| Repolarisation | 復極化 | 膜電位回到靜息水平 |
+| Hyperpolarisation | 超極化 | 膜電位比靜息更負 |
+| Threshold | 閾值 | 觸發動作電位的臨界電位 |
+| Refractory period | 不應期 | 無法或難以再產生動作電位的時期 |
+| Saltatory conduction | 跳躍傳導 | 有髓鞘軸突在郎飛結間跳躍傳導 |
+| Synapse | 突觸 | 神經元之間的訊號連接 |
+| Neurotransmitter | 神經遞質 | 化學突觸的訊息分子 |
+| Hormone | 激素／荷爾蒙 | 經血液傳遞的內分泌訊息分子 |
+| Basal metabolic rate | 基礎代謝率 | 安靜狀態下的能量消耗速率 |
+| Thermoregulation | 體溫調節 | 維持核心體溫的過程 |
+| Cardiac output | 心輸出量 | 每分鐘心臟泵出的血量 |
+| Graded potential | 等級電位 | 幅度隨刺激強度變化的電位 |
+| All-or-none | 全或無 | 達閾值即產生完整反應 |
 
-### 2. 設定點與動態平衡 (Set Point & Dynamic Equilibrium)
-**Bernard (1878)** — "Milieu intérieur"
+## 5 個核心心智模型
 
-- **核心概念**: 細胞生活在一個受控制的內環境中 (internal environment)
-- **設定點特性**:
-  - 不是固定值，而是動態範圍
-  - 可根據生理狀態調整 (晝夜節律, 運動, 疾病)
-  - 設定點偏移 (set point shift) 發生在發燒時
-- **重要參數及設定點**:
-  | 參數 | 設定點 | 正常範圍 |
-  |------|--------|----------|
-  | 體溫 | 37°C | 36.5-37.5°C |
-  | 血漿pH | 7.40 | 7.35-7.45 |
-  | 血糖 | 5 mM (90 mg/dL) | 4.4-6.1 mM |
-  | 血壓 | 120/80 mmHg | <140/90 |
-  | 血鈉 | 140 mM | 135-145 mM |
-- **BME 應用**: 連續血糖監測 (CGM)、植入式血壓感測器
+### 模型 1：負反饋迴路 Negative Feedback Loop — Cannon 1932
 
-### 3. 動作電位機制 (Action Potential Mechanism)
-**Hodgkin & Huxley (1939, 1952)** — Nobel Prize 1963
+- 學者與年份：Walter Cannon 1932 在《The Wisdom of the Body》提出 homeostasis 一詞，
+  把 Bernard 的內環境概念發展成可分析的控制系統。
+- 機制：感測器量測實際值，整合中樞與設定點比較產生誤差訊號，效應器產生反向反應，
+  誤差縮小後反應自動減弱。三大組成缺一不可：sensor、integrating centre、effector。
+- 具體數字：核心體溫設定點約 37 °C，正常範圍 36.5–37.5 °C；超過 37.5 °C 視為發燒，
+  42 °C 以上神經元蛋白開始受損。血漿 pH 守在 7.35–7.45，血鈉 135–145 mM。
+- 體溫例子：體溫下降時皮膚與下丘腦的 thermoreceptors 偵測，下丘腦下令血管收縮、
+  豎毛、顫抖產熱；體溫上升則血管舒張與出汗散熱。
+- BME 應用：閉環藥物輸注、人工胰臟的控制演算法、保溫箱與義肢溫度控制，
+  本質都是把 Cannon 的迴路寫成感測器加控制器加致動器。
 
-- **離子基礎**:
-  - **去極化相**: 電壓門控 Na⁺ 通道打開 → Na⁺ 大量內流
-  - **復極化相**: Na⁺ 通道快速失活 + K⁺ 通道延遲開放 → K⁺ 外流
-- **關鍵數字**:
-  - 靜息膜電位: -70 mV
-  - 閾值: -55 mV
-  - 峰值: +30 mV
-  - 超射 (overshoot): ~100 mV 範圍
-  - 時程: 1-2 ms (神經元), 200-300 ms (心肌細胞)
-  - 傳導速度: 1-120 m/s (取決於軸突直徑和髓鞘)
-- **Hodgkin-Huxley 方程**:
-  ```
-  Cm × dV/dt = -gNa × m³h × (V - ENa) - gK × n⁴ × (V - EK) - gleak × (V - Eleak)
-  ```
-- **BME 應用**: 心律調節器、神經修復、神經假肢
+### 模型 2：內環境與動態設定點 Milieu Intérieur — Bernard 1878
 
-### 4. 不應期機制 (Refractory Period)
-**Hodgkin & Huxley (1952)** — 動作電位的頻率編碼
+- 學者與年份：Claude Bernard 1878 提出 milieu intérieur，指出細胞活在受控制的內環境中，
+  自由生命以內環境的恆定為條件。
+- 機制：設定點不是死板的單一數字，而是可調的動態範圍；晝夜節律、運動、懷孕與疾病
+  都會移動它。發燒是設定點被前列腺素上移，而非調節失效，這一點臨床上至關重要。
+- 具體數字：空腹血糖 3.9–5.5 mM（70–100 mg/dL），餐後可升至約 7.8 mM 以下；
+  血壓目標約 120/80 mmHg；血漿滲透壓約 285–295 mOsm/kg。
+- BME 應用：連續血糖監測 CGM 每 5 分鐘量測組織間液葡萄糖，植入式血壓感測器與
+  血氧儀，都是在替 Bernard 的內環境做即時儀表板。
 
-- **兩種類型**:
-  1. **絕對不應期 (ARP)**:
-     - Na⁺ 通道完全失活
-     - 無論刺激強度如何，都無法產生 AP
-     - 時程: ~1 ms (神經元), ~200 ms (心肌)
-  2. **相對不應期 (RRP)**:
-     - Na⁺ 通道正在從失活恢復
-     - 需要超閾值刺激才能產生 AP
-     - K⁺ 通道仍然開放
-- **意義**:
-  - 防止動作電位向後傳播
-  - 限制最大放電頻率
-  - f_max ≈ 1 / (ARP + RRP)
-  - 神經元: ~500-1000 Hz
-  - 心肌: ~200-300 bpm 理論最大值
-- **BME 應用**: 心律調節器設計、抗心律失常藥物
+### 模型 3：離子電流與動作電位 Ionic Action Potential — Hodgkin 1952、Huxley 1952
 
-### 5. 激素調節系統 (Hormonal Regulation)
-**Bayliss & Starling (1902)** — 激素發現
+- 學者與年份：Alan Hodgkin 1952 與 Andrew Huxley 1952 用槍烏賊巨大軸突與電壓鉗
+  建立定量模型，1963 年獲諾貝爾獎；Bernard Katz 1962 則補上突觸傳遞的量子假說。
+- 機制：去極化達閾值後電壓門控 Na 通道快速開啟，Na 內流造成上升相；
+  Na 通道隨即失活、延遲整流 K 通道開啟，K 外流造成下降相；Na/K-ATPase 長期維持梯度。
+- 具體數字：神經元靜息約 −70 mV，閾值約 −55 mV，峰值約 +30 mV，總擺幅約 100 mV；
+  時程 1–2 ms，心肌則長達 200–300 ms；傳導速度 0.5–120 m/s，取決於直徑與髓鞘。
+- BME 應用：心律調節器、深腦刺激 DBS、神經假肢與局部麻醉藥設計，
+  都直接操作這組通道的開關機率。
 
-- **內分泌 vs 旁分泌**:
-  - 內分泌: 激素進入血液，作用於遠距離靶細胞
-  - 旁分泌: 作用於鄰近細胞
-  -自分泌: 作用於自身
-- **反饋調節**:
-  - **負反饋**: 甲狀腺軸 (HPT), 血糖調節 (胰島素/胰高血糖素)
-  - **正反饋**: 催產素引發分娩宮縮、排卵LH峰
-- **層次結構**:
-  ```
-  下丘腦 → 腦下垂體 → 靶腺體 → 激素分泌
-       ↓           ↓
-  釋放激素    促激素
-  ```
-- **BME 應用**: 胰島素泵、荷爾蒙替代療法、類固醇藥物設計
+### 模型 4：不應期與頻率編碼 Refractory Period — Hodgkin 1952、Eccles 1963
 
----
+- 學者與年份：Hodgkin 1952 的失活門 h 解釋了絕對不應期；John Eccles 1963
+  從突觸電生理說明興奮與抑制如何決定放電時機。
+- 機制：絕對不應期內 Na 通道完全失活，再強刺激也無效；相對不應期內通道逐步恢復，
+  但 K 通道仍開，需要超閾值刺激。這保證動作電位單向傳播並限制最高頻率。
+- 具體數字：神經元絕對不應期約 1 ms，最高頻率約 500–1000 Hz；
+  心肌有效不應期約 250 ms，理論最高心率約 240 bpm，實際竇性上限約 180–200 bpm。
+- BME 應用：起搏器空白期 blanking period 與抗心律失常藥物分類，
+  都以不應期為設計參數，避免在易損期誤觸發。
 
-## 問題 2：3 個根本分歧
+### 模型 5：激素長程調節 Hormonal Regulation — Bayliss 1902、Starling 1902
 
-### 分歧 1: Na⁺ vs K⁺ 通道在 AP 中的相對重要性
-- **A 方**: Hodgkin-Huxley (1952) — Na⁺ 內流是去極化的主要驅動因素
-- **B 方**: 後續研究 — K⁺ 通道延遲開放對復極化同樣關鍵
-- **現代理解**: 兩者缺一不可
-  - Na⁺ 內流決定 AP 上升速度
-  - K⁺ 外流決定 AP 下降速度和時程
-  - 任何一方的缺失都會導致 AP 異常
-
-### 分歧 2: 等級反應 vs 全或無反應
-- **A 方**: 神經元 — AP 是全或無的
-- **B 方**: 感覺神經元 — 等級反應 (感受器電位)
-- **整合觀點**:
-  - 感受器: 等級反應 (幅度與刺激強度成比例)
-  - 軸突: 全或無 (digital signal)
-  - 突觸: 等級反應 (EPSP/IPSP 可疊加)
-  - 運動神經元: 全或無
-
-### 分歧 3: 中樞 vs 外周節律發生
-- **A 方**: 心臟 —竇房結 (SA node) 是主要節律點
-- **B 方**: 某些病理情況下，其他區域可成為節律點
-- **現代觀點**: 
-  - 正常: SA node 主導 (70 bpm)
-  - 病理: AV node (40-60 bpm), Purkinje fibers (20-40 bpm)
-  - 心律失常治療: 消融術消除異常節律點
-
----
-
-## 問題 3：10 個深度問題
-
-1. 為什麼發燒時設定點會升高？這對身體有什麼保護作用？
-
-2. 解釋為什麼在心臟的相對不應期給予電刺激可能導致心律失常 (R-on-T 現象)。
-
-3. 比較神經元、骨骼肌和心肌細胞的動作電位特徵。
-
-4. 如果 Na⁺/K⁺-ATPase 被完全抑制，會發生什麼？考慮對膜電位、細胞體積和離子梯度的影響。
-
-5. 解釋胰島素和胰高血糖素如何协同调节血糖水平。
-
-6. 為什麼甲狀腺激素對基礎代謝率有如此大的影響？
-
-7. 描述壓力反應 (fight-or-flight) 中交感神經系統如何整合腎上腺素和皮質醇的作用。
-
-8. 設計一個實驗來測量動作電位的傳導速度。
-
-9. 解釋為什麼局部麻醉藥 (如 lidocaine) 可以阻斷疼痛但允許本體感覺保持。
-
-10. 比較正反饋和負反饋在生理系統中的應用，並解釋為什麼正反饋較少見。
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. Homeostasis 負反饋示意圖
+- 學者與年份：William Bayliss 1902 與 Ernest Starling 1902 發現 secretin，
+  並由 Starling 1905 提出 hormone 一詞，確立內分泌學。
+- 機制：激素經血液作用於遠距離靶細胞（endocrine），亦有旁分泌 paracrine 與
+  自分泌 autocrine。下丘腦—腦下垂體—靶腺三級軸以負反饋守恆，
+  如 HPT 甲狀腺軸與 HPA 壓力軸；少數正反饋如催產素分娩與 LH 排卵峰則推動事件完成。
+- 具體數字：TSH 正常 0.4–4.0 mIU/L；胰島素半衰期約 5 分鐘，甲狀腺素 T4 半衰期約 7 天，
+  反應速度差三個數量級，正好對應急性與慢性調節。
+- BME 應用：胰島素泵 CSII、荷爾蒙替代療法、免疫分析與可穿戴皮質醇感測。
 
 ```mermaid
 flowchart TB
-    subgraph "Stimulus / 刺激"
-        S[Body temperature drops<br/>體溫下降]
-    end
-    
-    subgraph "Receptor / 感受器"
-        R[Thermoreceptors<br/>溫度感受器]
-        R --> R2[Skin thermoreceptors<br/>皮膚溫度感受器]
-        R --> R3[Hypothalamic thermoreceptors<br/>下丘腦溫度感受器]
-    end
-    
-    subgraph "Integrating Center / 整合中樞"
-        H[Hypothalamus<br/>下丘腦]
-    end
-    
-    subgraph "Effector / 效應器"
-        E1[Vasoconstriction<br/>血管收縮]
-        E2[Piloerection<br/>豎毛]
-        E3[Shivering<br/>顫抖]
-        E4[Increased metabolism<br/>代謝增加]
-    end
-    
-    subgraph "Response / 反應"
-        Rsp[Body temperature increases<br/>體溫上升]
-    end
-    
-    S --> R
-    R2 --> H
-    R3 --> H
-    H --> E1
-    H --> E2
-    H --> E3
-    H --> E4
-    E1 --> Rsp
-    E2 --> Rsp
-    E3 --> Rsp
-    E4 --> Rsp
-    
-    Rsp -.->|Negative feedback<br/>負反饋| S
-    
-    style S fill:#ffcdd2
-    style Rsp fill:#c8e6c9
-    style H fill:#b3e5fc
+    A[Stimulus 刺激] --> B[Sensor 感測器]
+    B --> C[Integrating centre 整合中樞]
+    C --> D[Effector 效應器]
+    D --> E[Response 反應]
+    E -->|Negative feedback 負反饋| A
 ```
 
-## 2. Action Potential 示意圖
+## 3 個根本分歧
+
+### 分歧 1：設定點是真實的神經表徵，還是調節的湧現結果？
+
+- A 方最強論證：下丘腦前視區有對溫度敏感的神經元，發燒時其放電曲線整體平移，
+  像是設定點被前列腺素 E2 重設；退燒藥抑制 COX 後設定點回落，行為與產熱同步改變。
+- B 方最強論證：許多變量找不到單一「設定點神經元」，平衡點可由多個效應器的
+  增益與閾值交疊湧現；運動時體溫升至 38.5 °C 卻不出汗糾正，顯示所謂設定點隨情境漂移。
+- 意義：若 B 方較對，人工胰臟與閉環麻醉的控制器不該死守單一目標值，
+  而應設計容許範圍與情境感知，否則會與身體自己的調節打架。
+
+### 分歧 2：動作電位是數位全或無，還是帶有類比資訊？
+
+- A 方最強論證：軸突動作電位幅度與刺激強度無關，資訊靠頻率與時機編碼，
+  這讓長距離傳輸抗噪，如同數位訊號；不應期更保證脈衝不重疊。
+- B 方最強論證：感受器電位、EPSP 與 IPSP 都是等級電位可疊加；
+  近年研究顯示軸突波形寬度與峰值在某些神經元會隨放電歷史改變，突觸釋放量隨之調制。
+- 意義：神經接口若只數脈衝個數會丟失資訊；解碼器應同時利用波形與族群時序，
+  刺激器設計也要考慮波形對遞質釋放的影響。
+
+### 分歧 3：節律由中樞起搏主導，還是外周網絡自組織？
+
+- A 方最強論證：竇房結約 70 bpm 主導心臟，AV 結 40–60 bpm、Purkinje 纖維 20–40 bpm
+  只是備援，層級分明；呼吸節律亦由腦幹中樞產生，切斷外周回饋仍存在。
+- B 方最強論證：病理時異位起搏點可奪權造成心律失常，腸道與子宮平滑肌的節律
+  高度依賴局部網絡與牽張回饋；消融術成功正因節律可由局部組織維持。
+- 意義：治療不能只換一個「總起搏器」；起搏器演算法要偵測競爭節律，
+  消融與藥物則要針對維持節律的組織基質 substrate。
+
+## 10 個深度問題
+
+1. 為什麼發燒時設定點會升高而非調節失效？這對身體有什麼保護作用？
+2. 為什麼在心臟相對不應期給電刺激可能引發 R-on-T 與心室顫動？
+3. 神經元、骨骼肌與心肌的動作電位在時程、離子與功能上有何根本差異？
+4. 若 Na/K-ATPase 被完全抑制，膜電位、細胞體積與離子梯度會如何隨時間崩潰？
+5. 胰島素與胰高血糖素如何協同守住血糖？為何需要雙激素而非單一激素？
+6. 為什麼甲狀腺激素對基礎代謝率影響如此大，TSH 又為何是敏感的早期指標？
+7. 交感神經、腎上腺素與皮質醇在壓力反應中如何分工，時間尺度各是多少？
+8. 如何設計實驗量測動作電位傳導速度，並區分髓鞘與直徑的貢獻？
+9. 為什麼 lidocaine 能阻斷痛覺卻相對保留本體感覺？
+10. 正反饋為何在生理上少見？它需要什麼終止條件才不致失控？
+
+## Deep Dive 1 甲狀腺軸 HPT Axis 與負反饋增益
+
+下丘腦分泌 TRH 刺激腦下垂體前葉釋放 TSH，TSH 刺激甲狀腺分泌 T4 與少量 T3，
+周邊組織把 T4 脫碘成活性更強的 T3；T3/T4 再負反饋抑制下丘腦與腦下垂體。
+這是教科書級三級負反饋：每一級都放大訊號，末端激素又回頭壓低上游。
+
+關鍵定量觀念是增益 gain：TSH 對 T4 的反應近似對數線性，T4 只跌一半，
+TSH 可升十倍以上，所以 TSH 是甲狀腺功能最早異常的指標。
+正常 TSH 0.4–4.0 mIU/L、free T4 約 0.8–1.8 ng/dL。
+原發性甲狀腺功能低下時 TSH 高而 T4 低；中樞性低下則兩者皆低，定位診斷靠的就是迴路邏輯。
+
+真實案例：橋本氏甲狀腺炎 Hashimoto thyroiditis 自體免疫破壞甲狀腺，
+患者疲勞、怕冷、體重增加，TSH 可升至 15 mIU/L 以上而 free T4 降至 0.5 ng/dL。
+治療以 levothyroxine 替代，起始 25–50 微克每日，6 週後複查 TSH 再調整，
+因為 T4 半衰期約 7 天，太早量測會誤判。BME 面向包括化學發光免疫分析、
+甲狀腺超聲評估結節，以及放射性碘利用碘攝取機制治療甲狀腺癌。
 
 ```mermaid
 graph TD
-    subgraph "Resting / 靜息"
-        R[Resting potential<br/>-70 mV]
-    end
-    
-    subgraph "Depolarization / 去極化"
-        D1[Threshold reached<br/>達到閾值 -55 mV]
-        D2[Na⁺ channels open<br/>Na⁺通道打開]
-        D3[Rapid depolarization<br/>快速去極化]
-        D4[Peak: +30 mV<br/>峰值: +30 mV]
-    end
-    
-    subgraph "Repolarization / 復極化"
-        RP1[Na⁺ channels inactivate<br/>Na⁺通道失活]
-        RP2[K⁺ channels open<br/>K⁺通道開放]
-        RP3[Rapid repolarization<br/>快速復極化]
-    end
-    
-    subgraph "Hyperpolarization / 超極化"
-        H1[K⁺ channels close slowly<br/>K⁺通道緩慢關閉]
-        H2[Below resting potential<br/>低於靜息電位]
-        H3[Return to resting<br/>恢復靜息電位]
-    end
-    
-    R --> D1
-    D1 --> D2
-    D2 --> D3
-    D3 --> D4
-    D4 --> RP1
-    RP1 --> RP2
-    RP2 --> RP3
-    RP3 --> H1
-    H1 --> H2
-    H2 --> H3
-    H3 --> R
-    
-    style R fill:#e1f5fe
-    style D4 fill:#ffcdd2
-    style H2 fill:#f8bbd0
+    H[Hypothalamus 下丘腦] -->|TRH| P[Pituitary 腦下垂體]
+    P -->|TSH| T[Thyroid 甲狀腺]
+    T -->|T3 and T4| B[Body tissues 靶組織]
+    B -->|Negative feedback 負反饋| H
+    B -->|Negative feedback 負反饋| P
 ```
 
----
+## Deep Dive 2 血糖雙激素調節與人工胰臟
 
-## 3. 深度 Dive 1: 甲狀腺軸 (HPT Axis) — 經典的負反饋系統
+胰島 β 細胞分泌胰島素降低血糖：促進 GLUT4 轉位增加肌肉與脂肪攝取、
+促進肝糖原合成、抑制糖異生與糖原分解。α 細胞分泌胰高血糖素升高血糖：
+促進肝糖原分解與糖異生。兩者像油門與煞車同時存在，身體調的是兩者比例，
+因此反應既快又能雙向修正，這是單一激素做不到的。
 
-### 3.1 層次結構
+定量例子：血漿容積約 3 L，血糖 5 mM 時血漿中游離葡萄糖只有
+5 mmol/L 乘 3 L 等於 15 mmol，約 2.7 g；但腦每日耗約 120 g 葡萄糖。
+禁食 12 小時需約 60 g，主要由肝糖原儲備 75–100 g 供應，
+所以隔夜禁食後肝糖原已消耗大半，之後靠糖異生接力。
+這解釋了為何血糖守恆需要持續的肝輸出，而非靠血中存量。
 
-**下丘腦-腦下垂體-甲狀腺軸 (Hypothalamic-Pituitary-Thyroid Axis)**
+真實案例：第一型糖尿病自體免疫破壞 β 細胞，胰島素絕對缺乏；
+第二型則是胰島素抵抗加 β 細胞衰竭。CGM 加胰島素泵加控制演算法組成的人工胰臟
+closed-loop system 已能自動調節基礎率與校正劑量，
+但感測的是組織間液而非血液，有 5–15 分鐘延遲，控制器必須預測而非只反應，
+這正是負反饋延遲造成振盪的工程教訓。
 
-```
-下丘腦
-   ↓ TRH (Thyrotropin-Releasing Hormone)
-腦下垂體前葉
-   ↓ TSH (Thyroid-Stimulating Hormone)
-甲狀腺
-   ↓ T3 (Triiodothyronine) + T4 (Thyroxine)
-靶組織 (腦、心臟、肝臟等)
-   ↓
-負反饋抑制
-```
+## Deep Dive 3 心臟電生理與平台期
 
-### 3.2 甲狀腺激素的作用
+心肌動作電位與神經元最大的差別是平台期 plateau：Phase 0 由 Na 內流快速去極化，
+Phase 1 為 Ito 造成的早期復極，Phase 2 由 L 型 Ca 通道內流與 K 外流平衡，
+維持約 200 ms 平台，同時觸發鈣誘導鈣釋放造成收縮；
+Phase 3 延遲整流 K 電流主導復極，Phase 4 回到靜息約 −90 mV。
 
-- **T4 → T3 轉化**: 脫碘反應
-- **主要功能**:
-  1. 增加基礎代謝率 (BMR) ↑ 50-100%
-  2. 增加產熱 (thermogenesis)
-  3. 促進生長發育 (especially CNS)
-  4. 增加心率與心輸出量
-  5. 促進神經系統成熟
+平台期帶來長不應期約 250 ms，令心肌不能像骨骼肌那樣強直收縮 tetanus，
+保證每次收縮後有舒張充盈時間，這是泵血功能的必要條件。
+傳導層級為竇房結約 70 bpm，經心房到房室結延遲約 0.1 s 讓心室充盈，
+再經 His 束與 Purkinje 纖維以 2–4 m/s 快速同步心室。
 
-### 3.3 臨床相關
-
-| 狀態 | TSH | T3/T4 | 症狀 |
-|------|-----|-------|------|
-| 正常甲狀腺 | 0.4-4.0 mIU/L | Normal | - |
-| 甲狀腺機能減退 | ↑ | ↓ | 疲勞、體重增加、寒冷不耐受 |
-| 甲狀腺機能亢進 | ↓ | ↑ | 體重減輕、心悸、熱不耐受 |
-
-### 3.4 BME應用
-- **TSH 檢測**: 免疫分析技術 (ELISA, chemiluminescence)
-- **甲狀腺超聲**: B-mode 超聲評估甲狀腺結節
-- **放射性碘治療**: 利用碘攝取機制治療甲狀腺癌
-
----
-
-## 4. 深度 Dive 2: 胰島素-胰高血糖素軸 — 血糖調節
-
-### 4.1 雙激素模型
-
-**胰島素 (Insulin)** — 合成代謝激素
-- 來源: 胰島 β 細胞
-- 作用: 降低血糖
-- 機制:
-  - ↑ 葡萄糖攝取 (GLUT4 translocation)
-  - ↑ 糖原合成 (glycogenesis)
-  - ↓ 糖異生 (gluconeogenesis)
-  - ↓ 糖原分解 (glycogenolysis)
-
-**胰高血糖素 (Glucagon)** — 分解代謝激素
-- 來源: 胰島 α 細胞
-- 作用: 升高血糖
-- 機制:
-  - ↑ 糖原分解
-  - ↑ 糖異生
-  - ↓ 糖原合成
-
-### 4.2 血糖設定點
-
-| 狀態 | 血糖濃度 | 主要激素 |
-|------|----------|----------|
-| 餐後 | 5-7 mM (90-126 mg/dL) | 胰島素為主 |
-| 禁食 | 3.9-5.5 mM (70-100 mg/dL) | 胰高血糖素為主 |
-| 運動 | 4.4-6.1 mM (80-110 mg/dL) | 腎上腺素 + 胰高血糖素 |
-
-### 4.3 糖尿病分類
-
-| Type | 病因 | 胰島素 | 治療 |
-|------|------|--------|------|
-| Type 1 | 自體免疫 β 細胞破壞 | 絕對缺乏 | 胰島素注射 |
-| Type 2 | 胰島素抵抗 + β 細胞衰竭 | 相對缺乏 | 口服藥物 ± 胰島素 |
-| Gestational | 妊娠相關 | 相對不足 | 飲食控制 ± 胰島素 |
-
-### 4.4 BME應用
-- **胰島素泵**: 連續皮下胰島素輸注 (CSII)
-- **連續血糖監測 (CGM)**: 組織間液葡萄糖感測器
-- **人工胰臟**: CGM + 胰島素泵 + 控制算法
-
----
-
-## 5. 深度 Dive 3: 心臟電生理學 — 動作電位的整合
-
-### 5.1 心肌細胞 vs 神經元
-
-| 特性 | 心肌細胞 | 神經元 |
-|------|----------|--------|
-| AP duration | 200-300 ms | 1-2 ms |
-| Refractory period | 250-300 ms | 1-5 ms |
-| Plateau phase | Yes (Ca²⁺-dependent) | No |
-| Gap junctions | Yes (electrical coupling) | Limited |
-| Propagation | All-or-nothing | All-or-nothing |
-
-### 5.2 心肌動作電位時程
+真實案例：心電圖 ECG 的 P 波是心房去極化、QRS 是心室去極化、T 波是心室復極化；
+QT 間期延長代表復極變慢，藥物阻斷 hERG 鉀通道可致命性 torsades de pointes，
+所以新藥必須做 hERG 篩選。除顫器以大電流同時去極化大部分心肌，
+讓竇房結重新奪回主導；起搏器則在心率過低時以小脈衝補位。
 
 ```mermaid
-graph LR
-    subgraph "Phase 0"
-        D[Depolarization<br/>Na⁺ rapid influx<br/>0-5 ms]
-    end
-    
-    subgraph "Phase 1"
-        E[Early repolarization<br/>Ito (transient K⁺)<br/>5-10 ms]
-    end
-    
-    subgraph "Phase 2 (Plateau)"
-        P[Plateau<br/>L-type Ca²⁺ influx<br/>Ca²⁺-induced Ca²⁺ release<br/>10-200 ms]
-    end
-    
-    subgraph "Phase 3"
-        R[Repolarization<br/>Delayed K⁺ channels<br/>200-300 ms]
-    end
-    
-    subgraph "Phase 4"
-        S[Resting potential<br/>Na⁺/K⁺-ATPase<br/>> 300 ms]
-    end
-    
-    style P fill:#fff9c4
-    style D fill:#ffcdd2
+stateDiagram-v2
+    [*] --> Resting
+    Resting --> Depolarised: Na influx
+    Depolarised --> Plateau: Ca influx
+    Plateau --> Repolarising: K efflux
+    Repolarising --> Resting: Pump restores
 ```
 
-### 5.3 興奮傳導系統
+## Deep Dive 4 突觸傳遞與量子釋放
 
-```
-竇房結 (SA node) → 心房 → 房室結 (AV node) → His束 → Purkinje纖維 → 心室
-     70 bpm               ↓            1-3 bps          ↓
-                       延遲 0.1s                    快速傳導
-```
+化學突觸由突觸前末梢、20–40 nm 突觸間隙與突觸後膜組成。
+動作電位到達末梢開啟電壓門控 Ca 通道，Ca 內流觸發囊泡與膜融合，
+每個囊泡釋放約數千個遞質分子；Katz 1962 的量子假說指出釋放以整包為單位。
+遞質結合受體產生 EPSP 或 IPSP，幅度可疊加，在軸突丘決定是否達閾值。
 
-### 5.4 BME應用
-- **心律調節器**: 電子裝置替代 SA node 功能
-- **心電圖 (ECG)**: P波 (心房去極化), QRS (心室去極化), T波 (心室復極化)
-- **除顫儀**: 電擊復律終止心室顫動
-- **抗心律失常藥物**: Class I (Na⁺ 通道阻斷), Class II (β受體阻斷), Class III (K⁺ 通道阻斷), Class IV (Ca²⁺ 通道阻斷)
+主要遞質分工：glutamate 興奮、GABA 抑制、dopamine 與運動及獎勵有關、
+serotonin 與情緒睡眠有關、acetylcholine 負責神經肌肉接頭、
+norepinephrine 參與應激。神經肌肉接頭的安全係數很高，終板電位約 70 mV，
+遠超閾值所需，所以正常時每次神經衝動必引發肌收縮；
+重症肌無力 myasthenia gravis 因抗體破壞乙醯膽鹼受體而安全係數崩潰，出現易疲勞無力。
 
----
-
-## 6. 深度 Dive 4: 神經傳遞 — 突觸整合
-
-### 6.1 突觸結構
-
-**化學突觸組成**:
-- 突觸前末梢 (presynaptic terminal)
-- 突觸間隙 (synaptic cleft): ~20-40 nm
-- 突觸後膜 (postsynaptic membrane)
-
-### 6.2 神經遞質釋放過程
+BME 應用包括深腦刺激治療帕金森病、脊髓刺激止痛、腦機介面 BCI 解碼族群活動，
+以及肉毒桿菌毒素阻斷 SNARE 融合的治療性應用。
+理解量子釋放也解釋了為何低血鈣會使神經肌肉興奮性上升而抽搐。
 
 ```mermaid
 sequenceDiagram
-    participant AP as Action Potential
-    participant VDCC as Voltage-gated Ca²⁺ channels
-    participant V as Vesicles
-    participant SNARE as SNARE complex
-    participant SM as Synaptic membrane
-    participant RE as Receptors
-    
-    AP->>VDCC: Depolarization
-    VDCC->>V: Ca²⁺ influx (1000-10000 ions)
-    Note over V: Ca²⁺ triggers exocytosis
-    V->>SNARE: Vesicle docking
-    SNARE->>SM: Membrane fusion
-    SM->>RE: Neurotransmitter release
-    Note over RE: 1-2 ms after AP
+    participant N as Neuron
+    participant C as Ca channel
+    participant V as Vesicle
+    participant R as Receptor
+    N->>C: Action potential arrives
+    C->>V: Ca influx
+    V->>R: Transmitter release
+    R->>N: EPSP or IPSP
 ```
 
-### 6.3 主要神經遞質
-
-| 神經遞質 | 效應 | 臨床相關 |
-|----------|------|----------|
-| Glutamate | 興奮性 | 癲癇、中風損傷 |
-| GABA | 抑制性 | 焦慮、鎮靜藥物靶點 |
-| Dopamine | 運動、獎勵 | Parkinson's, addiction |
-| Serotonin | 情緒、睡眠 | 憂鬱症藥物 |
-| Acetylcholine | 神經肌肉接頭 | Myasthenia gravis |
-| Norepinephrine | 應激反應 | β-blockers |
-
-### 6.4 BME應用
-- **神經修復**: 電刺激促進神經再生
-- **腦深層刺激 (DBS)**: 治療帕金森病
-- **神經接口**: 腦-機介面 (BCI) 技術
-
----
-
-## 7. 深度 Dive 5: 壓力反應 — HPA 軸
-
-### 7.1 下丘腦-腦下垂體-腎上腺軸 (HPA Axis)
-
-```
-壓力 → 下丘腦
-   ↓ CRH (Corticotropin-Releasing Hormone)
-腦下垂體前葉
-   ↓ ACTH (Adrenocorticotropic Hormone)
-腎上腺皮質
-   ↓ Cortisol (皮質醇)
-靶組織
-   ↓
-負反饋抑制
-```
-
-### 7.2 皮質醇的作用
-
-- **代謝作用**:
-  - ↑ 糖異生
-  - ↑ 蛋白質分解
-  - ↑ 脂肪動員
-  - ↑ 食慾
-- **抗發炎作用**:
-  - 抑制磷脂酶 A2
-  - 減少前列腺素合成
-  - 免疫抑制
-- **心血管作用**:
-  - 增強兒茶酚胺敏感性
-  - 維持血管緊張度
-
-### 7.3 慢性壓力的影響
-
-- 皮質醇持續升高
-- 免疫功能抑制
-- 代謝異常 (胰島素抵抗)
-- 認知功能受損
-- 海馬萎縮
-
-### 7.4 BME應用
-- **皮質醇檢測**: 唾液、血液、頭髮分析
-- **壓力生物標誌**: cortisol, heart rate variability (HRV)
-- **正念干預**: 降低 HPA 軸活性
-
----
-
-## 8. 10 個 Solution 解釋
-
-### Solution 1: 動作電位頻率編碼
-**問題**: 如果神經元的絕對不應期為 1 ms，相對不應期為 2 ms，最大放電頻率是多少？
-
-**解答**:
-```
-最大放電頻率 = 1 / (絕對不應期 + 相對不應期)
-            = 1 / (1 ms + 2 ms)
-            = 1 / 3 ms
-            = 333 Hz
-
-實際上，由於需要超閾值刺激，相對不應期需要更強刺激
-通常最大頻率 ≈ 200-300 Hz for typical neurons
-```
-
-### Solution 2: Goldman Equation 計算
-**問題**: 計算具有以下參數的神經元靜息膜電位：
-- PK⁺ = 5×10⁻⁶ m/s, [K⁺]in = 150 mM, [K⁺]out = 5 mM
-- PNa⁺ = 5×10⁻⁸ m/s, [Na⁺]in = 15 mM, [Na⁺]out = 150 mM
-- PCl⁻ = 1×10⁻⁶ m/s, [Cl⁻]in = 10 mM, [Cl⁻]out = 120 mM
-
-**解答**:
-```
-RT/F = 26.7 mV at 37°C
-
-Numerator = PK⁺[K⁺]out + PNa⁺[Na⁺]out + PCl⁻[Cl⁻]in
-          = 5×10⁻⁶ × 5 + 5×10⁻⁸ × 150 + 1×10⁻⁶ × 10
-          = 25×10⁻⁶ + 7.5×10⁻⁶ + 10×10⁻⁶
-          = 42.5×10⁻⁶
-
-Denominator = PK⁺[K⁺]in + PNa⁺[Na⁺]in + PCl⁻[Cl⁻]out
-            = 5×10⁻⁶ × 150 + 5×10⁻⁸ × 15 + 1×10⁻⁶ × 120
-            = 750×10⁻⁶ + 0.75×10⁻⁶ + 120×10⁻⁶
-            = 870.75×10⁻⁶
-
-Vm = 26.7 × ln(42.5/870.75) = 26.7 × ln(0.0488)
-Vm = 26.7 × (-3.02) = -80.6 mV
-
-≈ -70 to -90 mV (typical range)
-```
-
-### Solution 3: 血糖調節計算
-**問題**: 計算禁食過夜後 (12小時)，肝臟需要釋放多少葡萄糖來維持血糖在 5 mM。假設血漿 volume = 3 L。
-
-**解答**:
-```
-血漿葡萄糖量 = 5 mM × 3 L = 15 mmol = 2.7 g游離葡萄糖
-
-禁食期間腦消耗: ~120 g glucose/day
-≈ 5 g/hour
-
-12小時需要: ~60 g 葡萄糖
-其中約一半由肝臟提供 (其餘來自糖異生)
-
-肝臟糖原儲存量: ~75-100 g
-動員速度: ~0.5 g/hour (維持)
-最大動員: ~2 g/hour (應激)
-
-結論: 禁食過夜主要消耗肝臟糖原儲備
-```
-
-### Solution 4: 心輸出量計算
-**問題**: 計算安靜狀態下的心輸出量。心率 = 70 bpm, 每搏輸出量 = 70 mL。
-
-**解答**:
-```
-心輸出量 (CO) = 心率 (HR) × 每搏輸出量 (SV)
-
-CO = 70 beats/min × 70 mL/beat
-CO = 4900 mL/min = 4.9 L/min
-
-正常範圍: 4-8 L/min
-
-運動時可增加至 20-25 L/min (運動員可達 35 L/min)
-
-Fick 原理驗證:
-CO = VO₂ / (CaO₂ - CvO₂)
-VO₂ = 250 mL O₂/min
-CaO₂ - CvO₂ ≈ 5 mL O₂/100 mL blood
-CO = 250 / 5 × 100 = 5000 mL/min ≈ 5 L/min ✓
-```
-
-### Solution 5: 滲透壓調節
-**問題**: 血漿滲透壓約 300 mOsm/L。計算 0.9% NaCl 是否為等滲溶液。
-
-**解答**:
-```
-0.9% NaCl = 9 g NaCl / 1000 g H₂O
-
-摩爾數 = 9 g / 58.5 g/mol = 0.154 mol
-
-van't Hoff factor i ≈ 1.85 (部分解離)
-
-有效滲透濃度 = i × 0.154 = 1.85 × 0.154 = 0.285 osmol/L
-            = 285 mOsm/L
-
-≈ 300 mOsm/L → 近似等滲
-
-0.9% NaCl 被稱為"生理鹽水"
-等滲於血漿
-```
-
-### Solution 6: 甲狀腺功能檢測
-**問題**: 某患者 TSH = 15 mIU/L (正常 0.4-4.0), Free T4 = 0.5 ng/dL (正常 0.8-1.8)。診斷是什麼？
-
-**解答**:
-```
-TSH升高 + T4降低 → 甲狀腺機能減退
-
-常見原因:
-1. Hashimoto甲狀腺炎 (橋本氏)
-   - 自體免疫甲狀腺破壞
-   - 最常見原因 (90%)
-   - 抗甲狀腺過氧化物酶抗體 (TPOAb) +
-   
-2. 碘缺乏 (發展中國家)
-   
-3. 甲狀腺手術/放射性碘治療後
-
-治療:
-- 左旋甲狀腺素 (Levothyroxine) 替代
-- 起始劑量 25-50 μg/day
-- 目標 TSH 0.5-2.5 mIU/L
-```
-
-### Solution 7: 動作電位傳導速度
-**問題**: 直徑 20 μm 的有髓鞘軸突的傳導速度是多少？
-
-**解答**:
-```
-經驗公式 (有髓鞘):
-速度 ≈ 6 × 直徑 (μm) m/s
-
-速度 = 6 × 20 = 120 m/s
-
-有髓鞘軸突:
-- 郎飛結 (Node of Ranvier) 間距 ~1-2 mm
-- 髓鞘厚度 ~1 μm (軸突直徑的 10-20%)
-- 跳躍傳導 (Saltatory conduction) 大幅提高速度
-
-無髓鞘軸突:
-速度 ≈ 0.5-2 m/s (非常慢!)
-
-BME 意義:
-- 神經修復時需要考慮軸突直徑
-- 多發性硬化症: 髓鞘脫失導致傳導阻滯
-```
-
-### Solution 8: 胰島素敏感性
-**問題**: Type 2 DM 患者的胰島素敏感性降至正常的 30%。如果 β 細胞分泌正常量的胰島素，血糖會升高多少？
-
-**解答**:
-```
-胰島素敏感性 ↓ → 需要更多胰島素來清除相同量的葡萄糖
-
-正常:
-葡萄糖清除率 = 敏感性 × [胰島素]
-
-假設:
-- 正常敏感性 = 1.0, β 細胞分泌 = 100 units/day
-- 患者敏感性 = 0.3, β 細胞分泌 = 100 units/day
-
-有效胰島素作用 = 0.3 × 100 = 30 units (相當於)
-vs 正常 100 units
-
-結果:
-血糖升高 ~3.3 倍 (假設線性關係)
-空腹血糖: 5 → 16.5 mM (!!!)
-
-實際上 β 細胞會代償性增加分泌
-(但最終會衰竭)
-```
-
-### Solution 9: 腎上腺素的心血管作用
-**問題**: 計算注射腎上腺素後心輸出量的變化。已知心率從 70 增至 120 bpm，每搏輸出量從 70 增至 100 mL。
-
-**解答**:
-```
-基礎狀態:
-CO₁ = 70 × 70 = 4900 mL/min = 4.9 L/min
-
-腎上腺素刺激後:
-CO₂ = 120 × 100 = 12000 mL/min = 12 L/min
-
-增加量:
-ΔCO = 12 - 4.9 = 7.1 L/min
-增幅 ≈ 145%
-
-腎上腺素作用機制:
-1. β₁ 作用於心臟:
-   - ↑ HR (正性頻率作用)
-   - ↑ contractility (正性肌力作用)
-   - ↑ SV (↑ preload + ↑ contractility)
-
-2. α₁ 作用於血管:
-   - 皮膚/內臟血管收縮
-   - 維持血壓
-
-3. β₂ 作用於血管:
-   - 骨骼肌血管舒張
-   - 增加血流
-```
-
-### Solution 10: 正反饋實例 — 分娩
-**問題**: 解釋分娩中的正反饋機制。
-
-**解答**:
-```
-正反饋迴路:
-
-胎兒下降 → 子宮擴張
-     ↓
-催產素 (Oxytocin) 釋放
-     ↓
-宮縮加強
-     ↓
-胎兒進一步下降 → 更多擴張
-     ↓
-更多催產素釋放...
-
-終止信號:
-胎兒娩出 → 子宮壓力消失
-     ↓
-催產素釋放停止
-     ↓
-宮縮減弱
-
-其他正反饋實例:
-1. 排卵LH峰
-2. 凝血瀑布
-3. 胃酸分泌 (H. pylori刺激)
-4. 動作電位去極化
-```
-
----
-
-## 9. 5 個 Mermaid 示意圖
-
-### Diagram 1: 血糖調節負反饋
-
-```mermaid
-flowchart TB
-    subgraph "High Blood Glucose / 高血糖"
-        BG1[餐後血糖升高]
-    end
-    
-    subgraph "Pancreas / 胰臟"
-        B[β 細胞]
-    end
-    
-    subgraph "Insulin Action / 胰島素作用"
-        I1[↑ 葡萄糖攝取 (肌肉/脂肪)]
-        I2[↑ 糖原合成 (肝臟)]
-        I3[↓ 糖異生]
-    end
-    
-    subgraph "Result / 結果"
-        BG2[血糖恢復正常]
-    end
-    
-    BG1 --> B
-    B -->|Insulin<br/>胰島素| I1
-    B -->|Insulin<br/>胰島素| I2
-    B -->|Insulin<br/>胰島素| I3
-    I1 --> BG2
-    I2 --> BG2
-    I3 --> BG2
-    
-    BG2 -.->|負反饋| BG1
-    
-    style BG1 fill:#ffcdd2
-    style BG2 fill:#c8e6c9
-    style B fill:#fff9c4
-```
-
-### Diagram 2: 神經元-肌肉接頭 (NMJ)
-
-```mermaid
-sequenceDiagram
-    participant N as Motor Neuron<br/>運動神經元
-    participant V as Synaptic Vesicles<br/>突觸囊泡
-    participant SM as Synaptic Membrane<br/>突觸膜
-    participant AChR as ACh Receptors<br/>乙醯膽鹼受體
-    participant M as Muscle Fiber<br/>肌肉纖維
-    
-    N->>V: Action Potential arrives
-    Note over V: 500-10000 vesicles
-    V->>SM: ACh release (1-2 ms)
-    SM->>AChR: ACh binds
-    AChR->>M: Endplate potential (EPP)
-    Note over M: Depolarization ~70 mV
-    M->>M: Muscle contraction triggered
-    
-    Note over N,M: Normal AP = ~5-10 mV<br/>Threshold = -50 mV<br/>Safey margin = 60 mV
-```
-
-### Diagram 3: 壓力反應 (Fight-or-Flight)
+## Deep Dive 5 壓力反應 HPA 軸與時間尺度
+
+壓力反應有兩條速度完全不同的通路。快速通路：交感神經在秒級釋放 norepinephrine，
+腎上腺髓質分泌 epinephrine 約佔 80% 與 norepinephrine 約 20%，
+心率與收縮力上升、支氣管擴張、肝糖分解、瞳孔放大，即 fight-or-flight。
+慢速通路：下丘腦 CRH 刺激腦下垂體 ACTH，ACTH 刺激腎上腺皮質分泌 cortisol，
+在分鐘到小時尺度促進糖異生、蛋白分解、脂肪動員並抑制發炎。
+
+Cortisol 同時負反饋抑制下丘腦與腦下垂體，避免反應無限放大；
+但慢性壓力下回饋敏感度下降，皮質醇長期偏高與胰島素抵抗、免疫抑制、
+海馬功能受損相關。晝夜節律上皮質醇清晨最高、午夜最低，
+量測時不記錄時間便無法判讀，這是生物標誌設計的基本功。
+
+真實案例：庫欣症候群 cortisol 過多造成中心性肥胖、高血壓與高血糖；
+艾迪生病腎上腺功能不足則低血壓、低血糖，壓力下可致腎上腺危象。
+BME 面向包括唾液與頭髮皮質醇檢測、心率變異 HRV 作為自主神經指標，
+以及穿戴裝置的壓力推估，但 HRV 受呼吸與姿勢影響，不能單獨診斷。
 
 ```mermaid
 mindmap
-  root((Stress Response<br/>壓力反應))
-    Hypothalamus<br/>下丘腦
-      CRH release
-      Sympathetic activation
-    Sympathetic NS<br/>交感神經
-      Norepinephrine
-      Adrenal medulla
-    Adrenal Medulla<br/>腎上腺髓質
-      Epinephrine (80%)
-      Norepinephrine (20%)
-    Effects
-      Heart ↑↑ HR & contractility
-      Lungs ↑ Bronchodilation
-      Liver ↑↑ Gluconeogenesis
-      Fat ↑ Lipolysis
-      Pupils ↑↑ Mydriasis
+  root((Stress response))
+    Fast pathway
+      Sympathetic nerve
+      Adrenaline
+      Seconds
+    Slow pathway
+      CRH and ACTH
+      Cortisol
+      Minutes to hours
+    Feedback
+      Negative feedback
+      Circadian rhythm
 ```
 
-### Diagram 4: 腎小球濾過率 (GFR) 調節
+## 核心方程與定量範例 Equations
+
+### 方程 1：Nernst 電位 — Nernst 1888
+
+單一離子的平衡電位由化學梯度與電梯度平衡決定。Walther Nernst 1888 的方程中，
+E 為平衡電位，R 為氣體常數，T 為絕對溫度，z 為離子價數，F 為法拉第常數，
+括號為細胞外與細胞內濃度。
+
+$$E_X = \frac{RT}{zF} \ln \frac{[X]_{out}}{[X]_{in}}$$
+
+數值範例：37 °C 時 RT/F 約 26.7 mV，換成常用對數係數約 61.5 mV。
+K 離子內 140 mM、外 4 mM，E_K = 61.5 × log10(4/140) ≈ −95 mV。
+Na 離子外 145 mM、內 15 mM，E_Na = 61.5 × log10(145/15) ≈ +61 mV。
+靜息電位 −70 mV 靠近 E_K，說明靜息膜對 K 通透性最高。
+
+### 方程 2：Goldman 方程 — Goldman 1943
+
+David Goldman 1943 把多種離子的通透性加權，得到靜息膜電位。
+P 為通透性，Cl 為陰離子故內外濃度位置與陽離子相反。
+
+$$V_m = \frac{RT}{F} \ln \frac{P_K[K]_{out} + P_{Na}[Na]_{out} + P_{Cl}[Cl]_{in}}{P_K[K]_{in} + P_{Na}[Na]_{in} + P_{Cl}[Cl]_{out}}$$
+
+數值範例：取 P_K : P_Na : P_Cl = 1 : 0.04 : 0.45，
+濃度 K 內外 140/4、Na 15/145、Cl 10/110 mM。
+分子 = 4 + 5.8 + 4.5 = 14.3；分母 = 140 + 0.6 + 49.5 = 190.1。
+V_m = 61.5 × log10(14.3/190.1) = 61.5 × (−1.124) ≈ −69 mV，
+與實測靜息電位吻合。高血鉀使分子變大、膜去極化，先興奮後因 Na 通道失活而麻痺，
+這是腎衰竭高血鉀致命的心電圖機制。
+
+### 方程 3：Hodgkin-Huxley 膜電流 — Hodgkin 1952
+
+膜電容電流等於各離子電流之和的負值。C_m 為膜電容約 1 微法每平方厘米，
+g 為電導，m 與 h 為 Na 通道活化與失活門，n 為 K 通道活化門。
+
+$$C_m \frac{dV}{dt} = -g_{Na} m^3 h (V - E_{Na}) - g_K n^4 (V - E_K) - g_L (V - E_L) + I_{ext}$$
+
+數值範例：上升相最大 dV/dt 約 500 V/s，所需電容電流密度
+I = C_m × dV/dt = 1e-6 × 500 = 5e-4 A/cm²，即 0.5 mA/cm²，
+這正是 Na 電流峰值的量級。理解此式便能模擬藥物阻斷通道後波形如何改變。
+
+### 方程 4：心輸出量與 Fick 原理 — Fick 1870
+
+Adolf Fick 1870 的原理把流量與攝取量連結。CO 為心輸出量，
+HR 為心率，SV 為每搏輸出量，VO2 為耗氧量，CaO2 與 CvO2 為動靜脈氧含量。
+
+$$CO = HR \times SV = \frac{VO_2}{C_{aO_2} - C_{vO_2}}$$
+
+數值範例：安靜 HR 70 bpm、SV 70 mL，CO = 4.9 L/min。
+以 Fick 驗證：VO2 約 250 mL/min，動靜脈氧差約 50 mL/L，
+CO = 250/50 = 5.0 L/min，兩法吻合。運動時 CO 可升至 20–25 L/min，
+訓練有素者可達 35 L/min，主要靠 SV 增加而非只靠心率。
+
+### 方程 5：Henderson-Hasselbalch 與酸鹼 — Henderson 1908、Hasselbalch 1917
+
+Lawrence Henderson 1908 與 Karl Hasselbalch 1917 的方程描述碳酸氫鹽緩衝。
+pKa 約 6.1，HCO3 正常約 24 mM，溶解 CO2 約 1.2 mM。
+
+$$pH = pK_a + \log_{10} \frac{[HCO_3^-]}{[CO_2]} = 6.1 + \log_{10} \frac{24}{1.2} = 7.40$$
+
+數值範例：比值 20 比 1 給出 pH 7.40。呼吸在分鐘級調 CO2，
+腎臟在小時到天級調 HCO3，兩層負反饋速度互補；
+代謝性酸中毒時呼吸加深加快吹走 CO2 代償，Kussmaul 呼吸即是臨床徵象。
 
 ```mermaid
-flowchart LR
-    subgraph "Autoregulation / 自動調節"
-        A[MAP = 100 mmHg]
-        B[Afferent arteriole<br/>入球小動脈]
-        C[Efferent arteriole<br/>出球小動脈]
-        D[Glomerulus<br/>腎小球]
-    end
-    
-    A --> B
-    B --> D
-    D --> C
-    
-    subgraph "Myogenic Response"
-        B -->|↑ pressure| B1[Vasoconstriction<br/>血管收縮]
-        B1 -.->|Maintain GFR| D
-    end
-    
-    subgraph "Tubuloglomerular Feedback"
-        C -->|Macula densa<br/>緻密斑| C1[Na⁺ sensing]
-        C1 -->|↑ Na⁺ → ↓ GFR| C2[Constrict afferent<br/>減少濾過]
-    end
+classDiagram
+    class FeedbackLoop
+    class Sensor
+    class Controller
+    class Effector
+    FeedbackLoop --> Sensor
+    FeedbackLoop --> Controller
+    FeedbackLoop --> Effector
 ```
 
-### Diagram 5: 酸鹼平衡緩衝系統
+## 詳解 1 發燒是設定點上移
 
-```mermaid
-flowchart TB
-    subgraph "Henderson-Hasselbalch Equation"
-        eq[pH = pKa + log([A⁻]/[HA])]
-    end
-    
-    subgraph "Blood Buffers"
-        B1[Bicarbonate buffer<br/>CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻]
-        B2[Hemoglobin buffer<br/>HbH⁺ ⇌ Hb + H⁺]
-        B3[Protein buffer<br/>ProteinCOO⁻ + H⁺ ⇌ ProteinCOOH]
-        B4[Phosphate buffer<br/>H₂PO₄⁻ ⇌ H⁺ + HPO₄²⁻]
-    end
-    
-    subgraph "Respiratory Compensation"
-        R1[↑ H⁺ → ↑ ventilation<br/>→ ↓ pCO₂]
-        R2[↓ H⁺ → ↓ ventilation<br/>→ ↑ pCO₂]
-    end
-    
-    subgraph "Renal Compensation"
-        K1[↑ H⁺ → ↑ H⁺ secretion<br/>↑ HCO₃⁻ reabsorption]
-        K2[↓ H⁺ → ↓ H⁺ secretion<br/>↓ HCO₃⁻ reabsorption]
-    end
-    
-    eq --> B1
-    B1 --> R1
-    B1 --> K1
-```
+病原體刺激巨噬細胞釋放 IL-1、IL-6、TNF 等致熱原，作用於下丘腦血管內皮
+產生前列腺素 E2，把體溫設定點由 37 °C 上移至例如 39 °C。
+此時實際體溫 37 °C 低於新設定點，身體覺得「冷」，於是血管收縮、顫抖、找被子，
+直到體溫升至新設定點才停。退燒時設定點回落，身體出汗散熱。
 
----
+保護作用：多數病原體在 39 °C 生長變慢，免疫細胞活性與抗體產生加快，
+且鐵等營養被扣留。代價是代謝率每升 1 °C 約增 10–13%，心肺負擔上升。
+定量判斷：若只是過熱 hyperthermia 而設定點未變，如中暑，
+退燒藥無效必須物理降溫；區分兩者靠的是設定點模型，這正是深度理解與背誦的差別。
 
-## 附錄: 關鍵術語表 (Bilingual Glossary)
+## 詳解 2 R-on-T 現象
 
-| English | 中文 | 定義 |
-|---------|------|------|
-| Homeostasis | 穩態 | 維持內環境相對穩定的狀態 |
-| Negative feedback | 負反饋 | 抑制初始變化的反饋機制 |
-| Positive feedback | 正反饋 | 放大初始變化的反饋機制 |
-| Set point | 設定點 | 生理參數的目標值 |
-| Action potential | 動作電位 | 細胞膜電位的快速瞬變 |
-| Resting membrane potential | 靜息膜電位 | 未興奮細胞的膜電位 |
-| Depolarization | 去極化 | 膜電位向正值變化 |
-| Repolarization | 復極化 | 膜電位恢復靜息水平 |
-| Hyperpolarization | 超極化 | 膜電位變得更負 |
-| Threshold | 閾值 | 觸發動作電位的臨界電位 |
-| Refractory period | 不應期 | 無法產生新的動作電位的時期 |
-| Nerve impulse | 神經衝動 | 沿軸突傳播的動作電位 |
-| Synapse | 突觸 | 神經元之間的信號連接 |
-| Neurotransmitter | 神經遞質 | 突觸傳遞的化學信使 |
-| Hormone | 激素 | 血液傳遞的內分泌信使 |
-| Feedback loop | 反饋迴路 | 輸出影響輸入的系統 |
-| Effector | 效應器 | 產生生理反應的器官/組織 |
-| Sensor | 感受器 | 檢測環境變化的結構 |
-| Integrating center | 整合中樞 | 處理信息並協調反應的中樞 |
-| Autonomic nervous system | 自主神經系統 | 調節內臟功能的神經系統 |
-| Sympathetic | 交感神經 | "戰鬥或逃跑"反應 |
-| Parasympathetic | 副交感神經 | "休息和消化"反應 |
-| Basal metabolic rate | 基礎代謝率 | 安靜狀態下的能量消耗 |
-| Thermoregulation | 體溫調節 | 維持體溫的過程 |
-| Blood glucose regulation | 血糖調節 | 維持血糖穩態 |
+心室相對不應期內，部分心肌已恢復興奮、部分仍在不應期，興奮性空間分布不均。
+此時落在 T 波上的早搏 R 波若觸發波前，波前會沿已恢復區域傳播、
+被未恢復區域阻擋，形成單向阻滯與折返 re-entry，
+波前繞圈自我維持，退化成心室顫動，泵血立即停止。
+
+定量尺度：心室有效不應期約 250 ms，QT 間期約 350–440 ms，
+易損期約在 T 波頂峰附近數十毫秒。長 QT、缺血與低血鉀都會拉長或打散復極，
+增加易損性。臨床對策包括同步電復律避開 T 波、植入式去顫器 ICD 偵測室顫後放電，
+以及糾正電解質。起搏器設計的空白期與不應期參數正是為避免在易損期刺激。
+
+## 詳解 3 三種動作電位比較
+
+神經元：靜息 −70 mV，時程 1–2 ms，無平台期，Na 上升 K 下降，
+功能是快速傳訊，最高頻率可達數百赫茲。
+骨骼肌：靜息約 −90 mV，時程 2–5 ms，同樣無平台，
+但靠 Ca 從肌漿網釋放收縮，可強直收縮以產生持續力量。
+心肌工作細胞：靜息 −90 mV，時程 200–300 ms，有 Ca 平台期，
+不應期長而不能強直，保證舒張充盈；竇房結細胞更無穩定靜息，
+Phase 4 自發去極化靠 funny current 與 Ca 電流，成為天然起搏。
+
+計算對照：神經元不應期 1 ms 對應最高約 1000 Hz；
+心肌不應期 250 ms 對應最高約 4 Hz 即 240 bpm。
+同一套通道零件因參數不同，造出傳訊、產力與泵血三種完全不同的機器。
+
+## 詳解 4 Na/K-ATPase 被抑制的後果
+
+Na/K-ATPase 每消耗 1 分子 ATP 泵出 3 個 Na、泵入 2 個 K，
+既維持梯度又直接貢獻約 −3 至 −5 mV 的生電電位。
+完全抑制後分三個時間尺度崩潰：即時失去生電貢獻，膜輕微去極化數毫伏；
+分鐘到小時內 Na 梯度消散、K 流失，靜息電位由 −70 mV 緩慢趨向 0，
+先因接近閾值而過度興奮，後因 Na 通道失活而完全不能興奮；
+同時細胞內 Na 與陰離子累積造成滲透吸水，細胞腫脹甚至破裂。
+
+臨床對照：digoxin 部分抑制心肌 Na/K-ATPase，使細胞內 Na 上升、
+Na/Ca 交換減弱、Ca 上升而增強收縮，這是治療心衰的舊藥機制，
+但治療窗窄，過量即心律失常。缺血時 ATP 不足同理，
+是腦中風細胞毒性水腫的起點。
+
+## 詳解 5 雙激素守血糖
+
+餐後血糖上升刺激 β 細胞分泌胰島素，同時抑制 α 細胞；
+胰島素促進攝取與儲存，血糖回落。禁食時胰島素下降、胰高血糖素上升，
+肝輸出葡萄糖維持腦供應。兩激素比例 insulin-to-glucagon ratio
+才是肝臟讀取的訊號：比值高時肝儲存，比值低時肝釋放。
+
+為何需要雙激素：單靠胰島素只能「降」，血糖過低時無主動升糖手段；
+雙向執行器讓系統在兩個方向都有增益，反應快且不振盪。
+定量上腦每日需約 120 g 葡萄糖，血漿存量僅約 2.7 g，
+等於每半小時就要補充一次血漿存量，肝輸出必須連續精準。
+人工胰臟只給胰島素是單激素系統，低血糖風險正是其設計難題，
+雙激素泵加入胰高血糖素即為模仿此生理架構。
+
+## 詳解 6 甲狀腺激素與基礎代謝率
+
+T3 結合核受體改變基因轉錄，增加 Na/K-ATPase、線粒體與解偶聯蛋白數量，
+全身細胞耗氧與產熱上升；甲亢時基礎代謝率可升 50–100%，
+甲減則下降並怕冷、遲緩。因為作用經轉錄，起效慢但持久，
+T4 半衰期約 7 天，與胰島素 5 分鐘形成鮮明對比。
+
+TSH 敏感的原因是對數增益：腦下垂體對 T4 變化反應放大，
+free T4 在正常範圍內輕微下降，TSH 已可翻倍。
+故篩檢先看 TSH：TSH 15 mIU/L 而 free T4 0.5 ng/dL 診斷原發性甲減，
+最常見病因是橋本氏甲狀腺炎。治療劑量以體重估算約每日每公斤 1.6 微克，
+再以 TSH 微調，過量替代會造成骨質疏鬆與心房顫動。
+
+## 詳解 7 壓力反應分工
+
+交感神經與腎上腺髓質是秒級快速通路：norepinephrine 與 epinephrine
+作用於 β1 受體增心率與收縮力、β2 擴張支氣管與骨骼肌血管、
+α1 收縮皮膚內臟血管、促進肝糖分解與脂肪分解。
+定量例子：腎上腺素使心率 70 升至 120 bpm、每搏輸出量 70 升至 100 mL，
+心輸出量由 4.9 升至 12 L/min，增幅約 145%。
+
+HPA 軸皮質醇是分鐘到小時的慢速通路：維持血糖供應、增強血管對兒茶酚胺的敏感度、
+抑制過度發炎。兩者協同而非重複：快速通路應付眼前威脅，
+慢速通路為持續應激調動燃料並踩煞車防免疫失控。
+慢性壓力下皮質醇長期偏高，代價是胰島素抵抗、免疫抑制與認知受損。
+
+## 詳解 8 量測傳導速度的實驗設計
+
+設計：取離體神經或在人體做神經傳導檢查，在兩點放置刺激電極與記錄電極，
+量測兩刺激點距離 Δx 與反應潛伏期差 Δt，速度 v = Δx / Δt。
+用兩點差分可扣除神經肌肉接頭與肌肉本身的延遲。
+控制溫度，因為傳導速度隨溫度每降 1 °C 約慢 1.5–2 m/s。
+
+數值例子：兩點相距 20 cm，潛伏期差 4 ms，v = 0.20 / 0.004 = 50 m/s，
+屬正常有髓鞘運動神經範圍 40–60 m/s。
+區分髓鞘與直徑：有髓鞘速度約為直徑微米數的 6 倍，20 微米軸突約 120 m/s；
+無髓鞘僅 0.5–2 m/s 且與直徑平方根成正比。
+多發性硬化症脫髓鞘使速度驟降甚至傳導阻滯，神經傳導檢查即以此診斷周邊神經病變。
+
+## 詳解 9 Lidocaine 的選擇性阻斷
+
+Lidocaine 阻斷電壓門控 Na 通道，且對已開啟或失活狀態的通道親和力更高，
+即 use-dependent block：放電越頻繁、通道開關越密，阻斷越強。
+痛覺由細小的 Aδ 與 C 纖維傳導，節點間距短、單位長度通道多、
+且受傷組織持續高頻放電，故先被阻斷；本體感覺由粗大 Aα 纖維傳導，
+髓鞘厚、節點稀疏，需要阻斷更長一段神經才失效。
+
+此外細纖維在神經束外層、藥物先接觸，也是臨床上痛溫覺先消失、
+觸覺與運動後消失的順序來源。定量上只需阻斷連續約 3 個郎飛結即可停傳導，
+細纖維結間距短，所需浸潤長度更小。這解釋了牙科麻醉後嘴唇麻木
+但仍能感覺位置的經驗，也指導神經阻滯的藥量與濃度選擇。
+
+## 詳解 10 正反饋的稀少與終止條件
+
+負反饋守恆，正反饋推動事件一口氣完成，因此只在需要不可逆轉折時出現：
+分娩催產素迴路、排卵 LH 峰、凝血瀑布、動作電位上升相本身。
+正反饋本質不穩定，增益大於 1 便指數放大，若無終止條件必然失控，
+如惡性高熱或瀰漫性血管內凝血。
+
+終止方式有三類：事件完成移除刺激，如胎兒娩出後子宮牽張消失；
+底物耗盡或抑制因子介入，如凝血的抗凝血酶與蛋白 C 系統；
+以及切換到另一狀態，如 LH 峰後黃體素轉為負反饋。
+工程對照：人工胰臟與起搏器都刻意用負反饋，
+正反饋只用於觸發器 latch 設計。能說出每個正反饋的終止條件，
+才算真正理解它而非只背例子。
+
+## 本週自測清單 Weekly Checklist
+
+- 能默寫 Nernst 與 Goldman 方程並代入數字算出靜息電位
+- 能畫出負反饋迴路並標出感測器、整合中樞、效應器與設定點
+- 能解釋發燒與中暑的差別，以及退燒藥的作用位置
+- 能比較三種動作電位的時程、不應期與生理功能
+- 能用心率乘每搏輸出量算心輸出量，並以 Fick 原理驗證
+- 能說明雙激素比例如何決定肝臟儲存或釋放葡萄糖
+- 能指出 R-on-T 的易損期位置與折返機制
+- 能把每個模型對應到至少一個 BME 裝置並說出其感測與控制方式
+
+## 參考學者 Scholars Cited
+
+- Bernard 1878 內環境 milieu intérieur
+- Nernst 1888 平衡電位方程
+- Bayliss 1902 與 Starling 1902 激素 secretin 的發現
+- Cannon 1932 homeostasis 穩態概念
+- Goldman 1943 多離子膜電位方程
+- Hodgkin 1952 與 Huxley 1952 動作電位定量模型
+- Katz 1962 突觸量子釋放假說
+- Eccles 1963 興奮與抑制性突觸電位
+- Fick 1870 心輸出量原理
+- Henderson 1908 與 Hasselbalch 1917 酸鹼緩衝方程

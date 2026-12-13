@@ -1,837 +1,563 @@
 # Week 1 Notes — BME Intro + Chemistry Foundations
 
-## 問題 1：這個領域所有專家共享的 5 個核心心智模型是什麼？
+> 課程定位：HKU BMED1207 第一週，生物醫學工程入門與化學基礎。
+> 本週不是背元素表，而是建立一套能預測分子行為的工程語言：
+> 電子如何分佈、鍵有多極性、水如何組織、酸鹼如何平衡、
+> 以及功能基團如何決定藥物、材料與感測器的表現。
+> 學完本週，你應該能由電負度差判斷鍵型、由 pKa 判斷離子化比例、
+> 由疏水效應解釋膜與蛋白質折疊，並把這些判斷轉成設計決策。
 
-### 1. 電子雲模型 (Electron Cloud Model)
-**Linus Pauling (1932, 1939)** — 量子化學與電負性 scale 的奠基者
-- 電子不在固定軌道上，而是在原子核周圍的電子雲中以機率分布存在
-- 電負度 (Electronegativity, χ)：Pauling scale，氟 (F=4.0) 最強，C=2.5, H=2.1
-- **BME 應用**：解釋為何 C-C 鍵非極性 (χ difference = 0)，而 C-O 鍵極性
-- **數字**：Pauling 電負度差 Δχ > 1.7 = 離子鍵，0.4 < Δχ < 1.7 = 極性共價鍵，Δχ < 0.4 = 非極性共價鍵
+## 本週學習地圖 Learning Map
 
-### 2. 酸鹼緩衝系統 (Acid-Base Buffer Model)
-**Lawrence J. Henderson (1908)** + **Karl Hasselbalch (1916)** — Henderson-Hasselbalch 方程式的建立者
-- 血液緩衝系統：CO₂/HCO₃⁻, H₂PO₄⁻/HPO₄²⁻, protein/H⁺
-- 人體血液 pH 維持在 7.35-7.45，死亡率在 pH < 6.8 或 pH > 7.8 時急劇上升
-- **BME 應用**：生物感測器 (biosensors) 的設計需要考慮 pH 影響，藥物傳遞系統的釋放速率與 pH 相關
-- **數字**：Henderson-Hasselbalch equation: **pH = pKa + log([A⁻]/[HA])**，血液 pKa(CO₂/HCO₃⁻) = 6.1
+生物醫學工程師每天面對的其實是化學問題，只是包裝不同：
+血糖感測器要在 pH 7.4、含蛋白質的血液中保持選擇性；
+藥物要在胃酸 pH 1.5–2 與腸道 pH 6–7.5 之間先溶解、再穿膜；
+水凝膠支架要在 37 °C、約 290 mOsm/kg 的環境中不令細胞脫水；
+人工血管表面要抵抗血小板黏附，卻又不能毒害內皮細胞。
+這些問題的共同底層都是本週五個主題：原子與電子、化學鍵與極性、
+水與氫鍵、pH 與緩衝、功能基團與自組裝。
 
-### 3. 水作為生命溶劑 (Water as Life's Solvent)
-**Walter Kohn (1998 Nobel)** — 密度泛函理論 (DFT) 解釋氫鍵網絡
-- 水的高表面張力 (72.8 mN/m at 25°C)、高比熱容 (4.18 J/g·K)、高蒸發熱 (2260 J/g)
-- **BME 應用**：細胞內 70-80% 質量是水，蛋白質折疊、DNA 穩定性依賴水分子
-- **數字**：每個水分子平均形成 3.4 個氫鍵，氫鍵鍵能 ~20 kJ/mol
-
-### 4. 功能基團層級化 (Functional Group Hierarchy)
-**Robert Burns Woodward (1965 Nobel)** — 有機合成的先驅，強調功能基團決定化學反應性
-- 生物分子由 C, H, O, N, P, S 六元素構成，通過功能基團展現多樣性
-- **BME 應用**：藥物設計 (drug design) 離不開功能基團的修飾，-OH, -COOH, -NH₂ 影響溶解度
-- **數字**：20 種胺基酸側鏈、4 種核鹼基、2 種單糖 (glucose, galactose)
-
-### 5. 熱力學驅動自組裝 (Thermodynamic Self-Assembly)
-**Ilya Prigogine (1977 Nobel)** — 耗散結構理論 (Dissipative Structures)
-- 系統趨向最低 Gibbs 自由能 (ΔG < 0)，但生物系統利用能量維持非平衡態
-- **BME 應用**：磷脂雙層膜的自發形成 (hydrophobic effect)，膠束 (micelle) 的形成
-- **數字**：ΔG° = ΔH° - TΔS°，ATP 水解 ΔG°' = -30.5 kJ/mol
-
----
-
-## 問題 2：3 個根本分歧
-
-### 分歧 1: 水的結構 — 連續氫鍵網絡 vs. 離子水合殼層模型
-- **A 方**: Linus Pauling (1960) — 水形成動態氫鍵網絡，與非氫鍵水混合存在，Icebergs 結構
-- **B 方**: Ball (2017) — 強調水合作用 (hydration shell)，離子周圍的水分子排列更重要
-- **BME 影響**：藥物-水相互作用影響口服吸收 (Lipinski's Rule of 5)
-
-### 分歧 2: 酸強度 — 熱力學 vs. 動力學測量
-- **A 方**: Henderson-Hasselbalch 方程式 — pKa 是熱力學平衡常數，與溫度、離子強度相關
-- **B 方**: Michaelis-Menten 動力學 — 酶的 pKa 是動力學參數，反映過渡態穩定性
-- **BME 影響**：體內 pKa vs. 體外測量值差異，protonation state 影響藥物效力
-
-### 分歧 3: 電負度 — Pauling 經驗 scale vs. Allred-Rochow 幾何 scale
-- **A 方**: Pauling (1932) — 電負度從鍵能差推導，是相對值
-- **B 方**: Allred & Rochow (1958) — 電負度從原子表面電荷密度計算，有物理意義
-- **BME 影響**：C=O 鍵的極性預測，影響分子藥物的電子分布計算
-
----
-
-## 問題 3：10 個深度問題
-
-1. 為什麼碳 (C) 被稱為「生命的基础」元素，而矽 (Si) 雖然化學性質相似，卻不能形成類似的有機世界？
-2. 如果水的氫鍵網絡被阻斷 (如在高鹽或極端溫度環境)，細胞內的生化反應會如何受影響？
-3. 人體血液緩衝系統如何在不同強度的酸/鹼衝擊下維持 pH 穩定？正常呼吸 vs. 腎功能衰竭時有何不同？
-4. 為什麼蛋白質在 40-50°C 開始變性，而 DNA 在更高溫度 (80-90°C) 才變性？
-5. 計算：如果血液 pH 從 7.4 降到 7.2，血漿 [H⁺] 增加多少百分比？
-6. 為什麼極性分子如葡萄糖能快速通過細胞膜，而離子如 Na⁺ 需要通道蛋白？
-7. 在藥物設計中，如何利用功能基團的 pKa 優化口服藥物的吸收？
-8. 為什麼脂肪溶於非極性溶劑但不溶於水？這對藥物递送系統有何啟示？
-9. 解釋 ATP 合成為什麼需要跨膜質子梯度，而不能直接從氧化反應獲取能量？
-10. 如果所有氫鍵都被破壞，蛋白質、DNA、細胞膜會發生什麼變化？
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 原子結構與生命元素 (Atomic Structure & Bioessential Elements)
-
-### 1.1 雙語概念對照
-
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Atomic number | 原子序 | 原子核中質子數目 | 決定元素種類 |
-| Mass number | 質量數 | 質子 + 中子數目 | 同位素追蹤 (¹⁴C, ³H) |
-| Electron shell | 電子層 | K, L, M, N... 容納 2, 8, 18, 32 電子 | 化學反應性 |
-| Electronegativity | 電負度 | 原子吸引電子的能力 | 鍵極性預測 |
-| Valence electrons | 價電子 | 最外層電子數，決定成鍵能力 | 有機化學反應性 |
-| Octet rule | 八隅體規則 | 價電子傾向為 8 個 | 化學鍵形成 |
-| Isotope | 同位素 | 同質子數、不同中子數的原子 | 放射性追蹤、醫學成像 |
-| Ion | 離子 | 帶凈電荷的原子或分子 | 神經傳導、膜電位 |
-| Covalent bond | 共價鍵 | 原子共享電子對 | 有機分子骨架 |
-| Ionic bond | 離子鍵 | 電子轉移產生的靜電吸引力 | 鹽類結晶、離子通道 |
-
-### 1.2 關鍵機制：電子排布與化學反應性
-
-原子的電子排布決定其化學性質：
-- **C (6)**: 1s² 2s² 2p² → 4 個價電子，可形成 4 個共價鍵
-- **N (7)**: 1s² 2s² 2p³ → 5 個價電子，可形成 3 個共價鍵
-- **O (8)**: 1s² 2s² 2p⁴ → 6 個價電子，可形成 2 個共價鍵
-- **H (1)**: 1s¹ → 1 個價電子，可形成 1 個共價鍵
-
-碳的獨特性：
-1. **四價性 (Tetravalence)** — C 可形成 4 個 σ 鍵
-2. **鍵能高 (High Bond Energy)** — C-C 鍵 348 kJ/mol，C-H 鍵 413 kJ/mol
-3. **鍵長多變** — C-C 單鍵 (1.54 Å)、雙鍵 (1.34 Å)、三鍵 (1.20 Å)
-4. **非金屬性** — 可形成長鏈、環狀、支鏈結構
-
-### 1.3 臨床/工程相關
-
-**BME 應用**：
-- **放射性同位素醫學**：⁹⁹ᵐTc (锝-99m) 用於心臟、骨骼掃描，半衰期 6 小時
-- **碳納米管**：C 原子六角形排列，直徑 1-2 nm，應用於藥物傳遞、組織工程支架
-- **矽晶片生物感測器**：半導體產業利用 Si 的半金屬特性，檢測血糖、DNA
-
-### 1.4 Deep Test Question
-
-**Q**: 一個未知元素的原子質量為 32，原子序為 16：
-(a) 這個元素是什麼？電子排布如何？
-(b) 它能形成什麼類型的化合物？
-(c) 在生物系統中這個元素扮演什麼角色？
-
-**A**: 
-(a) 硫 (Sulfur, S)。電子排布：1s² 2s² 2p⁶ 3s² 3p⁴
-(b) 可形成 -SH (硫醇) 功能基團，通過共價鍵或離子鍵與金屬離子結合
-(c) 構成 two amino acids (cysteine, methionine)，維持蛋白質三級結構 (disulfide bridges)
-
-### 1.5 圖解：原子結構與電子排布
+建議學習順序：先讀 5 個核心心智模型建立全景，再讀 3 個根本分歧
+理解專家為何爭論，然後用 Deep Dive 1–5 逐個打深，
+最後遮住詳解 1–10 自行作答 10 個深度問題，再對照核查。
 
 ```mermaid
-graph TD
-    A["Carbon-12 (¹²C)<br/>Atomic Number: 6<br/>Mass: 12 amu"] --> B["Nucleus<br/>6 Protons<br/>6 Neutrons"]
-    A --> C["Electron Cloud"]
-    C --> D["K Shell: 2 electrons<br/>1s²"]
-    C --> E["L Shell: 4 electrons<br/>2s² 2p²"]
-    
-    F["Oxygen-16 (¹⁶O)<br/>Atomic Number: 8<br/>Mass: 16 amu"] --> G["Nucleus<br/>8 Protons<br/>8 Neutrons"]
-    F --> H["Electron Cloud"]
-    H --> I["K Shell: 2 electrons<br/>1s²"]
-    H --> J["L Shell: 6 electrons<br/>2s² 2p⁴"]
-    
-    K["Bioessential Elements"] --> L["C: 4 bonds<br/>H: 1 bond<br/>O: 2 bonds"]
-    K --> M["N: 3 bonds<br/>P: 5 bonds<br/>S: 2 bonds"]
-    
-    style A fill:#e1f5fe
-    style F fill:#e1f5fe
-    style K fill:#fff9c4
+mindmap
+  root((Week 1 Chemistry))
+    Atoms and electrons
+      Valence
+      Electronegativity
+    Bonds and polarity
+      Covalent
+      Ionic
+      Hydrogen bond
+    Water
+      Hydrophobic effect
+      Osmosis
+    Acid and base
+      pH and pKa
+      Buffers
+    Functional groups
+      Drugs
+      Biomaterials
 ```
 
----
+## 中英對照術語表 Terminology Table
 
-## 2. 化學鍵與分子極性 (Chemical Bonds & Molecular Polarity)
+| English | 中文 | 一句定義 | BME 例子 |
+|---|---|---|---|
+| Electronegativity | 電負度 | 原子在鍵中吸引共享電子的傾向 | 判斷 C–O 鍵極性 |
+| Valence electron | 價電子 | 最外層、參與成鍵的電子 | 碳有 4 個價電子 |
+| Covalent bond | 共價鍵 | 共享電子對形成的鍵 | 肽鍵、DNA 骨架 |
+| Ionic bond | 離子鍵 | 陽離子與陰離子間靜電吸引 | NaCl 晶體、鹽橋 |
+| Hydrogen bond | 氫鍵 | 與 N、O、F 相連的 H 與孤對電子的吸引 | DNA 鹼基配對 |
+| Hydrophobic effect | 疏水效應 | 非極性表面在水中聚集以釋放有序水 | 膜形成、蛋白折疊 |
+| Amphipathic | 兩親性 | 同一分子兼具親水與疏水部分 | 磷脂、膽鹽 |
+| Acid dissociation constant | 酸解離常數 Ka | 酸給出質子的平衡常數 | pKa 決定離子化比例 |
+| Buffer | 緩衝液 | 弱酸與其共軛鹼組成的抗 pH 變化系統 | 血液碳酸氫鹽系統 |
+| Osmolarity | 滲透濃度 | 每升溶液中滲透活性粒子總量 | 0.9% NaCl 約 308 mOsm/L |
+| Functional group | 功能基團 | 決定反應性的一組原子 | 羥基、羧基、氨基 |
+| Gibbs free energy | 吉布斯自由能 | 定溫定壓下可做功的能量變化 | ΔG 小於 0 為自發 |
+| Dielectric constant | 介電常數 | 介質削弱靜電作用的能力 | 水約 78.5（25 °C） |
+| Zwitterion | 兩性離子 | 同時帶正、負電荷但淨電荷可為零 | 胺基酸在生理 pH |
+| Self-assembly | 自組裝 | 分子靠弱作用自發形成有序結構 | 脂質體、微胞 |
 
-### 2.1 雙語概念對照
+## 5 個核心心智模型
 
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Covalent bond | 共價鍵 | 原子間共享電子對 | 有機分子骨架 |
-| Nonpolar covalent | 非極性共價鍵 | 電負度差 Δχ < 0.4 | C-C, C-H 鍵 |
-| Polar covalent | 極性共價鍵 | 0.4 < Δχ < 1.7 | C-O, C-N 鍵 |
-| Ionic bond | 離子鍵 | Δχ > 1.7，電子完全轉移 | NaCl, K⁺ 通道 |
-| Hydrogen bond | 氫鍵 | H 與 N/O/F 的吸引力 | DNA, 蛋白質折疊 |
-| Van der Waals forces | 范德華力 | 瞬時偶極-誘導偶極 | 分子識別 |
-| Dipole moment | 偶極矩 | μ = δ × d，測量極性強度 | 分子穩定性 |
-| Electronegativity | 電負度 | 原子吸引電子能力 | 鍵極性判斷 |
-| Bond energy | 鍵能 | 斷裂 1 mol 鍵所需的能量 | 反應熱計算 |
-| Lewis structure | 路易士結構 | 電子點表示法 | 反應預測 |
+### 模型 1：電子雲與電負度 Electron Cloud and Electronegativity
 
-### 2.2 關鍵機制：鍵類型與分子幾何
+- 學者：Pauling 1932 提出電負度標度，Pauling 1939 系統化化學鍵理論。
+- 機制：電子不是沿固定軌道運行，而以機率雲分佈；成鍵時，
+  電負度較大的原子把共享電子拉近自己，形成部分電荷 δ− 與 δ+。
+  電負度差 Δχ 越大，鍵的離子性越強。經驗分界約為：
+  Δχ < 0.4 非極性共價、0.4–1.7 極性共價、> 1.7 以離子性為主，
+  但這只是粗略指引，實際還受原子大小、溶劑與晶格能影響。
+- 具體數字：Pauling 標度 F = 3.98、O = 3.44、N = 3.04、
+  C = 2.55、H = 2.20、Na = 0.93、Cl = 3.16。
+  故 C–H 的 Δχ = 0.35（近非極性），C–O 為 0.89（極性），
+  O–H 為 1.24（強極性），Na–Cl 為 2.23（離子性）。
+- BME 應用：預測藥物與受體的氫鍵供體/受體位置、
+  聚合物表面親水性、以及感測器電極上自組裝單層的取向。
+  例如把 –OH 換成 –CH3 會去掉氫鍵供體，通常降低水溶性。
 
-**Pauling 電負度差與鍵類型**：
-```
-Δχ = 0.0-0.4 → 非極性共價鍵 (C-C, C-H, H-H)
-Δχ = 0.4-1.7 → 極性共價鍵 (C-O, O-H, N-H, C-N)
-Δχ > 1.7 → 離子鍵 (NaCl, KCl, Ca²⁺)
-```
+### 模型 2：酸鹼緩衝與 Henderson–Hasselbalch 平衡
 
-**實例計算**：
-- C-O 鍵：χC = 2.55, χO = 3.44, Δχ = 0.89 → 極性共價鍵
-- Na-Cl 鍵：χNa = 0.93, χCl = 3.16, Δχ = 2.23 → 離子鍵
-- O-H 鍵：χO = 3.44, χH = 2.20, Δχ = 1.24 → 極性共價鍵 (水分子)
+- 學者：Henderson 1908 推導緩衝關係，Hasselbalch 1916 改寫成對數形式。
+- 機制：弱酸 HA 與共軛鹼 A− 共存時，加入的 H+ 大部分被 A− 接收，
+  加入的 OH− 大部分與 HA 反應，pH 只隨比值 [A−]/[HA] 的對數移動。
+  緩衝容量在 pH 接近 pKa 時最大；但血液是開放系統，
+  肺可呼出 CO2、腎可調節 HCO3−，所以有效容量遠大於封閉試管。
+- 具體數字：血漿 pH 7.35–7.45；碳酸系統表觀 pKa 約 6.1，
+  正常 [HCO3−] 約 24 mmol/L、溶解 CO2 約 1.2 mmol/L，
+  比值 20:1，log10(20) = 1.30，故 pH = 6.1 + 1.3 = 7.4。
+  細胞內磷酸鹽 pKa2 約 7.2，更接近胞內 pH 約 7.0–7.2。
+- BME 應用：血氣分析儀、透析液配方、細胞培養基（常用
+  bicarbonate/CO2 或 HEPES 緩衝）、pH 響應型藥物釋放載體。
 
-**分子幾何與極性**：
-- **CO₂ (線性)**：兩個 C=O 極性鍵，方向相反，μnet = 0 → 非極性分子
-- **H₂O (V 形)**：兩個 O-H 極性鍵，方向相同，μnet = 1.85 D → 極性分子
+### 模型 3：水是主動參與者 Water as an Active Solvent
 
-### 2.3 臨床/工程相關
+- 學者：Kauzmann 1959 闡述疏水效應與蛋白穩定性；
+  Tanford 1980 系統總結疏水效應；Ball 2017 回顧水的結構爭論。
+- 機制：每個水分子有兩個 O–H 氫鍵供體與兩對孤對電子受體，
+  平均形成約 3.4 個氫鍵（液態水、室溫，隨定義而異）。
+  氫鍵約 15–25 kJ/mol，比共價鍵弱一個數量級，卻數量龐大。
+  非極性表面迫使鄰近水分子形成較有序的籠狀排列、熵降低；
+  非極性基團聚集可釋放這些水、熵增加，這就是疏水效應，
+  本質上多為熵驅動，而非非極性基團彼此「相吸」。
+- 具體數字：25 °C 表面張力 72.8 mN/m、比熱容 4.18 J/(g·K)、
+  蒸發焓約 2260 J/g（100 °C）或約 2400 J/g（體溫附近）、
+  介電常數約 78.5、冰密度 0.917 g/cm³ 而液態水約 1.00 g/cm³。
+- BME 應用：水凝膠含水量常超過 90% 仍保持形狀；
+  肺泡表面活性劑降低表面張力，否則小肺泡會塌陷；
+  出汗蒸發 1 L 汗液約帶走 2400 kJ 熱量。
 
-**BME 應用**：
-- **氫鍵在藥物設計中的角色**：藥物分子與受體的氫鍵 interaction 決定親和力 (affinity)
-- **離子通道選擇性過濾**：K⁺ 通道只讓 K⁺ 通過 (半徑 1.33 Å vs Na⁺ 0.95 Å)，基於離子鍵與配位鍵
-- **親水/疏水介面**：磷脂雙層膜的疏水尾部 (非極性) 與細胞內外的水環境 (極性) 分離
+### 模型 4：功能基團決定反應性 Functional Group Hierarchy
 
-### 2.4 Deep Test Question
+- 學者：Woodward 1965 因有機合成獲諾貝爾獎，其工作體現
+  「先認功能基團、再談骨架」的思維；Lipinski 1997 提出
+  口服藥物類藥性經驗規則，把功能基團數目量化。
+- 機制：碳骨架提供形狀，功能基團提供電荷、氫鍵與反應位點。
+  –OH 親水且可供氫鍵；–COOH 的 pKa 約 4–5，在 pH 7.4 多為 –COO−；
+  –NH2 的共軛酸 pKa 約 9–10.5，在 pH 7.4 多為 –NH3+；
+  –SH 可氧化成二硫鍵 –S–S–；磷酸基在生理 pH 帶負電。
+- 具體數字：Lipinski 1997 的經驗界線為分子量 ≤ 500 Da、
+  log P ≤ 5、氫鍵供體 ≤ 5、受體 ≤ 10；違反越多，
+  口服吸收風險越高，但抗生素與天然產物常有例外。
+- BME 應用：藥物修飾、生物材料表面官能化（例如用 –NH2
+  共價固定抗體）、可降解聚酯 PLA 的酯鍵水解速率調控。
 
-**Q**: 解釋為什麼甲醇 (CH₃OH) 可與水混溶，而甲烷 (CH₄) 不溶於水。從電負度、氫鍵、分子幾何三個角度分析。
+### 模型 5：熱力學與自組裝 Thermodynamics and Self-Assembly
 
-**A**:
-1. **電負度角度**：O-H 鍵 Δχ = 1.24 (極性共價鍵)，C-H 鍵 Δχ = 0.35 (非極性)
-2. **氫鍵角度**：甲醇的 -OH 基團可與水分子形成氫鍵，而甲烷無電負性原子
-3. **分子幾何角度**：甲醇的極性 O-H 鍵使分子具有偶極矩，水也能形成四面體氫鍵網絡
-
-### 2.5 圖解：化學鍵層級
+- 學者：Prigogine 1977 因耗散結構獲諾貝爾獎；
+  Mitchell 1961 提出化學滲透學說，把質子梯度與 ATP 合成連結。
+- 機制：定溫定壓下 ΔG = ΔH − TΔS；ΔG < 0 的過程自發。
+  磷脂在水中自發形成雙層：疏水尾避水使水熵增加，
+  親水頭與水形成氫鍵與離子作用。生命並不違反熱力學，
+  而是靠持續輸入能量維持非平衡穩態，廢熱與廢物排出體外。
+- 具體數字：ATP 水解標準轉化自由能 ΔG°′ 約 −30.5 kJ/mol，
+  細胞內因 ATP/ADP 比值高，實際約 −50 kJ/mol；
+  線粒體質子驅動力約 180–220 mV，每個質子回流約釋放
+  17–21 kJ/mol，合成 1 個 ATP 約需 3–4 個質子（含轉運成本）。
+- BME 應用：脂質體與微胞藥物載體、組織工程自組裝肽水凝膠、
+  以及人工細胞與生物反應器的能量預算設計。
 
 ```mermaid
-graph TD
-    A["Chemical Bonds in Biological Systems"] --> B["Strong Bonds<br/>100-1000 kJ/mol"]
-    A --> C["Weak Bonds<br/>5-50 kJ/mol"]
-    
-    B --> B1["Covalent bonds<br/>C-C: 348 kJ/mol<br/>C-H: 413 kJ/mol<br/>C=O: 799 kJ/mol"]
-    B --> B2["Ionic bonds<br/>NaCl: 787 kJ/mol<br/>In solution: weaker"]
-    
-    C --> C1["Hydrogen bonds<br/>O-H···O: 20 kJ/mol<br/>DNA base pairing"]
-    C --> C2["Van der Waals<br/>London dispersion: 5-10 kJ/mol<br/>Keesom: dipole-dipole"]
-    C --> C3["Hydrophobic effect<br/>ΔG from entropy gain<br/>Membrane formation"]
-    
-    E["Biological Importance"] --> E1["Covalent: Structure<br/>Peptide bonds, DNA backbone"]
-    E --> E2["Ionic: Signal transduction<br/>Na⁺/K⁺-ATPase, Ca²⁺ signaling"]
-    E --> E3["H-bonds: Specificity<br/>Enzyme-substrate, DNA replication"]
-    E --> E4["Hydrophobic: Compartmentalization<br/>Bilayer, protein folding"]
-    
-    style A fill:#fff9c4
-    style E fill:#c8e6c9
+flowchart TD
+  A[Electron distribution] --> B[Bond polarity]
+  B --> C[Hydrogen bonding]
+  C --> D[Water structure]
+  D --> E[Hydrophobic effect]
+  E --> F[Membrane and folding]
+  B --> G[Functional groups]
+  G --> H[pKa and charge]
+  H --> I[Drug absorption]
+  F --> J[BME design]
+  I --> J
 ```
 
----
+## 3 個根本分歧
 
-## 3. pH 與緩衝系統 (pH and Buffer Systems)
+### 分歧 1：液態水的結構——連續網絡還是兩態混合？
 
-### 3.1 雙語概念對照
+- A 方（連續網絡觀）：水是單一、快速重組的氫鍵網絡，
+  局部密度與鍵角連續分佈，沒有兩種截然不同的「水物種」。
+  最強論據是超快光譜顯示氫鍵在皮秒尺度不斷斷裂重組，
+  且多數熱力學量可由連續模型解釋。Ball 2017 提醒，
+  「兩態」語言容易被誤讀為存在兩種化學物質。
+- B 方（兩態/局部有序觀）：水中存在低密度、四面體有序的
+  局部結構與高密度、扭曲的局部結構之間的漲落，
+  這能解釋水的密度極大值（4 °C）、等溫壓縮率異常等反常性質。
+- 含意：對 BME 而言，爭論影響藥物水合自由能與蛋白質表面
+  水分子置換的計算模型選擇；工程上應報告所用力場與水模型
+  （例如 TIP3P、SPC/E），而非宣稱已「看見」水的真實結構。
 
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| pH | 氫離子指數 | pH = -log[H⁺] | 血液、細胞、組織 pH |
-| Acid | 酸 | H⁺ donor (Brønsted-Lowry) | 胃酸 (pH 1-2) |
-| Base | 鹼 | H⁺ acceptor | 血液緩衝 (HCO₃⁻) |
-| Buffer | 緩衝液 | 抗 pH 變化的酸鹼對 | 血液、組織培養基 |
-| pKa | 酸度係數 | pH at which [A⁻] = [HA] | 藥物設計 |
-| Ka | 酸解離常數 | Ka = [H⁺][A⁻]/[HA] | 酸強度測量 |
-| Henderson-Hasselbalch | H-H 方程 | pH = pKa + log([A⁻]/[HA]) | 緩衝液配製 |
-| Titration | 滴定 | 強酸/鹼中和過程 | 酸鹼度測定 |
-| Acidosis | 酸中毒 | pH < 7.35 | 糖尿病酮症 |
-| Alkalosis | 鹼中毒 | pH > 7.45 | 過度換氣 |
+### 分歧 2：pKa 是分子的固有常數，還是環境的函數？
 
-### 3.2 關鍵機制：Henderson-Hasselbalch Equation 推導與應用
+- A 方（熱力學觀）：pKa 由標準狀態定義，是平衡常數，
+  在給定溫度、溶劑與離子強度下可精確測量與製表。
+  最強論據是稀溶液滴定重現性高，Henderson 1908 與
+  Hasselbalch 1916 的框架至今仍是臨床血氣判讀基礎。
+- B 方（環境/動力學觀）：蛋白質內部、膜界面或酶活性位點的
+  局部介電環境與鄰近電荷可令表觀 pKa 移動數個單位；
+  酶催化中真正重要的是過渡態的質子化，而非基態 pKa。
+  例如溶菌酶活性位點谷氨酸的 pKa 因疏水環境而明顯升高。
+- 含意：用水中 pKa 預測藥物在膜或靶點的電荷狀態會出錯；
+  設計 pH 響應載體時，必須在目標介質（血清、腫瘤間質液）
+  中實測表觀 pKa，而不能只查表。
 
-**基礎定義**：
-- **酸解離常數**：Ka = [H⁺][A⁻]/[HA]
-- **pKa = -log₁₀(Ka)**
+### 分歧 3：電負度是真實物理量，還是方便的經驗標度？
 
-**推導**：
-```
-Ka = [H⁺][A⁻]/[HA]
-[H⁺] = Ka × [HA]/[A⁻]
--log[H⁺] = -log(Ka) - log([HA]/[A⁻])
-pH = pKa + log([A⁻]/[HA])  ✓ Henderson-Hasselbalch
-```
-
-**血液緩衝系統**（以碳酸為例）：
-```
-CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻
-pKa₁(CO₂/HCO₃⁻) = 6.1 (血漿中)
-
-正常血漿：[HCO₃⁻] = 24 mM，[CO₂] = 1.2 mM
-pH = 6.1 + log(24/1.2) = 6.1 + 1.3 = 7.4 ✓
-```
-
-**磷酸鹽緩衝系統**（細胞內）：
-```
-H₂PO₄⁻ ⇌ H⁺ + HPO₄²⁻
-pKa₂(H₂PO₄⁻/HPO₄²⁻) = 7.2
-
-適用於 pH 6.2-8.2，細胞內主要緩衝對
-```
-
-### 3.3 臨床/工程相關
-
-**BME 應用**：
-- **生物感測器設計**：血糖儀需要血液 pH ~7.4 環境，測量誤差 < 5%
-- **藥物製劑**：注射液的 pH 需與血液等滲 (pH 4.5-8.0)
-- **組織工程**：支架材料需維持 pH 中性，否則細胞凋亡
-- **臨床監測**：arterial blood gas (ABG) 檢測 pH、pCO₂、HCO₃⁻
-
-**臨床案例**：
-- **糖尿病酮症酸中毒 (DKA)**：pH < 7.3，HCO₃⁻ < 18 mEq/L
-- **腎小管酸中毒 (RTA)**：腎臟無法排酸，導致慢性 metabolic acidosis
-- **COPD 併發呼吸性酸中毒**：pCO₂ > 45 mmHg，pH < 7.35
-
-### 3.4 Deep Test Question
-
-**Q**: 計算：如果血漿 [HCO₃⁻] = 20 mM，pH = 7.3，血漿 [CO₂] 是多少？
-使用 Henderson-Hasselbalch equation，pKa₁(CO₂/HCO₃⁻) = 6.1。
-
-**A**:
-```
-pH = pKa + log([A⁻]/[HA])
-7.3 = 6.1 + log(20/[CO₂])
-log([CO₂]/20) = 7.3 - 6.1 = 1.2
-[CO₂]/20 = 10^1.2 = 15.85
-[CO₂] = 20 × 15.85 = 317 mM ← 不合理！
-
-重新計算：
-7.3 = 6.1 + log(20/[CO₂])
-log(20/[CO₂]) = 1.2
-20/[CO₂] = 10^1.2 = 15.85
-[CO₂] = 20/15.85 = 1.26 mM ← 正常偏低
-
-臨床解釋：HCO₃⁻ 下降 + pH 下降 = metabolic acidosis
-可能原因：糖尿病酮症、乳酸酸中毒、腎功能衰竭
-```
-
-### 3.5 圖解：緩衝系統與臨床應用
+- A 方（Pauling 1932 經驗標度）：電負度由鍵能差推導，
+  無單位、相對值，但預測鍵極性與反應性的實用性極高，
+  教學與快速篩選無可替代。
+- B 方（Allred 1958 等物理標度）：Allred 與 Rochow 以原子
+  表面有效核電荷產生的電場定義電負度，有明確物理圖像；
+  Mulliken 則以電離能與電子親和能平均定義。
+  最強論據是不同標度在過渡金屬與高氧化態下排序可不一致，
+  證明電負度並非單一可觀測量。
+- 含意：計算化學報告應註明標度來源；把 Δχ = 1.7 當作
+  離子/共價的硬界線會誤判例如 HF（Δχ 約 1.78 卻為極性共價氣體）
+  與 AlCl3 等中間情形。
 
 ```mermaid
-graph TD
-    A["Blood Buffer Systems"] --> B["CO₂/HCO₃⁻ System<br/>pKa = 6.1<br/>Primary extracellular"]
-    A --> C["Protein/H⁺ System<br/>Albumin, Hemoglobin<br/>Secondary buffer"]
-    A --> D["H₂PO₄⁻/HPO₄²⁻ System<br/>pKa = 7.2<br/>Intracellular"]
-    
-    B --> E["Respiratory Component"]
-    B --> F["Metabolic Component"]
-    
-    E --> G["CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻"]
-    F --> H["H⁺ + HCO₃⁻ ⇌ H₂CO₃ ⇌ CO₂ + H₂O"]
-    
-    I["Acid-Base Disturbances"] --> J["Acidosis<br/>pH < 7.35"]
-    I --> K["Alkalosis<br/>pH > 7.45"]
-    
-    J --> J1["Respiratory: ↑pCO₂<br/>COPD, hypoventilation"]
-    J --> J2["Metabolic: ↓HCO₃⁻<br/>DKA, lactic acidosis"]
-    
-    K --> K1["Respiratory: ↓pCO₂<br/>Hyperventilation, anxiety"]
-    K --> K2["Metabolic: ↑HCO₃⁻<br/>Vomiting, diuretics"]
-    
-    L["Clinical Intervention"] --> L1["Respiratory: Adjust ventilation<br/>↓RR for acidosis"]
-    L --> L2["Metabolic: IV NaHCO₃<br/>Correct slowly to avoid rebound"]
-    
-    style A fill:#fff9c4
-    style I fill:#ffcdd2
+graph LR
+  A[Water structure debate] --> B[Continuous network]
+  A --> C[Two state fluctuation]
+  D[pKa debate] --> E[Intrinsic constant]
+  D --> F[Environment dependent]
+  G[Electronegativity debate] --> H[Empirical scale]
+  G --> I[Physical definition]
+  B --> J[Model choice matters]
+  C --> J
+  E --> J
+  F --> J
+  H --> J
+  I --> J
 ```
 
----
+## 10 個深度問題
 
-## 4. 水嘅特性 (Properties of Water)
+1. 為什麼碳能成為生命骨架，而同族的矽不能形成同等豐富的有機世界？
+2. 若氫鍵網絡被高鹽、尿素或極端溫度大幅擾動，細胞內反應會如何改變？
+3. 血液緩衝在呼吸代償與腎功能衰竭時有何不同？為何 pKa 6.1 的系統仍有效？
+4. 為什麼多數蛋白質在 40–60 °C 變性，而 DNA 熔解常需 80–95 °C？
+5. 血漿 pH 由 7.4 降至 7.2，[H+] 增加多少百分比？為何臨床上已屬嚴重？
+6. 為什麼葡萄糖與 Na+ 都不能自由穿過脂質雙層，各需要什麼轉運蛋白？
+7. 如何利用功能基團 pKa 優化口服藥吸收？弱酸與弱鹼的策略有何相反之處？
+8. 為什麼脂肪溶於非極性溶劑而不溶於水？這對藥物遞送有何啟示？
+9. ATP 合成為何需要跨膜質子梯度，而不能直接用氧化反應的能量？
+10. 若所有氫鍵瞬間消失，蛋白質、DNA 與細胞膜會分別發生什麼變化？
 
-### 4.1 雙語概念對照
+## Deep Dive 1 原子結構與生命元素 Atomic Structure
 
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Cohesion | 內聚力 | 水分子間的吸引力 | 植物導管、毛細現象 |
-| Adhesion | 附著力 | 水與極性表面的吸引力 | 細胞膜表面張力 |
-| Surface tension | 表面張力 | 72.8 mN/m at 25°C | 肺泡表面活性劑 |
-| Specific heat | 比熱容 | 4.18 J/g·K | 體溫穩定 |
-| Heat of vaporization | 蒸發熱 | 2260 J/g | 散熱、出汗 |
-| Capillary action | 毛細作用 | 內聚力 + 附著力 | 腎小管重吸收 |
-| Hydrophilic | 親水性 | 與水形成氫鍵 | 藥物溶解度 |
-| Hydrophobic | 疏水性 | 排斥水，非極性 | 細胞膜、蛋白質折疊 |
-| Amphipathic | 兩親性 | 同時具有親水/疏水區 | 磷脂、膽鹽 |
-| Osmolarity | 滲透壓 | 滲透活性粒子濃度 | 輸液配製 |
+生命主要由 C、H、O、N、P、S 六種元素構成，另需 Na、K、Ca、
+Mg、Cl、Fe 等離子。電子排布決定成鍵數目：C（原子序 6）
+為 1s²2s²2p²，4 個價電子；N（7）5 個價電子，通常成 3 鍵
+並保留一對孤對電子；O（8）6 個價電子，通常成 2 鍵；
+H（1）1 個價電子，成 1 鍵；P 可形成磷酸基的四面體結構；
+S 與 O 同族，–SH 可氧化成二硫鍵。八隅體規則是實用指引，
+但 P、S 在某些化合物可擴展八隅體，過渡金屬更不適用。
 
-### 4.2 關鍵機制：氫鍵網絡與生物分子
+同位素是質子數相同、中子數不同的原子，化學性質近乎相同，
+可用於追蹤與成像：¹⁴C 半衰期約 5730 年用於年代測定與示蹤，
+⁹⁹ᵐTc 半衰期約 6.0 小時，廣泛用於心肌與骨骼 SPECT 掃描，
+短半衰期意味輻射劑量隨時間迅速衰減。工程上選同位素要同時
+考慮半衰期、射線能量、化學形態與供應鏈，而非只看訊號強度。
 
-**水分子結構**：
-```
-     δ⁺ H
-       \
-        O
-       / \
-    H-δ⁺   δ⁺ H
-```
-每個 H₂O 分子可形成 **2 個氫鍵 donor (O-H)** + **2 個氫鍵 acceptor (lone pairs)**
-
-**氫鍵參數**：
-- 鍵能：15-25 kJ/mol（比共價鍵弱 10-20 倍）
-- 鍵長：1.97-2.00 Å（比 O-H 共價鍵長 50%）
-- 角度：~180° 最佳，但 110-180° 都可形成
-
-**水的物理常數（生物相關）**：
-| 性質 | 數值 (25°C) | 生物意義 |
-|------|-------------|----------|
-| 密度 | 1.0 g/cm³ | 細胞內主要溶劑 |
-| 表面張力 | 72.8 mN/m | 肺泡、毛細血管 |
-| 比熱容 | 4.18 J/g·K | 體溫維持 |
-| 蒸發熱 | 2260 J/g | 散熱機制 |
-| 介電常數 | 78.5 | 離子溶解 |
-
-### 4.3 臨床/工程相關
-
-**BME 應用**：
-- **組織工程支架**：水凝膠 (hydrogel) 模擬細胞外基質，含水量 > 90%
-- **藥物傳遞**：liposome 由磷脂雙層組成，內部為水相
-- **血液替代品**：人工血漿需要與血漿相同的滲透壓 (285-295 mOsm/L)
-- **透析膜**：半透膜允許水通過，阻擋蛋白質
-
-### 4.4 Deep Test Question
-
-**Q**: 解釋為什麼出汗是人體有效的散熱機制。計算：蒸發 1 L 汗水可以移除多少熱量？
-
-**A**:
-1. **物理原理**：蒸發 1 g 水需要 2260 J 熱量（高蒸發熱）
-2. **生理過程**：汗腺分泌汗水 → 汗水蒸發 → 熱量散失
-3. **計算**：
-   - 1 L 汗水 ≈ 1 kg = 1000 g
-   - Q = 1000 g × 2260 J/g = 2,260,000 J = 2260 kJ
-   - 相當於：2260 kJ / 4.18 kJ/°C ≈ 540°C·kg 的降溫能力
-   - 人體均勻散熱：可降低體溫約 3-4°C（假設體重 70 kg，比熱容 ≈ 3.5 kJ/kg·°C）
-
-### 4.5 圖解：水的特性與生物系統
+工作例：硫原子序 16，排布 1s²2s²2p⁶3s²3p⁴，6 個價電子，
+與氧同族；半胱氨酸側鏈 –CH2–SH 兩分子氧化形成胱氨酸
+–CH2–S–S–CH2–，二硫鍵約 240 kJ/mol，穩定胰島素等
+分泌蛋白的三級結構。還原環境（細胞質含穀胱甘肽）不利二硫鍵，
+故多數二硫鍵在內質網腔或胞外形成——這是區室化學的典型例子。
 
 ```mermaid
-graph TD
-    A["Water Properties in Biological Systems"] --> B["Hydrogen Bond Network"]
-    A --> C["Thermodynamic Properties"]
-    A --> D["Solvent Properties"]
-    
-    B --> B1["4 hydrogen bonds per molecule<br/>Bond energy: 20 kJ/mol<br/>Dynamic, constantly breaking/forming"]
-    B --> B2["Ice-like clusters in liquid water<br/>Order at short range, disorder at long range"]
-    B --> B3["Biological significance:<br/>• Protein folding<br/>• DNA stability<br/>• Membrane formation"]
-    
-    C --> C1["High specific heat: 4.18 J/g·K<br/>Buffers temperature changes"]
-    C --> C2["High heat of vaporization: 2260 J/g<br/>Evaporative cooling (sweating)"]
-    C --> C3["High heat of fusion: 334 J/g<br/>Ice floats, insulates aquatic life"]
-    
-    D --> D1["Universal solvent<br/>'Like dissolves like'"]
-    D --> D2["Dissolves ions: Na⁺, Cl⁻, K⁺, Ca²⁺<br/>Dissolves polar molecules: sugars, amino acids"]
-    D --> D3["Does NOT dissolve nonpolar:<br/>Lipids, oils, hydrophobic drugs<br/>→ Requires carriers: micelles, liposomes"]
-    
-    E["Biological Implications"] --> E1["Hydrophilic: Glucose, amino acids, ions"]
-    E --> E2["Hydrophobic: Fatty acids, cholesterol, steroid hormones"]
-    E --> E3["Amphipathic: Phospholipids, detergents, bile acids"]
-    
-    style A fill:#e3f2fd
-    style E fill:#c8e6c9
+classDiagram
+  class Carbon {
+    valence 4
+    bonds 4
+  }
+  class Nitrogen {
+    valence 5
+    bonds 3
+  }
+  class Oxygen {
+    valence 6
+    bonds 2
+  }
+  class Sulfur {
+    valence 6
+    bonds 2
+  }
+  Carbon --> Nitrogen : peptide bond
+  Carbon --> Oxygen : hydroxyl or carbonyl
+  Sulfur --> Sulfur : disulfide bond
 ```
 
----
+## Deep Dive 2 化學鍵、極性與分子幾何 Bonds and Polarity
 
-## 5. 功能基團與有機化學 (Functional Groups)
+鍵能給出數量級感：C–C 約 348、C–H 約 413、C–O 約 360、
+O–H 約 463、C=O 約 745、C≡N 約 891 kJ/mol；
+氫鍵約 15–25、范德華作用每對原子約 0.4–4 kJ/mol。
+共價鍵負責「結構不散」，弱作用負責「可逆識別」：
+酶與底物、抗體與抗原、DNA 兩股之間若全是共價鍵，
+就無法在生理溫度下快速結合與分離。Watson 1953 與
+Crick 1953 的 DNA 雙螺旋模型正是靠 A–T 兩條、G–C 三條
+氫鍵實現可逆配對與複製時解旋。
 
-### 5.1 雙語概念對照
+分子極性是鍵偶極的向量和：CO2 兩條 C=O 鍵偶極方向相反，
+淨偶極為零，屬非極性分子；H2O 呈約 104.5° 彎曲形，
+淨偶極約 1.85 D。判斷溶解度先看「相似相溶」，
+再看氫鍵供體/受體與離子化：甲醇 CH3OH 的 –OH 可與水
+互供氫鍵，故與水任意混溶；甲烷 CH4 無極性基團，
+水中溶解度極低。K+ 通道選擇性則展示精確幾何的威力：
+通道選擇性濾器羰基氧的間距恰好補償 K+ 脫水代價，
+對較小的 Na+ 補償不足，故 K+ 通透性可高出約 1000 倍。
 
-| English | 中文 | 結構 | BME 應用 |
-|---------|------|------|----------|
-| Hydroxyl | 羥基 | -OH | 醇、糖類、酚 |
-| Carboxyl | 羧基 | -COOH | 脂肪酸、胺基酸 |
-| Amino | 氨基 | -NH₂ | 蛋白質、鹼基 |
-| Sulfhydryl | 硫氫基 | -SH | Cysteine, disulfide bridges |
-| Phosphate | 磷酸基 | -PO₄²⁻ | ATP, DNA, phospholipids |
-| Methyl | 甲基 | -CH₃ | Lipid modification |
-| Carbonyl | 碳醯基 | C=O | Aldehyde, ketone |
-| Ester | 酯基 | -COO- | Triglycerides, phospholipids |
-| Amide | 醯胺基 | -CONH- | Peptide bonds, proteins |
-| Aldehyde | 醛基 | -CHO | Glucose (open chain) |
-| Ketone | 酮基 | -C(=O)- | Fructose, intermediate metabolites |
+偶極與靜電作用可用庫侖定律估算，介電常數越大、作用越弱，
+這解釋為何離子鍵在晶體中強、在水中卻被水合作用拆散：
 
-### 5.2 關鍵機制：功能基團與生物分子
+$$F = \frac{1}{4\pi\varepsilon_0\varepsilon_r}\frac{q_1 q_2}{r^2}$$
 
-**六種關鍵功能基團的化學反應**：
+其中 F 為力（N），q1、q2 為電荷（C），r 為距離（m），
+εr 為相對介電常數（水約 78.5、蛋白質內部約 4–10）。
+數值例：同距、同電荷下，蛋白質疏水核心中的鹽橋作用力
+約為水中的 78.5/5 ≈ 16 倍——這就是埋藏電荷代價高、
+但一旦形成鹽橋又特別穩定的原因。
 
-1. **羥基 (-OH)** — 親水性，可形成氫鍵
-   - 糖類：C₆H₁₂O₆ (glucose)
-   - 醇類：ethanol 代謝為 acetaldehyde (NAD⁺ → NADH)
+## Deep Dive 3 pH、pKa 與緩衝計算 pH and Buffers
 
-2. **羧基 (-COOH)** — 酸性，pKa ~ 2-5
-   - 脂肪酸：palmitic acid CH₃(CH₂)₁₄COOH
-   - 胺基酸：在生理 pH 下離子化為 -COO⁻
+pH 定義為氫離子活度的負對數，稀溶液可近似用濃度：
 
-3. **氨基 (-NH₂)** — 鹼性，可接受 H⁺
-   - 胺基酸：lysine pKa(NH₃⁺) = 10.5
-   - 核鹼基：adenine, guanine (purines)
+$$\mathrm{pH} = -\log_{10}[\mathrm{H}^+], \quad \mathrm{p}K_a = -\log_{10}K_a$$
 
-4. **磷酸基 (-PO₄²⁻)** — 離子化帶負電
-   - ATP：adenosine triphosphate
-   - DNA backbone：交替 sugar-phosphate
+Henderson–Hasselbalch 方程由 Ka 定義直接推導：
 
-5. **硫氫基 (-SH)** — 可氧化形成二硫鍵
-   - Cysteine oxidation: 2 -SH → -S-S- (disulfide bridge)
-   - 穩定蛋白質三級結構
+$$\mathrm{pH} = \mathrm{p}K_a + \log_{10}\frac{[\mathrm{A}^-]}{[\mathrm{HA}]}$$
 
-6. **酯基 (-COO-)** — 由羧酸 + 醇脫水縮合
-   - Triglycerides：3 fatty acids + glycerol
-   - Phospholipids：2 fatty acids + phosphate + glycerol
+變量說明：[A−] 為共軛鹼濃度、[HA] 為弱酸濃度，
+單位同為 mol/L，比值無單位。數值例（血液）：
+pKa = 6.1、[HCO3−] = 24 mmol/L、[CO2] = 1.2 mmol/L，
+pH = 6.1 + log10(20) = 6.1 + 1.30 = 7.40，與實測吻合。
+反例檢驗：若 [HCO3−] 降至 12 而 CO2 不變，
+pH = 6.1 + log10(10) = 7.10，屬嚴重代謝性酸中毒；
+呼吸代償把 CO2 降至 0.6，比值回升至 20，pH 回到 7.40，
+但代價是過度換氣與呼吸肌疲勞——代償不等於治癒。
 
-### 5.3 臨床/工程相關
-
-**BME 應用**：
-- **藥物設計**：阿斯匹靈 (aspirin) 的 -COOH 與 COX 酶的 -OH 形成氫鍵
-- **生物降解材料**：polylactic acid (PLA) 的 -OH/-COOH 使其在體內分解
-- **診斷試劑**：ELISA 抗體的 -NH₂ 可與酶標記物共價結合
-- **基因治療**：antisense oligonucleotide 的 -PO₄²⁻ backbone 影響細胞攝取
-
-### 5.4 Deep Test Question
-
-**Q**: 比較 glucose 和 fructose 的結構。兩者都是 C₆H₁₂O₆，但為什麼它們的化學性質不同？哪些功能基團決定它們與其他分子的相互作用？
-
-**A**:
-1. **結構差異**：
-   - Glucose：C1 aldehyde → aldohexose，C1-C5 形成環狀 hemiacetal
-   - Fructose：C2 ketone → ketohexose，C2-C5 形成環狀 hemiketal
-
-2. **化學性質差異**：
-   - Glucose：Can reduce Cu²⁺ (Fehling's test) → reducing sugar
-   - Fructose：Can isomerize to glucose under basic conditions (Lobry de Bruyn transformation)
-
-3. **功能基團決定相互作用**：
-   - -OH 基團：形成氫鍵，決定水溶性、酶識別
-   - 環狀結構：決定與受體的 shape complementarity
-   - C1/C2 的差異：決定是不同的代谢途径 (glucose → glycolysis, fructose → fructolysis)
-
-### 5.5 圖解：功能基團與生物分子
+緩衝容量例：0.10 mol/L 醋酸/醋酸鹽（pKa 4.74）等比混合，
+pH = 4.74。加入 0.01 mol/L HCl 後，[A−] = 0.09、
+[HA] = 0.11，pH = 4.74 + log10(0.09/0.11) = 4.65，
+只跌 0.09；若同量 HCl 加入純水，pH 由 7 跌至 2。
+臨床對應：糖尿病酮症酸中毒 pH < 7.3、HCO3− < 18 mmol/L；
+COPD 呼吸性酸中毒 PaCO2 > 45 mmHg；判讀血氣必須同時看
+pH、PaCO2、HCO3− 三者，單看 pH 無法分辨原發與代償。
 
 ```mermaid
-graph TD
-    A["Functional Groups in Biomolecules"] --> B["Hydroxyl (-OH)<br/>Alcohols, Sugars"]
-    A --> C["Carboxyl (-COOH)<br/>Fatty Acids, Amino Acids"]
-    A --> D["Amino (-NH₂)<br/>Proteins, Nucleotides"]
-    A --> E["Sulfhydryl (-SH)<br/>Cysteine, Disulfide Bonds"]
-    A --> F["Phosphate (-PO₄²⁻)<br/>ATP, DNA, Phospholipids"]
-    
-    B --> B1["Methanol CH₃OH<br/>Ethanol CH₃CH₂OH"]
-    B --> B2["Glucose: 5 -OH groups<br/>Serine: -CH₂OH side chain"]
-    
-    C --> C1["Acetic Acid CH₃COOH<br/>Acetyl CoA"]
-    C --> C2["Amino acids: zwitterion<br/>pH 7: -COO⁻ + NH₃⁺"]
-    
-    D --> D1["Methylamine CH₃NH₂<br/>Putrescine"]
-    D --> D2["Lysine: ε-NH₃⁺<br/>pKa = 10.5"]
-    
-    E --> E1["Cysteine: -CH₂SH<br/>Oxidized: -CH₂-S-S-CH₂-"]
-    E --> E2["Glutathione: γ-Glu-Cys-Gly<br/>Antioxidant defense"]
-    
-    F --> F1["ATP: Adenosine-P~P~P<br/>Hydrolysis: -30.5 kJ/mol"]
-    F --> F2["DNA: Deoxyribose-P<br/>Phosphodiester backbone"]
-    
-    G["Reactions Between Groups"] --> G1["Esterification<br/>Acid + Alcohol → Ester + H₂O"]
-    G --> G2["Amide bond formation<br/>Acid + Amine → Amide + H₂O"]
-    G --> G3["Disulfide formation<br/>2 SH → S-S + 2H⁺ + 2e⁻"]
-    
-    style A fill:#fff9c4
-    style G fill:#e1f5fe
+sequenceDiagram
+  participant Body as Body
+  participant Blood as Blood buffer
+  participant Lung as Lungs
+  participant Kidney as Kidney
+  Body->>Blood: Add acid load
+  Blood->>Blood: HCO3 binds H
+  Blood->>Lung: CO2 rises
+  Lung->>Body: Exhale CO2 in minutes
+  Blood->>Kidney: Signal acid excess
+  Kidney->>Body: Excrete H and remake HCO3 in days
 ```
 
----
+## Deep Dive 4 水、滲透與疏水效應 Water and Osmosis
 
-## 深度自測問題詳解
+水的反常性質多源於氫鍵網絡：高比熱容使體溫不易波動，
+高蒸發焓使出汗有效，冰密度較低使湖面結冰後水下仍可生存，
+高介電常數使離子易溶解，高表面張力則需肺泡表面活性劑
+（主要為二棕櫚醯磷脂醯膽鹼）降低，否則依 Laplace 定律，
+小肺泡壓力過高會塌陷進大肺泡。早產兒表面活性劑不足
+導致呼吸窘迫綜合症，外源補充表面活性劑是化學直接救命的例子。
 
-### Q1: 計算血漿 [H⁺] 濃度
-血漿 pH = 7.4，求 [H⁺] = ?
+滲透壓由滲透活性粒子總濃度決定，稀溶液近似 van't Hoff 關係：
 
-**解答**：
-```
-[H⁺] = 10^(-pH) = 10^(-7.4)
-     = 3.98 × 10⁻⁸ M
-     ≈ 40 nM
+$$\Pi = iCRT$$
 
-這個濃度極低，但對生理功能至關重要
-```
+其中 Π 為滲透壓（Pa 或 atm），i 為 van't Hoff 因子，
+C 為莫耳濃度（mol/L），R = 0.08206 L·atm/(mol·K)，T 為絕對溫度。
+數值例：0.9% NaCl 即 9 g/L，除以莫耳質量 58.44 g/mol
+得 0.154 mol/L，i 約 2（實際略低於 2），滲透濃度約
+308 mOsm/L，接近血漿約 285–295 mOsm/kg，故稱生理鹽水。
+5% 葡萄糖為 50 g/L ÷ 180 g/mol = 0.278 mol/L，
+約 278 mOsm/L，輸注時等滲，但葡萄糖被代謝後留下自由水，
+實際變成低滲——輸液選擇必須考慮代謝後的命運。
 
-### Q2: 緩衝容量計算
-有 0.1 M acetic acid (CH₃COOH, Ka = 1.8×10⁻⁵) 和 0.1 M sodium acetate (CH₃COONa) 的緩衝液：
-(a) pH = ?
-(b) 加入 0.01 mol HCl 後 pH 變化？
-
-**解答**：
-```
-(a) 使用 Henderson-Hasselbalch:
-pH = pKa + log([A⁻]/[HA])
-   = 4.74 + log(0.1/0.1)
-   = 4.74 + 0 = 4.74
-
-(b) 加入 HCl 後：
-CH₃COONa + HCl → CH₃COOH + NaCl
-[A⁻] = 0.1 - 0.01 = 0.09 M
-[HA] = 0.1 + 0.01 = 0.11 M
-pH = 4.74 + log(0.09/0.11)
-   = 4.74 + log(0.818)
-   = 4.74 - 0.087
-   = 4.65
-
-ΔpH = 0.09 (緩衝系統有效抵抗 pH 變化)
-```
-
-### Q3: 滲透壓計算
-0.9% NaCl 生理鹽水 (w/v) 的滲透壓是多少？
-
-**解答**：
-```
-0.9% NaCl = 0.9 g NaCl / 100 mL = 9 g/L
-
-Molar mass NaCl = 58.44 g/mol
-[Molarity] = 9 / 58.44 = 0.154 M
-
-NaCl 完全電離：i = 2
-Osmolarity = i × C = 2 × 0.154 = 0.308 Osm/L = 308 mOsm/L
-
-等滲：正常血漿滲透壓 285-295 mOsm/L ✓
-```
-
-### Q4: 為什麼冰浮在水面上？
-這對淡水生物有何影響？
-
-**解答**：
-```
-水在 4°C 密度最大：
-• 4°C: ρ = 1.0 g/cm³
-• 0°C (solid ice): ρ = 0.917 g/cm³
-
-結果：
-• Ice floats (密度差 8.3%)
-• Ice acts as insulating layer
-• Aquatic organisms survive under frozen surface
-• Without this: lakes would freeze from bottom up
-→ ecosystem collapse
-```
-
-### Q5: 計算 ATP 合成的能量需求
-若線粒體內膜兩側質子梯度 ΔpH = 1.4，Δψ = -180 mV，求質子驅動力。
-
-**解答**：
-```
-質子驅動力 (pmf) = Δψ - 2.303 × (RT/F) × ΔpH
-
-在 37°C (310 K)：
-RT/F = (8.314 × 310) / 96485 = 0.0267 V
-
-pmf = 0.18 V + 2.303 × 0.0267 × 1.4
-    = 0.18 V + 0.086 V
-    = 0.266 V
-
-質子順梯度流回基質的能量：
-ΔG = F × pmf = 96485 × 0.266 = 25.7 kJ/mol
-
-合成 1 ATP 需要 ~3 個質子：3 × 25.7 = 77.1 kJ/mol
-實際效率 ~70%：77.1 / 30.5 ≈ 2.5 → 與實驗值相符
-```
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖 1: 原子結構與週期表
+疏水效應的工程翻譯：把非極性藥物裝進脂質體雙層或微胞核心，
+把親水藥物裝進脂質體水相核心；把水凝膠交聯密度提高可降低
+溶脹與溶質擴散；把材料表面做成超親水可減少蛋白吸附，
+但細胞黏附也隨之下降，組織工程常需再接上 RGD 等黏附肽。
 
 ```mermaid
-graph TD
-    A["Periodic Table of Bioessential Elements"] --> B["Period 1"]
-    A --> C["Period 2"]
-    A --> D["Period 3"]
-    A --> E["Period 4+"]
-    
-    B --> B1["H<br/>1s¹<br/>1 valence e⁻"]
-    
-    C --> C1["C<br/>1s²2s²2p²<br/>4 valence e⁻"]
-    C --> C2["N<br/>1s²2s²2p³<br/>5 valence e⁻"]
-    C --> C3["O<br/>1s²2s²2p⁴<br/>6 valence e⁻"]
-    
-    D --> D1["P<br/>1s²2s²2p⁶3s²3p³<br/>5 valence e⁻"]
-    D --> D2["S<br/>1s²2s²2p⁶3s²3p⁴<br/>6 valence e⁻"]
-    
-    E --> E1["K⁺, Ca²⁺, Mg²⁺<br/>Ions for signaling"]
-    
-    F["Bonding Patterns"] --> F1["C: 4 bonds<br/>Tetrahedral geometry"]
-    F --> F2["N: 3 bonds + 1 lone pair<br/>Trigonal pyramidal"]
-    F --> F3["O: 2 bonds + 2 lone pairs<br/>Bent/V-shaped"]
-    F --> F4["H: 1 bond<br/>Linear"]
-    F --> F5["P: 5 bonds<br/>Trigonal bipyramidal/octahedral"]
-    F --> F6["S: 2 bonds + 2 lone pairs<br/>Bent"]
-    
-    style A fill:#e3f2fd
-    style F fill:#c8e6c9
+stateDiagram-v2
+  [*] --> Isotonic
+  Isotonic --> Hypotonic: water enters cell
+  Isotonic --> Hypertonic: water leaves cell
+  Hypotonic --> Swollen: volume rises
+  Hypertonic --> Shrunken: volume falls
+  Swollen --> Isotonic: solute restored
+  Shrunken --> Isotonic: water restored
 ```
 
-### 圖 2: 化學鍵類型光譜
+## Deep Dive 5 功能基團、自由能與藥物設計 Functional Groups
+
+六個必認基團：羥基 –OH（醇、糖）、羧基 –COOH（脂肪酸、
+胺基酸）、氨基 –NH2（蛋白、鹼基）、硫氫基 –SH（半胱氨酸）、
+磷酸基 –PO4²−（ATP、DNA、磷脂）、酯基 –COO–（三酸甘油酯、
+磷脂），另加醯胺鍵 –CONH–（肽鍵）與甲基 –CH3。
+葡萄糖與果糖同為 C6H12O6，卻因羰基位置不同
+（葡萄糖為醛糖、果糖為酮糖）而代謝途徑迥異，
+證明「分子式相同不等於功能相同」，結構與基團位置才是關鍵。
+
+自由能把反應方向量化：
+
+$$\Delta G = \Delta H - T\Delta S, \quad \Delta G = \Delta G^{\circ\prime} + RT\ln Q$$
+
+其中 ΔH 為焓變、T 為絕對溫度（K）、ΔS 為熵變，
+Q 為反應商。數值例：ATP 水解 ΔG°′ = −30.5 kJ/mol；
+細胞內 [ATP] 約 5 mmol/L、[ADP] 約 0.5 mmol/L、
+[Pi] 約 5 mmol/L，Q = (0.0005 × 0.005)/0.005 = 5 × 10⁻⁴，
+RT ln Q（310 K）約 −19.6 kJ/mol，故實際 ΔG 約 −50 kJ/mol。
+這解釋為何教科書值低估 ATP 的做功能力：細胞靠維持
+遠離平衡的濃度比「儲能」，能量儲存在系統狀態而非某條「高能鍵」。
+
+藥物設計例：阿斯匹靈羧基 pKa 約 3.5，在胃液 pH 1.5 多為
+非離子 HA、易穿膜吸收；在血漿 pH 7.4 多為 A−、易溶於水
+並與血漿蛋白結合。同一基團在不同區室扮演不同角色，
+這正是詳解 7 的 pH 分配假說核心，也是前藥設計
+（例如把羧基酯化以提高穿膜、入血後水解還原）的依據。
+
+## 詳解 1 碳與矽之別
+
+碳的優勢是組合性的：四價、可形成單/雙/三鍵、C–C 鍵能
+348 kJ/mol 與 C–O、C–N、C–H 鍵能相近，骨架在水與氧
+存在下仍穩定；C–C 鏈可長、可支化、可成環，產生近乎無限
+的結構多樣性。矽同為四價，但 Si–Si 鍵能僅約 226 kJ/mol，
+Si–O 鍵卻約 466 kJ/mol 極強，矽化合物傾向生成惰性的
+二氧化矽網絡（砂、石英），難以維持多樣的可溶有機分子；
+矽原子較大，p 軌道重疊差，難以形成穩定的 C=C 式雙鍵；
+且 SiO2 是固體，無法像 CO2 氣體般在生物圈循環。
+結論：不是矽「不能成鍵」，而是其鍵能格局把化學推向岩石
+而非可演化的分子多樣性。
+
+## 詳解 2 氫鍵網絡受擾動的後果
+
+高鹽會屏蔽靜電並改變水活度，蛋白質可能鹽析沉澱；
+尿素（6–8 mol/L 常用於變性）與蛋白骨架競爭氫鍵並
+改善非極性基團溶解，令蛋白展開；高溫增加熱運動，
+氫鍵與疏水作用的平衡被打破，酶先失去三級結構與活性，
+繼而聚集。細胞層面：膜流動性、離子通道門控、DNA 解旋
+溫度、分子擁擠效應全部改變，反應速率與專一性同時受損。
+極端例子是嗜熱菌靠增加離子對、縮短表面環圈與特殊脂質
+在 80 °C 以上維持蛋白穩定——演化是圍繞水化學做工程。
+
+## 詳解 3 血液緩衝、呼吸與腎臟
+
+碳酸系統 pKa 6.1 距血漿 pH 7.4 有 1.3 個單位，
+在封閉試管中緩衝容量並非最佳；但它是開放系統：
+肺在數分鐘內調節 PaCO2（分母），腎在數小時至數天內
+調節 HCO3− 再生與 H+ 排泄（分子），比值可被主動重置。
+呼吸代償快而有限，腎代償慢而徹底。腎功能衰竭時，
+固定酸（硫酸、磷酸）排不出、HCO3− 再生不足，
+出現高陰離子間隙代謝性酸中毒，呼吸加深（Kussmaul 呼吸）
+只能部分代償，最終需透析或鹼劑治療。血紅蛋白與血漿蛋白
+提供即時緩衝，磷酸鹽在尿液中充當可滴定酸載體。
+
+## 詳解 4 蛋白與 DNA 的熱穩定性差異
+
+蛋白質三級結構靠大量弱作用維持：疏水核心、氫鍵、鹽橋、
+范德華作用，每條肽鏈的穩定自由能通常只有 20–60 kJ/mol，
+相當於少數氫鍵，40–60 °C 的熱運動足以令多數中溫生物
+蛋白展開並聚集（煮熟的蛋白變白即凝固）。DNA 雙股間
+除氫鍵外還有鹼基堆疊作用（疏水與范德華），且長分子
+協同熔解，熔解溫度 Tm 隨 GC 含量上升（G–C 三條氫鍵、
+堆疊更強），典型 80–95 °C；PCR 正是利用 94–98 °C
+變性、再降溫退火的循環。注意例外：嗜熱菌蛋白與
+某些膠原蛋白穩定性高得多，DNA 的 Tm 也受鹽濃度強烈影響。
+
+## 詳解 5 pH 7.4 到 7.2 的計算
+
+[H+] = 10^−pH。pH 7.4 時 [H+] = 10^−7.4 ≈ 3.98 × 10⁻⁸ mol/L，
+即約 40 nmol/L；pH 7.2 時為 10^−7.2 ≈ 6.31 × 10⁻⁸ mol/L，
+即約 63 nmol/L。增幅 = (63 − 40)/40 × 100% ≈ 58%，
+亦可由 10^(7.4−7.2) = 10^0.2 ≈ 1.58 直接得出。
+看似只差 0.2，氫離子濃度卻增近六成；酶活性位點與離子通道
+的質子化比例隨之改變，心肌收縮力下降、血管對兒茶酚胺
+反應減弱、血鉀向胞外移動，故 pH 7.2 已屬需緊急處理的酸血症。
+對數尺度的教訓：pH 差 1 = 濃度差 10 倍，永遠不要線性解讀。
+
+## 詳解 6 葡萄糖與鈉離子的跨膜轉運
+
+脂質雙層核心是非極性烴鏈區，極性與帶電溶質進入核心
+需付出高額脫水與介電代價。Na+ 半徑小、電荷密度高，
+水合能約 −405 kJ/mol，裸離子穿膜的能障極高，
+必須經離子通道或轉運體，且多由 Na+/K+-ATPase
+以每水解 1 ATP 泵出 3 Na+、泵入 2 K+ 維持梯度。
+葡萄糖雖不帶電，但有 5 個羥基、強親水，同樣不能自由
+穿膜（通透係數約 10⁻⁷ cm/s 量級），需 GLUT 家族
+易化擴散（順濃度梯度）或腸道/腎小管的 SGLT
+Na+ 耦合主動轉運。修正常見誤解：葡萄糖不是「快速自由穿膜」，
+胰島素正是靠把 GLUT4 轉運體移至肌肉與脂肪細胞膜來加速攝取。
+
+## 詳解 7 用 pKa 優化口服吸收
+
+原則是 pH 分配假說：非離子型較易穿過脂質膜，
+離子型較易溶於水，設計要在溶解與穿膜之間取平衡。
+弱酸（pKa 約 3–5）在胃液多為 HA、易吸收，
+入血（pH 7.4）離子化被「困住」；弱鹼（共軛酸 pKa 約 8–10）
+在胃中離子化溶解、到小腸 pH 6–7.5 非離子比例上升才吸收，
+小腸表面積巨大，故多數藥物主要在小腸吸收。
+定量工具：弱酸離子化比例 = 1/(1 + 10^(pKa−pH))；
+pKa 4.5 的酸在 pH 7.4 離子化約 99.87%，在 pH 1.5 僅約 0.1%。
+工程手段包括鹽型選擇、粒徑減小、前藥酯化、
+以及 Lipinski 1997 規則所提醒的供體/受體數目控制。
+
+## 詳解 8 脂肪溶解性與藥物遞送
+
+脂肪酸烴鏈非極性，與非極性溶劑間的范德華作用足以
+補償溶劑重組代價；放入水中則迫使水形成有序籠、
+熵大幅下降，ΔG 不利，故脂肪聚集成油滴以最小化
+與水的接觸面積。藥物遞送直接利用這一點：疏水藥物
+（如紫杉醇）可載入脂質體雙層、微胞核心或白蛋白奈米粒；
+親水藥物載入脂質體水相核心；兩親性聚合物自組裝成
+聚合物微胞，核心載藥、親水外殼（常為 PEG）延長循環時間。
+設計參數包括臨界微胞濃度、粒徑（約 50–200 nm 較易
+避開腎清除並進入腫瘤組織）、以及釋放速率與載體降解匹配。
+
+## 詳解 9 質子梯度與 ATP 合成
+
+Mitchell 1961 的化學滲透學說指出：電子傳遞鏈把氧化
+釋放的能量轉存為跨膜質子電化學梯度（膜電位加 pH 差），
+ATP 合酶再讓質子順梯度回流，驅動其旋轉催化 ADP + Pi
+合成 ATP。不能「直接」用氧化能量的原因有三：
+一是能量面額不匹配，NADH 氧化釋放約 220 kJ/mol，
+遠超單個 ATP 所需約 50 kJ/mol，直接耦合會大量浪費；
+二是梯度是通用貨幣，同一梯度可供 ATP 合成、主動轉運
+與產熱共用；三是空間分隔令調控成為可能。
+定量上質子驅動力約 200 mV，每質子約 19 kJ/mol，
+約 3–4 個質子合成 1 ATP，與實測 P/O 比大致吻合。
+
+## 詳解 10 氫鍵消失的思想實驗
+
+蛋白質：α 螺旋與 β 摺疊靠骨架氫鍵維持，氫鍵消失後
+二級結構崩解，疏水核心雖仍聚集，卻無法形成精確活性位點，
+酶與抗體功能喪失。DNA：鹼基配對消失，雙螺旋解開成
+兩條單股，遺傳資訊無法可靠複製與轉錄；鹼基堆疊仍在，
+但專一性全失。細胞膜：磷脂頭部與水及彼此的氫鍵消失，
+但疏水效應本身也會因水網絡崩解而消失，雙層失去
+形成驅動力，膜溶解、細胞內容物外洩。水本身沸點會
+降至遠低於 0 °C（同族 H2S 沸點約 −60 °C），
+地球表面液態水不復存在。結論：氫鍵的弱與可逆，
+正是生命能在體溫下同時保持結構與動態的關鍵。
+
+## 本週總結與考試重點 Summary
+
+- 六大生命元素 C、H、O、N、P、S；價電子決定成鍵數目。
+- Δχ 判斷鍵極性；分子極性是鍵偶極的向量和，勿混淆兩者。
+- 強鍵管結構、弱作用管識別；氫鍵約 20 kJ/mol 是黃金中間值。
+- Henderson–Hasselbalch 必須能正算、反算與臨床判讀三者並行。
+- 水的異常性質、滲透壓與疏水效應是膜、折疊、輸液的共同底層。
+- 功能基團加 pKa 決定電荷、溶解度、穿膜與靶點結合。
+- ΔG 判斷自發性；ATP 的能量在濃度比，不在單條鍵。
+
+常見陷阱：把 pH 差當線性差；以為葡萄糖自由穿膜；
+以為疏水基團彼此相吸；把 Δχ = 1.7 當硬界線；
+用水中 pKa 直接推斷蛋白質內部的質子化狀態；
+混淆滲透濃度（mOsm/L）與滲透壓（mmHg 或 atm）。
+
+下週預習：胺基酸分類與兩性離子、蛋白質四級結構、
+Michaelis–Menten 酶動力學——本週的功能基團與 pKa
+將直接成為理解酶活性位點的工具。
 
 ```mermaid
-graph TD
-    A["Types of Chemical Bonds"] --> B["Covalent Bonds<br/>Electron sharing"]
-    A --> C["Ionic Bonds<br/>Electron transfer"]
-    A --> D["Weak Interactions<br/>Partial interactions"]
-    
-    B --> B1["Nonpolar<br/>Δχ < 0.4"]
-    B --> B2["Polar<br/>0.4 < Δχ < 1.7"]
-    
-    B1 --> B1a["C-C: 348 kJ/mol<br/>C-H: 413 kJ/mol<br/>Examples: Methane, lipids"]
-    
-    B2 --> B2a["C-O: 360 kJ/mol<br/>O-H: 463 kJ/mol<br/>Examples: Alcohols, sugars"]
-    
-    C --> C1["Δχ > 1.7<br/>Complete electron transfer"]
-    C1 --> C1a["NaCl: 787 kJ/mol<br/>KCl: 699 kJ/mol<br/>In water: dissociates to ions"]
-    
-    D --> D1["Hydrogen Bonds<br/>15-25 kJ/mol"]
-    D --> D2["Van der Waals<br/>5-10 kJ/mol"]
-    D --> D3["Hydrophobic Effect<br/>Entropic driving force"]
-    
-    D1 --> D1a["O-H···O<br/>N-H···O<br/>DNA, proteins, water"]
-    
-    D2 --> D2a["London dispersion<br/>Dipole-induced dipole<br/>Molecular recognition"]
-    
-    D3 --> D3a["Nonpolar molecules aggregate<br/>Increases entropy of water<br/>Membrane formation"]
-    
-    E["Biological Examples"] --> E1["Peptide bond: C-N (partial double bond)<br/>Resonance stabilization"]
-    E --> E2["Disulfide bond: S-S<br/>Covalent, 200 kJ/mol<br/>Protein tertiary structure"]
-    
-    style A fill:#fff9c4
-    style E fill:#ffcdd2
+flowchart LR
+  A[Atoms] --> B[Bonds]
+  B --> C[Water and pH]
+  C --> D[Functional groups]
+  D --> E[Proteins next week]
+  E --> F[Enzyme kinetics]
 ```
-
-### 圖 3: pH 與緩衝系統
-
-```mermaid
-graph TD
-    A["pH Scale and Biological Systems"] --> A1["0-3<br/>Strong Acid<br/>Stomach acid: pH 1-2<br/>Battery acid: pH 0"]
-    
-    A --> A2["2-4<br/>Weak Acid<br/>Vinegar: pH 2.5<br/>Lemon juice: pH 2"]
-    
-    A --> A3["4-6<br/>Weak Acid<br/>Tomato: pH 4<br/>Urine: pH 4.5-8"]
-    
-    A --> A4["6.5-7.5<br/>Neutral<br/>Pure water: pH 7<br/>Blood: pH 7.35-7.45"]
-    
-    A --> A5["7.5-8.5<br/>Weak Base<br/>Seawater: pH 8<br/>Pancreatic fluid: pH 8"]
-    
-    A --> A6["9-14<br/>Strong Base<br/>Soap: pH 10<br/>Bleach: pH 12"]
-    
-    B["Buffer Systems in Human Body"] --> B1["CO₂/HCO₃⁻<br/>Primary blood buffer<br/>pKa = 6.1<br/>Controlled by lungs"]
-    
-    B --> B2["H₂PO₄⁻/HPO₄²⁻<br/>Intracellular buffer<br/>pKa = 7.2<br/>Controlled by kidneys"]
-    
-    B --> B3["Protein/H⁺<br/>Hemoglobin<br/>pKa = 6.5-8.5<br/>Binds H⁺ and O₂"]
-    
-    B --> B4["Ammonia/Ammonium<br/>NH₃/NH₄⁺<br/>pKa = 9.3<br/>Renal acid excretion"]
-    
-    C["Henderson-Hasselbalch Equation"] --> C1["pH = pKa + log([A⁻]/[HA])"]
-    C --> C2["When [A⁻] = [HA]: pH = pKa"]
-    C --> C3["Maximum buffer capacity<br/>at pH = pKa ± 1"]
-    
-    style A fill:#e3f2fd
-    style B fill:#c8e6c9
-    style C fill:#fff9c4
-```
-
-### 圖 4: 水的特性與生物效應
-
-```mermaid
-graph TD
-    A["Water Properties in Life Sciences"] --> A1["Cohesion<br/>H-bonds between H₂O molecules<br/>Surface tension: 72.8 mN/m"]
-    
-    A --> A2["Adhesion<br/>H-bonds with polar surfaces<br/>Capillary action"]
-    
-    A --> A3["High Specific Heat<br/>4.18 J/g·K<br/>Resists T changes"]
-    
-    A --> A4["High Heat of Vaporization<br/>2260 J/g<br/>Evaporative cooling"]
-    
-    A --> A5["Ice Floats<br/>Solid < Liquid density<br/>Insulates aquatic life"]
-    
-    B["Biological Significance"] --> B1["Plant Transport<br/>Cohesion-tension theory<br/>Water column to 100m height"]
-    
-    B --> B2["Blood Plasma<br/>Dissolved ions, proteins<br/>Carrier for nutrients"]
-    
-    B --> B3["Temperature Regulation<br/>Sweating, vasodilation<br/>Endothermy in mammals"]
-    
-    B --> B4["Solvent Properties<br/>'Like dissolves like'<br/>Ions, polar molecules dissolve"]
-    
-    C["Hydrophobic Effect"] --> C1["Nonpolar molecules<br/>Force water to form cage-like structures<br/>ΔG unfavorable"]
-    
-    C --> C2["Aggregation<br/>Nonpolar groups hide from water<br/>Entropy increase drives process"]
-    
-    C --> C3["Biological Examples<br/>• Membrane formation<br/>• Protein folding<br/>• Lipid micelles"]
-    
-    D["Clinical Relevance"] --> D1["Dehydration<br/>>2% body weight loss<br/>Cognitive impairment"]
-    
-    D --> D2["Edema<br/>Fluid accumulation in tissues<br/> Osmotic imbalance"]
-    
-    D --> D3["Dialysis<br/>Semi-permeable membrane<br/>Removes solutes, retains proteins"]
-    
-    style A fill:#e3f2fd
-    style D fill:#ffcdd2
-```
-
-### 圖 5: 功能基團與生物分子
-
-```mermaid
-graph TD
-    A["Functional Groups in Biomolecules"] --> A1["Hydroxyl (-OH)<br/>Alcohol, sugar, phenol<br/>Forms H-bonds"]
-    
-    A --> A2["Carbonyl (C=O)<br/>Aldehyde (end), Ketone (middle)<br/>Polar, reactive"]
-    
-    A --> A3["Carboxyl (-COOH)<br/>Fatty acid, amino acid<br/>Acidic, pKa ~2-5"]
-    
-    A --> A4["Amino (-NH₂)<br/>Protein, nucleotide base<br/>Basic, pKa ~9-10"]
-    
-    A --> A5["Sulfhydryl (-SH)<br/>Cysteine, glutathione<br/>Forms disulfide bonds"]
-    
-    A --> A6["Phosphate (-PO₄²⁻)<br/>ATP, DNA, phospholipid<br/>Negative charge"]
-    
-    B["From Groups to Biomolecules"] --> B1["20 Amino Acids<br/>Various R groups<br/>Protein building blocks"]
-    
-    B --> B2["Monosaccharides<br/>Glucose, fructose<br/>Energy, structure"]
-    
-    B --> B3["Fatty Acids<br/>Palmitate, oleate<br/>Membrane, energy storage"]
-    
-    B --> B4["Nucleotides<br/>ATP, DNA, RNA<br/>Genetic info, energy"]
-    
-    C["Biomolecule → Tissue → Organ"] --> C1["Amino Acids → Proteins → Muscle, Enzyme"]
-    
-    C --> C2["Sugars → Glycogen → Energy Storage"]
-    
-    C --> C3["Fatty Acids → Triglycerides → Adipose Tissue"]
-    
-    C --> C4["Nucleotides → DNA/RNA → Chromosomes → Cell Nucleus"]
-    
-    D["BME Engineering Applications"] --> D1["Drug Design<br/>Functional group modification<br/>Alters solubility, activity"]
-    
-    D --> D2["Biomaterials<br/>Hydrogel, polymer<br/>Property from functional groups"]
-    
-    D --> D3["Biosensors<br/>Enzyme electrodes<br/>Functional group recognition"]
-    
-    style A fill:#fff9c4
-    style D fill:#c8e6c9
-```
-
----
-
-## 總結
-
-### 本週核心概念
-1. **生命元素**：C, H, O, N, P, S 六元素構成所有生物分子
-2. **化學鍵**：共價鍵 (強) → 離子鍵 → 氫鍵/范德華力 (弱)
-3. **pH 與緩衝**：Henderson-Hasselbalch equation 描述酸鹼平衡
-4. **水的特性**：氫鍵網絡赋予水獨特的物理性質
-5. **功能基團**：決定分子的化學反應性與生物功能
-
-### HKU BMED1207/2206 考試重點
-- 計算血漿 pH、[H⁺] 濃度
-- 判斷鍵的極性（電負度差）
-- 配製緩衝溶液
-- 識別功能基團
-
-### 下週預習
-- 蛋白質的結構層次 (primary → quaternary)
-- 胺基酸的分類與性質
-- Enzyme kinetics (Michaelis-Menten)
