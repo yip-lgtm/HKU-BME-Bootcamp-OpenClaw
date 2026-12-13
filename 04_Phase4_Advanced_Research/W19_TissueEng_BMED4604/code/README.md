@@ -1,14 +1,60 @@
 # Week 19 Code Lab — Tissue Engineering (BMED4604)
 
-## Computational Tissue Engineering Lab
+## 計算組織工程實驗 Computational Tissue Engineering Lab
 
-> **Dependencies**: `numpy`, `scipy`, `matplotlib`, `pandas`  
-> **Estimated time**: 4-5 hours  
-> **Learning goal**: Model growth factor release kinetics, scaffold porosity, MSC differentiation kinetics
+> 依賴 Dependencies: `numpy`, `scipy`, `matplotlib`, `pandas`
+> 預計時間 Estimated time: 4–5 小時
+> 學習目標 Learning goal: 用可重現的 Python 模型量化支架孔隙率與滲透率、生長因子釋放動力學、間充質幹細胞分化、灌流生物反應器剪切應力，以及氧擴散—反應限制；並學會檢查單位、量級與模型適用範圍。
 
----
+組織工程 tissue engineering 的經典定義來自 Langer 1993 與 Vacanti 1993 合作的綜述：把細胞、支架 scaffold 與生物活性訊號結合，在體外或體內重建功能組織。本實驗不把程式當黑盒：每一條公式都要交代假設、單位、典型數值與失效條件。特別注意三個常見錯誤：第一，滲透率 permeability 的單位是 m²，不是 m⁴；第二，緻密組織的體積氧消耗率通常遠高於 $10^{-5}$ mol·m⁻³·s⁻¹，若用錯量級會把可存活厚度高估十倍以上；第三，灌流總流量必須先除以平行孔道數目，才可代入單孔剪切應力公式。
 
-## Lab Setup
+### 中英對照術語表 Terminology
+
+| 中文 | English | 本週用法 |
+|---|---|---|
+| 支架 | scaffold | 提供三維結構、力學支撐與細胞黏附表面的多孔材料 |
+| 孔隙率 | porosity | 孔體積佔總體積的比例 $\varepsilon$ |
+| 孔徑 | pore size | 影響細胞遷移、血管長入與滲透率 |
+| 互連性 | interconnectivity | 孔道是否連通，決定營養能否到達內部 |
+| 滲透率 | permeability | 多孔介質容許流體通過的難易，單位 m² |
+| 生長因子 | growth factor | 如 BMP-2、TGF-β，調控增殖與分化 |
+| 突釋 | burst release | 初期快速釋放，常來自表面吸附的藥物 |
+| 間充質幹細胞 | mesenchymal stromal cell, MSC | 可向骨、軟骨、脂肪三系分化 |
+| 成骨分化 | osteogenesis | ALP 上升後礦化，標誌包括 RUNX2 與骨鈣素 |
+| 成軟骨分化 | chondrogenesis | SOX9、aggrecan 與第二型膠原上升 |
+| 成脂分化 | adipogenesis | PPARγ 驅動脂滴累積 |
+| 壁面剪切應力 | wall shear stress | 流體對孔壁細胞的切向力，單位 Pa |
+| 擴散—反應 | diffusion–reaction | 氧一邊擴散一邊被細胞消耗的耦合過程 |
+| 脫細胞基質 | decellularized matrix | 去除細胞後保留的細胞外基質 |
+| 生物反應器 | bioreactor | 控制灌流、氧、pH 與機械刺激的培養系統 |
+| 預血管化 | prevascularization | 植入前先形成血管網絡以突破擴散限制 |
+
+```mermaid
+mindmap
+  root((Week 19 組織工程))
+    支架設計
+      孔隙率
+      滲透率
+      力學強度
+    釋放動力學
+      Higuchi
+      Korsmeyer Peppas
+      雙相釋放
+    細胞命運
+      成骨
+      成軟骨
+      成脂
+    生物反應器
+      灌流
+      剪切應力
+      氧傳輸
+    轉化
+      成本
+      監管
+      臨床試驗
+```
+
+### 實驗設定 Lab Setup
 
 ```bash
 pip install numpy scipy matplotlib pandas
@@ -17,790 +63,390 @@ pip install numpy scipy matplotlib pandas
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import curve_fit, least_squares
-from scipy.integrate import solve_ivp, odeint
-import pandas as pd
-plt.style.use('seaborn-v0_8-whitegrid')
-```
-
----
-
-## Exercise 1: Scaffold Porosity & Pore Size Analysis
-
-```python
-"""
-W19_CodeLab_Ex1_Scaffold_Design.py
-==================================
-Analyze scaffold design parameters: porosity, pore size, permeability.
-"""
-
-def calc_porosity(rho_scaffold, rho_material):
-    """
-    Calculate scaffold porosity from bulk and material densities.
-    
-    Parameters:
-    -----------
-    rho_scaffold : float
-        Measured scaffold density (g/cm³)
-    rho_material : float
-        Fully dense (solid) material density (g/cm³)
-    
-    Returns:
-    --------
-    epsilon : float
-        Porosity (fraction, 0-1)
-    """
-    epsilon = 1 - (rho_scaffold / rho_material)
-    return epsilon
-
-def calc_permeability_KozenyCarman(epsilon, d_pore, mu=1e-3):
-    """
-    Estimate scaffold permeability using Kozeny-Carman equation.
-    
-    K ≈ (ε³·d_pore²) / (180·(1-ε)²)
-    
-    For tissue engineering scaffolds:
-    - epsilon: porosity (0-1)
-    - d_pore: mean pore diameter (m)
-    - mu: dynamic viscosity of culture medium (Pa·s), default = 1 mPa·s (water)
-    
-    Returns: permeability K (m⁴)
-    """
-    if epsilon <= 0 or epsilon >= 1:
-        return np.nan
-    K = (epsilon**3 * d_pore**2) / (180 * (1 - epsilon)**2)
-    return K
-
-def estimate_diffusion_depth(D_eff, cell_O2_consumption, target_viability=0.8):
-    """
-    Estimate maximum tissue thickness based on oxygen diffusion.
-    
-    Based on Fick's law and Michaelis-Menten oxygen consumption.
-    Critical thickness: where O₂ concentration drops to ~10% of surface value.
-    
-    Parameters:
-    -----------
-    D_eff : float
-        Effective O₂ diffusion coefficient (m²/s)
-        D_O2 in tissue ≈ 1.5-2.0 × 10⁻⁹ m²/s
-    cell_O2_consumption : float
-        Volumetric O₂ consumption rate (mol/m³/s)
-        MSC: ~10⁻⁵ mol/m³/s
-    
-    Returns:
-    --------
-    L_max : float
-        Maximum diffusion-limited thickness (m)
-    """
-    # Critical concentration at cell layer: C_crit = 10% of surface
-    C_surface = 0.2  # mol/m³ (20% O₂ in air at 37°C)
-    C_crit = 0.02    # mol/m³ (10% of surface)
-    
-    # From steady-state diffusion: L_max = 2*D*(C_s - C_crit)/Q
-    L_max = 2 * D_eff * (C_surface - C_crit) / cell_O2_consumption
-    return L_max
-
-# Material properties for common tissue engineering scaffolds
-scaffold_materials = {
-    'Collagen':     {'rho': 0.35, 'rho_solid': 1.3, 'E': 0.001, 'd_pore': 50e-6},   # MPa
-    'Chitosan':     {'rho': 0.15, 'rho_solid': 1.75, 'E': 0.01, 'd_pore': 100e-6},  # MPa
-    'PLGA 50:50':   {'rho': 0.30, 'rho_solid': 1.3, 'E': 0.1, 'd_pore': 200e-6},    # MPa
-    'PCL':          {'rho': 0.50, 'rho_solid': 1.15, 'E': 0.2, 'd_pore': 300e-6},    # MPa
-    'HA/TCP':       {'rho': 0.60, 'rho_solid': 3.1, 'E': 1.0, 'd_pore': 400e-6},    # GPa
-    'Trabecular bone': {'rho': 0.50, 'rho_solid': 1.9, 'E': 0.5, 'd_pore': 500e-6}, # GPa
-}
-
-print("="*60)
-print("SCAFFOLD DESIGN ANALYSIS")
-print("="*60)
-
-# Calculate porosity for each material
-print("\n{:<20} {:>10} {:>10} {:>10} {:>15}".format(
-    'Material', 'ρ (g/cm³)', 'ρ_solid', 'ε (%)', 'K (m⁴)'))
-print("-"*65)
-
-for name, props in scaffold_materials.items():
-    eps = calc_porosity(props['rho'], props['rho_solid'])
-    K = calc_permeability_KozenyCarman(eps, props['d_pore'])
-    print("{:<20} {:>10.2f} {:>10.2f} {:>10.1f} {:>15.2e}".format(
-        name, props['rho'], props['rho_solid'], eps*100, K))
-
-# Diffusion-limited thickness analysis
-print("\n" + "="*60)
-print("DIFFUSION-LIMITED TISSUE THICKNESS")
-print("="*60)
-
-D_O2 = 1.5e-9  # m²/s
-consumption_rates = [1e-6, 5e-6, 1e-5, 5e-5, 1e-4]  # mol/m³/s
-
-for Q in consumption_rates:
-    L = estimate_diffusion_depth(D_O2, Q)
-    print(f"Q = {Q:.1e} mol/m³/s → L_max = {L*1e6:.0f} μm")
-
-# Plot: porosity vs. permeability
-eps_range = np.linspace(0.3, 0.95, 100)
-for d_pore in [50e-6, 100e-6, 200e-6, 500e-6]:
-    K_vals = [calc_permeability_KozenyCarman(eps, d_pore) for eps in eps_range]
-    plt.loglog(eps_range*100, np.array(K_vals)*1e12, label=f'd_pore = {d_pore*1e6:.0f} μm')
-
-plt.xlabel('Porosity (%)', fontsize=12)
-plt.ylabel('Permeability K (×10⁻¹² m²)', fontsize=12)
-plt.title('Scaffold Permeability vs. Porosity (Kozeny-Carman)', fontsize=14)
-plt.legend(title='Pore size')
-plt.grid(True, alpha=0.3, which='both')
-plt.tight_layout()
-plt.savefig('W19_scaffold_permeability.png', dpi=150)
-plt.show()
-```
-
----
-
-## Exercise 2: Growth Factor Release Kinetics Modeling
-
-```python
-"""
-W19_CodeLab_Ex2_GF_Kinetics.py
-===============================
-Model growth factor release from polymer matrices.
-Compare zero-order, first-order, Higuchi, and Korsmeyer-Peppas models.
-"""
-
-def zero_order_release(t, k0, M_inf=1.0):
-    """
-    Zero-order release: constant rate.
-    M(t) = M0 + k0*t, capped at M_inf.
-    """
-    M = k0 * t
-    return np.minimum(M, M_inf)
-
-def first_order_release(t, k1, M0=1.0):
-    """
-    First-order release: exponential decay.
-    dM/dt = -k1*M → M(t) = M0*exp(-k1*t)
-    """
-    return M0 * (1 - np.exp(-k1 * t))
-
-def higuchi_release(t, kH, M_inf=1.0):
-    """
-    Higuchi model (diffusion from planar matrix).
-    M(t) = kH * sqrt(t), for sink conditions.
-    """
-    M = kH * np.sqrt(t)
-    return np.minimum(M, M_inf)
-
-def korsmeyer_peppas(t, kKP, n, M_inf=1.0):
-    """
-    Korsmeyer-Peppas model (anomalous transport).
-    M(t)/M_inf = kKP * t^n
-    n < 0.45: Fickian
-    0.45 < n < 0.89: Anomalous
-    n > 0.89: Case II
-    """
-    M = kKP * (t ** n)
-    return np.minimum(M, M_inf)
-
-def biphasic_release(t, M_fast, M_slow, k_fast, k_slow):
-    """
-    Biphasic: burst + sustained release.
-    M(t) = M_fast*(1-exp(-k_fast*t)) + M_slow*(1-exp(-k_slow*t))
-    """
-    return M_fast * (1 - np.exp(-k_fast * t)) + M_slow * (1 - np.exp(-k_slow * t))
-
-# Time array (days)
-t = np.linspace(0, 28, 200)  # 0-28 days, typical for BMP-2 release
-
-# BMP-2 release from PLGA microspheres (literature values)
-# Simulated data: initial burst ~30%, then sustained release
-M_inf = 1.0  # Normalized to 1.0
-
-# Fit experimental data (simulated from literature)
-np.random.seed(42)
-M_exp = (0.35 * (1 - np.exp(-0.5 * t)) +  # Fast burst component
-         0.55 * (1 - np.exp(-0.05 * t)) +  # Slow sustained component
-         np.random.normal(0, 0.03, len(t)))  # Noise
-
-# Fit Korsmeyer-Peppas to experimental data
-def kp_model(t, kKP, n):
-    return kp_model_inplace(t, kKP, n, M_inf)
-
-def kp_model_inplace(t, kKP, n, M_inf):
-    M = np.zeros_like(t)
-    mask = t > 0
-    M[mask] = kKP * (t[mask] ** n)
-    return np.minimum(M, M_inf)
-
-# Optimize Korsmeyer-Peppas
 from scipy.optimize import curve_fit
-try:
-    popt_kp, pcov_kp = curve_fit(kp_model, t, M_exp, p0=[0.1, 0.5], bounds=([0.01, 0.1], [1.0, 1.5]))
-    print(f"Korsmeyer-Peppas fit: k_KP = {popt_kp[0]:.4f}, n = {popt_kp[1]:.3f}")
-    if popt_kp[1] < 0.45:
-        print("  → Fickian diffusion dominant")
-    elif popt_kp[1] < 0.89:
-        print("  → Anomalous transport (diffusion + relaxation)")
-    else:
-        print("  → Case II transport dominant")
-except:
-    popt_kp = [0.1, 0.5]
 
-# Figure: Compare all models
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-ax1 = axes[0]
-ax1.scatter(t, M_exp, s=10, alpha=0.5, label='Simulated data', color='gray')
-ax1.plot(t, korsmeyer_peppas(t, popt_kp[0], popt_kp[1]), 'r-', lw=2,
-         label=f'K-P: k={popt_kp[0]:.3f}, n={popt_kp[1]:.2f}')
-ax1.plot(t, biphasic_release(t, 0.35, 0.60, 0.5, 0.05), 'b--', lw=2,
-         label='Biphasic (burst + slow)')
-ax1.plot(t, zero_order_release(t, 0.035, M_inf), 'g-.', lw=2,
-         label='Zero-order (ideal)')
-ax1.plot(t, first_order_release(t, 0.1, M_inf), 'm:', lw=2,
-         label='First-order')
-ax1.set_xlabel('Time (days)', fontsize=12)
-ax1.set_ylabel('Cumulative Release Fraction', fontsize=12)
-ax1.set_title('Growth Factor Release Kinetics', fontsize=14)
-ax1.legend(fontsize=9)
-ax1.grid(True, alpha=0.3)
-ax1.set_xlim(0, 28)
-ax1.set_ylim(0, 1.1)
-
-# Rate plot (dM/dt)
-ax2 = axes[1]
-# Numerical differentiation
-dt = np.diff(t)
-dM_dt = np.diff(M_exp) / dt
-
-ax2.plot(t[1:], dM_dt * 100, 'k-', lw=1.5, alpha=0.5, label='Observed rate')
-ax2.plot(t[1:], np.diff(biphasic_release(t, 0.35, 0.60, 0.5, 0.05))/dt * 100, 'b--', lw=2, label='Biphasic rate')
-ax2.axhline(3.5, color='g', ls='-.', lw=1.5, label='Zero-order: 3.5%/day')
-ax2.set_xlabel('Time (days)', fontsize=12)
-ax2.set_ylabel('Release Rate (%/day)', fontsize=12)
-ax2.set_title('Release Rate Profiles', fontsize=14)
-ax2.legend(fontsize=9)
-ax2.grid(True, alpha=0.3)
-ax2.set_xlim(0, 28)
-
-plt.tight_layout()
-plt.savefig('W19_gf_release_kinetics.png', dpi=150)
-plt.show()
-
-# Calculate key release parameters
-print("\n=== BMP-2 Release Analysis ===")
-print(f"Day 1 cumulative release: {biphasic_release(1, 0.35, 0.60, 0.5, 0.05)*100:.1f}%")
-print(f"Day 7 cumulative release: {biphasic_release(7, 0.35, 0.60, 0.5, 0.05)*100:.1f}%")
-print(f"Day 28 cumulative release: {biphasic_release(28, 0.35, 0.60, 0.5, 0.05)*100:.1f}%")
-print(f"\nSustained release phase (day 7-28): {(biphasic_release(28, 0.35, 0.60, 0.5, 0.05) - biphasic_release(7, 0.35, 0.60, 0.5, 0.05))*100:.1f}%")
+plt.style.use("seaborn-v0_8-whitegrid")
+rng = np.random.default_rng(42)   # 固定種子，結果可重現
 ```
 
 ---
 
-## Exercise 3: MSC Trilineage Differentiation Kinetics
+## 5 個核心心智模型
+
+### 模型 1：三要素與訊號時序 — Langer 1993
+
+機制：組織再生需要細胞 cells、支架 scaffold、訊號 signals 三者同時在正確位置與時間出現；缺一者，另兩者再好也無法補償。BMP-2 在骨缺損早期促進成骨，但劑量過高或釋放太快可引起異位骨化與炎症。BME 應用：設計產品時先寫「目標組織—細胞來源—支架降解時間—因子釋放曲線」四格表，再選材料。具體數字：骨支架常需維持結構 3–6 個月，BMP-2 釋放多設計為 2–4 週；軟骨支架孔徑約 100–200 μm，骨支架常取 300–500 μm 以利血管長入。
+
+### 模型 2：孔隙率—強度—滲透率三角權衡 — Gibson 1982
+
+機制：Gibson 1982 與 Ashby 1982 的泡沫固體理論指出，開孔泡沫的模量約隨相對密度的平方下降；孔隙率上升令滲透率急升，卻令強度急跌。BME 應用：不能只追求高孔隙率，必須同時核查模量、滲透率與孔徑。具體數字：相對密度由 0.3 降至 0.2，模量約降至 $(0.2/0.3)^2=0.44$ 倍；孔隙率由 0.7 升至 0.85，Kozeny–Carman 滲透率可升約一個數量級。
+
+### 模型 3：擴散距離決定存活 — Krogh 1919
+
+機制：Krogh 1919 的毛細血管供氧模型說明，細胞離供氧面太遠便缺氧；穩態下擴散補給與體積消耗平衡，臨界厚度與消耗率平方根成反比。BME 應用：厚組織必須灌流、造孔道或預血管化，單靠提高培養液氧分壓收益有限。具體數字：緻密構建體可存活半厚度常只有 100–300 μm；1 cm 厚骨構建體若無血管，中心必然壞死。
+
+### 模型 4：釋放指數揭示傳輸機制 — Korsmeyer 1983
+
+機制：Korsmeyer 1983 與 Peppas 1985 把累積釋放寫成冪律，指數 $n$ 區分 Fick 擴散、溶脹鬆弛與侵蝕主導；但門檻依幾何而變，薄片、圓柱、球體不同。BME 應用：擬合 $n$ 前先確認幾何與擬合區間只取首 60% 釋放。具體數字：球形微球 Fick 擴散 $n\approx0.43$，圓柱約 0.45，薄片約 0.5；把球的門檻套到薄片會誤判機制。
+
+### 模型 5：基質力學指導細胞命運 — Engler 2006
+
+機制：Engler 2006 證明 MSC 在約 0.1–1 kPa 基質偏向神經樣、8–17 kPa 偏向成肌、25–40 kPa 偏向成骨；細胞經整合素與細胞骨架感知剛度。Discher 2005 亦提出微環境力學是幹細胞命運的獨立訊號。BME 應用：支架模量不是愈硬愈好，要配合目標組織與降解過程。具體數字：腦組織約 0.5 kPa，肌肉約 10 kPa，皮質骨模量達 10–20 GPa，跨越七個數量級。
+
+```mermaid
+flowchart TD
+    A[目標組織功能] --> B[選擇細胞來源]
+    B --> C[設計支架孔隙與剛度]
+    C --> D[設定因子釋放曲線]
+    D --> E[灌流與氧傳輸核查]
+    E --> F{厚度超過擴散限制}
+    F -->|是| G[加入孔道或預血管化]
+    F -->|否| H[體外培養與表徵]
+    G --> H
+    H --> I[動物模型與監管路徑]
+```
+
+---
+
+## 3 個根本分歧
+
+### 分歧 1：自體細胞還是異體現貨細胞？
+
+自體 autologous 一方最強論據：免疫排斥低、監管敘事簡單，Atala 2006 的自體膀胱構建顯示可行性。異體 allogeneic 一方最強論據：可批量製造、質量一致、即時可用，MSC 免疫調節性令排斥風險較低；自體擴增需數週且病人細胞質量參差。含義：急症與規模化產品偏向異體，個體化解剖重建偏向自體；成本模型必須計入等待時間與批次失敗率。
+
+### 分歧 2：支架應模仿天然基質，還是用可控合成材料？
+
+天然材料一方：膠原、脫細胞基質含黏附位點與生長因子結合位，生物相容性佳。合成材料一方：PLGA、PCL 分子量與降解可調、批次一致、易滅菌與 3D 列印；天然材料有病原與批次變異風險。含義：混合策略最常見，例如合成骨架加膠原塗層；選材要同時報告降解半衰期、酸性降解產物與滅菌後模量變化。
+
+### 分歧 3：先在體外成熟，還是植入後靠體內重塑？
+
+體外成熟一方：植入前可量度強度、礦化與功能，質量可控，Vunjak-Novakovic 1999 的灌流培養顯示力學與傳輸可改善構建體。體內重塑一方：體外難以複製血管、免疫與荷載環境，過度成熟反而降低整合與血管長入。含義：心臟與肝等高代謝組織傾向預血管化與部分成熟，骨與皮膚可較多依賴體內重塑；終點指標應是植入後功能，不是培養皿中的標誌物峰值。
+
+---
+
+## 10 個深度問題
+
+1. 為何孔隙率同為 80% 的兩個支架，滲透率可差 100 倍？
+2. 氧消耗率增加 4 倍時，臨界厚度變為多少？為何不是四分之一？
+3. Korsmeyer–Peppas 指數 $n=0.47$ 在球、圓柱、薄片中分別代表甚麼？
+4. BMP-2 突釋 35% 為何可能有害，即使總劑量不變？
+5. MSC 擴增用指數模型會在哪一點開始嚴重高估細胞數？
+6. 灌流流量加倍，剪切應力與氧輸送各如何變化？何時得不償失？
+7. 支架剛度由 1 kPa 升至 30 kPa，為何可能改變分化而不只是增殖？
+8. PLGA 降解變快對釋放、pH 與力學支撐三者有何連鎖影響？
+9. 為何 ALP 峰值高不保證最終骨量高？
+10. 一個 5 mm 厚構建體在靜態培養中心壞死，提出三種改法並量化各自收益。
+
+---
+
+## Deep Dive 1 — 支架孔隙率、滲透率與力學權衡 Scaffold Design
+
+孔隙率由表觀密度與固體密度求得。Kozeny 1927 與 Carman 1937 的模型把多孔介質看成彎曲毛細管束，滲透率隨孔隙率三次方與孔徑平方上升。注意此式用的是特徵孔徑的近似，孔徑分佈寬或互連性差時誤差可達數量級，必須用 Darcy 實驗驗證：量度流量與壓降反算 $K$。
+
+$$ \varepsilon = 1 - \frac{\rho_{\text{scaffold}}}{\rho_{\text{solid}}}, \qquad K \approx \frac{\varepsilon^3 d_{\text{pore}}^2}{180(1-\varepsilon)^2} $$
+
+變量：$\varepsilon$ 無單位，$d_{\text{pore}}$ 以 m 計，$K$ 單位 m²。算例：PLGA 支架 $\rho=0.30$、$\rho_{\text{solid}}=1.30$ g·cm⁻³，得 $\varepsilon=0.769$；孔徑 200 μm 時 $K\approx1.9\times10^{-9}$ m²。Gibson–Ashby 關係 $E/E_s\approx(\rho/\rho_s)^2$ 提醒我們：相對密度 0.231 時模量只有固體的約 5.3%。
+
+$$ \frac{E}{E_s} \approx C\left(\frac{\rho}{\rho_s}\right)^2, \qquad \Delta P = \frac{\mu L v}{K} $$
+
+第二式是 Darcy 定律：$\mu$ 黏度、$L$ 厚度、$v$ 表觀流速。流量 1 mL·min⁻¹ 通過 1 cm²、厚 1 cm 的上述支架，$v=1.67\times10^{-4}$ m·s⁻¹，壓降約 0.9 Pa，說明此支架水力阻力很低，設計瓶頸通常是剪切與氧消耗而非泵壓。
+
+真實案例：HA/TCP 陶瓷孔徑 400 μm、孔隙率約 81% 時滲透率高且骨傳導佳，但脆性大；PCL 孔隙率 57%、孔徑 300 μm 較韌卻降解需 2–3 年。兩者沒有絕對勝負，取決於缺損是否承重。
 
 ```python
-"""
-W19_CodeLab_Ex3_MSC_Differentiation.py
-======================================
-Model MSC trilineage differentiation kinetics.
-Simulate growth factor-driven lineage commitment.
-"""
+def porosity(rho_scaffold, rho_solid):
+    """孔隙率 epsilon，無單位。密度單位須一致。"""
+    return 1.0 - rho_scaffold / rho_solid
 
-def exponential_growth(N0, mu, t, carrying_capacity=None):
-    """
-    MSC expansion: N(t) = N0 * exp(mu*t)
-    With carrying capacity: N(t) = K / (1 + (K-N0)/N0 * exp(-mu*t))
-    """
-    if carrying_capacity is None:
-        return N0 * np.exp(mu * t)
-    else:
-        K = carrying_capacity
-        return K / (1 + (K - N0) / N0 * np.exp(-mu * t))
+def permeability_kozeny_carman(eps, d_pore_m):
+    """回傳滲透率 K，單位 m^2。d_pore_m 以米計。"""
+    if not 0.0 < eps < 1.0:
+        raise ValueError("eps must lie between 0 and 1")
+    return eps**3 * d_pore_m**2 / (180.0 * (1.0 - eps)**2)
 
-def osteogenesis_model(t, TGF_beta_conc=10, dex_conc=10e-9):
-    """
-    Simplified osteogenesis kinetics.
-    
-    Key markers: ALP activity (peaks day 7-14), mineralization (peaks day 14-21).
-    
-    Assumptions:
-    - ALP ~ exp(-(t - t_peak)²/2σ²) with t_peak = 10 days
-    - Mineralization ~ sigmoid starting day 7
-    """
-    # ALP activity (relative units)
-    t_peak_ALP = 10  # days
-    sigma = 3  # days
-    ALP = np.exp(-((t - t_peak_ALP)**2) / (2 * sigma**2))
-    
-    # BMP-2 enhancement
-    bmp_effect = 1 + 2 * TGF_beta_conc / 50  # Normalize to 50 ng/mL
-    
-    # Mineralization (sigmoid, starts day 7)
-    t_onset = 7
-    k_sigmoid = 0.5  # slope
-    mineral = 1 / (1 + np.exp(-k_sigmoid * (t - t_onset)))
-    
-    # Dexamethasone enhancement (nM range: pro-osteogenic; μM: toxic)
-    dex_effect = 1 + 0.5 * (dex_conc * 1e9 < 100)  # Enhanced if < 100 nM
-    
-    return {
-        'ALP': ALP * bmp_effect,
-        'Mineralization': mineral * dex_effect,
-        'Collagen_I': 0.5 * ALP + 0.5 * mineral,
-    }
-
-def chondrogenesis_model(t, TGF_beta=10, cell_density=200e3):
-    """
-    Chondrogenesis: pellet culture, 2-5 × 10⁵ cells/pellet.
-    
-    Key markers: SOX9 (early, day 3-7), Aggrecan (day 7-14), Collagen II (day 14-21).
-    """
-    # SOX9 (transcription factor, early)
-    SOX9 = np.exp(-((t - 5)**2) / (2 * 2**2))
-    
-    # Aggrecan (proteoglycan synthesis, mid)
-    aggrecan = 1 / (1 + np.exp(-0.5 * (t - 10)))
-    
-    # Collagen II (late matrix)
-    col2 = 1 / (1 + np.exp(-0.4 * (t - 14)))
-    
-    # TGF-β enhancement
-    tgf_effect = 1 + TGF_beta / 50
-    
-    # Cell density effect (critical for chondrogenesis)
-    density_effect = min(cell_density / 200e3, 1.5)
-    
-    return {
-        'SOX9': SOX9 * tgf_effect,
-        'Aggrecan': aggrecan * density_effect * tgf_effect,
-        'Collagen_II': col2 * density_effect * tgf_effect,
-    }
-
-def adipogenesis_model(t, IBMX=0.5, insulin=10):
-    """
-    Adipogenesis: Confluence → adipogenic cocktail (IBMX, insulin, dex, indomethacin).
-    """
-    # Induction phase (days 0-2): IBMX active
-    IBMX_phase = np.exp(-((t - 1)**2) / (2 * 1**2))
-    
-    # Insulin phase (sustained): adipocyte maturation
-    insulin_phase = 1 / (1 + np.exp(-0.3 * (t - 10)))
-    
-    # PPARγ (master regulator, peaks day 4-6)
-    PPAR = np.exp(-((t - 5)**2) / (2 * 2**2))
-    
-    # Lipid accumulation (Oil Red O)
-    lipid = 1 / (1 + np.exp(-0.4 * (t - 12)))
-    
-    return {
-        'IBMX_responsiveness': IBMX_phase,
-        'Insulin_effect': insulin_phase,
-        'PPARg': PPAR,
-        'Lipid_droplets': lipid,
-    }
-
-# Time course
-t_days = np.linspace(0, 21, 100)
-
-# Generate differentiation curves
-osteogenic = osteogenesis_model(t_days, TGF_beta_conc=10, dex_conc=10e-9)
-chondrogenic = chondrogenesis_model(t_days, TGF_beta=10, cell_density=200e3)
-adipogenic = adipogenesis_model(t_days)
-
-# Plot trilineage differentiation
-fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-
-# Osteogenesis
-ax1 = axes[0]
-ax1.plot(t_days, osteogenic['ALP'], 'b-', lw=2.5, label='ALP Activity')
-ax1.plot(t_days, osteogenic['Mineralization'], 'r-', lw=2.5, label='Mineralization')
-ax1.plot(t_days, osteogenic['Collagen_I'], 'g--', lw=2, label='Collagen I')
-ax1.set_xlabel('Time (days)', fontsize=12)
-ax1.set_ylabel('Relative Expression / Activity', fontsize=12)
-ax1.set_title('Osteogenesis', fontsize=14)
-ax1.legend()
-ax1.grid(True, alpha=0.3)
-ax1.set_ylim(0, 1.5)
-
-# Chondrogenesis
-ax2 = axes[1]
-ax2.plot(t_days, chondrogenic['SOX9'], 'b-', lw=2.5, label='SOX9')
-ax2.plot(t_days, chondrogenic['Aggrecan'], 'r-', lw=2.5, label='Aggrecan')
-ax2.plot(t_days, chondrogenic['Collagen_II'], 'g--', lw=2, label='Collagen II')
-ax2.set_xlabel('Time (days)', fontsize=12)
-ax2.set_ylabel('Relative Expression', fontsize=12)
-ax2.set_title('Chondrogenesis', fontsize=14)
-ax2.legend()
-ax2.grid(True, alpha=0.3)
-ax2.set_ylim(0, 1.5)
-
-# Adipogenesis
-ax3 = axes[2]
-ax3.plot(t_days, adipogenic['PPARg'], 'b-', lw=2.5, label='PPARγ')
-ax3.plot(t_days, adipogenic['Lipid_droplets'], 'r-', lw=2.5, label='Lipid (Oil Red O)')
-ax3.set_xlabel('Time (days)', fontsize=12)
-ax3.set_ylabel('Relative Expression', fontsize=12)
-ax3.set_title('Adipogenesis', fontsize=14)
-ax3.legend()
-ax3.grid(True, alpha=0.3)
-ax3.set_ylim(0, 1.5)
-
-plt.suptitle('MSC Trilineage Differentiation Kinetics', fontsize=16, y=1.02)
-plt.tight_layout()
-plt.savefig('W19_msc_trilineage.png', dpi=150)
-plt.show()
-
-# MSC expansion kinetics
-print("\n=== MSC Expansion Kinetics ===")
-N0 = 1e6  # Initial cells (from bone marrow aspirate, ~10 mL)
-mu = np.log(2) / 1.5  # Doubling time = 36 hours
-K_confluence = 1e8  # Confluence limit for T175 flask
-
-t_expansion = np.linspace(0, 14, 100)
-N_cells = exponential_growth(N0, mu, t_expansion, carrying_capacity=K_confluence)
-
-print(f"Initial seeding: {N0/1e6:.1f} × 10⁶ cells")
-print(f"Doubling time: 36 hours")
-print(f"Day 7: {N_cells[50]/1e6:.1f} × 10⁶ cells")
-print(f"Day 14: {N_cells[-1]/1e6:.1f} × 10⁶ cells")
-print(f"\nCells needed for bone defect (100 × 10⁶): {100e6/N0:.0f} × expansion")
+materials = {
+    "Collagen": (0.35, 1.30, 50e-6),
+    "Chitosan": (0.15, 1.75, 100e-6),
+    "PLGA 50:50": (0.30, 1.30, 200e-6),
+    "PCL": (0.50, 1.15, 300e-6),
+    "HA/TCP": (0.60, 3.10, 400e-6),
+    "Trabecular bone": (0.50, 1.90, 500e-6),
+}
+for name, (rho, rho_s, d) in materials.items():
+    eps = porosity(rho, rho_s)
+    print(f"{name:18s} eps={eps*100:5.1f}%  K={permeability_kozeny_carman(eps, d):.2e} m^2")
 ```
 
----
+練習：把 PLGA 孔徑改為 100 與 400 μm，確認 $K$ 變為四分之一與四倍；再解釋為何孔徑加倍不等於細胞遷移加倍。
 
-## Exercise 4: Bioreactor Shear Stress Calculation
+```mermaid
+graph LR
+    A[孔隙率上升] --> B[滲透率急升]
+    A --> C[模量下降]
+    A --> D[黏附面積下降]
+    B --> E[營養輸送改善]
+    C --> F[承重能力下降]
+    D --> G[細胞貼附減少]
+    E --> H[設計最優區]
+    F --> H
+    G --> H
+```
+
+## Deep Dive 2 — 生長因子釋放動力學 Growth Factor Release Kinetics
+
+Higuchi 1963 推導平面基質在沉降條件 sink conditions 下的釋放與 $\sqrt{t}$ 成正比，前提是藥物初始均勻分散、濃度遠高於溶解度、擴散係數不變。真實 PLGA 微球同時有表面突釋、孔道擴散與聚合物侵蝕，單一模型往往不足，雙相模型 biphasic model 更能描述 BMP-2：快相來自表面吸附，慢相來自基質內部。
+
+$$ \frac{M_t}{M_\infty} = k_{KP}\, t^{\,n}, \qquad \frac{M_t}{M_\infty} = A\left(1-e^{-k_f t}\right) + B\left(1-e^{-k_s t}\right) $$
+
+變量：$M_t/M_\infty$ 累積釋放分數，$k_{KP}$ 含時間單位，$n$ 無單位，$A$ 與 $B$ 為兩相分數且 $A+B\le1$。算例：$A=0.35$、$k_f=0.5$ d⁻¹、$B=0.60$、$k_s=0.05$ d⁻¹ 時，第 1 天釋放約 16.7%，第 7 天約 51.6%，第 28 天約 80.2%；即首週已釋放過半，設計者若想要零級釋放 3.5%/天，必須抑制突釋而非只調總載量。
+
+擬合陷阱：Korsmeyer–Peppas 只應用於首 60% 釋放；把全曲線擬合會令 $n$ 被平台期拉低。另一個陷阱是 $R^2$ 高不等於機制正確，雙相與冪律都可擬合同一曲線，要靠改變粒徑或載量做判別實驗：擴散主導時釋放時間隨半徑平方縮放，侵蝕主導時較接近半徑一次方。
+
+真實案例：臨床 BMP-2 膠原海綿突釋明顯，劑量高時出現頸部腫脹與異位骨化報告，推動了低劑量持續釋放載體研究；這說明釋放曲線形狀本身是安全參數。
 
 ```python
-"""
-W19_CodeLab_Ex4_Bioreactor.py
-==============================
-Calculate wall shear stress in perfusion bioreactor.
-Model mechanical stimulation effects on tissue engineering.
-"""
+def biphasic(t, A=0.35, B=0.60, kf=0.5, ks=0.05):
+    return A * (1 - np.exp(-kf * t)) + B * (1 - np.exp(-ks * t))
 
-def wall_shear_cylinder(Q, r, mu=1e-3):
-    """
-    Wall shear stress for laminar flow in cylindrical pore.
-    τ_w = (4 * μ * Q) / (π * r³)
-    
-    Parameters:
-    -----------
-    Q : float
-        Volumetric flow rate (m³/s)
-    r : float
-        Pore radius (m)
-    mu : float
-        Dynamic viscosity (Pa·s), default = 1 mPa·s (medium at 37°C)
-    
-    Returns:
-    --------
-    tau_w : float
-        Wall shear stress (Pa)
-    """
-    tau_w = (4 * mu * Q) / (np.pi * r**3)
-    return tau_w
+def korsmeyer_peppas(t, k, n):
+    return np.minimum(k * np.power(np.maximum(t, 0.0), n), 1.0)
 
-def shear_stress_rectangular(Q, w, h, mu=1e-3):
-    """
-    Wall shear stress for rectangular channel.
-    τ_w = (6 * μ * Q) / (w * h²)  [at center of wider wall]
-    """
-    tau_w = (6 * mu * Q) / (w * h**2)
-    return tau_w
-
-def reynolds_number(rho, u, L, mu):
-    """
-    Reynolds number for flow characterization.
-    Re < 2000: laminar (desired for cell culture)
-    """
-    return (rho * u * L) / mu
-
-# Perfusion bioreactor parameters
-Q_values = np.linspace(0.1e-6, 10e-6, 100)  # mL/min → m³/s
-Q_m3s = Q_values / 1e6 / 60  # Convert mL/min to m³/s
-
-r_pore = 100e-6  # 100 μm pore radius
-mu = 1e-3  # Pa·s (water at 37°C)
-rho = 1000  # kg/m³ (water)
-L_scaffold = 10e-3  # 10 mm scaffold length
-
-# Calculate shear stress for each flow rate
-tau_w_values = [wall_shear_cylinder(Q, r_pore, mu) for Q in Q_m3s]
-
-# Biological thresholds
-tau_osteogenic_low = 0.01  # Pa (minimum for osteogenesis)
-tau_osteogenic_optimal = 0.1  # Pa (optimal)
-tau_detrimental = 1.0  # Pa (cell detachment risk)
-
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-ax1 = axes[0]
-ax1.semilogy(Q_values * 1e6, np.array(tau_w_values), 'b-', lw=2.5)
-ax1.axhline(tau_osteogenic_low, color='green', ls='--', lw=2, label='Min osteogenic (0.01 Pa)')
-ax1.axhline(tau_osteogenic_optimal, color='orange', ls='--', lw=2, label='Optimal (0.1 Pa)')
-ax1.axhline(tau_detrimental, color='red', ls='--', lw=2, label='Detachment risk (1 Pa)')
-ax1.fill_between(Q_values * 1e6, tau_osteogenic_low, tau_osteogenic_optimal,
-                  alpha=0.2, color='green', label='Osteogenic window')
-ax1.set_xlabel('Flow Rate Q (μL/min)', fontsize=12)
-ax1.set_ylabel('Wall Shear Stress τ_w (Pa)', fontsize=12)
-ax1.set_title('Perfusion Bioreactor: Shear Stress vs. Flow Rate', fontsize=14)
-ax1.legend()
-ax1.grid(True, alpha=0.3, which='both')
-
-# Find optimal flow rate
-idx_optimal = np.argmin(np.abs(np.array(tau_w_values) - tau_osteogenic_optimal))
-Q_optimal = Q_values[idx_optimal]
-print(f"Optimal flow rate for osteogenic shear: Q = {Q_optimal:.2f} μL/min")
-
-# Shear stress map for different pore sizes
-ax2 = axes[1]
-r_values = [50e-6, 100e-6, 200e-6, 500e-6]  # μm → m
-colors = ['b', 'g', 'orange', 'r']
-Q_plot = np.linspace(0.1, 5, 100)  # μL/min
-
-for r_val, color in zip(r_values, colors):
-    tau_vals = [wall_shear_cylinder(Q/1e6/60, r_val, mu) for Q in Q_plot]
-    ax2.plot(Q_plot, tau_vals, color=color, lw=2, label=f'r = {r_val*1e6:.0f} μm')
-
-ax2.axhline(tau_osteogenic_optimal, color='orange', ls=':', lw=2)
-ax2.fill_between(Q_plot, 0, tau_osteogenic_optimal, alpha=0.1, color='orange')
-ax2.set_xlabel('Flow Rate Q (μL/min)', fontsize=12)
-ax2.set_ylabel('Wall Shear Stress τ_w (Pa)', fontsize=12)
-ax2.set_title('Effect of Pore Size on Shear Stress', fontsize=14)
-ax2.legend(title='Pore radius')
-ax2.grid(True, alpha=0.3)
-ax2.set_ylim(0, 1.0)
-
-plt.tight_layout()
-plt.savefig('W19_bioreactor_shear.png', dpi=150)
-plt.show()
-
-# Summary table
-print("\n=== Bioreactor Design Summary ===")
-print(f"{'Q (μL/min)':<15} {'τ_w (Pa)':<12} {'Biological Effect':<30}")
-print("-" * 60)
-for Q in [0.5, 1, 2, 5, 10]:
-    tau = wall_shear_cylinder(Q/1e6/60, r_pore, mu)
-    if tau < tau_osteogenic_low:
-        effect = "Below threshold (no osteogenic signal)"
-    elif tau < tau_osteogenic_optimal:
-        effect = "Sub-optimal osteogenesis"
-    elif tau < tau_detrimental:
-        effect = "Optimal osteogenic stimulation"
-    else:
-        effect = "Risk of cell detachment"
-    print(f"{Q:<15.1f} {tau:<12.4f} {effect:<30}")
+t = np.linspace(0, 28, 200)
+y_clean = biphasic(t)
+y_obs = y_clean + rng.normal(0, 0.02, t.size)
+mask = (t > 0) & (y_obs < 0.60)          # 只擬合首 60%
+popt, _ = curve_fit(korsmeyer_peppas, t[mask], y_obs[mask],
+                    p0=[0.1, 0.5], bounds=([0.01, 0.1], [1.0, 1.5]))
+print(f"K-P fit on first 60%: k={popt[0]:.3f}, n={popt[1]:.3f}")
+for day in (1, 7, 28):
+    print(f"day {day:2d}: {biphasic(day)*100:.1f}% released")
 ```
 
----
+```mermaid
+sequenceDiagram
+    participant D as 設計者
+    participant M as 微球載體
+    participant C as 目標細胞
+    D->>M: 載入 BMP-2 並量度包封率
+    M->>C: 首日突釋表面因子
+    M->>C: 其後擴散與侵蝕慢釋
+    C->>C: RUNX2 與 ALP 上升
+    D->>D: 擬合首 60% 判斷機制
+```
 
-## Exercise 5: Tissue Engineering Proposal Cost Analysis
+## Deep Dive 3 — MSC 三系分化動力學 Trilineage Differentiation
+
+Pittenger 1999 證明骨髓 MSC 可向骨、軟骨、脂肪三系分化；Dominici 2006 的 ISCT 標準要求塑膠黏附、CD73/CD90/CD105 陽性、造血標誌陰性並具三系潛能。分化標誌有先後：轉錄因子先升，基質蛋白後升，功能終點最後。把所有標誌畫成同一時間峰值是初學者常見錯誤。
+
+成骨：RUNX2 早期，ALP 約第 7–14 天達峰，礦化第 14–21 天累積。成軟骨：SOX9 第 3–7 天，aggrecan 第 7–14 天，第二型膠原更晚；高細胞密度 pellet 約 $2\text{–}5\times10^5$ 細胞/粒是關鍵。成脂：PPARγ 第 4–6 天達峰，脂滴第 10–14 天明顯，Oil Red O 是終點染色而非早期訊號。
+
+擴增用 logistic 模型而非無限指數：
+
+$$ N(t) = \frac{K}{1 + \frac{K-N_0}{N_0} e^{-\mu t}}, \qquad \mu = \frac{\ln 2}{t_d} $$
+
+變量：$N_0$ 起始細胞數，$K$ 承載量，$t_d$ 倍增時間。算例：$N_0=10^6$、$K=10^8$、$t_d=1.5$ 天，第 7 天約 $2.0\times10^7$，第 14 天約 $8.7\times10^7$，已接近平台；繼續用指數模型會預測 $6.4\times10^8$，高估約 7 倍。臨床劑量若需 $10^8$ 細胞，瓶頸是培養面積與質量檢測，不是再等兩天。
 
 ```python
-"""
-W19_CodeLab_Ex5_TE_Cost.py
-===========================
-Estimate cost and timeline for tissue engineering product development.
-"""
+def logistic_growth(t, N0=1e6, K=1e8, doubling_days=1.5):
+    mu = np.log(2) / doubling_days
+    return K / (1 + (K - N0) / N0 * np.exp(-mu * t))
 
-def estimate_te_cost(cell_source, scaffold_type, scale='preclinical'):
-    """
-    Estimate development cost for tissue engineering product.
-    
-    Parameters:
-    -----------
-    cell_source : str
-        'autologous_msc', 'allogeneic_msc', 'ipsc'
-    scaffold_type : str
-        'decellularized', 'synthetic', '3d_printed'
-    scale : str
-        'research', 'preclinical', 'clinical'
-    """
-    
-    base_costs = {
-        'autologous_msc': {'research': 50e3, 'preclinical': 500e3, 'clinical': 5e6},
-        'allogeneic_msc': {'research': 100e3, 'preclinical': 1e6, 'clinical': 10e6},
-        'ipsc': {'research': 500e3, 'preclinical': 5e6, 'clinical': 50e6},
-    }
-    
-    scaffold_multipliers = {
-        'decellularized': 1.5,
-        'synthetic': 1.0,
-        '3d_printed': 2.0,
-    }
-    
-    base = base_costs[cell_source][scale]
-    mult = scaffold_multipliers[scaffold_type]
-    
-    return base * mult
+def gaussian_peak(t, centre, width):
+    return np.exp(-((t - centre) ** 2) / (2 * width ** 2))
 
-def estimate_timeline(phase, cell_source):
-    """
-    Estimate timeline in months for each development phase.
-    """
-    base_timeline = {
-        'research': 12,       # Research to preclinical
-        'preclinical': 24,    # IND-enabling studies
-        'clinical_phase1': 18,
-        'clinical_phase2': 30,
-        'clinical_phase3': 48,
-        'approval': 12,
-    }
-    
-    if cell_source == 'ipsc':
-        for phase_key in ['research', 'preclinical']:
-            base_timeline[phase_key] *= 1.5  # iPSC takes longer
-    
-    if cell_source == 'allogeneic':
-        base_timeline['clinical_phase1'] *= 1.3  # Immune compatibility studies
-    
-    return base_timeline
+def sigmoid(t, onset, slope):
+    return 1 / (1 + np.exp(-slope * (t - onset)))
 
-# Cost comparison
-cell_sources = ['autologous_msc', 'allogeneic_msc', 'ipsc']
-scaffold_types = ['synthetic', 'decellularized', '3d_printed']
-
-print("="*70)
-print("TISSUE ENGINEERING PRODUCT DEVELOPMENT COST ESTIMATES")
-print("="*70)
-
-for scale in ['research', 'preclinical', 'clinical']:
-    print(f"\n--- {scale.upper()} SCALE ---")
-    print(f"{'Cell Source':<20} {'Synthetic':<15} {'Decellularized':<15} {'3D Printed':<15}")
-    print("-" * 70)
-    for cell in cell_sources:
-        costs = [estimate_te_cost(cell, s, scale) / 1e3 for s in scaffold_types]
-        print(f"{cell:<20} ${costs[0]:>10.0f}K   ${costs[1]:>10.0f}K   ${costs[2]:>10.0f}K")
-
-# Timeline analysis
-print("\n" + "="*70)
-print("DEVELOPMENT TIMELINE (months)")
-print("="*70)
-
-total_months = {}
-for cell in cell_sources:
-    timeline = estimate_timeline('all', cell)
-    total = sum(timeline.values())
-    total_months[cell] = total
-    print(f"\n{cell.upper()}")
-    print(f"  Research → Preclinical: {timeline['research']} months")
-    print(f"  Preclinical (IND): {timeline['preclinical']} months")
-    print(f"  Clinical Phase I: {timeline['clinical_phase1']} months")
-    print(f"  Clinical Phase II: {timeline['clinical_phase2']} months")
-    print(f"  Clinical Phase III: {timeline['clinical_phase3']} months")
-    print(f"  Regulatory Review: {timeline['approval']} months")
-    print(f"  TOTAL: {total} months ({total/12:.1f} years)")
-
-print(f"\n{'='*70}")
-print("KEY INSIGHT: iPSC-based products take ~2× longer than MSC-based products")
-print("to reach clinical trial due to reprogramming, characterization, and safety.")
+t = np.linspace(0, 21, 200)
+markers = {
+    "ALP osteogenesis": gaussian_peak(t, 10, 3),
+    "Mineralization": sigmoid(t, 14, 0.5),
+    "SOX9 chondrogenesis": gaussian_peak(t, 5, 2),
+    "Collagen II": sigmoid(t, 14, 0.4),
+    "PPAR gamma adipogenesis": gaussian_peak(t, 5, 2),
+    "Lipid droplets": sigmoid(t, 12, 0.4),
+}
+for name, curve in markers.items():
+    print(f"{name:26s} peak day {t[np.argmax(curve)]:.0f}")
+print("cells day 7 and 14:", logistic_growth(7), logistic_growth(14))
 ```
 
----
+真實案例：地塞米松 dexamethasone 在 10–100 nM 促進成骨，微摩爾級可抑制增殖甚至毒性；劑量—反應必須報告濃度與暴露時間，不能只寫「加入誘導液」。
 
-## Bonus: Diffusion-Reaction Simulation for Thick Tissue
+```mermaid
+stateDiagram-v2
+    [*] --> MSC擴增
+    MSC擴增 --> 成骨誘導
+    MSC擴增 --> 成軟骨誘導
+    MSC擴增 --> 成脂誘導
+    成骨誘導 --> ALP達峰
+    ALP達峰 --> 礦化
+    成軟骨誘導 --> SOX9上升
+    SOX9上升 --> 第二型膠原
+    成脂誘導 --> PPAR上升
+    PPAR上升 --> 脂滴累積
+```
+
+## Deep Dive 4 — 灌流生物反應器與剪切應力 Perfusion Bioreactor
+
+Martin 2004 與 Bancroft 2002 的灌流研究顯示，直接灌流可改善骨構建體的細胞分佈與礦化，但流量太高會沖走細胞與自體分泌因子。圓柱孔道層流的壁面剪切應力為：
+
+$$ \tau_w = \frac{4\mu Q_{\text{pore}}}{\pi r^3}, \qquad Q_{\text{pore}} = \frac{Q_{\text{total}}}{N_{\text{pores}}} $$
+
+變量：$\mu\approx10^{-3}$ Pa·s，$r$ 孔半徑，$Q_{\text{pore}}$ 單孔流量。算例：總流量 1 mL·min⁻¹、平行孔道 $10^4$ 條、$r=100$ μm，單孔流量 $1.67\times10^{-12}$ m³·s⁻¹，$\tau_w\approx0.0021$ Pa，低於常引用的成骨刺激窗 0.01–0.1 Pa；要達 0.1 Pa 需總流量約 47 mL·min⁻¹，或減少孔道數、縮小孔徑。原稿若把總流量直接代入單孔公式，會高估剪切四個數量級。
+
+剪切窗不是普適常數：它依細胞類型、暴露時間、波形與基質剛度而變。設計報告應同時給出 Reynolds 數確認層流、停留時間、氧進出口差與壓降。矩形微通道近似 $\tau_w=6\mu Q/(wh^2)$，只適用寬高比大的通道。
 
 ```python
-"""
-W19_CodeLab_Bonus_Diffusion_Reaction.py
-========================================
-1D diffusion-reaction model for oxygen in thick tissue construct.
-Compare static vs. perfusion culture.
-"""
+def wall_shear_pa(Q_total_ml_min, n_pores, r_m, mu=1e-3):
+    Q_total = Q_total_ml_min * 1e-6 / 60.0      # mL/min to m^3/s
+    Q_pore = Q_total / n_pores
+    return 4 * mu * Q_pore / (np.pi * r_m**3)
 
-def diffusion_reaction_steady(L, D, Q, C_surf=0.2, C_crit=0.02):
-    """
-    Steady-state oxygen concentration profile.
-    
-    d²C/dx² = Q/D (reaction)
-    
-    Solution: C(x) = C_surf - (Q/D)*(L*x - x²/2)  [no perfusion]
-             C(x) = C_crit + (C_surf-C_crit)*x/L  [linear, with perfusion]
-    
-    Returns concentration profile and maximum thickness.
-    """
-    x = np.linspace(0, L, 100)
-    
-    # No perfusion (diffusion only)
-    C_no_perf = C_surf - (Q/D) * (L * x - x**2 / 2)
-    
-    # With perfusion (linear gradient maintained by flow)
-    C_perf = C_crit + (C_surf - C_crit) * (1 - x/L)
-    
-    # Critical thickness without perfusion
-    # C(L) = C_crit → L_crit = sqrt(2*D*(C_surf-C_crit)/Q)
-    L_crit = np.sqrt(2 * D * (C_surf - C_crit) / Q)
-    
-    return x, C_no_perf, C_perf, L_crit
+for Q in (0.5, 1, 5, 10, 50):
+    tau = wall_shear_pa(Q, n_pores=10_000, r_m=100e-6)
+    print(f"Q={Q:5.1f} mL/min  tau={tau:.4f} Pa")
+# 孔半徑減半，同一單孔流量下剪切升 8 倍
+print("r halved:", wall_shear_pa(1, 10_000, 50e-6))
+```
 
-# Parameters
-D = 1.5e-9  # m²/s (O₂ in tissue)
-Q = 1e-5    # mol/m³/s (MSC O₂ consumption)
-C_surf = 0.2  # mol/m³ (21% O₂ at surface)
-C_crit = 0.02  # mol/m³ (10% of surface)
+真實案例：旋轉壁生物反應器適合軟骨低剪切懸浮，灌流式適合骨；選反應器先看目標組織的力學訊號，而不是設備是否先進。
 
-# Compare different scaffold thicknesses
-thicknesses = [0.1e-3, 0.2e-3, 0.5e-3, 1e-3]  # 100 μm to 1 mm
+```mermaid
+flowchart LR
+    A[培養液儲槽] --> B[蠕動泵]
+    B --> C[支架腔室]
+    C --> D[出口氧與 pH 感測]
+    D --> E{氧差過大}
+    E -->|是| F[提高流量或氧分壓]
+    E -->|否| G[維持流量]
+    F --> B
+    G --> A
+```
 
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+## Deep Dive 5 — 氧擴散—反應、成本與轉化 Diffusion Limit and Translation
 
-ax1 = axes[0]
-colors = ['b', 'g', 'orange', 'r']
-for L, color in zip(thicknesses, colors):
-    x, C_np, C_p, _ = diffusion_reaction_steady(L, D, Q)
-    ax1.plot(x*1e6, C_np*100, color=color, lw=2, label=f'L = {L*1e6:.0f} μm (static)')
-    ax1.plot(x*1e6, C_p*100, color=color, lw=2, ls='--', label=f'L = {L*1e6:.0f} μm (perf)')
+穩態一維擴散—反應方程 $D\,d^2C/dx^2=Q$，表面濃度 $C_s$、深處無通量，解得臨界半厚度：
 
-ax1.axhline(C_crit*100, color='red', ls=':', lw=2, label='Critical O₂ (2%)')
-ax1.set_xlabel('Position x (μm from surface)', fontsize=12)
-ax1.set_ylabel('O₂ Concentration (%)', fontsize=12)
-ax1.set_title('Oxygen Profile: Static vs. Perfusion', fontsize=14)
-ax1.legend(fontsize=8)
-ax1.grid(True, alpha=0.3)
+$$ L_{\text{crit}} = \sqrt{\frac{2D\left(C_s-C_{\text{crit}}\right)}{Q}} $$
 
-# Critical thickness vs. consumption rate
-ax2 = axes[1]
-Q_range = np.logspace(-7, -3, 100)  # mol/m³/s
-L_crit_range = np.sqrt(2 * D * (C_surf - C_crit) / Q_range) * 1e6  # μm
+變量：$D\approx1.5\times10^{-9}$ m²·s⁻¹，$C_s\approx0.20$ mol·m⁻³（約 0.2 mM），$C_{\text{crit}}\approx0.02$ mol·m⁻³。關鍵是 $Q$：細胞密度 $10^{14}$ cells·m⁻³（即 $10^8$ cells·mL⁻¹）乘每細胞耗氧約 $5\times10^{-17}$ mol·s⁻¹，得 $Q\approx5\times10^{-3}$ mol·m⁻³·s⁻¹，於是 $L_{\text{crit}}\approx330$ μm。若誤用 $Q=10^{-5}$，會算出 7.4 mm，錯誤地以為厚構建體可靜態培養。Griffith 2002 亦強調血管化是組織工程的核心瓶頸。
 
-ax2.loglog(Q_range, L_crit_range, 'b-', lw=2.5)
-ax2.axhline(200, color='orange', ls='--', lw=2, label='Typical static limit: 200 μm')
-ax2.axhline(500, color='green', ls='--', lw=2, label='Perfusable limit: 500 μm')
-ax2.fill_between(Q_range, 0, 200, alpha=0.1, color='green', label='Viable without perfusion')
-ax2.fill_between(Q_range, 200, 1000, alpha=0.1, color='orange', label='Needs perfusion')
-ax2.set_xlabel('O₂ Consumption Rate Q (mol/m³/s)', fontsize=12)
-ax2.set_ylabel('Critical Thickness L (μm)', fontsize=12)
-ax2.set_title('Diffusion Limit: Tissue Thickness vs. Metabolism', fontsize=14)
-ax2.legend(fontsize=9)
-ax2.grid(True, alpha=0.3, which='both')
-ax2.set_xlim(1e-7, 1e-3)
-ax2.set_ylim(10, 5000)
+```python
+def critical_thickness_um(D=1.5e-9, Cs=0.20, Ccrit=0.02, Q=5e-3):
+    return np.sqrt(2 * D * (Cs - Ccrit) / Q) * 1e6
 
-plt.tight_layout()
-plt.savefig('W19_diffusion_limit.png', dpi=150)
-plt.show()
+for Q in (1e-4, 1e-3, 5e-3, 1e-2, 5e-2):
+    print(f"Q={Q:.0e} mol/m3/s  Lcrit={critical_thickness_um(Q=Q):.0f} um")
+```
 
-print("\n=== Diffusion-Reaction Analysis ===")
-print(f"Without perfusion, max tissue thickness: {np.sqrt(2*D*(C_surf-C_crit)/Q)*1e6:.0f} μm")
-print(f"Perfusion enables: {500:.0f} μm+ (practical limit)")
-print(f"Clinical targets (>1 mm): Require pre-vascularization!")
+成本與時間模型只能作數量級估算：自體 MSC 臨床開發常為數百萬至千萬美元級，iPSC 產品因重編程、致瘤性與基因組穩定性檢測更貴更慢。把成本寫成單一數字而不給假設（批次大小、失敗率、GMP 廠房、臨床期別）是假精確。時間上研究、臨床前、I–III 期與審批合計常達 10–15 年；3D 列印提高個體化卻增加驗證負擔，脫細胞材料增加供體篩查成本。
+
+```python
+base_cost_usd = {
+    "autologous_msc": {"research": 5e4, "preclinical": 5e5, "clinical": 5e6},
+    "allogeneic_msc": {"research": 1e5, "preclinical": 1e6, "clinical": 1e7},
+    "ipsc": {"research": 5e5, "preclinical": 5e6, "clinical": 5e7},
+}
+scaffold_factor = {"synthetic": 1.0, "decellularized": 1.5, "3d_printed": 2.0}
+
+def estimate_cost(cell, scaffold, scale):
+    return base_cost_usd[cell][scale] * scaffold_factor[scaffold]
+
+for cell in base_cost_usd:
+    print(cell, f"${estimate_cost(cell, 'synthetic', 'clinical')/1e6:.0f}M clinical order")
+```
+
+真實案例：皮膚替代物較早商業化，因其薄、擴散距離短且終點明確；全器官構建仍受血管、神經與免疫整合限制。轉化難度與厚度、代謝率大致同向，這正是擴散模型給產品策略的啟示。
+
+```mermaid
+classDiagram
+    class Scaffold {
+        +porosity
+        +poreSize
+        +modulus
+        +degradationRate
+    }
+    class CellPopulation {
+        +density
+        +oxygenConsumption
+        +lineage
+    }
+    class Bioreactor {
+        +flowRate
+        +shearStress
+        +oxygenInlet
+    }
+    class Product {
+        +costOrder
+        +regulatoryPath
+        +clinicalEndpoint
+    }
+    Scaffold --> CellPopulation : supports
+    Bioreactor --> Scaffold : perfuses
+    CellPopulation --> Product : defines potency
+    Scaffold --> Product : defines device part
 ```
 
 ---
 
-## Lab Report Checklist
+## 詳解 1
 
-| Task | Description | File |
-|------|-------------|------|
-| ☐ Ex 1 | Scaffold porosity/permeability analysis | `W19_scaffold_permeability.png` |
-| ☐ Ex 2 | Growth factor release kinetics modeling | `W19_gf_release_kinetics.png` |
-| ☐ Ex 3 | MSC trilineage differentiation curves | `W19_msc_trilineage.png` |
-| ☐ Ex 4 | Bioreactor shear stress calculation | `W19_bioreactor_shear.png` |
-| ☐ Ex 5 | Tissue engineering cost/timeline model | Console output |
-| ☐ Bonus | Diffusion-reaction simulation | `W19_diffusion_limit.png` |
+孔隙率只說孔體積比例，不說孔徑與互連性。Kozeny–Carman 中 $K\propto\varepsilon^3 d^2/(1-\varepsilon)^2$，同為 $\varepsilon=0.8$，孔徑 50 μm 與 500 μm 的 $K$ 相差 $(500/50)^2=100$ 倍。若大孔彼此不連通，有效滲透率還會更低。報告支架必須同時給孔隙率、孔徑分佈、互連性與實測 $K$。
+
+## 詳解 2
+
+$L_{\text{crit}}\propto Q^{-1/2}$，消耗率升 4 倍，厚度變為 $1/\sqrt{4}=1/2$。原因是濃度降落與距離平方成正比：距離加倍，擴散梯度與總消耗同時累積。算例：$Q$ 由 $5\times10^{-3}$ 升至 $2\times10^{-2}$，$L_{\text{crit}}$ 由約 330 μm 降至約 165 μm。
+
+## 詳解 3
+
+$n=0.47$ 對球體（Fick 門檻 0.43）屬異常傳輸，對圓柱（0.45）略高於 Fick，對薄片（0.5）仍屬 Fick 擴散。先報幾何再報機制；微球還要考慮粒徑分佈，否則 $n$ 會混入多分散效應。
+
+## 詳解 4
+
+總劑量相同時，突釋把高濃度集中在首日，局部濃度可超過治療窗，引起炎症、異位骨化與受體下調；其後慢相又可能低於有效濃度。雙相算例首日 16.7%、首週 51.6%，若目標是 28 天均勻釋放，應降低表面吸附、加塗層或改用親和結合，而非增加總載量。
+
+## 詳解 5
+
+指數模型假設營養與空間無限。當細胞接近承載量 $K$、接觸抑制與營養限制出現，logistic 曲線轉入平台。算例第 14 天指數預測 $6.4\times10^8$，logistic 約 $8.7\times10^7$。擴增計劃還要計入傳代損失、衰老與分化潛能下降，細胞數達標不等於效能達標。
+
+## 詳解 6
+
+層流下 $\tau_w\propto Q$，流量加倍剪切加倍；氧輸送率亦約隨流量加倍，但出口氧濃度上升令單位流量收益遞減。當剪切超過黏附強度或沖走自體分泌因子，提高流量反而降低礦化。最優流量是氧差、剪切窗與壓降三者交集，要用出口氧感測閉環調節。
+
+## 詳解 7
+
+Engler 2006 顯示 MSC 經整合素—細胞骨架—核轉錄感知剛度，約 1 kPa、10 kPa、30 kPa 分別偏向不同譜系。剛度改變細胞鋪展、牽引力與 YAP/TAZ 定位，故是分化訊號。注意二維基質結果不能直接套到三維支架，孔徑與降解會改變有效力學環境。
+
+## 詳解 8
+
+PLGA 降解加快：釋放由擴散轉向侵蝕主導、突釋後出現二次加速；乳酸與乙醇酸累積令局部 pH 下降，抑制細胞並加速自催化降解；模量提早喪失，缺損未癒合前支架已塌陷。三者耦合，故降解時間要與組織生成時間匹配，並量度 pH 與模量而非只量質量損失。
+
+## 詳解 9
+
+ALP 是早期成骨標誌，峰值高只表示成骨程序啟動；最終骨量取決於礦化持續時間、血管供應、力學荷載與破骨重塑。ALP 過早達峰後細胞死亡，骨量仍低。應同時報告 DNA 歸一化 ALP、鈣沉積、骨鈣素與組織學骨面積。
+
+## 詳解 10
+
+5 mm 厚、半厚度 2.5 mm，遠超約 330 μm 臨界值。三種改法：一、灌流孔道間距縮至約 600 μm，使每點距孔道小於 300 μm；二、降低細胞密度 4 倍，$L_{\text{crit}}$ 只升 2 倍至約 660 μm，仍不足且功能下降；三、預血管化或提高氧分壓，$C_s$ 加倍只令 $L_{\text{crit}}$ 升約 $\sqrt{2}$ 倍。結論：幾何改造收益最大，單靠加氧或減細胞不足。
 
 ---
 
-## Extension Challenge (Research-level)
+## 實驗報告清單 Lab Report Checklist
 
-**Challenge**: Model the spatial distribution of growth factor in a 3D printed scaffold with graded pore size. Use COMSOL-style finite element approach or implement your own 3D diffusion-reaction solver.
+| 任務 Task | 內容 Description | 輸出 Output |
+|---|---|---|
+| Ex 1 | 支架孔隙率、滲透率與模量權衡，附單位檢查 | 表格與 $K$–$\varepsilon$ 圖 |
+| Ex 2 | 釋放模型比較，K-P 只擬合首 60% 並報幾何門檻 | 曲線、$n$ 值與機制判斷 |
+| Ex 3 | MSC 三系標誌時序與 logistic 擴增 | 三系曲線與細胞數估算 |
+| Ex 4 | 灌流剪切，總流量先除孔道數 | 剪切—流量表與最優流量 |
+| Ex 5 | 成本與時間數量級模型，列明假設 | 成本表與敏感度討論 |
+| Bonus | 氧擴散—反應，用緻密組織 $Q$ 量級 | $L_{\text{crit}}$–$Q$ 圖 |
 
-**Hint**: Start with 1D, then extend to 2D axisymmetric geometry. Consider spatially varying degradation rate (surface eroding vs. bulk eroding polymer).
+## 延伸挑戰 Extension Challenge
+
+設計一個梯度孔徑 3D 列印支架：外層孔徑 500 μm 利血管長入，內層 200 μm 利細胞黏附。用一維分段 $K(x)$ 與擴散—反應模型估算壓降與中心氧濃度，再討論梯度方向若反轉會發生甚麼。報告須含敏感度分析：孔徑、細胞密度與流量各變動 ±50% 時，結論是否仍成立。
+
+## 參考學者與年份 Key References
+
+Langer 1993；Vacanti 1993；Gibson 1982；Ashby 1982；Krogh 1919；Kozeny 1927；Carman 1937；Higuchi 1963；Korsmeyer 1983；Peppas 1985；Pittenger 1999；Dominici 2006；Engler 2006；Discher 2005；Atala 2006；Vunjak-Novakovic 1999；Martin 2004；Bancroft 2002；Griffith 2002。

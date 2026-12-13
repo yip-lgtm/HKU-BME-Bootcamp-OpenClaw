@@ -1,649 +1,367 @@
 # Week 18 Notes — Medical Imaging II (MRI, Nuclear & Optical Imaging)
 
-> **Course**: BMED3501/BMED3504 — Medical Imaging / Molecular Imaging  
-> **Week**: 18 of 24 | **Phase**: 3 (Core BME Applications)  
-> **Prerequisites**: Quantum physics basics, signal processing, nuclear physics fundamentals  
-> **CE advantage**: Your Fourier transform knowledge (signal processing) transfers directly to MRI k-space encoding and image reconstruction
+> **Course**: BMED3501/BMED3504 — Medical Imaging / Molecular Imaging
+> **Week**: 18 of 24 | **Phase**: 3 (Core BME Applications)
+> **Prerequisites**: 量子物理基礎、信號處理、核物理基礎 quantum physics, signal processing, nuclear physics
+> **CE advantage**: 傅里葉變換知識直接轉移到 MRI k-space 編碼與重建；Fourier knowledge transfers directly to k-space.
 
----
+本週回答一個核心工程問題：同一人體組織，為何 MRI 看見水與脂肪的弛豫差異、PET 看見葡萄糖代謝、OCT 看見視網膜分層？答案不在「哪台機器更先進」，而在每種模態選擇了哪一種物理對比機制 contrast mechanism、付出甚麼靈敏度與分辨率代價、又引入甚麼偽影 artefact。學完應能由基本常數算出拉莫爾頻率、弛豫恢復、SUV、衰減損失與 OCT 軸向分辨率，並能為臨床問題選擇模態而非背誦清單。
 
-## 問題 1：5 個核心心智模型
+## 中英對照術語表 Terminology
 
-### 1. Magnetic Resonance Imaging (MRI) Physics / 磁共振成像物理學
+| 中文 | English | 本週意義 |
+|---|---|---|
+| 拉莫爾進動 | Larmor precession | 質子磁矩繞主磁場進動，頻率決定射頻 |
+| 縱向弛豫 | longitudinal relaxation T1 | 磁化沿主磁場恢復，能量交給晶格 |
+| 橫向弛豫 | transverse relaxation T2 | 橫向磁化相位分散，信號衰減 |
+| 自由感應衰減 | free induction decay FID | 射頻脈衝後線圈接收的衰減信號 |
+| k 空間 | k-space | MRI 原始數據所在的空間頻率域 |
+| 相位編碼 | phase encoding | 用梯度脈衝令相位隨位置變化 |
+| 頻率編碼 | frequency encoding | 讀出時頻率隨位置變化 |
+| 正電子湮滅 | positron annihilation | 正電子與電子湮滅產生兩光子 |
+| 符合探測 | coincidence detection | 同時探測兩光子定義響應線 |
+| 響應線 | line of response LOR | 兩探測器連線，事件位於其上 |
+| 標準攝取值 | standardized uptake value SUV | 組織活度濃度除以劑量體重比 |
+| 衰減校正 | attenuation correction | 補償光子穿過身體的損失 |
+| 光學相干斷層掃描 | optical coherence tomography OCT | 低相干干涉量測深度反射 |
+| 斯托克斯位移 | Stokes shift | 發射波長長於激發波長 |
+| 近紅外窗口 | near-infrared window | 組織吸收較低的光學波段 |
+| 擴散加權成像 | diffusion-weighted imaging DWI | 對水分子擴散受限敏感 |
 
-**Larmor Precession** (nuclear magnetic resonance):
+## 5 個核心心智模型
 
-$$\omega_0 = \gamma \cdot B_0$$
+### 模型 1：進動與弛豫決定 MRI 對比 — Bloch 1946
 
-$$\omega_0 = 2\pi \cdot f_0 = 2\pi \cdot \left(\frac{\gamma}{2\pi}\right) \cdot B_0$$
+Bloch 1946 建立核磁共振的宏觀磁化描述；Lauterbur 1973 加入梯度令位置可編碼。質子在主磁場 $B_0$ 中以拉莫爾頻率進動，射頻脈衝把淨磁化翻到橫向平面，線圈才收到信號。之後縱向分量以 T1 恢復、橫向分量以 T2 衰減，兩者是不同物理過程：T1 是能量交換，T2 是相位一致性喪失。1.5 T 時脂肪 T1 約 250 ms、腦白質約 600 ms、灰質約 1000 ms、腦脊液約 3000 ms；T2 則白質約 70 ms、灰質約 100 ms、腦脊液約 1500 ms。應用上短 TR 短 TE 的 T1 加權看解剖與釓增強，長 TR 長 TE 的 T2 加權看水腫與病變。記住數字關係比記「誰亮誰暗」可靠，因為亮度由 TR、TE、翻轉角共同決定。
 
-where:
-- ω₀ = Larmor frequency (rad/s)
-- γ = gyromagnetic ratio (rad/T·s)
-- γ/2π = 42.58 MHz/T (for ¹H proton)
-- B₀ = static magnetic field strength (T)
+$$f_0=\frac{\gamma}{2\pi}B_0$$
 
-| Field strength | B₀ (T) | f₀ (MHz) for ¹H |
-|----------------|---------|-----------------|
-| Low field | 0.2-0.5 | 8.5-21.3 |
-| Mid field | 1.0-1.5 | 42.6-63.9 |
-| High field | 3.0 | 127.7 |
-| Ultra-high | 7.0 | 298.1 |
-| Research | 11.7 | 498.0 |
+其中 $f_0$ 為拉莫爾頻率 Hz，$\gamma/2\pi=42.58$ MHz/T 為氫核旋磁比，$B_0$ 為主磁場 T。例：3.0 T 時 $f_0=42.58\times3.0=127.74$ MHz；1.5 T 為 63.87 MHz；7 T 為 298.06 MHz。射頻必須對準此頻率，偏離即激發效率下降。
 
-**Net magnetization** (equilibrium):
+### 模型 2：k-space 是圖像的傅里葉域 — Ljunggren 1983
 
-$$M_0 = \frac{\gamma^2 \hbar^2 B_0 N}{4k_B T}$$
+Ljunggren 1983 與 Twieg 1983 把 MRI 採集形式化為 k-space 軌跡。梯度不是「拍照」，而是控制採集點在空間頻率域移動的速度與方向。中心低頻決定整體對比與信噪比，外圍高頻決定邊緣與細節。相位編碼逐行填，頻率編碼沿行讀出；採樣間距決定視野，最大 k 值決定分辨率。這解釋為何運動偽影沿相位編碼方向傳播、為何截斷外圍令圖像模糊、為何並行成像可跳行採集再用線圈靈敏度補回。EPI 用快速梯度切換一次激發填滿多行，換取速度但放大磁敏感偽影。
 
-where N = proton density, ħ = reduced Planck constant, k_B = Boltzmann constant.
+$$k_x(t)=\frac{\gamma}{2\pi}\int_0^t G_x(\tau)\,d\tau$$
 
-**Bloch equations** (with relaxation):
+$k_x$ 單位 cycles/m，$G_x$ 為 x 梯度 T/m，$\tau$ 為時間。例：$G_x=10$ mT/m 持續 1 ms，$k_x=42.58\times10^6\times0.010\times0.001=425.8$ cycles/m。若最大 $k$ 為 500 cycles/m，分辨率約 $1/(2\times500)=1$ mm。
 
-$$\frac{dM_z}{dt} = \gamma(\mathbf{M} \times \mathbf{B})_z - \frac{M_z - M_0}{T_1}$$
+### 模型 3：湮滅幾何代替準直器 — Phelps 1975
 
-$$\frac{dM_{xy}}{dt} = \gamma(\mathbf{M} \times \mathbf{B})_{xy} - \frac{M_{xy}}{T_2}$$
+Phelps 1975 推動 PET 系統化。正電子發射核素如氟-18 衰變放出正電子，行進約 0.5 mm 量級後與電子湮滅，產生兩個 511 keV 光子近乎背對背。探測器環以符合時間窗判斷兩光子同源，連線即響應線，毋須鉛準直器吸收絕大部分光子，故靈敏度遠高於 SPECT。代價是隨機符合、散射符合、衰減與正電子射程。PET 分辨率臨床約 4–5 mm，靈敏度可達皮摩爾至納摩爾示蹤劑濃度量級，適合分子過程而非精細解剖。FDG-PET 看葡萄糖代謝，用於腫瘤分期、淋巴瘤療效與腦代謝。
 
-**T1 (longitudinal/spin-lattice relaxation)**:
-- Time constant for M_z to return to M₀
-- Mechanism: energy transfer from excited protons to lattice (molecular motions)
-- T1 values: CSF ≈ 3000 ms, WM ≈ 600 ms, GM ≈ 1000 ms, muscle ≈ 900 ms, fat ≈ 250 ms
-- T1 increases with B₀ (T1 ∝ B₀^α, α ≈ 0.3-0.5)
+### 模型 4：定量必須校正輸入與衰減 — Patlak 1983
 
-**T2 (transverse/spin-spin relaxation)**:
-- Time constant for M_xy to decay to zero
-- Mechanism: dephasing due to proton-proton magnetic interactions
-- T2 values: CSF ≈ 1500 ms, WM ≈ 70 ms, GM ≈ 100 ms, muscle ≈ 40 ms
-- T2 is independent of B₀
+Patlak 1983 的圖形分析把不可逆攝取的組織活度與血漿輸入函數聯繫起來。SUV 是其臨床簡化版：把組織濃度除以注射劑量與體重比，理想均勻分布時為 1。但 SUV 受攝取時間、血糖、體組成、重建參數與部分容積效應影響，2.5 不是生物學定律。嚴謹定量要做衰減、散射、隨機、死時間與校準校正，必要時用動態採集與 Patlak 斜率 $K_i$ 表示淨流入率。應用包括治療前後同一協議比較；協議不同，數字不可直接比。
 
-**T2* (effective T2)**:
-$$1/T_2^* = 1/T_2 + \gamma \Delta B_{local}$$
+$$SUV=\frac{C_{tissue}}{D_{inj}/W}$$
 
-T2* includes static field inhomogeneities (susceptibility differences, B₀ inhomogeneity). GRE sequences are sensitive to T2*.
+$C_{tissue}$ 為組織活度濃度 kBq/g，$D_{inj}$ 為注射劑量 kBq，$W$ 為體重 g。例：濃度 5 kBq/g、劑量 370 MBq、體重 70 kg，分母 $370000/70000=5.29$ kBq/g，$SUV=5/5.29=0.95$，接近均勻分布而非「945」，單位檢查可避免千倍錯誤。
 
-**学者的研究**: Bloch (1946) — NMR discovery; Lauterbur (1973) — MRI invention; Haase et al. (1986) — FLASH fast imaging
+### 模型 5：相干長度把光變成深度尺 — Huang 1991
 
-**BME application**: Neurological imaging (stroke, tumors), musculoskeletal (cartilage, spine), cardiac MRI, functional MRI (fMRI), MR spectroscopy
+Huang 1991 提出 OCT。低相干光源的相干長度短，只有樣品反射光與參考臂光程差在相干範圍內才干涉，因此可分辨微米深度，原理像超聲 A 模式但用光。軸向分辨率由光源帶寬決定、橫向由聚焦光學決定，兩者解耦是 OCT 的關鍵優勢。近紅外 800–1300 nm 穿透約 1–3 mm，適合視網膜與血管內成像；熒光成像則靠激發與發射波長差分離信號，穿透可達厘米但散射令分辨率差。Weissleder 1999 的分子影像框架把探針、靶點與模態連成設計問題。
 
----
+$$\delta_z=\frac{2\ln2}{\pi}\frac{\lambda_0^2}{\Delta\lambda}\approx0.44\frac{\lambda_0^2}{\Delta\lambda}$$
 
-### 2. K-space and MRI Encoding / K空間編碼
+$\delta_z$ 為軸向分辨率，$\lambda_0$ 為中心波長，$\Delta\lambda$ 為帶寬。例：$\lambda_0=1300$ nm、$\Delta\lambda=100$ nm，$\delta_z=0.44\times1300^2/100=7436$ nm，約 7.4 μm。帶寬加倍，分辨率約改善一倍。
 
-**K-space**: Fourier domain of MRI image.
+```mermaid
+mindmap
+  root((Imaging II))
+    MRI
+      Larmor frequency
+      T1 and T2
+      k-space
+    Nuclear
+      PET coincidence
+      SPECT collimator
+      SUV quantification
+    Optical
+      OCT coherence
+      Fluorescence shift
+      NIR windows
+```
 
-$$k_x = \frac{\gamma G_x \cdot t}{2\pi}, \quad k_y = \frac{\gamma G_y \cdot t}{2\pi}$$
+## 3 個根本分歧
 
-**K-space trajectory**:
-- **Cartesian**: Linear phase encoding (G_y) + frequency encoding (G_x)
-- **Radial**: Radial projections through k-space
-- **Spiral**: Spiral trajectory from center outward
+### 分歧 1：高場強是否必然更好
 
-**MR signal** (from FID):
-$$s(t) = \iint M(x,y) \cdot e^{-i2\pi(k_x x + k_y y)} \, dx \, dy = \mathcal{F}\{M(x,y)\}$$
+支持高場一方指出信噪比大致隨 $B_0$ 上升，7 T 可做亞毫米皮層與波譜，化學位移分離更佳。反對一方指出 T1 變長、射頻波長在組織中縮短造成 $B_1$ 不均勻、磁敏感偽影與比吸收率 SAR 上升，植入物限制亦更嚴。含義：選場強是任務優化，不是越大越好；常規臨床 1.5 T 穩健，神經精細研究才值得 7 T 的成本與偽影管理。
 
-The MR image is the inverse Fourier transform of k-space data:
-$$M(x,y) = \mathcal{F}^{-1}\{s(k_x, k_y)\}$$
+### 分歧 2：PET 定量應否只看 SUV 閾值
 
-**K-space properties**:
-| K-space region | Spatial frequency | Contains |
-|----------------|------------------|---------|
-| Center (k=0) | Low frequencies | Image contrast, SNR |
-| Periphery (k_max) | High frequencies | Edges, resolution |
-| Lines | Phase encoding | Fixed k_y |
+臨床簡化派認為 SUVmax 易溝通，2.5 閾值方便分流。定量派指出 SUV 受血糖、攝取時間、體重組成與重建影響，炎症亦可高攝取，小病灶受部分容積低估。含義：報告應給協議條件與變化率，療效評估用同一掃描儀與時間窗，必要時以動態動力學或活檢裁決，不能把閾值當病理診斷。
 
-**Resolution**:
-$$\Delta x = \frac{1}{2k_{x,max}} = \frac{\pi}{\gamma G_x \cdot T_{read}}$$
+### 分歧 3：內源對比還是外源探針
 
-**FOV**:
-$$\text{FOV} = \frac{2\pi}{\Delta k_x} = \frac{1}{\Delta k_x}$$
+內源派主張 BOLD、擴散、磁敏感加權無需注射、可重複、反映生理。外源派指出釓、放射示蹤劑與熒光探針提供靶向特異性與高靈敏度，內源信號常是間接代理。含義：問「過程是否已有可量測的內源簽名」；腦激活可用 BOLD，受體佔有率則需放射配體，腫瘤邊界術中可用熒光探針但要驗證特異性與清除動力學。
 
-**学者的研究**: Ljunggren (1983) — k-space formalism; Twieg (1983) — k-space trajectory analysis
-
-**BME application**: Fast imaging (EPI, FLASH), parallel imaging (SENSE, GRAPPA), compressed sensing
-
----
-
-### 3. Nuclear Imaging: PET and SPECT / 核醫學成像
-
-**PET (Positron Emission Tomography)**:
-
-**Positron decay**:
-$${}^{18}F \rightarrow {}^{18}O + e^+ + \nu_e \quad (T_{1/2} = 110 \text{ min})$$
-
-**Annihilation** (e⁺ + e⁻ → 2γ):
-- e⁺ loses kinetic energy → thermalizes → annihilates with e⁻
-- Produces two 511 keV γ-photons at **180°** apart (almost simultaneous)
-- Annihilation within ~0.5 mm (positron range) → spatial resolution limit
-
-**Coincidence detection**:
-- True coincidence: Both γs detected by detector pair → event
-- Scatter coincidence: One γ scattered → wrong line of response
-- Random coincidence: Unrelated γs detected simultaneously → noise
-- Dead time: Detector saturation → count rate loss
-
-**Spatial resolution** in PET:
-$$\Delta x_{PET} \approx \sqrt{(0.005 \cdot R)^2 + (0.004 \cdot R)^2 + (0.5)^2 + (0.2)^2}$$
-
-where R = ring diameter. Resolution limited by: positron range (~0.5 mm), non-colinearity (~0.5 mm), detector resolution (~4 mm for BGO, ~5 mm for LSO).
-
-**Sensitivity**: ~10⁻¹¹ to 10⁻¹² M (much higher than MRI)
-
-**SPECT (Single Photon Emission CT)**:
-- γ-emitters: ⁹⁹ᵐTc (140 keV, T½ = 6h), ¹³¹I (364 keV), ²⁰¹Tl (70 keV)
-- Collimator required (lead or tungsten) → 10⁴-10⁵ efficiency loss
-- Resolution: ~8-15 mm (limited by collimator)
-- Sensitivity: ~10⁻¹⁰ to 10⁻¹¹ M
-
-**学者的研究**: Phelps et al. (1975) — PET; Brownell & Sweet (1955) — first PET prototype; Jaszczak et al. (1984) — SPECT
-
-**BME application**: Cancer staging (FDG-PET), brain metabolism (FDG), cardiac viability, bone metastases, SPECT myocardial perfusion
-
----
-
-### 4. PET Quantification: SUV and Kinetic Modeling / PET定量
-
-**Standardized Uptake Value (SUV)**:
-
-$$SUV = \frac{\text{Activity concentration (MBq/mL)}}{\text{Injected dose (MBq) / \text{Body weight (g)}}}$$
-
-$$SUV = \frac{r_{tissue}}{D_{inj}/W}$$
-
-where r_tissue = activity concentration (kBq/g), D_inj = injected dose (MBq), W = patient weight (g). Ideal SUV = 1.0 for uniform distribution.
-
-**SUV correction factors**:
-| Factor | Typical range | Effect |
-|--------|--------------|--------|
-| Body weight | 50-100 kg | SUV_weighted |
-| Lean body mass | — | Better for obese patients |
-| BSA | — | Alternative normalization |
-| Blood glucose | — | FDG competition |
-
-**SUV threshold for malignancy**:
-- SUV < 2.5: Likely benign
-- SUV > 2.5: Suspicious for malignancy
-- SUV > 4.0: Highly suspicious
-
-**Kinetic modeling** (Patlak plot):
-$$\frac{C_t(t)}{C_p(t)} = K_i \cdot \frac{\int_0^t C_p(\tau) d\tau}{C_p(t)} + V_d$$
-
-where C_t = tissue activity, C_p = plasma activity, K_i = influx constant (ml/g/min), V_d = distribution volume.
-
-**学者的研究**: Huang et al. (1980) — SUV formula; Patlak & Blasberg (1985) — graphical analysis; Mankoff & Bellon (2001) — PET quantification
-
-**BME application**: Tumor staging, treatment response monitoring, FDG-PET for lymphoma, amyloid PET for Alzheimer's, perfusion imaging
-
----
-
-### 5. Optical Imaging / 光學成像
-
-**Optical Coherence Tomography (OCT)**:
-
-**Low-coherence interferometry**:
-$$I_{det} \propto I_{ref} + I_{sample} + 2\sqrt{I_{ref} \cdot I_{sample}} \cdot \cos(2kL)$$
-
-where L = path length difference, k = 2π/λ.
-
-**Resolution**:
-- Axial: δ_z = (2ln2/π) × (λ₀²/Δλ) ≈ 3-10 μm (bandwidth-limited)
-- Lateral: δ_x ≈ λ/(2NA) ≈ 5-20 μm (lens-dependent)
-- Depth: 1-3 mm (near-infrared penetration in tissue)
-
-**OCT vs. ultrasound**: Same principle as A-mode ultrasound, but uses light (nIR, λ=800-1300 nm) instead of sound. Speed of light is c = 3×10⁸ m/s, so travel time for 1 mm depth = 6.7 fs → requires interferometry (no direct time-of-flight measurement).
-
-**Types of OCT**:
-1. **TD-OCT** (time-domain): Moving reference arm; depth scanning
-2. **FD-OCT** (frequency-domain): Spectrometer + FFT; no moving parts; faster
-3. **SS-OCT** (swept-source): Tunable laser + single detector; fastest
-
-**Fluorescence imaging**:
-- Excitation wavelength: λ_ex for fluorophore
-- Emission wavelength: λ_em > λ_ex (Stokes shift)
-- Quantum yield: fraction of absorbed photons re-emitted
-
-**Near-infrared fluorescence (NIRF)**:
-- Window I: 650-900 nm (lower absorption, better penetration)
-- Window II: 1000-1700 nm (even better penetration, less auto-fluorescence)
-- Depth: up to 5-10 cm in tissue (diffuse optical tomography)
-
-**学者的研究**: Huang et al. (1991) — OCT; Weissleder (1999) — molecular imaging; Ntziachristos et al. (2002) — fluorescence molecular tomography
-
-**BME application**: OCT: ophthalmology (retina), intravascular imaging; Fluorescence: tumor margin detection, sentinel lymph node mapping, surgical guidance
-
----
-
-## 問題 2：3 個根本分歧
-
-### 分歧 1：T1 vs. T2 Weighting — Which Contrast to Use?
-
-**T1-weighted**: Short TR, short TE. Best for anatomical detail, fat is bright, CSF is dark. Gadolinium contrast agents enhance T1 (Gd shortens T1). Good for: brain anatomy, post-contrast imaging, fat suppression.
-
-**T2-weighted**: Long TR, long TE. CSF is bright (T2 of water >> tissue). Best for: pathology (edema, tumors, inflammation appear bright). Heavily T2: even brighter CSF — good for hydrocephalus, white matter lesions.
-
-**Resolution**: Choose based on clinical question. T1: anatomy, gadolinium enhancement. T2: pathology, fluid. FLAIR: T2 but CSF suppressed — best for white matter lesions (MS). DWI: diffusion-weighted — best for acute stroke.
-
----
-
-### 分歧 2：PET vs. SPECT
-
-**PET** (positron emitters): 
-- Advantages: Higher sensitivity (10×SPECT), better resolution (4-5 mm), quantitative (SUV), true 3D (no collimator), time-of-flight (TOF) improves SNR
-- Disadvantages: Short-lived isotopes (¹⁸F T½=110 min, ¹⁵O T½=2 min), cyclotron required, expensive
-- Best for: FDG-PET (cancer, brain), ¹⁵O perfusion, ¹¹C PiB amyloid
-
-**SPECT** (gamma emitters):
-- Advantages: Widely available, longer-lived isotopes (⁹⁹ᵐTc T½=6h), lower cost, ⁿ⁹ᵐTc generator (no cyclotron)
-- Disadvantages: Lower sensitivity, lower resolution (8-15 mm), no true 3D, requires collimator
-- Best for: Myocardial perfusion (⁹⁹ᵐTc-sestamibi), bone scan (⁹⁹ᵐTc-MDP), thyroid (¹²³I)
-
-**Resolution**: PET is superior for functional quantification. SPECT is superior for cost and availability. Hybrid PET/CT and PET/MRI combine anatomical and functional.
-
----
-
-### 分歧 3：Endogenous vs. Exogenous Contrast Agents
-
-**Endogenous** (no injection needed): BOLD fMRI (deoxyhemoglobin as natural contrast), T1/T2 based on tissue properties, susceptibility-weighted imaging (iron deposition).
-
-**Exogenous** (injection required): Gadolinium chelates (MRI, T1 shortening), iodine/contrast (CT), radiotracers (PET/SPECT), fluorescent probes (optical).
-
-**Resolution**: Use endogenous contrast for non-invasive, repeated imaging (fMRI, SWI). Use exogenous agents when higher sensitivity or specificity is needed (tumor imaging, vascular imaging).
-
----
-
-## 問題 3：10 個深度問題
-
-1. At 3.0 T, what is the Larmor frequency for ¹H? If B₀ varies by 10 ppm across a voxel of 1 mm, what is the resulting frequency shift?
-2. Calculate the T1 recovery fraction after 1 T1, 2 T1, and 3 T1 time periods. At what time is M_z 95% recovered?
-3. Explain why T1 of fat (~250 ms) is much shorter than T1 of CSF (~3000 ms) at 1.5 T. What does this imply for TR selection?
-4. In PET, why are coincidence events more useful than single γ detections? What fraction of true coincidences is lost due to attenuation in a typical body?
-5. Calculate the SUV for a tumor with activity concentration 5 kBq/g, injected dose 370 MBq, patient weight 70 kg.
-6. In k-space, what happens to image contrast if you truncate (zero out) the central region of k-space?
-7. Compare the spatial resolution and sensitivity of PET, SPECT, MRI, and OCT. Which is best for molecular imaging?
-8. What is the "spin echo" in MRI? Derive the echo amplitude as a function of T2.
-9. Explain the Stokes shift in fluorescence. Why is a large Stokes shift important for deep tissue imaging?
-10. What is the difference between time-domain OCT and frequency-domain OCT? Why is FD-OCT faster?
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 磁共振Bloch方程 Bloch Equations
-
-### 1.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| 拉莫爾頻率 (Larmor Frequency) | ω₀ = γB₀; precession frequency of magnetic moment |
-| 磁化向量 (Net Magnetization) | M₀ = χ₀H₀; sum of proton magnetic moments |
-| 橫向磁化 (Transverse Magnetization) | M_xy; precessing component producing signal |
-| 縱向磁化 (Longitudinal Magnetization) | M_z; component along B₀ direction |
-| 自由感應衰減 (Free Induction Decay) | FID; decaying MR signal after RF pulse |
-| 射頻脈衝 (RF Pulse) | 90°/180° pulses to flip magnetization |
-| 自旋-晶格弛豫 (T1/Spin-Lattice Relaxation) | Energy transfer to lattice; M_z recovery |
-| 自旋-自旋弛豫 (T2/Spin-Spin Relaxation) | Dephasing of M_xy; proton-proton interactions |
-| 有效T2 (T2*) | T2* = T2 + field inhomogeneity effects |
-
-### 1.2 推導
-
-**FID signal** (immediately after 90° pulse):
-$$M_{xy}(t) = M_0 \cdot e^{-t/T_2^*} \cdot e^{-i\omega_0 t}$$
-
-**Signal equation** (GRE):
-$$S = M_0 \cdot \sin\alpha \cdot \frac{1 - E_1}{1 - E_1\cos\alpha} \cdot e^{-TE/T_2^*}$$
-
-where E₁ = e^(-TR/T1), α = flip angle.
-
-**Steady-state**: For TR << T1, use Ernst angle for maximum signal:
-$$\cos\alpha_E = e^{-TR/T_1}$$
-
-### 1.3 圖解
+```mermaid
+flowchart TD
+  A[Clinical question] --> B{Need molecular target}
+  B -->|Yes| C[PET or fluorescence probe]
+  B -->|No| D{Need fine anatomy}
+  D -->|Yes| E[MRI or OCT by depth]
+  D -->|No| F[Endogenous MRI contrast]
+  C --> G[Check dose and kinetics]
+  E --> H[Check field and artefacts]
+```
+
+## 10 個深度問題
+
+1. 3.0 T 氫核拉莫爾頻率多少？若體素內場偏差 10 ppm，頻率偏移多少，對化學位移與失相位有何含義？
+2. T1 恢復在 1、2、3 個 T1 後各達幾成？95% 恢復需多久，為何長 TR 掃描慢？
+3. 為何脂肪 T1 遠短於腦脊液？分子運動頻譜如何解釋，TR 選擇如何利用？
+4. 為何 PET 符合事件比單光子有用？20 cm 身體衰減掉多少真符合？
+5. 腫瘤濃度 5 kBq/g、劑量 370 MBq、體重 70 kg，SUV 多少？哪些因素令它偏離真代謝率？
+6. 截去 k-space 中心與截去外圍，圖像各失去甚麼？為何並行成像不能無限加速？
+7. 比較 PET、SPECT、MRI、OCT 的分辨率、靈敏度、深度，分子影像選誰？
+8. 自旋回波如何重聚靜態失相位？回波幅度如何隨 TE 與 T2 變化？
+9. 斯托克斯位移是甚麼？為何大位移有助深部熒光成像，又有甚麼代價？
+10. 時域與頻域 OCT 差別何在？為何頻域更快且靈敏度更高？
+
+## Deep Dive 1 — Bloch 方程與弛豫 Bloch Equations and Relaxation
+
+中文解釋：Bloch 方程把進動與弛豫寫在同一微分方程。無射頻時縱向恢復、橫向衰減；有射頻時磁化繞有效場旋轉。翻轉角由射頻幅度與持續時間乘積決定，90 度脈衝把磁化全翻到橫向，180 度脈衝反轉方向用於重聚或反轉恢復。English: relaxation is not signal disappearing into nothing; T1 returns energy to the lattice, T2 loses phase coherence while individual spins remain.
+
+$$M_z(t)=M_0\left(1-e^{-t/T_1}\right),\qquad M_{xy}(t)=M_0e^{-t/T_2^*}$$
+
+$M_0$ 為平衡磁化，$t$ 為脈衝後時間。例：白質 T1 600 ms，TR 600 ms 後恢復 $1-e^{-1}=63\%$；腦脊液 T1 3000 ms 只恢復 $1-e^{-0.2}=18\%$，故短 TR 下腦脊液暗。真實案例：FLAIR 用反轉脈衝與長反轉時間 TI 約 2000 ms 把腦脊液信號壓至零點，多發性硬化白質病灶才不被亮腦脊液掩蓋。設計序列本質是選 TR、TE、TI 令目標組織對比最大、干擾組織歸零。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Equilibrium
+  Equilibrium --> Excited: RF pulse
+  Excited --> Dephasing: T2 decay
+  Excited --> Recovering: T1 recovery
+  Dephasing --> Echo: refocus pulse
+  Echo --> Equilibrium: wait TR
+  Recovering --> Equilibrium
+```
+
+## Deep Dive 2 — k-space 採樣與重建 Sampling and Reconstruction
+
+中文解釋：每行相位編碼給一個 $k_y$，讀出梯度掃 $k_x$。採樣間距 $\Delta k$ 決定視野 $FOV=1/\Delta k$，違反 Nyquist 會混疊 aliasing，身體外信號摺回圖像。最大 k 決定像素尺寸。English: zero-filling interpolates pixels but adds no information; true resolution needs larger k extent, which costs gradient area and time.
+
+例：FOV 256 mm、矩陣 256，像素 1 mm，$\Delta k=1/0.256=3.91$ cycles/m，$k_{max}=128\times3.91=500$ cycles/m。改 FOV 128 mm 而矩陣不變，像素 0.5 mm 但每體素信號約減半且更易混疊。真實案例：心臟 MRI 用並行成像加速 2–3 倍凍結運動，代價是幾何因子 g-factor 放大噪聲；壓縮感知利用稀疏性隨機欠採樣，適合動態造影但重建假設錯誤會抹去小病灶。
+
+```mermaid
+sequenceDiagram
+  participant RF
+  participant Gradients
+  participant ADC
+  participant Recon
+  RF->>Gradients: excite slice
+  Gradients->>Gradients: phase encode step
+  Gradients->>ADC: readout gradient on
+  ADC->>Recon: one k-space line
+  Recon->>Recon: repeat and Fourier transform
+```
+
+## Deep Dive 3 — PET 物理與校正 PET Physics and Corrections
+
+中文解釋：真符合之外，散射令響應線錯位，隨機符合形成均勻背景，衰減令深部事件大幅減少。飛行時間 TOF 用兩光子到達時間差把事件定位在響應線一段範圍內，改善信噪比。English: corrections are not cosmetic; without attenuation correction the body centre looks falsely cold and SUV is meaningless.
+
+$$I=I_0e^{-\mu x}$$
+
+$I_0$ 為初始強度，$\mu$ 為線衰減係數，$x$ 為路徑長。511 keV 光子在軟組織 $\mu\approx0.095$ cm$^{-1}$，穿 20 cm 後 $e^{-1.9}=0.15$，即約 85% 損失；PET 兩光子總路徑近似身體厚度，故必須用 CT 的 μ 圖校正。真實案例：FDG-PET/CT 腫瘤分期同時給代謝熱點與解剖定位，但呼吸運動令肺底病灶 PET 與 CT 錯位，需呼吸門控或配準檢查。
+
+```mermaid
+flowchart LR
+  A[Positron decay] --> B[Annihilation]
+  B --> C[Two photons]
+  C --> D{Coincidence window}
+  D -->|True| E[Correct LOR]
+  D -->|Scatter| F[Wrong LOR]
+  D -->|Random| G[Background noise]
+  E --> H[Corrected reconstruction]
+```
+
+## Deep Dive 4 — SPECT 與準直器取捨 SPECT and Collimation
+
+中文解釋：SPECT 用鎝-99m 等單光子核素，140 keV、半衰期 6 小時，由發生器供應，毋須迴旋加速器。準直器只讓近乎垂直光子通過，以吸收絕大部分光子換取方向信息，效率損失約四至五個數量級。English: collimator holes trade sensitivity against resolution; longer holes and smaller diameter sharpen the image but starve counts.
+
+分辨率約 8–15 mm，靈敏度低於 PET 約一個數量級，但成本與可及性佔優。真實案例：心肌灌注 SPECT 用鎝-99m sestamibi 看缺血，骨掃描用鎝-99m MDP 看成骨活性；這些問題不需要 PET 的定量精度，示蹤劑可及性更重要。設計教訓：物理上較差的模態可因供應鏈與成本在臨床勝出。
 
 ```mermaid
 graph TD
-    subgraph Bloch_Sphere
-        B1[B₀ field<br>z-direction] --> B2[Proton magnetic<br>moments precess<br>at ω₀ = γB₀]
-        B2 --> B3[M_z aligned with B₀<br>M_xy = 0 (equilibrium)]
-    end
-    
-    subgraph RF_Excitation
-        R1[90° RF pulse] --> R2[M tips to xy-plane<br>M_z = 0, M_xy = M₀]
-        R2 --> R3[FID signal<br>decays as M_xy → 0]
-    end
-    
-    subgraph Relaxation
-        R4[T1 recovery<br>M_z(t) = M₀(1 - e^(-t/T1)] --> R5[T2* decay<br>M_xy(t) = M₀e^(-t/T2*)]
-        R5 --> R6[180° pulse<br>creates spin echo<br>at TE = 2τ]
-    end
+  A[Gamma emitter] --> B[Lead collimator]
+  B --> C[Accepted photons]
+  B --> D[Absorbed photons]
+  C --> E[Gamma camera]
+  E --> F[Projection angles]
+  F --> G[Tomographic reconstruction]
 ```
 
----
+## Deep Dive 5 — OCT 與熒光光學成像 Optical Imaging
 
-## 2. K空間編碼 K-space Encoding
+中文解釋：OCT 量反射、熒光量發射。OCT 分辨率微米級但深度毫米級；熒光深度厘米級但散射模糊。近紅外一窗 650–900 nm 血紅蛋白與水吸收較低，二窗 1000–1700 nm 散射更少、自發熒光更低，但水吸收峰要避開且探測器成本高。English: optical imaging is a depth-resolution-specificity triangle; no probe chemistry repeals tissue scattering.
 
-### 2.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| K空間 (K-space) | Fourier domain of MRI; spatial frequency domain |
-| 頻率編碼 (Frequency Encoding) | Readout gradient along x; frequency ∝ x position |
-| 相位編碼 (Phase Encoding) | Gradient along y for fixed time; phase ∝ y position |
-| 視野 (Field of View, FOV) | Physical extent of image; FOV = 1/Δk |
-| 空間分辨率 (Spatial Resolution) | δx = 1/(2k_max); δy = 1/(2k_y,max) |
-| 尼奎斯特準則 (Nyquist Criterion) | Δk ≤ 1/FOV to avoid aliasing |
-
-### 2.2 推導
-
-**K-space velocity**:
-$$k(t) = \frac{\gamma}{2\pi} \int_0^t G(\tau) d\tau$$
-
-For frequency encoding (constant G_x):
-$$k_x = \frac{\gamma G_x t}{2\pi}$$
-
-For phase encoding (pulse of duration τ):
-$$\phi(y) = \gamma G_y \tau y$$
-
-**Sampling**:
-- Cartesian: N_x × N_y samples
-- Nyquist: FOV_x = 1/Δk_x, FOV_y = 1/Δk_y
-
-### 2.3 圖解
+例：中心 850 nm、帶寬 50 nm，軸向分辨率 $0.44\times850^2/50=6358$ nm，約 6.4 μm。真實案例：視網膜 OCT 分辨神經纖維層與黃斑水腫，改變眼科診療；吲哚菁綠熒光術中看淋巴引流與組織灌注。兩者同屬光學，臨床價值卻來自完全不同的對比來源，選型先問深度與靶點。
 
 ```mermaid
-graph LR
-    subgraph K-space
-        K1[K-space center<br>k=0<br>Low freq<br>→ Contrast, SNR] --> K2[K-space periphery<br>k_max<br>High freq<br>→ Edges, resolution]
-    end
-    
-    subgraph Encoding
-        E1[Gradient G_y<br>Phase encode] --> E2[Gradient G_x<br>Frequency encode]
-        E2 --> E3[ADC samples<br>k_x trajectory]
-        E3 --> E4[FFT → Image<br>MRI(x,y)]
-    end
-    
-    subgraph Pulse_Sequence
-        P1[TR: repetition time<br>100 ms - 10 s] --> P2[TE: echo time<br>10-200 ms]
-        P2 --> P3[90° pulse<br>Excitation] --> P4[180° pulse<br>Refocusing (SE)]
-        P4 --> P5[Signal acquisition<br>at TE]
+classDiagram
+  class OpticalImaging
+  class OCT
+  class Fluorescence
+  class DiffuseTomography
+  OpticalImaging <|-- OCT
+  OpticalImaging <|-- Fluorescence
+  OpticalImaging <|-- DiffuseTomography
+  OCT : axial microns
+  Fluorescence : probe specific
+  DiffuseTomography : deep but blurry
 ```
 
----
-
-## 3. PET/SPECT物理 PET and SPECT Physics
-
-### 3.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| 正電子發射 (Positron Emission) | β+ decay; e⁺ + e⁻ → 2γ (511 keV) |
-| 符合探測 (Coincidence Detection) | Two γs at 180° → line of response (LOR) |
-| 隨機符合 (Random Coincidence) | Unrelated γs detected within time window |
-| 散射符合 (Scatter Coincidence) | One γ Compton-scattered → wrong LOR |
-| 衰減校正 (Attenuation Correction) | μ-map from CT/transmission scan |
-| 標準攝取值 (Standardized Uptake Value, SUV) | r_tissue / (D_inj/W) |
-
-### 3.2 推導
-
-**Annihilation photon attenuation**:
-$$I = I_0 \cdot e^{-\mu \cdot x}$$
-
-For 511 keV γ in soft tissue: μ ≈ 0.095 cm⁻¹. For 20 cm body thickness: I/I_0 ≈ e^(-0.095×20) ≈ 0.15. ~85% of true coincidences are attenuated!
-
-**PET sensitivity** (counts/s/Bq):
-$$S_{PET} \approx \varepsilon^2 \cdot A / (4\pi R^2)$$
-
-where ε = detector efficiency, A = activity, R = ring radius.
-
-**学者的研究**: Cherry et al. (2012) — Physics in Nuclear Medicine; Sorenson & Phelps (1987)
+## 詳解 1
 
-### 3.3 圖解
+$f_0=42.58\times3.0=127.74$ MHz。10 ppm 即 $127.74\times10^6\times10\times10^{-6}=1277$ Hz 偏移。脂肪與水化學位移約 3.5 ppm，在 3 T 約 447 Hz，若每像素帶寬 200 Hz，脂肪影像移位約 2.2 像素，出現化學位移偽影。體素內頻率分散亦令自旋失相位、T2 星衰減加快。場均勻性規格以 ppm 寫，正因絕對 Hz 隨場強放大。
 
-```mermaid
-graph TD
-    subgraph PET_Principles
-        D1[Positron decay<br>¹⁸F → ¹⁸O + e⁺] --> D2[e⁺ thermalizes<br>annihilates with e⁻]
-        D2 --> D3[Two 511 keV γ<br>180° apart<br>within 0.5 mm]
-        D3 --> D4[Coincidence detection<br>Line of Response<br>LOR]
-    end
-    
-    subgraph PET_Artifacts
-        A1[Scatter<br>γ scattered<br>wrong LOR] --> A2[Randoms<br>unrelated γ<br>coincidence]
-        A2 --> A3[Attenuation<br>85% lost<br>in 20 cm body]
-        A3 --> A4[Dead time<br>count rate loss<br>at high activity]
-    end
-    
-    subgraph PET_Tracers
-        T1[¹⁸F-FDG<br>T½=110 min<br>Glucose analog] --> T2[¹¹C-raclopride<br>Dopamine D2<br>Neurotransmitter]
-        T2 --> T3[¹⁵O-Water<br>T½=2 min<br>Perfusion<br>requires cyclotron]
-        T3 --> T4[⁶⁸Ga-DOTATATE<br>T½=68 min<br>Somatostatin<br>receptor]
-```
-
----
-
-## 4. 光學成像 Optical Imaging
-
-### 4.1 中英對照
-
-| 中文 | English |
-|------|---------|
-| 光學相干斷層掃描 (OCT) | Low-coherence interferometry; micron resolution |
-| 掃頻光源OCT (SS-OCT) | Tunable laser; fastest acquisition |
-| 頻域OCT (FD-OCT) | Spectrometer + FFT; no moving parts |
-| 熒光成像 (Fluorescence Imaging) | λ_em > λ_ex; Stokes shift |
-| 近紅外熒光 (NIRF) | Window I: 650-900 nm; Window II: 1000-1700 nm |
-| 擴散光學斷層掃描 (DOT) | Diffuse light; deep tissue (5-10 cm) |
-| 熒光報告基因 (Fluorescent Proteins) | GFP, mCherry, etc.; molecular imaging |
+## 詳解 2
 
-### 4.2 OCT分辨率推導
+恢復比例 $1-e^{-t/T_1}$：1 個 T1 為 63.2%，2 個為 86.5%，3 個為 95.0%，5 個為 99.3%。95% 需約 $3T_1$，腦脊液即 9 秒量級。長 TR 等待恢復令掃描時間約 TR 乘相位編碼行數，256 行、TR 4 秒即約 17 分鐘未計層數，故要用多層交錯、快速自旋回波或並行成像。對比與時間永遠交換。
 
-**Axial resolution** (bandwidth-limited):
-$$\delta_z = \frac{2\ln 2}{\pi} \cdot \frac{\lambda_0^2}{\Delta\lambda} \approx 0.44 \cdot \frac{\lambda_0^2}{\Delta\lambda}$$
+## 詳解 3
 
-For λ₀ = 1300 nm, Δλ = 100 nm: δ_z ≈ 7.4 μm.
+T1 效率取決於分子翻滾頻率是否接近拉莫爾頻率。脂肪大分子運動頻譜在該頻率有強分量，能量交換快，T1 約 250 ms；自由水翻滾太快、頻譜在拉莫爾頻率處弱，T1 約 3000 ms。TR 400–800 ms 時脂肪近乎全恢復而腦脊液只恢復小部分，T1 加權脂肪亮、腦脊液暗。場強升高拉莫爾頻率改變，T1 一般變長，協議不能照搬。
 
-**Lateral resolution** (lens NA):
-$$\delta_x = \frac{0.37 \cdot \lambda_0}{NA}$$
+## 詳解 4
 
-For λ₀ = 1300 nm, NA = 0.1: δ_x ≈ 4.8 μm.
+單光子不知方向，需準直器；符合事件由兩探測器定義響應線，方向信息來自幾何而非吸收，故靈敏度高且可定量。衰減：$\mu=0.095$ cm$^{-1}$、總路徑 20 cm，存活 $e^{-1.9}=15\%$，損失約 85%。若不校正，深部腫瘤 SUV 被嚴重低估且身體輪廓呈邊緣亮、中心暗。散射與隨機校正同理，定量先於判讀。
 
-### 4.3 圖解
+## 詳解 5
 
-```mermaid
-graph LR
-    subgraph OCT_Principle
-        O1[Low-coherence source<br>λ = 800-1300 nm<br>Δλ = 50-150 nm] --> O2[Beam splitter<br>50/50 split]
-        O2 --> O3[Reference arm<br>known path length]
-        O2 --> O4[Sample arm<br>focused into tissue]
-        O4 --> O5[Backscattered light<br>interferes with<br>reference arm]
-        O5 --> O6[Detector: FFT<br>→ A-scan depth profile]
-        O6 --> O7[B-scan: multiple<br>A-scans laterally]
-        O7 --> O8[3D OCT volume<br>axial ~5 μm<br>lateral ~20 μm]
-    end
-    
-    subgraph Optical_Windows
-        N1[Visible 400-700 nm<br>Low penetration<br>High absorption by Hb] --> N2[Near-IR Window I<br>650-900 nm<br>Best clinical use]
-        N2 --> N3[Near-IR Window II<br>1000-1700 nm<br>Deepest, least scatter]
-    end
-```
+$SUV=5/(370000/70000)=5/5.29=0.95$。偏離因素：注射後攝取時間不同、血糖高競爭 FDG、肥胖者脂肪攝取低令體重歸一化高估、病灶小於約兩倍分辨率時部分容積低估、重建濾波與 SUVmax 噪聲偏差。用瘦體重 SUL 與固定時間窗可減部分偏差，但不能把 SUV 變成絕對葡萄糖代謝率，後者需輸入函數與動力學模型。
 
----
+## 詳解 6
 
-## 5. 對比度與權重 Contrast and Weighting
+截中心失去低頻，圖像整體亮度與大面積對比消失，只剩邊緣，像高通濾波；截外圍失去高頻，圖像模糊但對比保留。並行成像跳行令混疊，靠線圈靈敏度差異解開，加速倍數越高 g-factor 噪聲越大且線圈幾何不支援時殘餘混疊。信息守恆：加速必須由先驗、線圈編碼或稀疏性補回，不能免費。
 
-### 5.1 中英對照
+## 詳解 7
 
-| 中文 | English |
-|------|---------|
-| T1權重 (T1-weighted) | Short TR, short TE; anatomy, gadolinium |
-| T2權重 (T2-weighted) | Long TR, long TE; pathology, edema |
-| FLAIR | T2 with CSF suppression; white matter |
-| 擴散加權 (DWI) | Diffusion-weighted; acute stroke |
-| BOLD fMRI | Blood oxygen level dependent; brain activation |
-| 磁敏感加權 (SWI) | Susceptibility-weighted; iron, hemorrhage |
+OCT 分辨率 3–10 μm、深度 1–3 mm；MRI 約 0.5–1 mm、全身深度、靈敏度低至毫摩爾量級；PET 4–5 mm、靈敏度皮至納摩爾；SPECT 8–15 mm、靈敏度介乎其間但低於 PET。分子影像選 PET 或熒光，因靶分子濃度低；解剖分層選 OCT 或 MRI。最佳模態取決於靶濃度、深度與所需分辨率三者乘積。
 
-### 5.2 對比度方程式
+## 詳解 8
 
-**T1 contrast** (GRE):
-$$C_{T1} \propto M_0 \cdot \left(1 - \frac{1 - e^{-TR/T_1}}{1 - \cos\alpha \cdot e^{-TR/T_1}}\right) \cdot \sin\alpha$$
+90 度脈衝後靜態場不均勻令自旋以不同速率失相位；$\tau$ 時 180 度脈衝反轉相位，快慢自旋互換，$2\tau$ 時重聚成回波，TE 等於 $2\tau$。不可逆的自旋-自旋相互作用不能重聚，幅度 $S(TE)=S_0e^{-TE/T_2}$。例 T2 80 ms、TE 80 ms 剩 37%，TE 160 ms 剩 14%。梯度回波無 180 度脈衝，衰減按 T2 星，更快但序列更快且對磁敏感敏感。
 
-**T2 contrast** (SE):
-$$C_{T2} \propto M_0 \cdot (1 - e^{-TR/T_1}) \cdot e^{-TE/T_2}$$
+## 詳解 9
 
-**Diffusion contrast**:
-$$S(b) = S_0 \cdot e^{-b \cdot ADC}$$
+熒光分子吸收高能短波光子，振動弛豫損失部分能量，再發射低能長波光子，波長差即斯托克斯位移。大位移令濾光片易分離激發光、減少自吸收與背景，深部成像信噪比佳。代價是能量損失、探針設計受限，且發射太紅可能進入水吸收區。近紅外探針設計是在位移、量子產率、光穩定性與清除率之間取捨。
 
-where b = diffusion gradient factor (s/mm²), ADC = apparent diffusion coefficient.
-
-### 5.3 圖解
+## 詳解 10
 
-```mermaid
-graph LR
-    subgraph T1_Weighting
-        T1A[TR = 400-800 ms<br>Short] --> T1B[TE = 10-20 ms<br>Short] --> T1C[Fat: bright<br>CSF: dark<br>Gd: bright]
-    end
-    
-    subgraph T2_Weighting
-        T2A[TR = 3000-6000 ms<br>Long] --> T2B[TE = 80-150 ms<br>Long] --> T2C[CSF: very bright<br>Edema: bright<br>Bones: dark]
-    end
-    
-    subgraph FLAIR
-        F1[T2 + CSF suppression] --> F2[Long TI = 1500-2500 ms<br>Inversion recovery]
-        F2 --> F3[CSF nulled<br>WM lesions bright<br>Best for MS, tumors]
-    end
-    
-    subgraph DWI
-        D1[Strong diffusion gradients<br>b = 1000 s/mm²] --> D2[ADC map<br>Isotropic diffusion]
-        D2 --> D3[Acute stroke:<br>Restricted diffusion<br>= bright on DWI]
-    end
-```
-
----
-
-# 深度自測問題詳解
-
-## MCQ Solutions
-
-**Q1**: ω₀ = 2π×42.58×10⁶×3.0 = 2.81×10⁹ rad/s = 127.7 MHz → **C**
-
-**Q2**: M_z/M₀ = 1 - e^(-t/T1). After t=TR=600ms, T1=900ms: = 1 - e^(-0.67) = 1 - 0.51 = 0.49 ≈ 50% → **B**
-
-**Q3**: T2* = T2 + dephasing from field inhomogeneity → shorter than T2 → **D**
-
-**Q4**: PET: 511 keV γ; SPECT: ⁹⁹ᵐTc 140 keV. 511 keV has lower attenuation (μ ~0.095 vs ~0.15 cm⁻¹) → **B**
-
-**Q5**: SUV = 5/(370/70000) = 5/(0.0053) = 945... wait: SUV = r_tissue/(D_inj/W) = 5 kBq/g / (370000/70000 g) = 5/5.29 = 0.94 → **A**
-
-**Q6**: 2e^(-1×0.05) = 2×0.951 = 1.90 → **C**
-
-**Q7**: Spin echo refocuses static inhomogeneities; gradient echo does not → **D**
-
-**Q8**: 68Ga T½=68 min, 18F T½=110 min, 15O T½=2 min, 99mTc T½=6h → **B**
-
-**Q9**: T1_fat << T1_water; Fat recovers faster, appears brighter on T1W → **B**
-
-**Q10**: OCT uses light (c=3×10⁸ m/s); ultrasound uses sound (c=1540 m/s). Light ~200,000× faster → **A**
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖 1: MRI脈衝序列
-
-```mermaid
-graph TD
-    P[Pulse Sequence Diagram] --> P1[RF 90° pulse<br>Excite spins]
-    P1 --> P2[Phase encode gradient<br>G_y for t_y]
-    P2 --> P3[Frequency encode gradient<br>G_x during readout]
-    P3 --> P4[Echo at TE<br>Signal acquisition]
-    P4 --> P5[Repeat for N_y<br>phase encode steps]
-    P5 --> P6[Full k-space filled<br>→ FFT → Image]
-    
-    subgraph TR_Loop
-        T1[TR = repetition time<br>100 ms to 10 s] --> T2[All of above]
-    end
-```
-
-### 圖 2: PET物理學
-
-```mermaid
-graph LR
-    B1[β+ decay<br>¹⁸F → ¹⁸O + e⁺] --> B2[Positron range<br>~0.5 mm<br>in tissue]
-    B2 --> B3[Annihilation<br>e⁺ + e⁻ → 2γ (511 keV)<br>180° apart]
-    B3 --> B4[Coincidence timing<br>window ~6-12 ns]
-    
-    D1[True coincidence<br>Both γs detected<br>Correct LOR] --> D2[Image<br>reconstruction]
-    D3[Scatter coincidence<br>One γ scattered<br>Wrong LOR] --> D4[Added<br>noise]
-    D5[Random coincidence<br>Unrelated γs<br>Coincidence] --> D4
-    
-    A1[Attenuation<br>μ_511 ≈ 0.095 cm⁻¹] --> A2[85% lost<br>in 20 cm body]
-    A2 --> A3[Requires<br>attenuation<br>correction]
-```
-
-### 圖 3: PET vs SPECT
-
-```mermaid
-graph LR
-    PET[PET<br>Positron emitters<br>¹⁸F, ¹¹C, ⁶⁸Ga] --> P1[No collimator<br>Higher sensitivity<br>4-5 mm resolution]
-    PET --> P2[511 keV γ<br>Needs correction<br>Higher cost]
-    
-    SPEC[SPECT<br>Gamma emitters<br>⁹⁹ᵐTc, ¹³¹I, ²⁰¹Tl] --> S1[Lead collimator<br>Lower sensitivity<br>8-15 mm resolution]
-    SPEC --> S2[140-364 keV γ<br>Wider use<br>Lower cost]
-    
-    B[Benchmarks] --> B1[FDG-PET<br>Cancer staging]
-    B --> B2[⁹⁹ᵐTc-MDP<br>Bone scan]
-    B --> B3[⁹⁹ᵐTc-sestamibi<br>Myocardial<br>perfusion]
-```
-
-### 圖 4: K空間與圖像關係
-
-```mermaid
-graph LR
-    K1[K-space center<br>Brightness<br>Low freq] --> K2[K-space periphery<br>Detail<br>High freq]
-    
-    I1[Low-pass filter<br>k-space center only] --> I2[Blurry image<br>No edges<br>High contrast]
-    
-    I3[High-pass filter<br>k-space periphery only] --> I4[Edges only<br>No contrast<br>No brightness]
-    
-    I5[Full k-space] --> I6[Sharp image<br>Full contrast<br>Complete]
-```
-
-### 圖 5: 光學成像比較
-
-```mermaid
-graph TD
-    O[Optical Imaging Modalities] --> O1[OCT<br>Interferometry<br>5 μm res, 2 mm depth]
-    O --> O2[Fluorescence<br>λ_em > λ_ex<br>mm res, cm depth]
-    O --> O3[Photoacoustic<br>Optical absorption<br>100 μm res, 5 cm depth]
-    O --> O4[DOT<br>Diffuse light<br>mm-cm res, 10 cm depth]
-    
-    O1 --> C1[Retina<br>Coronary artery<br>Intravascular]
-    O2 --> C2[Tumor margins<br>Sentinel node<br>Surgical guidance]
-    O3 --> C3[Angiogenesis<br>Hemoglobin oxygenation<br>Melanoma]
-    O4 --> C4[Brain function<br>Breast cancer<br>Functional imaging]
-```
-
----
-
-## 總結 Summary
-
-### 關鍵方程式 Key Equations
-
-| Topic | Equation | Units |
-|-------|----------|-------|
-| Larmor frequency | ω₀ = γB₀ | rad/s |
-| Larmor (¹H at 1T) | f₀ = 42.58 MHz | — |
-| T1 recovery | M_z(t) = M₀(1 - e^(-t/T1)) | — |
-| T2 decay | M_xy(t) = M₀e^(-t/T2) | — |
-| T2* | 1/T2* = 1/T2 + γΔB | — |
-| K-space | k = γG·t/2π | cycles/m |
-| FID signal | S = M₀e^(-TE/T2*)e^(-iω₀t) | — |
-| PET coincidence | Two 511 keV γ at 180° | — |
-| SUV | SUV = r_tissue / (D_inj/W) | g/mL |
-| Attenuation | I = I₀e^(-μx) | — |
-| OCT axial res | δ_z ≈ 0.44·λ²/Δλ | μm |
-| Stokes shift | λ_em - λ_ex | nm |
-
-### Week 18 核心 takeaways
-
-1. **MRI基於拉莫爾旋進** — ω₀ = γB₀，¹H在1.5T時為63.9 MHz；Bloch方程描述射頻激發後的弛豫
-2. **K空間是MRI的核心** — k-space中心（低頻）控制對比度和SNR；外圍（高頻）控制分辨率
-3. **PET使用正電子發射** — ¹⁸F-FDG是葡萄糖類似物；SUV用於定量；靈敏度比MRI高1000倍
-4. **SPECT使用單光子發射** — 需要準直器；靈敏度較低但成本低且可用⁹⁹ᵐTc
-5. **光學成像各有優缺** — OCT提供最高分辨率（5-10 μm）但深度淺（2-3 mm）；熒光成像深度可達數厘米但分辨率低
+時域 OCT 移動參考鏡逐點掃深度，每次只量一個深度，光子利用率低。頻域 OCT 用光譜儀一次記錄干涉光譜，傅里葉變換同時得全深度 A 掃描，無移動部件、速度與靈敏度大幅提升；掃頻源 OCT 以快速調諧激光逐波長掃描，速度更快且穿透較佳。關鍵是多路複用 multiplex advantage：同時量所有深度，散粒噪聲不按深度數同比例放大。
+
+## 總結與自查 Summary
+
+關鍵方程式：拉莫爾 $f_0=42.58B_0$ MHz；T1 恢復 $1-e^{-t/T_1}$；T2 衰減 $e^{-TE/T_2}$；k 空間 $k=(\gamma/2\pi)\int G\,dt$；SUV 為濃度除以劑量體重比；衰減 $e^{-\mu x}$；OCT 軸向 $0.44\lambda_0^2/\Delta\lambda$。自查標準：給任一臨床問題，能先說對比來源、再估分辨率與靈敏度量級、最後列主要偽影與校正。若只記得機器名稱而算不出數字，尚未掌握本週。MRI 看弛豫與編碼，PET 看湮滅幾何與定量校正，SPECT 看準直器取捨，OCT 看相干長度，熒光看波長位移——五種物理，五種工程代價。
+
+參考學者：Bloch 1946、Lauterbur 1973、Ljunggren 1983、Patlak 1983、Phelps 1975、Huang 1991、Weissleder 1999。閱讀時對照原始論文的假設：宏觀磁化、梯度編碼、不可逆攝取、低相干干涉，每個模型都有失效邊界，工程師的任務是知道邊界在哪。
+
+## 附錄 A：模態比較表 Modality Comparison
+
+| 模態 | 對比來源 | 分辨率 | 深度 | 靈敏度 | 輻射 | 主要限制 |
+|---|---|---|---|---|---|---|
+| MRI | T1 T2 擴散 磁敏感 | 0.5-1 mm | 全身 | 毫摩爾量級 | 無電離輻射 | 時間長 金屬禁忌 |
+| PET | 放射示蹤劑代謝 | 4-5 mm | 全身 | 皮摩爾量級 | 有 | 成本 衰減校正 |
+| SPECT | 單光子示蹤劑 | 8-15 mm | 全身 | 納摩爾量級 | 有 | 準直器效率低 |
+| OCT | 光學反射 | 3-10 μm | 1-3 mm | 結構性 | 無 | 穿透淺 |
+| 熒光 | 探針發射 | 毫米量級 | 厘米量級 | 高 | 無或低 | 散射模糊 |
+| CT 對照 | X 光衰減 | 0.5 mm | 全身 | 結構性 | 有 | 軟組織對比弱 |
+| 超聲對照 | 聲阻抗 | 0.1-1 mm | 厘米至十厘米 | 結構性 | 無 | 操作者依賴 |
+
+判讀原則一：先問靶點濃度，濃度低必須用示蹤劑或熒光。
+判讀原則二：再問深度，毫米深度才可用 OCT。
+判讀原則三：再問時間，急性卒中要快，擴散 MRI 或 CT 優先。
+判讀原則四：再問禁忌，起搏器與金屬異物影響 MRI 安全。
+判讀原則五：最後問定量，療效比較必須協議一致。
+判讀原則六：輻射劑量要與診斷收益成比例。
+判讀原則七：混合成像解決定位，不自動解決特異性。
+判讀原則八：偽影方向常指向物理來源，要回溯採集過程。
+
+## 附錄 B：MRI 序列參數速查 Sequence Parameters
+
+| 序列 | TR | TE | TI 或翻轉角 | 亮的組織 | 臨床用途 |
+|---|---|---|---|---|---|
+| T1 加權 | 400-800 ms | 10-20 ms | 大翻轉角 | 脂肪 釓增強 | 解剖 術後 |
+| T2 加權 | 3000-6000 ms | 80-150 ms | 不適用 | 腦脊液 水腫 | 病變 炎症 |
+| FLAIR | 8000-11000 ms | 100-160 ms | TI 約 2000 ms | 白質病灶 | 多發性硬化 |
+| DWI | 依協議 | 短 | b 值 1000 | 急性梗塞 | 卒中 |
+| GRE T2 星 | 短 | 20-40 ms | 小翻轉角 | 出血邊緣暗 | 微出血 鐵沉積 |
+| BOLD fMRI | 1000-3000 ms | 約 30 ms 於 3T | 小翻轉角 | 激活皮層 | 腦功能定位 |
+| MR 血管成像 | 短 | 短 | 流動增強 | 流動血液 | 血管狹窄 |
+
+參數檢查一：TR 太短令長 T1 組織信號低。
+參數檢查二：TE 太長令短 T2 組織信號消失。
+參數檢查三：翻轉角接近 Ernst 角時穩態信號最佳。
+參數檢查四：帶寬提高減化學位移但降信噪比。
+參數檢查五：矩陣提高增分辨率但延長相位編碼時間。
+參數檢查六：層厚減半令體素信號約減半。
+參數檢查七：平均次數加倍只令信噪比升根號二倍。
+參數檢查八：脂肪抑制失敗常因場不均勻。
+
+## 附錄 C：常用示蹤劑 Tracers
+
+| 示蹤劑 | 核素半衰期 | 靶過程 | 典型用途 |
+|---|---|---|---|
+| FDG | 氟-18 110 分鐘 | 葡萄糖代謝 | 腫瘤分期 |
+| PSMA 配體 | 鎵-68 68 分鐘 | 前列腺特異膜抗原 | 前列腺癌 |
+| DOTATATE | 鎵-68 68 分鐘 | 生長抑素受體 | 神經內分泌瘤 |
+| 氧-15 水 | 2 分鐘 | 血流灌注 | 腦血流研究 |
+| 碳-11 raclopride | 20 分鐘 | 多巴胺 D2 受體 | 神經受體研究 |
+| 鎝-99m MDP | 6 小時 | 成骨活性 | 骨掃描 |
+| 鎝-99m sestamibi | 6 小時 | 心肌灌注 | 缺血評估 |
+| 碘-123 | 13 小時 | 甲狀腺攝取 | 甲狀腺功能 |
+
+供應鏈一：氟-18 可由區域迴旋加速器配送。
+供應鏈二：氧-15 必須現場生產。
+供應鏈三：鎵-68 可由鍺-68 發生器淋洗。
+供應鏈四：鎝-99m 由鉬-99 發生器供應，全球供應曾多次緊張。
+供應鏈五：半衰期決定預約彈性與廢物管理。
+供應鏈六：放射化學純度影響背景與定量。
+供應鏈七：注射殘留劑量必須量測並扣除。
+供應鏈八：衰減校正時間點必須與注射時間同步記錄。
+
+## 附錄 D：數值練習 Numerical Drills
+
+練習一：1.5 T 拉莫爾頻率等於 63.87 MHz。
+練習二：0.5 T 拉莫爾頻率等於 21.29 MHz。
+練習三：T1 等於 900 ms，TR 等於 900 ms 恢復 63%。
+練習四：T2 等於 50 ms，TE 等於 100 ms 剩 13.5%。
+練習五：FOV 320 mm 矩陣 320 像素尺寸 1 mm。
+練習六：FOV 240 mm 矩陣 256 像素尺寸約 0.94 mm。
+練習七：衰減係數 0.095 穿 10 cm 存活約 39%。
+練習八：衰減係數 0.095 穿 30 cm 存活約 5.8%。
+練習九：OCT 中心 1050 nm 帶寬 100 nm 分辨率約 4.9 μm。
+練習十：OCT 中心 850 nm 帶寬 100 nm 分辨率約 3.2 μm。
+練習十一：劑量 300 MBq 體重 60 kg 均勻濃度 5 kBq/g。
+練習十二：上題 SUV 等於 1.0，可作單位檢查。
+練習十三：病灶濃度加倍而劑量不變，SUV 加倍。
+練習十四：體重高估一成，SUV 約高估一成。
+練習十五：化學位移 3.5 ppm 於 1.5 T 約 224 Hz。
+練習十六：化學位移 3.5 ppm 於 7 T 約 1043 Hz。
+練習十七：相位編碼 192 行 TR 500 ms 約 96 秒。
+練習十八：並行加速二倍時間約減半但噪聲上升。
+練習十九：平均四次信噪比約升二倍時間升四倍。
+練習二十：層厚由 4 mm 減至 2 mm 信號約減半。
+
+## 附錄 E：偽影診斷清單 Artefact Checklist
+
+- 運動偽影：沿相位編碼方向重影，處理是門控或縮短掃描。
+- 混疊偽影：視野外結構摺回，處理是擴大 FOV 或過採樣。
+- 化學位移：脂肪沿頻率方向移位，處理是提高帶寬或脂肪抑制。
+- 磁敏感偽影：空氣骨界面信號丟失，處理是自旋回波或縮短 TE。
+- 截斷偽影：高對比邊緣振鈴，處理是提高矩陣。
+- PET 呼吸錯位：肺底熱點與 CT 不重合，處理是門控。
+- PET 金屬偽影：CT 衰減圖高估，處理是金屬偽影校正。
+- SPECT 衰減偽影：下壁心肌假缺損，處理是衰減校正與俯臥位。
+- OCT 陰影偽影：血管遮擋下方信號，判讀時要標記。
+- 熒光自發背景：組織自發熒光混入，處理是光譜分離。
+- 釓增強假象：血管與炎症亦增強，不等於腫瘤特異。
+- BOLD 大血管效應：信號可偏離神經活動位置。
+- 部分容積效應：小病灶被周圍組織稀釋。
+- 重建濾波效應：過平滑降 SUVmax 過銳化升噪聲。
+
+完成清單後回到十道深度問題，逐題寫出公式、代入數字、單位檢查與臨床含義四步；四步齊全才算掌握，缺一步即指出缺口並重做該題。

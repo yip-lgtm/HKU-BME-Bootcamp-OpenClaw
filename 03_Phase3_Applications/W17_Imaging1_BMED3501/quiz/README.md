@@ -1,704 +1,460 @@
-# BMED3501 — Week 17: Medical Imaging I (X-ray, CT, Ultrasound)
-## Deep Study Format Course Body
+# BMED3501 — Week 17: Medical Imaging I (X-ray, CT, Ultrasound) Quiz 醫學影像（一）測驗
+
+> 本檔案是 BMED3501 第 17 週的 quiz（測驗）學習檔，主題為 X 光、電腦斷層掃描與超聲波。
+> 用法：先遮住「詳解」自行作答 10 個深度問題，再對照計算步驟；只背公式而不會估算數量級，
+> 在臨床影像物理中是不夠的。每題都要求寫出單位、假設與臨床含義。
+> This quiz tests whether you can move from equations to clinical decisions: contrast,
+> dose, resolution, aliasing and modality choice.
+
+## 學習目標 Learning Objectives
+
+- 由衰減係數推導半值層，並解釋 kVp、濾過與束硬化如何改變影像對比與劑量。
+- 區分光電效應與康普頓散射，說明骨、碘造影劑為何在 CT 上變亮。
+- 說明 Radon 變換、傅立葉切片定理與濾波反投影之間的關係。
+- 用聲阻抗預測超聲反射，用都卜勒方程估算血流速度並判斷混疊。
+- 在 X 光、CT、超聲之間作有理由的模態選擇，貫徹 ALARA 原則。
+
+## 中英對照術語表 Terminology
+
+| English | 中文 | 符號／單位 | 一句話定義 |
+|---|---|---|---|
+| Linear attenuation coefficient | 線性衰減係數 | μ，cm⁻¹ | 光子束每單位路徑被移除的比例 |
+| Half-value layer | 半值層 | HVL，cm 或 mm Al | 使強度減半所需厚度 |
+| Photoelectric effect | 光電效應 | τ | 光子被內層電子完全吸收 |
+| Compton scattering | 康普頓散射 | σ | 光子與外層電子碰撞後改向 |
+| Beam hardening | 束硬化 | — | 低能光子先被吸收，平均能量上升 |
+| Hounsfield unit | 亨斯菲爾德單位 | HU | 以水為 0 的 CT 數值標尺 |
+| Filtered back projection | 濾波反投影 | FBP | 斜坡濾波後沿角度反投影重建 |
+| Acoustic impedance | 聲阻抗 | Z，MRayl | 密度乘以聲速，決定反射 |
+| Pulse repetition frequency | 脈衝重複頻率 | PRF，Hz | 每秒發射脈衝數，受深度限制 |
+| Aliasing | 混疊 | — | 取樣不足使高頻訊號假裝成低頻 |
+| Axial resolution | 軸向分辨率 | δz，mm | 沿波束方向可分辨的最小距離 |
+| Effective dose | 有效劑量 | E，mSv | 以組織權重加權的全身風險指標 |
+
+```mermaid
+mindmap
+  root((Medical Imaging I))
+    X-ray
+      Attenuation
+      Photoelectric
+      Beam quality
+    CT
+      Radon transform
+      Hounsfield unit
+      Reconstruction
+    Ultrasound
+      Acoustic impedance
+      Doppler shift
+      Aliasing
+    Safety
+      Dose
+      ALARA
+```
+
+## 5 個核心心智模型
+
+### 模型 1：指數衰減——光子是被「移除」的群體（Lambert 1760；Beer 1852）
+
+機制：把 X 光束想像成大量獨立光子，每走一小段 dx 就有 μdx 的比例因吸收或散射離開主束，
+因此強度服從指數律而非線性下降。Hubbell 2004 的 NIST 表給出 60 keV 附近的代表值：
+脂肪 μ≈0.18 cm⁻¹、肌肉 μ≈0.22 cm⁻¹、骨 μ≈0.65 cm⁻¹、空氣近乎 0。
+
+$$I(x)=I_0 e^{-\mu x}$$
+
+變量：I₀ 為入射強度，I(x) 為穿過厚度 x 後的強度，μ 為線性衰減係數（cm⁻¹）。
+數值例子：肌肉 10 cm，I/I₀=e^(−0.22×10)=e^(−2.2)≈0.111，即約 89% 光子被移除；
+骨若同厚則 e^(−6.5)≈0.0015，對比由此而生。BME 應用：曝光參數、屏蔽厚度、
+CT 的對數變換全部建基於此；Brooks 1976 指出多色束的 μ 隨深度改變即束硬化。
+
+### 模型 2：光電效應的 Z 冪次——對比來自原子序數（Curry 1990）
+
+機制：診斷能量下光電吸收截面近似 τ∝Z³–⁴/E³，因為內層電子束縛越緊、光子能量越低，
+完全吸收越容易；康普頓散射只數外層電子數，近似與 Z 成正比、對能量依賴弱得多。
+
+$$\tau \propto \frac{Z^{3\sim4}}{E^{3}}$$
+
+變量：Z 為有效原子序數，E 為光子能量（keV）。數值例子：骨 Z≈13.8、軟組織 Z≈7.4，
+以 3.5 次冪計比值 (13.8/7.4)^3.5≈8.9 倍；碘 Z=53，比值 (53/7.4)^3.5≈980 倍量級，
+所以 mg/mL 級碘造影劑已能令血管 HU 上升數百。BME 應用：乳房攝影用 25–30 kVp
+追求光電對比，胸片用約 120 kVp 穿透胸廓並減少骨影遮擋。
+
+### 模型 3：HU 標尺——把 μ 線性化成可讀數值（Hounsfield 1973；Cormack 1963）
+
+機制：CT 不直接顯示原始強度，而是重建每像素的 μ，再以水為參照線性映射。
+Hounsfield 1973 的 EMI 掃描儀與 Cormack 1963 的重建理論共同獲得 1979 年諾貝爾獎。
+
+$$\mathrm{HU}=1000\times\frac{\mu-\mu_{\mathrm{water}}}{\mu_{\mathrm{water}}}$$
+
+變量：μ_water 為同條件下水的衰減係數。數值例子：空氣 −1000、肺約 −700、脂肪
+−100 至 −50、水 0、腦脊液約 +15、肌肉 +35 至 +55、凝血 +60 至 +100、
+皮質骨 +700 至 +3000。BME 應用：窗寬窗位（window width/level）把 12-bit
+（−1024 至 +3071）動態範圍映射到螢幕灰階；定量 CT 用 HU 測骨密度與肺氣腫。
+
+### 模型 4：投影即傅立葉切片——重建是幾何加濾波（Radon 1917；Ramachandran 1971）
+
+機制：Radon 1917 證明由足夠多角度的線積分可回復原函數；傅立葉切片定理說，
+某角度投影的一維傅立葉變換等於物體二維傅立葉變換沿該方向的一條徑向線。
+
+$$\mathcal{F}_1\{P_\theta(s)\}(\omega)=\tilde f(\omega\cos\theta,\ \omega\sin\theta)$$
+
+變量：P_θ(s) 為角度 θ 的投影，ω 為空間頻率，f̃ 為物體的二維頻譜。
+數值例子：典型 CT 每轉約 1000 個投影、探測器約 900 單元、旋轉約 0.3 s；
+極座標取樣在中心密、外圍疏，密度 ∝1/|ω|，故反投影前須乘斜坡濾波器 |ω|
+（Ramachandran 1971 的卷積反投影）。BME 應用：理解重建核（kernel）如何在
+銳利度與噪聲之間取捨，以及為何欠取樣產生條紋偽影。
 
----
+### 模型 5：聲阻抗與都卜勒——超聲看的是界面與運動（Doppler 1842；Langevin 1917）
 
-# 5MM — Five Mental Models
+機制：超聲回波主要來自聲阻抗 Z=ρc 不匹配的界面；運動反射體（紅血球）造成
+雙程都卜勒頻移。Langevin 1917 的壓電換能器奠定現代探頭基礎。
 
-## MM-1. Lambert-Beer Exponential Attenuation Model
+$$Z=\rho c,\qquad R=\left(\frac{Z_2-Z_1}{Z_2+Z_1}\right)^2,\qquad \Delta f=\frac{2f_t v\cos\theta}{c}$$
 
-The foundational equation governing X-ray propagation through matter. Treats the photon beam as a population of independent particles being randomly removed by interactions.
-
-$$I(x) = I_0 \, e^{-\mu x}$$
-
-where $I_0$ is incident intensity, $\mu$ (cm⁻¹) is the **linear attenuation coefficient** (a sum of photoelectric, Compton, and Rayleigh contributions), and $x$ is path length. Taking logs yields the **half-value layer (HVL)**: $\text{HVL} = \ln 2 / \mu \approx 0.693/\mu$.
-
-- **Mass attenuation form**: $\mu/\rho$ (cm²/g), nearly energy-dependent only after dividing by density — allows cross-tissue comparison.
-- **Tabulated values** at 60 keV: $\mu_\text{air} \approx 0$, $\mu_\text{fat} \approx 0.18$ cm⁻¹, $\mu_\text{muscle} \approx 0.22$ cm⁻¹, $\mu_\text{bone} \approx 0.65$ cm⁻¹ (Hubbell & Seltzer 2004, NIST tables).
-- **Effective energy of polychromatic beam** shifts higher as lower-energy photons are preferentially removed → **beam hardening artifact** in CT (Brooks & Di Chiro 1976).
-
-## MM-2. Photoelectric Dominance at Diagnostic Energies
-
-At energies below ~100 keV and high-Z materials (bone, iodine contrast), the photoelectric effect dominates and creates the diagnostic contrast between tissues.
-
-$$\tau \propto \frac{Z^{3 \text{ to } 4}}{E^{3}}$$
-
-where $Z$ is effective atomic number and $E$ is photon energy. This sharp $Z$-dependence is *why* bones light up on radiographs and *why* iodinated contrast ($Z = 53$) works.
-
-- **Sharpe ratio**: between soft tissue ($Z \approx 7.4$) and bone ($Z \approx 13.8$), the ratio $\tau_\text{bone}/\tau_\text{soft} \approx (13.8/7.4)^{3.5} \approx 11\times$ — this is the contrast mechanism (Curry et al. 1990, *Christensen's Physics of Diagnostic Radiology*).
-- **Clinical cutoff**: above ~200 keV photoelectric yield collapses; this is why CT uses 80–140 kVp.
-
-## MM-3. Hounsfield Unit Calibration Scale
-
-The CT number linearizes $\mu$ against water as reference, making pixel values diagnostically interpretable.
-
-$$\text{HU} = 1000 \times \frac{\mu - \mu_\text{water}}{\mu_\text{water}}$$
-
-| Tissue | HU |
-|--------|----|
-| Air | −1000 |
-| Lung | −700 to −600 |
-| Fat | −100 to −50 |
-| Water | 0 |
-| CSF | +15 |
-| Muscle | +35 to +55 |
-| Blood (clot) | +60 to +100 |
-| Bone (cortical) | +700 to +3000 |
-| Iodine | >+3000 |
-
-- **Discovery**: Godfrey Hounsfield, 1971–1973 EMI scanner; Nobel Prize 1979 (Cormack 1963, Hounsfield 1973).
-- **Modern dynamic range**: 12-bit (−1024 to +3071) covers HU range; **windowing** (W/L) maps this to display gray levels.
-
-## MM-4. Central Projection & Fourier Slice Theorem
-
-CT reconstruction rests on the **Radon transform** (1917) and its Fourier dual. Each projection of an object at angle $\theta$ samples one radial line of the object's 2D Fourier transform.
-
-$$\mathcal{F}_1\{P_\theta(s)\}(\omega) = \tilde{f}(\omega\cos\theta, \omega\sin\theta)$$
-
-- **Practical FBP pipeline**: acquire $N_\theta$ projections (typically 1000 per rotation), 1D-FFT each → fill polar grid of 2D frequency space → interpolate to Cartesian → multiply by ramp filter $|\omega|$ → 2D inverse FFT.
-- **Ramp filter** compensates for the $1/|\omega|$ density of polar sampling — without it, images are blurred (Ramachandran & Lakshminarayanan 1971).
-- **Nyquist criterion**: pixel spacing $p \leq 1/(2 f_\text{max})$ where $f_\text{max}$ is the highest sampled frequency.
-
-## MM-5. Acoustic Impedance & Doppler Shift
-
-Two intertwined models for ultrasound:
-
-**(a) Acoustic impedance** determines reflection and transmission:
-$$Z = \rho c \quad [\text{kg/m}^2\text{·s}] = [\text{Rayl}]$$
-Reflection coefficient at normal incidence:
-$$R = \left(\frac{Z_2 - Z_1}{Z_2 + Z_1}\right)^2$$
-
-| Tissue | Z (MRayl) |
-|--------|-----------|
-| Air | 0.0004 |
-| Lung | 0.18 |
-| Fat | 1.38 |
-| Water | 1.50 |
-| Muscle | 1.71 |
-| Blood | 1.66 |
-| Bone (cortical) | 6.8–7.8 |
-| PZT (transducer) | 20–35 |
-
-- **Near-total reflection** at soft tissue–air (R ≈ 0.999) and soft tissue–bone (R ≈ 0.36) is *why* ultrasound gel is mandatory and *why* lung/bone imaging is poor.
-
-**(b) Doppler shift** for moving reflectors (red blood cells):
-$$\Delta f = \frac{2 f_t v \cos\theta}{c}$$
-
-- Factor of 2 because ultrasound reflects *off* the moving RBCs (round trip).
-- $\cos\theta$ correction is critical: $\theta = 90°$ gives zero shift (operator must align).
-- **Nyquist limit**: $\Delta f_\text{max} = \text{PRF}/2$; exceeding it produces **aliasing**.
-
----
-
-# 3DG — Three Fundamental Disagreements
-
-## DG-1. Iterative Reconstruction (IR) vs. Filtered Back Projection (FBP) in Clinical CT
-
-**Position A (IR proponents — sidky et al., Pan et al., 2011–present)**: Iterative algorithms (MBIR, ASIR, ADMIRE, model-based) better suppress noise, allow dose reduction of 30–60%, and improve low-contrast detectability. Iterative reconstruction should become the clinical standard.
-
-**Position B (FBP defenders — classic radiology physics literature)**: FBP is linear, mathematically well-characterized, predictable in texture, and computationally cheap. IR algorithms can produce "plastic-looking" or blotchy images and obscure subtle textures; resolution-noise trade-offs are non-intuitive. FBP should remain the workhorse for most diagnostic tasks.
-
-**The tension**: Dose reduction is a public-health imperative (Brenner & Hall 2007, *NEJM*) and IR delivers it convincingly, but image texture distortion may mask pathology (e.g., subtle ground-glass opacities in the lung). Regulatory bodies (FDA 2014 guidance) and professional societies (ACR) are still calibrating dose-reference levels as the field transitions. The disagreement is partly resolved by hybrid strategies (e.g., 60% FBP + 40% ASIR), but the philosophical question — "is more processing always better?" — remains.
-
-## DG-2. Is Diagnostic Ultrasound Safe for the Fetus? (Thermal vs. Mechanical Bioeffects)
-
-**Position A (cautious — Abramowicz, Abramowicz & Sheiner 2007–2013)**: Ultrasound causes both **thermal** (TI = $W/(m \cdot f_t \cdot c)$-related heating) and **mechanical** (MI = peak negative pressure/$\sqrt{f_t}$) bioeffects. Even at FDA limits (MI ≤ 1.0, TI ≤ 1.5), thermal dose can approach 1°C in early first-trimester tissue. Routine keepsake imaging should be discouraged.
-
-**Position B (clinical realism — Campbell 2010, Reddy 2015)**: Decades of epidemiological surveillance have shown no proven harm from diagnostic obstetric ultrasound. Risk models extrapolate from tissue heating in vitro and assume worst-case insonation; ALARA is sensible but should not impede medically indicated imaging. The benefits of detecting anomalies are concrete; speculative harm is not.
-
-**The tension**: The disagreement is between theoretical-extrapolative risk and empirical-population risk. As 3D/4D keepsake ultrasound grows as a commercial industry, regulatory lines (FDA Track 3, 510(k) limits) are tested. The scholarly debate continues in *Ultrasound in Obstetrics & Gynecology*.
-
-## DG-3. Spectral CT / Dual-Energy CT (DECT): Real Advance vs. Expensive Novelty?
-
-**Position A (advocates — McCollough et al. 2015, Marin et al. 2014)**: DECT material decomposition (iodine-only images, virtual non-contrast, mono-energetic reconstructions) provides incremental diagnostic information — characterizing renal masses, reducing beam-hardening artifacts, quantifying urate/calcium in gout. The benefit justifies cost.
-
-**Position B (skeptics — native 120-kVp protocols, ACR Appropriateness Criteria)**: Most DECT findings could be obtained with multiple conventional scans or MRI. Added dose (occasionally), proprietary post-processing, and operator learning curve outweigh benefits in routine practice. The technology solves problems most centers don't have.
-
-**The tension**: A 2019 *Radiology* comparative effectiveness review found mixed results: DECT adds value in specific scenarios (oncology follow-up, kidney stones, gout) but offers little benefit in routine chest/abdomen. The disagreement reflects a recurring pattern in radiology — "does the new physics-driven capability actually change patient management, or merely provide pretty pictures?" — also seen with photon-counting CT (Siemens NAEOTOM Alpha, FDA 2021).
-
----
-
-# 10Q — Ten Probing Questions
-
-### Q1. Derive the numerical relationship between the linear attenuation coefficient $\mu$ and the half-value layer (HVL), and explain why a "soft" (low-energy) beam and a "hard" (high-energy) beam have different HVLs in the same tissue.
-
-**Answer (≥10 lines)**: Starting from the Lambert-Beer law, $I = I_0 e^{-\mu x}$. By definition, HVL is the thickness at which intensity is halved: $I/I_0 = 0.5$. Taking the natural logarithm of both sides:
-$$\ln(0.5) = -\mu \cdot \text{HVL} \implies \text{HVL} = \frac{\ln 2}{\mu} \approx \frac{0.693}{\mu}.$$
-For muscle, $\mu_\text{60 keV} \approx 0.22$ cm⁻¹ gives HVL ≈ 3.15 cm; for the same tissue at 120 keV, $\mu$ drops roughly by a factor of 4 (since the photoelectric contribution dominates at low E and falls as $E^{-3}$), giving HVL ≈ 12.6 cm. This is *why* a chest X-ray uses ~120 kVp (penetrates through 20+ cm of thorax), while mammography uses 25–30 kVp (poor penetration through dense tissue is *desired* for contrast). Clinically, increasing kVp "hardens" the beam — the mean energy rises because lower-energy photons are preferentially absorbed, a self-reinforcing change in beam quality with depth.
-
-### Q2. Why does photoelectric absorption scale as $Z^{3 \text{ to } 4}$ while Compton scattering is approximately $Z$-independent? Use this to explain why iodinated contrast (Z=53) "lights up" the bloodstream on CT.
-
-**Answer**: Photoelectric absorption involves an inner-shell electron being ejected by the incoming photon. The cross-section depends on the probability that the photon interacts with a tightly bound electron — which scales steeply with nuclear charge ($Z^4$ in the non-relativistic K-edge approximation, $Z^3$ more empirically at diagnostic energies). Compton scattering, in contrast, involves outer (nearly free) electrons whose binding energy is negligible compared to the photon; each electron scatters independently, so the cross-section per atom is just proportional to electron count, which tracks $Z$. Therefore soft tissue (Z≈7.4) and bone (Z≈13.8) show huge photoelectric contrast, while iodine (Z=53) has ~200× the photoelectric cross-section of soft tissue at 60–80 keV — even when iodine is dissolved in blood at mg/mL concentrations, CT can detect it because Hounsfield units rise by hundreds. This is the entire physical basis of contrast-enhanced CT angiography.
-
-### Q3. In Fourier Slice / FBP reconstruction, why does the ramp filter $|\omega|$ appear, and what would an image look like without it?
-
-**Answer**: In back-projection, each 1D projection is "smeared" back across the image plane at its acquisition angle. Each projection contributes $1/|\omega|$ to the 2D Fourier transform of the smeared image (because smearing along a line is convolution in Fourier space). To recover the true object, we pre-multiply by $|\omega|$ to cancel this — hence the ramp filter. Without it, the image has a characteristic **1/r blur** near bright points (e.g., a sharp metal bead appears as a star-shaped pattern of intensity falling off as 1/r). The ramp filter removes this 1/r halo, sharpening edges. In practice, the ramp filter is combined with apodization windows (Hann, Hamming, Shepp-Logan) to suppress high-frequency noise amplification, since $|\omega|$ grows unbounded.
-
-### Q4. Explain why axial resolution of a pulse-echo ultrasound system equals $\lambda/2$, and how this imposes a hard trade-off between resolution and penetration depth.
-
-**Answer**: When the transducer emits a short pulse (typically 2–3 cycles), the pulse has spatial length $L = N_\text{cycles} \cdot \lambda$. The shortest distance between two reflectors that produces distinguishable echoes is when their returns don't overlap in time: the second reflector must be at least $\lambda/2$ farther (round trip adds $\lambda$ total path, half round-trip $\lambda/2$). Thus axial resolution $\delta_z = \lambda/2 = c/(2f_t)$. For a 5 MHz transducer in soft tissue, $\delta_z \approx 1540/(2 \times 5 \times 10^6) = 0.154$ mm — sub-millimeter. But because attenuation in soft tissue increases with frequency (approximately $\alpha \propto f^{1.1}$), higher frequencies penetrate less. A 2 MHz beam may reach 30 cm deep; a 10 MHz beam only ~6 cm. Hence the rule of thumb: **low frequency for deep imaging** (cardiac, abdominal), **high frequency for superficial structures** (thyroid, vascular, MSK).
-
-### Q5. Why is the factor of 2 present in the Doppler equation $\Delta f = 2 f_t v \cos\theta / c$, and what is the practical consequence if the sonographer sets $\theta = 90°$?
-
-**Answer**: The factor of 2 arises because the ultrasound wave undergoes a *double* Doppler shift: first when it reflects off moving RBCs (the moving target acts as a receiver, then as a moving source when re-emitting the wave). Each shift adds, yielding $2f_t v \cos\theta / c$. The $\cos\theta$ term comes from the projection of velocity along the beam axis — only the component *along* the beam contributes to frequency shift. The consequence of $\theta = 90°$: $\cos\theta = 0 \implies \Delta f = 0$ regardless of velocity, so no flow is detected. Practically, sonographers are trained to keep $\theta < 60°$ (often 30°–60°), because $\cos\theta$ becomes small and any angular error is amplified by $1/\cos\theta$ — at $\theta = 70°$, a 1° error becomes a ~6% velocity error.
-
-### Q6. Why does aliasing occur in pulsed-wave (PW) Doppler, and how does the Nyquist limit dictate the choice of PRF (and hence depth)?
-
-**Answer**: In PW Doppler, the system transmits pulses at a pulse repetition frequency (PRF) and samples the returning echoes. To unambiguously sample a Doppler shift $\Delta f$, the sampling theorem requires PRF $\geq 2\Delta f$. If $\Delta f > \text{PRF}/2$, the shift wraps around the Nyquist frequency and appears as a falsely reversed (or wrongly scaled) frequency — aliasing. Since PRF itself is bounded by depth: $\text{PRF}_\text{max} = c/(2 d_\text{max})$, deeper imaging requires slower PRF, which reduces the Nyquist limit and *increases* aliasing risk. Thus high-velocity jets (e.g., aortic stenosis, ~4 m/s) require shallow sample volumes or **continuous-wave (CW) Doppler** (which has no PRF and no aliasing but no depth discrimination).
-
-### Q7. The Hounsfield unit scale is linear in $\mu$, but CT detectors measure *log* of intensity. Show the algebraic derivation from $I = I_0 e^{-\mu x}$ to HU, and explain why this means a +100 HU object attenuates ~10% more than water.
-
-**Answer**: Take $I = I_0 e^{-\mu x}$. Rearrange: $\mu = -\frac{1}{x}\ln(I/I_0)$. For a calibration scan, water gives $\mu_w$. The CT number is:
-$$\text{HU} = 1000 \cdot \frac{\mu - \mu_w}{\mu_w} = 1000 \cdot \left(\frac{\mu}{\mu_w} - 1\right).$$
-For HU = +100: $\mu/\mu_w = 1.10$, so $\mu$ is 10% larger than water's. Equivalently, $I/I_0$ at the same thickness is $e^{-1.10 \mu_w x}$ vs. $e^{-\mu_w x}$ — about 10% more attenuation. This linearity is a major advantage of CT over radiography: pixel values directly correspond to a physical property ($\mu$), enabling quantitative tasks like measuring bone density, contrast enhancement, and lung emphysema index. (Note: HU can drift with kVp and reconstruction kernel, so quantitative CT requires calibration phantoms — see QRM, CIRS phantoms used in clinical trials.)
-
-### Q8. Why is the photoelectric effect *good* for diagnostic imaging but *bad* for patient dose? Discuss in terms of where the photon energy ultimately goes.
-
-**Answer**: Photoelectric absorption transfers *all* the photon's energy to a bound electron, which then deposits it locally in tissue (~tens of keV per interaction, deposited within ~microns). This *concentrates dose* in tissue — particularly in bone marrow and near high-Z interfaces — increasing stochastic risk (leukemia, particularly for active marrow in spine and ribs). But for imaging, this same total absorption creates excellent contrast: photons are either fully absorbed (revealing a high-Z region) or fully transmitted (low-Z), with little partial absorption. Compton scatter, by contrast, only partially transfers energy and produces scattered photons that reach the detector at wrong locations, **degrading image contrast** without contributing diagnostic information — so-called "noise without information." The ideal would be pure photoelectric absorption, but in reality Compton dominates above ~80 keV in soft tissue.
-
-### Q9. Discuss beam hardening in CT — what causes it, why is it bad, and what are the standard corrections?
-
-**Answer**: Polychromatic X-ray beams contain a spectrum of energies (typically 50–120 keV from a 120 kVp tube). As the beam traverses tissue, lower-energy photons are preferentially absorbed (because $\mu$ decreases with E). The beam that emerges is "harder" (higher mean energy) than the beam that entered. In CT, this causes **cupping artifact**: the reconstructed $\mu$ appears falsely *lower* in the center of an object because the central rays traversed more tissue and were hardened more. Also **streak artifacts** between dense bones. Corrections: (1) **pre-hardening correction** — water-bowtie filter shapes the beam; (2) **linearization** — calibrate $\mu$ as a function of path length assuming water-equivalent attenuation; (3) **iterative beam-hardening correction** (e.g., Siemens' iterative BBHC); (4) **dual-energy CT** can in principle eliminate the artifact by synthesizing a monoenergetic image. Cupping is rarely visible now because these corrections are baked into reconstruction; dual-energy CT is the most elegant solution but not always available.
-
-### Q10. Compare ultrasound, CT, and X-ray on six axes: ionizing radiation, real-time capability, soft tissue contrast, depth, cost, and operator dependence. Conclude with a justified recommendation for typical clinical scenarios.
-
-**Answer**:
-
-| Axis | X-ray | CT | Ultrasound |
-|------|-------|----|-----------|
-| Ionizing radiation | Yes (low) | Yes (higher) | No |
-| Real-time | No (static) | No (helical ~1s) | Yes (>30 fps) |
-| Soft tissue contrast | Poor | Good | Excellent (real-time) |
-| Max depth | Whole body | Whole body | ~25 cm (limited) |
-| Cost / patient | Very low | Moderate-high | Very low |
-| Operator dependence | Low | Low | Very high |
-
-**Scenario recommendations**:
-- **Fracture screening** (limb, chest) → X-ray (cheap, fast, sufficient).
-- **Head trauma, stroke, internal bleeding** → CT (fast, deep, good for bone/blood).
-- **Obstetric imaging, fetal heartbeat, gallbladder, FAST trauma, vascular flow** → Ultrasound (no radiation, real-time Doppler, dynamic).
-- **Cancer staging, complex bone anatomy, lung nodules** → CT.
-- **Point-of-care, bedside, repeated examinations (e.g., line placement, pregnancy)** → Ultrasound.
-
-The principle: **use the least ionizing modality that answers the question** — the ALARA principle (ICRP 1977, 1990).
-
----
-
-# 5DD — Five Deep Dives (中英對照 / Bilingual)
-
----
-
-## DD-1. The Physics of the X-ray Tube and Beam Quality / X射線管的物理與射束品質
-
-### English Version
-
-An X-ray tube is a vacuum diode in which a heated tungsten filament (cathode, ~2000–2700 K) emits electrons via thermionic emission (Richardson-Dushman law: $J = A T^2 e^{-W/kT}$, where $W \approx 4.5$ eV is tungsten's work function). These electrons are accelerated by a high-voltage potential (typically 30–150 kVp in diagnostic radiology) toward a rotating tungsten-rhenium anode. Upon impact, electrons decelerate and two processes produce X-rays:
-
-1. **Bremsstrahlung** ("braking radiation"): continuous spectrum from 0 to kVp, with intensity peaking at ~$\frac{2}{3} \cdot \text{kVp}$. Total bremsstrahlung efficiency: $\eta \approx 9 \times 10^{-10} \cdot Z \cdot V$ (where V is in volts, Z is target Z), so for tungsten at 100 kVp, only ~1% of kinetic energy becomes X-rays; the rest becomes heat. This is *why* anodes rotate (distribute heat over a track) and *why* tubes have thermal ratings.
-2. **Characteristic radiation**: discrete lines at K-edges (W K-α = 59.3 keV, K-β = 67.2 keV) when incident electrons eject inner-shell electrons and outer electrons fall to fill the vacancy.
-
-**Beam quality** is described by kVp (peak energy) and **filtration** (mm Al equivalent). Filtration removes low-energy "soft" photons that would only contribute to skin dose. Modern systems use >2.5 mm Al + 0.1–0.5 mm Cu.
-
-**Output intensity** approximately follows $I \propto Z \cdot I_\text{tube} \cdot V^2$ for bremsstrahlung, and is regulated by mA (tube current) and exposure time (mAs). The **exposure index** (EI) and **deviation index** (DI) standardize output reporting across vendors.
-
-### 中文版本
-
-X射線管是一個真空二極管，其中加熱的鎢燈絲（陰極，~2000–2700 K）通過熱電子發射釋放電子（Richardson-Dushman定律：$J = A T^2 e^{-W/kT}$，其中$W \approx 4.5$ eV為鎢的功函數）。這些電子由高壓電位（診斷放射學中通常為30–150 kVp）加速，朝向旋轉的鎢錸陽極。撞擊時，電子減速，兩個過程產生X射線：
-
-1. **制動輻射（Bremsstrahlung）**：從0到kVp的連續能譜，強度在~$\frac{2}{3} \cdot \text{kVp}$處達到峰值。總制動輻射效率：$\eta \approx 9 \times 10^{-10} \cdot Z \cdot V$，因此對於100 kVp下的鎢，僅約1%的動能轉化為X射線；其餘成為熱量。這*正是*陽極旋轉的原因（將熱量分散到一個軌道上），也是*為何*X射線管有熱額定值。
-2. **特性輻射**：當入射電子擊出內層電子、外層電子填補空位時，在K邊緣處的離散譜線（W K-α = 59.3 keV，K-β = 67.2 keV）。
-
-**射束品質**由kVp（峰值能量）和**過濾**（mm Al當量）描述。過濾可去除僅對皮膚劑量有貢獻的低能量"軟"光子。現代系統使用>2.5 mm Al + 0.1–0.5 mm Cu。
-
-**輸出強度**大致遵循制動輻射的$I \propto Z \cdot I_\text{tube} \cdot V^2$，並由mA（管電流）和曝光時間（mAs）調節。**曝光指數（EI）**和**偏差指數（DI）**標準化了跨供應商的輸出報告。
-
----
-
-## DD-2. The CT Reconstruction Pipeline / CT重建流程
-
-### English Version
-
-A modern CT scanner rotates an X-ray source and a curved detector array (~900 elements, ~60 cm arc) around the patient in ~0.3 s. The pipeline from projection to image has six steps:
-
-1. **Acquisition**: ~1000 projections per rotation, each projection being a 1D log-attenuation profile at a single angle.
-2. **Preprocessing**: bad-pixel correction, beam-hardening correction (linearization against water), air calibration, detector cross-talk correction.
-3. **Logarithmic transformation**: $-\ln(I/I_0)$ converts Beer-law measurements to line integrals of $\mu$. **This is essential** — without it, FBP fails because the Radon transform assumes additive projections.
-4. **Filtered back projection**: For each projection angle $\theta_n$ (n = 1...N), apply the ramp filter $|\omega|$ (often with apodization), then back-project along the projection angle. Modern systems may use **weighted FBP** (e.g., Parker weighting) to handle short-scan / cone-beam geometry.
-5. **Iterative refinement** (optional, increasingly standard): one or more iterations of model-based reconstruction, where the forward model is $\text{projections} = \text{system matrix} \times \text{image}$, and the update minimizes data consistency + a regularizer (e.g., total variation, edge-preserving).
-6. **Post-processing**: windowing/leveling, multi-planar reformat (MPR), 3D volume rendering.
-
-**Image quality metrics**: MTF (modulation transfer function) for spatial resolution, NPS (noise power spectrum) for noise texture, and **detectability index** $d' = \sqrt{\int |W(f)|^2 \cdot \text{MTF}^2(f) / \text{NPS}(f) \, df}$, where $W(f)$ is a task function (Rose model) — this is the modern unified metric for low-contrast detectability (ICRU Report 54, Samei 2010).
-
-### 中文版本
-
-現代CT掃描儀在大約0.3秒內將X射線源和彎曲探測器陣列（~900個元件，~60 cm弧）繞患者旋轉。從投影到圖像的流程分為六個步驟：
-
-1. **採集**：每次旋轉~1000個投影，每個投影是單個角度下的1D對數衰減曲線。
-2. **預處理**：壞像素校正、束硬化校正（對水的線性化）、空氣校正、探測器串擾校正。
-3. **對數變換**：$-\ln(I/I_0)$將Beer定律測量轉換為$\mu$的線積分。**這是必不可少的** — 沒有它，FBP會失敗，因為Radon變換假設投影是可疊加的。
-4. **濾波反投影**：對於每個投影角度$\theta_n$（n = 1...N），應用斜坡濾波器$|\omega|$（通常帶有 apodization），然後沿投影角度反投影。現代系統可能使用**加權FBP**（例如Parker加權）來處理短掃描/錐形束幾何。
-5. **迭代細化**（可選，越來越標準）：一次或多次基於模型的重建迭代，其中前向模型為$\text{projections} = \text{系統矩陣} \times \text{圖像}$，並且更新最小化數據一致性 + 正則化項（例如全變分、邊緣保留）。
-6. **後處理**：窗寬窗位調整、多平面重建（MPR）、3D體渲染。
-
-**圖像質量指標**：空間分辨率的MTF（調制傳遞函數）、噪聲紋理的NPS（噪聲功率譜），以及**可檢測性指數**$d' = \sqrt{\int |W(f)|^2 \cdot \text{MTF}^2(f) / \text{NPS}(f) \, df}$，其中$W(f)$是任務函數（Rose模型）— 這是低對比度可檢測性的現代統一指標（ICRU報告54，Samei 2010）。
-
----
-
-## DD-3. Ultrasound Transducers and Beam Formation / 超聲探頭與波束形成
-
-### English Version
-
-The transducer is the heart of any ultrasound system. Modern probes are **piezoelectric arrays** (lead zirconate titanate, PZT, or newer relaxor-PT materials). On transmit:
-
-1. **Pulser** applies a high-voltage (~±100 V) RF pulse to selected elements.
-2. The pulse wavelength in the PZT determines the **transmitted frequency** (typically 2–15 MHz for medical).
-3. By **phased array beam steering**: applying time-delays to each element's pulse creates a wavefront that propagates at any chosen angle (sector scanning). Curvilinear and linear arrays create different geometries.
-4. **Aperture** (active elements) and **focal delays** shape the beam: a focused beam has high lateral resolution at the focus but diverges elsewhere (fresnel zone).
-
-On receive:
-1. Returning echoes arrive at different times across the array.
-2. **Dynamic receive focusing** applies continuously varying delays, focusing on each depth as echoes arrive.
-3. **Digital beamforming** sums the delayed signals to form a single A-line.
-4. Multiple A-lines (128–256) form one 2D frame, displayed at 30–60 fps for real-time imaging.
-
-**Key beam properties**:
-- **Axial (longitudinal) resolution** $\approx \lambda/2 = c/(2f)$ (along beam axis).
-- **Lateral (azimuthal) resolution** depends on beam width, ~$\lambda \cdot z / D$ for unfocused beam (improves with aperture $D$).
-- **Elevational (slice thickness) resolution** determined by elevation focusing (often fixed lens).
-- **Side lobes** and **grating lobes** (from periodic element spacing) cause off-axis artifacts.
-
-### 中文版本
-
-探頭是任何超聲系統的核心。現代探頭是**壓電陣列**（鋯鈦酸鉛，PZT，或更新的弛豫PT材料）。發射時：
-
-1. **脈衝發生器**向選定元件施加高壓（~±100 V）RF脈衝。
-2. PZT中的脈衝波長決定**發射頻率**（通常為醫療用的2–15 MHz）。
-3. 通過**相控陣波束轉向**：對每個元件的脈衝施加時間延遲，創建以任何選定角度傳播的波前（扇形掃描）。曲面和線性陣列創建不同的幾何形狀。
-4. **孔徑**（活動元件）和**聚焦延遲**塑造波束：聚焦波束在焦點處具有高橫向分辨率，但在其他地方發散（菲涅耳區）。
-
-接收時：
-1. 返回的回波在整個陣列上以不同時間到達。
-2. **動態接收聚焦**應用連續變化的延遲，隨著回波的到達對每個深度進行聚焦。
-3. **數字波束形成**將延遲後的信號相加以形成單個A線。
-4. 多個A線（128–256）形成一個2D幀，以30–60 fps的速率顯示以進行實時成像。
-
-**關鍵波束特性**：
-- **軸向（縱向）分辨率** $\approx \lambda/2 = c/(2f)$（沿波束軸）。
-- **橫向（方位）分辨率**取決於波束寬度，對於未聚焦波束為~$\lambda \cdot z / D$（隨孔徑$D$改善）。
-- **仰角（切片厚度）分辨率**由仰角聚焦決定（通常是固定透鏡）。
-- **旁瓣**和**柵瓣**（來自週期性元件間距）引起離軸偽影。
-
----
-
-## DD-4. Hounsfield Units and Quantitative CT / Hounsfield單位與定量CT
-
-### English Version
-
-While CT is often used qualitatively (a "bright" or "dark" area), quantitative CT (QCT) extracts numeric information from HU values. Three important applications:
-
-1. **Bone densitometry (QCT-BMD)**: A calibration phantom (with hydroxyapatite references of known density, typically 0, 50, 100, 200 mg/cm³) is placed under the patient during spine or hip scanning. The HU-to-BMD conversion is essentially linear in the 50–200 mg/cm³ range. Modern protocols give **3D volumetric BMD** (mg/cm³) versus the older 2D areal BMD (g/cm²) of DXA. QCT can distinguish trabecular from cortical bone and is more sensitive to early osteoporosis changes than DXA.
-2. **Pulmonary emphysema quantification**: Lung tissue has HU around −800 to −700 normally. Emphysematous regions fall below −950 HU. By histogram analysis (e.g., "percent voxels below −950"), radiologists quantify emphysema extent (Madani et al. 2007, *Radiology*).
-3. **Iodine quantification in oncology**: For contrast-enhanced CT, the iodine concentration (mg/mL) is computed from HU enhancement (subtracting pre-contrast from post-contrast HU and dividing by iodine's enhancement slope, typically ~25 HU per mg/mL at 120 kVp). Dual-energy CT does this more directly, but single-energy quantification is widely available.
-
-**Caveats**:
-- HU depends on kVp, reconstruction kernel, and patient size (beam hardening). Calibration phantoms are essential for quantitative work.
-- **Stability monitoring**: Daily QA on modern scanners ensures HU values of water stay within ±5 HU over time.
-
-### 中文版本
-
-雖然CT通常用於定性分析（"亮"或"暗"區域），但定量CT（QCT）從HU值中提取數字信息。三個重要的應用：
-
-1. **骨密度測定（QCT-BMD）**：將校準體模（含有已知密度的羥基磷灰石參考物，通常為0、50、100、200 mg/cm³）放置在患者脊柱或髖部掃描期間下方。HU到BMD的轉換在50–200 mg/cm³範圍內基本上是線性的。現代方案提供**3D體積BMD**（mg/cm³）與DXA的舊2D面積BMD（g/cm²）相比。QCT可以區分鬆質骨和皮質骨，並且對早期骨質疏鬆變化比DXA更敏感。
-2. **肺氣腫量化**：正常肺組織的HU約為−800至−700。肺氣腫區域低於−950 HU。通過直方圖分析（例如，"低於−950的體素百分比"），放射科醫生量化肺氣腫程度（Madani等人，2007年，*Radiology*）。
-3. **腫瘤學中的碘量化**：對於增強CT，通過從增強後HU中減去增強前HU並除以碘的增強斜率（120 kVp下通常為~25 HU/mg/mL）來計算碘濃度（mg/mL）。雙能CT可以更直接地做到這一點，但單能量量化廣泛可用。
-
-**注意事項**：
-- HU取決於kVp、重建核和患者大小（束硬化）。對於定量工作，校準體模是必不可少的。
-- **穩定性監測**：現代掃描儀上的日常質量控制確保水的HU值隨時間保持在±5 HU內。
-
----
-
-## DD-5. Bioeffects, Dose, and the ALARA Principle / 生物效應、劑量與ALARA原則
-
-### English Version
-
-The use of ionizing radiation in medical imaging carries risk. Two biological mechanisms matter:
-
-1. **Stochastic effects** (no threshold): cancer induction, hereditary effects. Risk is quantified by the **linear no-threshold (LNT) model**: probability $\propto$ dose. The ICRP 103 (2007) nominal risk coefficient is ~5% per Sievert for fatal cancer. Typical doses:
-   - Chest X-ray (PA): ~0.02 mSv
-   - Mammogram: ~0.4 mSv
-   - Abdominal X-ray: ~0.7 mSv
-   - Head CT: ~2 mSv
-   - Chest CT: ~7 mSv
-   - Abdominal/pelvic CT: ~10–20 mSv
-   - Coronary CT angiogram: ~5–15 mSv
-   - Interventional fluoroscopy: 50–500 mSv (skin dose can approach deterministic thresholds)
-
-2. **Deterministic effects** (threshold-mediated): skin erythema at ~2 Gy, hair loss at ~3 Gy, cataract at ~0.5 Gy (ICRP 2011 lowered the eye threshold from 5 Gy). Modern fluoroscopy rarely reaches these, but high-dose interventional procedures can.
-
-**Dose metrics**:
-- **CTDI_vol**: CT Dose Index, volume-averaged (mGy).
-- **DLP**: Dose-Length Product (mGy·cm). Effective dose $E \approx k \cdot \text{DLP}$, where $k$ is body-region-specific (~0.014 mSv/mGy·cm for chest, ~0.015 for abdomen in adults).
-- **Skin dose mapping** for fluoroscopy using radiochromic film or MOSFET detectors.
-
-**ALARA** (As Low As Reasonably Achievable, ICRP 1977) is the operational framework. Practical strategies: (a) justify each exam (ACR Appropriateness Criteria), (b) optimize technique (kVp, mAs, iterative reconstruction, shielding), (c) apply dose limits (20 mSv/year for occupational workers).
-
-### 中文版本
-
-醫學成像中電離輻射的使用具有風險。兩種生物學機制很重要：
-
-1. **隨機效應**（無閾值）：癌症誘發、遺傳效應。風險由**線性無閾值（LNT）模型**量化：概率$\propto$劑量。ICRP 103（2007）的標稱風險係數對於致命癌症約為每西弗5%。典型劑量：
-   - 胸部X射線（PA）：~0.02 mSv
-   - 乳房X射線檢查：~0.4 mSv
-   - 腹部X射線：~0.7 mSv
-   - 頭部CT：~2 mSv
-   - 胸部CT：~7 mSv
-   - 腹部/盆腔CT：~10–20 mSv
-   - 冠狀動脈CT血管造影：~5–15 mSv
-   - 介入性透視：50–500 mSv（皮膚劑量可接近確定性閾值）
-
-2. **確定性效應**（閾值介導）：~2 Gy時皮膚紅斑，~3 Gy時脫髮，~0.5 Gy時白內障（ICRP 2011將眼睛閾值從5 Gy降低）。現代透視很少達到這些，但高劑量介入程序可能達到。
-
-**劑量指標**：
-- **CTDI_vol**：CT劑量指數，體積平均（mGy）。
-- **DLP**：劑量長度乘積（mGy·cm）。有效劑量$E \approx k \cdot \text{DLP}$，其中$k$是特定於身體部位的（成人胸部約為0.014 mSv/mGy·cm，腹部約為0.015）。
-- 使用輻射致色膠片或MOSFET探測器進行透視的**皮膚劑量映射**。
-
-**ALARA**（合理可達到的盡可能低水平，ICRP 1977）是操作框架。實用策略：（a）證明每次檢查的合理性（ACR適當性標準），（b）優化技術（kVp、mAs、迭代重建、屏蔽），（c）應用劑量限制（職業工作者20 mSv/年）。
-
----
-
-# 10SL — Ten Self-Test Solutions
-
----
-
-### SL-1. Compute the exit intensity
-
-A 6 cm thick slab of tissue has $\mu = 0.30$ cm⁻¹. Incident intensity is 800 units. Calculate exit intensity.
-
-**Solution**: $I = I_0 e^{-\mu x} = 800 \cdot e^{-0.30 \times 6} = 800 \cdot e^{-1.8}$.
-$e^{-1.8} \approx 0.1653$. So $I \approx 800 \times 0.1653 = 132.3$ units.
-
-Verification: $\text{HVL} = \ln 2 / \mu = 0.693/0.30 = 2.31$ cm. So 6 cm = 2.6 HVL. After 2.6 HVL, intensity should be $2^{-2.6} \approx 0.165$, consistent with $0.1653 \times 800 = 132.3$ ✓.
-
----
-
-### SL-2. Hounsfield Unit computation
-
-A lesion has $\mu = 0.025$ cm⁻¹. Water has $\mu_w = 0.020$ cm⁻¹. Calculate HU.
-
-**Solution**: $\text{HU} = 1000 \cdot (\mu - \mu_w)/\mu_w = 1000 \cdot (0.025 - 0.020)/0.020 = 1000 \cdot 0.25 = +250$ HU.
-
-This HU corresponds to highly vascular tissue or hemorrhage (clotted blood is typically +60 to +100 HU; calcifications can exceed +1000). A +250 lesion might suggest enhancing tumor or hematoma.
-
----
-
-### SL-3. Photoelectric dominance ratio
-
-Compare photoelectric cross-sections at 60 keV for bone ($Z=13.8$) and muscle ($Z=7.4$). Use the $Z^3$ approximation. By what factor is bone's photoelectric absorption greater?
-
-**Solution**: Ratio = $(13.8/7.4)^3 = (1.8649)^3$. Compute: $1.8649^2 = 3.478$; $1.8649 \times 3.478 = 6.486$. So bone's photoelectric absorption is ~6.5× greater than muscle's at 60 keV. (Note: $Z^4$ would give 13.0×; the actual exponent between 3 and 4 depends on the energy range and which shell dominates.)
-
----
-
-### SL-4. FBP — projection sampling
-
-A CT scanner acquires 1200 projections over 360°. With a detector having 800 elements and a Nyquist criterion requiring samples per projection of $2N$, where $N$ is the reconstructed matrix size, find the maximum $N$ if you only consider angular sampling.
-
-**Solution**: Nyquist angular criterion: $N_\theta \geq \pi N/2$ (for $N \times N$ reconstruction, you need at least $\pi N/2$ projections to sample the 2D Fourier space radially). So $N \leq 2 N_\theta / \pi = 2 \times 1200 / 3.14159 \approx 764$. Limited by angular sampling, the matrix can be at most 764 × 764. (In practice, detector sampling limits dominate — 800 elements limits to $N \leq 800$.)
-
----
-
-### SL-5. Acoustic impedance check
-
-Verify that Z for soft tissue equals 1.63 MRayl given $\rho = 1060$ kg/m³ and $c = 1540$ m/s.
-
-**Solution**: $Z = \rho c = 1060 \times 1540 = 1,632,400$ kg/(m²·s) = $1.6324 \times 10^6$ Rayl = 1.63 MRayl ✓ (1 MRayl = $10^6$ kg/(m²·s)).
-
----
-
-### SL-6. Reflection coefficient at muscle–bone interface
-
-Calculate R for muscle (Z₁ = 1.71 MRayl) and bone (Z₂ = 6.8 MRayl).
-
-**Solution**: $R = \left(\frac{Z_2 - Z_1}{Z_2 + Z_1}\right)^2 = \left(\frac{6.8 - 1.71}{6.8 + 1.71}\right)^2 = \left(\frac{5.09}{8.51}\right)^2 = (0.598)^2 = 0.358$ or **35.8%** of energy reflected.
-
-Compare to soft tissue–air: $R = \left(\frac{0.0004 - 1.63}{0.0004 + 1.63}\right)^2 = \left(\frac{-1.6296}{1.6304}\right)^2 \approx 0.9990$ → 99.9% reflection.
-
----
-
-### SL-7. Doppler shift at non-zero angle
-
-A 3 MHz transducer insonates blood flowing at v = 0.4 m/s at angle $\theta = 45°$. Calculate $\Delta f$.
-
-**Solution**: $\Delta f = \frac{2 f_t v \cos\theta}{c} = \frac{2 \times 3 \times 10^6 \times 0.4 \times \cos 45°}{1540}$
-$= \frac{2.4 \times 10^6 \times 0.7071}{1540} = \frac{1.697 \times 10^6}{1540} = 1102$ Hz ≈ **1.1 kHz**.
-
----
-
-### SL-8. Nyquist and PRF
-
-If the maximum Doppler shift is 5 kHz, what minimum PRF is needed to avoid aliasing? If the imaging depth is 20 cm, what is the maximum achievable PRF?
-
-**Solution**: 
-- Minimum PRF = 2 × Δf_max = 2 × 5000 = **10 kHz**.
-- Maximum PRF (from depth) = c/(2 × depth) = 1540/(2 × 0.20) = 3850 Hz = **3.85 kHz**.
-
-Since 3.85 kHz < 10 kHz, **aliasing will occur** at 5 kHz shift with 20 cm depth. To avoid aliasing, the sonographer must use **continuous-wave (CW) Doppler** or reduce depth, or use lower frequency.
-
----
-
-### SL-9. Axial resolution vs. frequency
-
-Calculate axial resolution for (a) 2 MHz cardiac probe, (b) 7.5 MHz vascular probe, (c) 15 MHz superficial probe.
-
-**Solution**: $\delta_z = \lambda/2 = c/(2f)$.
-- (a) $\delta_z = 1540/(2 \times 2 \times 10^6) = 0.385$ mm.
-- (b) $\delta_z = 1540/(2 \times 7.5 \times 10^6) = 0.103$ mm.
-- (c) $\delta_z = 1540/(2 \times 15 \times 10^6) = 0.051$ mm.
-
-Confirms: higher frequency → better (smaller) axial resolution.
-
----
-
-### SL-10. HVL and beam quality
-
-A diagnostic X-ray beam has HVL = 2.5 mm in aluminum at 80 kVp. (a) Find $\mu$. (b) After adding 2 mm Al filtration (assume effective energy increases such that $\mu_{new} \approx 0.7\mu_{old}$), find the new HVL.
-
-**Solution**:
-- (a) $\mu = \ln 2 / \text{HVL} = 0.693/0.25 \text{ cm} = 2.77$ cm⁻¹ (in Al).
-- (b) $\mu_{new} = 0.7 \times 2.77 = 1.94$ cm⁻¹. New HVL = $0.693/1.94 = 0.357$ cm = **3.57 mm**.
-
-Beam hardening produces a beam that, paradoxically for filtration purposes, has *longer* HVL because low-energy photons were absorbed (so $\mu$ effectively dropped at the higher mean energy).
-
----
-
-# 5MR — Five Mermaid Diagrams
-
----
-
-## MR-1. CT Reconstruction Pipeline (Flowchart)
+變量：ρ 為密度，c≈1540 m/s 為軟組織聲速，R 為強度反射係數，f_t 為發射頻率，
+v 為血流速度，θ 為波束與流向夾角。數值例子：肌肉 Z≈1.71 MRayl、骨約 6.8 MRayl，
+R≈0.36；軟組織—空氣 R≈0.999，故必須用耦合凝膠排走空氣。3 MHz、v=0.4 m/s、
+θ=45° 時 Δf≈1.1 kHz，落在可聽範圍，這正是都卜勒音訊的來源。
 
 ```mermaid
 flowchart TD
-    A[Patient Scanned<br/>1000 projections × 800 detectors] --> B[Preprocessing<br/>Dead pixels, gain calibration]
-    B --> C[Log Transform<br/>-ln I/I₀ → line integrals of μ]
-    C --> D[FBP Engine]
-    D --> E{Iterative<br/>Refinement?}
-    E -- Yes --> F[Forward Projection<br/>System Matrix × Image]
-    F --> G[Compare with<br/>Measured Data]
-    G --> H[Update Image<br/>Minimize Cost]
-    H --> E
-    E -- No --> I[Apply Ramp Filter<br/>|ω| × FFT]
-    I --> J[Back-Project<br/>Across All Angles]
-    J --> K[3D Volume<br/>512×512×N slices]
-    K --> L[Display<br/>MPR, 3D render]
-    L --> M[Radiologist Review]
-    
-    style A fill:#e1f5ff
-    style K fill:#fff4e1
-    style M fill:#e1ffe1
+  A[Incident beam] --> B{Interaction}
+  B --> C[Photoelectric absorption]
+  B --> D[Compton scatter]
+  B --> E[Transmission]
+  C --> F[Contrast and dose]
+  D --> G[Image noise]
+  E --> H[Detector signal]
+  H --> I[Log transform]
+  I --> J[Reconstruction]
 ```
 
----
+## 3 個根本分歧
 
-## MR-2. Ultrasound Pulsed-Wave Doppler State Machine (State Diagram)
+### 分歧 1：迭代重建應否全面取代濾波反投影？
+
+正方（McCollough 2015 等）：模型式迭代重建（MBIR、ASIR、ADMIRE）把探測器物理與
+噪聲統計寫入正向模型，可在維持低對比可檢測性下減劑量約 30–60%，對兒童與重複檢查
+意義重大。反方：FBP 是線性、可預測、紋理熟悉的算法；強迭代會產生「塑膠感」或
+斑駁紋理，可能掩蓋肺部磨玻璃影等細微徵象，且噪聲—分辨率關係隨對比度改變，
+難以用單一 MTF 描述。含義：臨床多採混合強度（如部分 ASIR），並以任務型
+可檢測性指標 d′ 而非單看噪聲標準差來驗收新重建；Brenner 2007 關於 CT 劑量
+公共衛生影響的論述，是推動低劑量重建的主要壓力來源。
+
+### 分歧 2：診斷超聲對胎兒是否絕對安全？
+
+正方謹慎派（Abramowicz 2013 等）：超聲有熱效應（TI）與機械效應（MI）兩條生物效應
+路徑，FDA 上限附近長時間定點照射，理論溫升可接近 1 °C，孕早期組織尤其敏感，
+故反對非醫療的紀念性 3D/4D 掃描。反方臨床派：數十年流行病學監測未證實診斷超聲
+造成傷害，風險模型多由體外加熱外推並假設最壞情況；阻礙有醫學指徵的檢查，
+錯失異常檢出的代價是具體的。含義：共識落在 ALARA——有指徵就做、盡量短、
+留意螢幕上的 TI/MI 顯示，而不是「完全無風險」或「應避免」任一極端。
+
+### 分歧 3：雙能／光譜 CT 是真進步還是昂貴新奇？
+
+正方（McCollough 2015；Marin 2014）：雙能分解可給碘圖、虛擬平掃、單能量重建，
+對腎腫塊定性、痛風尿酸鹽、腎結石成分與去束硬化有增量價值。反方：多數問題可用
+常規 120 kVp 多期掃描或 MRI 回答，雙能帶來專有後處理、學習曲線，有時劑量不降反升，
+常規胸腹檢查增益有限。含義：價值取決於病例組合而非物理本身；光子計數 CT
+（2021 年首台獲 FDA 批准）延續同一問題——新物理能力是否改變病人處置，
+而不只是產生更漂亮的圖。
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Idle
-    Idle --> Transmit: Trigger pulse<br/>(PRF timer)
-    Transmit --> Receive: After Tx/Rx switching<br/>(~1 μs)
-    Receive --> Process: Beamform +<br/>Hilbert transform
-    Process --> Display: Update scanline<br/>to display buffer
-    Display --> Idle: Wait next PRF cycle
-    
-    state Process {
-        [*] --> Demodulate
-        Demodulate --> WallFilter: High-pass filter<br/>(cut: 50-500 Hz)
-        WallFilter --> FFT: Spectral analysis<br/>(64-256 bins)
-        FFT --> Estimate: Mean velocity,<br/>peak velocity
-    }
-    
-    note right of Transmit: PRF_max = c / (2 × depth)
-    note right of Process: Aliasing if Δf > PRF/2
+graph LR
+  A[Clinical question] --> B{Need real time}
+  B -->|Yes| C[Ultrasound]
+  B -->|No| D{Need deep anatomy}
+  D -->|Yes| E[CT]
+  D -->|No| F[X-ray]
+  C --> G[Doppler flow]
+  E --> H[HU quantification]
+  F --> I[Low dose screening]
 ```
 
----
+## 10 個深度問題
 
-## MR-3. X-ray Image Formation Class Hierarchy (Class Diagram)
+1. 由指數衰減律推導 HVL=ln2/μ，並解釋同一組織對軟、硬射束 HVL 為何不同。
+2. 為何光電效應 ∝Z³–⁴ 而康普頓近似與 Z 無關？碘造影劑如何因此「點亮」血管？
+3. FBP 為何需要斜坡濾波器 |ω|？不用它影像會變成怎樣？
+4. 軸向分辨率為何約 λ/2（更嚴格說與脈衝長度有關）？分辨率與穿透深度如何取捨？
+5. 都卜勒方程的因子 2 從何而來？θ=90° 與 θ>60° 的實際後果是什麼？
+6. 脈衝波都卜勒為何混疊？Nyquist 限與 PRF、深度三者如何互相綁定？
+7. 由 I=I₀e^(−μx) 推導 HU，證明 +100 HU 代表比水多約 10% 衰減。
+8. 光電效應為何對成像有利、對劑量不利？能量最終去了哪裡？
+9. 束硬化如何形成杯狀與條紋偽影？有哪些校正方法，各自代價是什麼？
+10. 以輻射、實時性、軟組織對比、深度、成本、操作者依賴六軸比較三種模態並給建議。
 
-```mermaid
-classDiagram
-    class ImagingModality {
-        <<abstract>>
-        +energy_source: enum
-        +patient_interaction: enum
-        +output: 2D/3D image
-        +dose: mSv
-        +generateImage()
-    }
-    
-    class XrayModality {
-        +kVp: float
-        +mAs: float
-        +filtration: float
-        +target_material: W/Mo/Rh
-        +contrast_agent: optional
-    }
-    
-    class CTModality {
-        +rotation_time: s
-        +n_slices: int
-        +pitch: float
-        +reconstruction: FBP/IR
-        +collimation: mm
-        +HU_calibration: bool
-    }
-    
-    class UltrasoundModality {
-        +frequency: MHz
-        +probe_type: linear/curved/phased
-        +depth: cm
-        +PRF: Hz
-        +frame_rate: fps
-        +gain: dB
-        +mode: B/M/Doppler/CW
-    }
-    
-    class Patient {
-        +tissue_type: list
-        +Z_eff: float
-        +acoustic_Z: MRayl
-    }
-    
-    class Detector {
-        <<abstract>>
-        +dynamic_range: dB
-        +spatial_resolution: lp/mm
-        +readNoise: electrons
-    }
-    
-    ImagingModality <|-- XrayModality
-    ImagingModality <|-- CTModality
-    ImagingModality <|-- UltrasoundModality
-    ImagingModality --> Patient : images
-    XrayModality --> Detector : flat_panel
-    CTModality --> Detector : solid_state_array
-    UltrasoundModality --> Detector : piezoelectric_array
-```
+## Deep Dive 1 X 光管與射束品質 X-ray Tube and Beam Quality
 
----
+X 光管是真空二極管：鎢燈絲加熱至約 2000–2700 K，熱電子發射服從
+Richardson–Dushman 關係，電子被 30–150 kVp 加速撞向旋轉鎢錸陽極。
+撞擊產生兩種輻射：制動輻射（bremsstrahlung）是 0 至 kVp 的連續譜，
+峰值約在三分之二 kVp 處；特性輻射是內層空位被填補時的離散譜線，
+鎢 Kα≈59.3 keV、Kβ≈67.2 keV。效率極低是關鍵數量級：
 
-## MR-4. Medical Imaging Database Entity-Relationship (ER Diagram)
+$$\eta \approx 9\times10^{-10}\, Z\, V$$
 
-```mermaid
-erDiagram
-    PATIENT ||--o{ STUDY : undergoes
-    PATIENT ||--o{ DOSE_RECORD : receives
-    PATIENT {
-        string patient_id PK
-        string name
-        date dob
-        string sex
-        float weight_kg
-    }
-    
-    STUDY ||--|{ IMAGE : produces
-    STUDY ||--o{ DOSE_RECORD : accumulates
-    STUDY {
-        string study_id PK
-        string patient_id FK
-        datetime date
-        string modality "CT/XR/US"
-        string body_part
-        string indication
-        string referring_physician
-    }
-    
-    IMAGE {
-        string image_id PK
-        string study_id FK
-        int rows
-        int columns
-        string reconstruction_kernel
-        string units "HU/intensity/dB"
-        blob pixel_data
-    }
-    
-    DOSE_RECORD {
-        string record_id PK
-        string patient_id FK
-        string study_id FK
-        float CTDI_vol_mGy
-        float DLP_mGy_cm
-        float effective_dose_mSv
-        datetime timestamp
-    }
-    
-    IMAGING_PROTOCOL ||--o{ STUDY : "defines default"
-    IMAGING_PROTOCOL {
-        string protocol_id PK
-        string modality
-        string body_part
-        float kVp
-        float mAs
-        string reconstruction
-        float target_CTDI
-    }
-    
-    RADIOLOGIST ||--o{ STUDY : interprets
-    RADIOLOGIST {
-        string radiologist_id PK
-        string name
-        string subspecialty
-    }
-```
-
----
-
-## MR-5. Real-Time Doppler Ultrasound Sequence (Sequence Diagram)
+變量：η 為電子動能轉 X 光的比例，Z 為靶原子序數（鎢 74），V 為管電壓（伏特）。
+例：100 kVp 時 η≈9×10⁻¹⁰×74×100000≈0.0067，即不足 1%，其餘成熱——
+這解釋了陽極旋轉、油冷卻與管熱容量額定。射束品質由 kVp 與濾過（mm Al 當量）
+共同決定；濾過移除只增加皮膚劑量、不穿透病人的低能光子，現代系統常用
+大於 2.5 mm Al 加 0.1–0.5 mm Cu。輸出近似 I∝Z·I_tube·V²，由 mA 與曝光時間
+（合稱 mAs）調節。真實案例：乳房攝影改用鉬／銠靶與 25–30 kVp，
+讓特性輻射落在約 17–20 keV，正好放大軟組織間微小 μ 差異。
 
 ```mermaid
 sequenceDiagram
-    participant Probe as Transducer
-    participant Pulser as Pulser
-    participant Beamformer
-    participant DSP as Doppler DSP
-    participant Display
-    
-    Note over Probe: Operator selects<br/>sample volume gate
-    Probe->>Pulser: Apply delayed pulses (TX focus)
-    Pulser->>Probe: High-voltage pulse (~±100V, 2-3 cycles)
-    Probe->>Probe: Convert to acoustic wave
-    Probe->>Probe: Wave propagates into tissue
-    Probe->>Probe: RBCs scatter (Doppler shift)
-    Probe->>Probe: Echoes return
-    Probe->>Beamformer: Element signals (analog → ADC)
-    Beamformer->>Beamformer: Apply RX delays<br/>(dynamic focus)
-    Beamformer->>Beamformer: Sum across elements<br/>= beamformed A-line
-    Beamformer->>DSP: I/Q demodulate<br/>at sample volume depth
-    DSP->>DSP: Wall filter (high-pass)
-    DSP->>DSP: FFT → Doppler spectrum
-    DSP->>DSP: Estimate mean velocity,<br/>peak velocity, PI/RI
-    DSP->>Display: Spectral trace + audio
-    Display->>Display: Update at frame rate
-    Display-->>Probe: Next pulse (continuous cycle)
-    
-    Note over DSP: If Δf > PRF/2 → aliasing<br/>(increase PRF, decrease depth)
+  participant Cathode
+  participant Anode
+  participant Patient
+  participant Detector
+  Cathode->>Anode: Electron beam
+  Anode->>Patient: X-ray spectrum
+  Patient->>Detector: Transmitted photons
+  Detector->>Detector: Log transform
 ```
 
----
+## Deep Dive 2 CT 重建流程 CT Reconstruction Pipeline
 
-# Summary
+現代 CT 以約 0.3 s 旋轉 X 光源與弧形探測器（約 900 單元），每轉約 1000 個投影。
+流程六步：採集、預處理（壞像素、增益、空氣校準）、對數變換、濾波反投影、
+可選迭代細化、後處理（窗寬窗位、多平面重建、三維渲染）。對數變換不可或缺，
+因為 Radon 變換要求投影是 μ 的線積分而非原始強度：
 
-This Deep Study Format course body covers the essential physics, mathematics, and clinical applications of **X-ray, CT, and Ultrasound** imaging as presented in the BMED3501 Week 17 quiz. It expands the original 15-question quiz into a comprehensive learning resource by adding:
+$$P_\theta(s)=-\ln\frac{I}{I_0}=\int_{\text{ray}}\mu\,dl$$
 
-- **5 Mental Models** with equations, real numerical values, and scholar citations
-- **3 Disagreements** capturing contemporary clinical debates (iterative vs. FBP, fetal ultrasound safety, dual-energy CT value)
-- **10 Probing Questions** with multi-paragraph derivations
-- **5 Deep Dives** in bilingual (中英對照) format covering X-ray tubes, CT reconstruction, ultrasound transducers, quantitative CT, and bioeffects
-- **10 Self-Test Solutions** with full algebraic derivations
-- **5 Mermaid Diagrams** in 5 distinct types (flowchart, state, class, ER, sequence)
+變量：dl 為沿射線路徑元。例：穿過 20 cm 水（μ≈0.20 cm⁻¹）時 P=4.0，
+I/I₀=e⁻⁴≈0.018，探測器動態範圍必須容納約兩個數量級的強度變化，
+這正是 CT 探測器要求高動態範圍與低電子噪聲的原因。影像品質以 MTF 描述
+空間分辨率、NPS 描述噪聲紋理、任務型可檢測性 d′ 統合兩者（Samei 2010）。
+真實案例：頭部外傷 CT 用骨窗（W≈2000、L≈400）看骨折、腦窗（W≈80、L≈40）
+看出血，同一組 HU 數據、兩種臨床問題。
 
-All claims are anchored to real scholars and standard references (Hounsfield 1973, Cormack 1963, Ramachandran & Lakshminarayanan 1971, Brenner & Hall 2007, ICRP 103 2007, McCollough et al. 2015, Curry et al. 1990, Samei 2010, Madani et al. 2007, Brooks & Di Chiro 1976).
+## Deep Dive 3 超聲探頭與波束形成 Ultrasound Transducers and Beamforming
+
+探頭是壓電陣列（PZT 或弛豫鐵電材料）。發射時脈衝器施加約 ±100 V、2–3 個週期的
+射頻脈衝；對各陣元施加不同延遲即可電子轉向與聚焦波束（相控陣）。
+接收時回波以不同時間到達各陣元，動態接收聚焦隨深度連續調整延遲，
+數碼波束形成把延遲後訊號相加成一條 A 線；128–256 條 A 線拼成一幀，
+30–60 fps 即實時影像。分辨率三軸各有主宰因素：
+
+$$\delta_z\approx\frac{\lambda}{2}=\frac{c}{2f_t},\qquad \delta_{\text{lat}}\approx\lambda\frac{z}{D}$$
+
+變量：z 為深度，D 為有效孔徑。例：5 MHz 時 δz≈1540/(2×5×10⁶)=0.154 mm；
+深度 10 cm、孔徑 2 cm 時橫向分辨率約 0.31×5≈1.5 mm，遠差於軸向——
+這解釋了為何超聲影像「沿波束銳、橫向糊」，也解釋了聚焦區外影像變差。
+真實案例：心臟超聲用 2–3.5 MHz 相控陣穿過肋間小窗看深部心腔，
+甲狀腺用 10–15 MHz 線陣換取表淺高分辨率，同一物理、相反取捨。
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Transmit
+  Transmit --> Receive
+  Receive --> Beamform
+  Beamform --> Display
+  Display --> Idle
+```
+
+## Deep Dive 4 HU 與定量 CT Quantitative CT
+
+CT 的獨特價值是數值本身有物理意義。骨密度定量（QCT-BMD）在病人下放含已知濃度
+羥基磷灰石（0、50、100、200 mg/cm³）的校準體模，HU 與體積骨密度近似線性，
+可分鬆質骨與皮質骨，比 DXA 的面積密度更早反映骨質疏鬆變化。
+肺氣腫量化用直方圖：正常肺約 −800 至 −700 HU，低於 −950 HU 的體素百分比
+即氣腫程度指標（Madani 2007）。碘定量用增強前後 HU 差除以斜率，
+120 kVp 下約 25 HU 每 mg/mL。工作例：腫瘤增強前 40 HU、增強後 115 HU，
+差 75 HU，碘濃度約 75/25=3.0 mg/mL，提示血供豐富。注意事項：HU 隨 kVp、
+重建核、病人體型（束硬化）漂移，定量工作必須有體模校準；
+日常品質控制要求水模 HU 穩定在 0±5 HU 內。
+
+| 組織 Tissue | HU 範圍 | 臨床提示 |
+|---|---|---|
+| 空氣 Air | −1000 | 肺、腸氣 |
+| 脂肪 Fat | −100 至 −50 | 脂肪瘤、腎上腺腺瘤 |
+| 水 Water | 0 | 囊腫近水密度 |
+| 肌肉 Muscle | +35 至 +55 | 軟組織基準 |
+| 凝血 Clot | +60 至 +100 | 急性出血 |
+| 皮質骨 Cortical bone | +700 至 +3000 | 骨折、鈣化 |
+
+## Deep Dive 5 生物效應、劑量與 ALARA Bioeffects and Dose
+
+電離輻射風險分兩類。隨機效應（stochastic）無閾值，癌症概率近似與劑量成正比
+（線性無閾值模型），ICRP 2007 給出的標稱致命癌風險約每西弗 5%。
+確定性效應（deterministic）有閾值：皮膚紅斑約 2 Gy、脫髮約 3 Gy、
+白內障閾值約 0.5 Gy。典型有效劑量數量級：胸片 PA 約 0.02 mSv、
+乳房攝影約 0.4 mSv、頭部 CT 約 2 mSv、胸部 CT 約 7 mSv、
+腹盆 CT 約 10–20 mSv。CT 劑量指標：
+
+$$E \approx k \times \mathrm{DLP},\qquad \mathrm{DLP}=\mathrm{CTDI}_{\mathrm{vol}}\times L$$
+
+變量：CTDI_vol 為體積 CT 劑量指數（mGy），L 為掃描長度（cm），
+k 為部位係數（成人胸部約 0.014、腹部約 0.015 mSv 每 mGy·cm）。
+例：胸部 CT 的 DLP=500 mGy·cm，E≈0.014×500=7 mSv，與上表一致。
+ALARA（合理可達盡低）操作化為三步：檢查合理化（適應證）、技術最優化
+（kVp、mAs、迭代重建、掃描範圍）、劑量限值（職業人員 20 mSv/年）。
+超聲無電離輻射，但 TI/MI 顯示提醒熱與機械效應仍需留意。
+
+```mermaid
+classDiagram
+  class Modality
+  class Xray
+  class CT
+  class Ultrasound
+  Modality <|-- Xray
+  Modality <|-- CT
+  Modality <|-- Ultrasound
+  class Patient
+  Modality --> Patient
+```
+
+## 詳解 1 HVL 推導與軟硬射束
+
+由 I=I₀e^(−μx)，令 I/I₀=1/2，取自然對數得 −ln2=−μ·HVL，故 HVL=ln2/μ≈0.693/μ。
+肌肉在 60 keV 時 μ≈0.22 cm⁻¹，HVL≈0.693/0.22≈3.15 cm；能量升至約 120 keV，
+光電成分按 E⁻³ 急跌、總 μ 約降至四分之一量級，HVL 增至約 12 cm。
+物理直覺：軟射束光子易被吸收、穿透差但對比高，適合乳房攝影（25–30 kVp）；
+硬射束穿透 20 cm 以上胸廓，適合胸片（約 120 kVp）。多色束穿過組織時
+低能成分先被移除，平均能量上升、有效 μ 下降、HVL 變長，這就是束硬化，
+也是「HVL 隨深度改變」的原因——單一 μ 只是有效近似。
+
+## 詳解 2 光電 Z 依賴與碘造影
+
+光電效應是光子與緊束縛內層電子的相互作用，核電荷越大、電子束縛越緊，
+截面以 Z³–⁴ 增長、隨 E³ 下跌。康普頓散射對象是近自由的外層電子，
+每原子截面近似正比電子數 Z，換算到每克物質後各軟組織相近，故幾乎不產生
+組織間對比，只產生散射噪聲。數值：骨與肌肉 (13.8/7.4)³≈6.5 倍（Z⁴ 則約 12 倍，
+實際指數在 3–4 之間）；碘 Z=53，(53/7.4)^3.5≈980 倍。碘在血液中即使只有
+數 mg/mL，混合後的有效 μ 仍明顯上升，HU 增加數百，血管因此「點亮」。
+碘 K 邊緣 33.2 keV 也解釋了為何低 kVp（80–100）CT 血管造影對比更強：
+光子能量更接近 K 邊緣上方，光電截面更大。
+
+## 詳解 3 斜坡濾波器的由來
+
+反投影把每條投影沿原角度「抹」回影像平面。單一點源的反投影在平面上形成
+1/r 型模糊（星狀拖尾），因為極座標取樣在頻率空間中心密、外圍疏，
+等效加權為 1/|ω|。傅立葉切片定理要求每個頻率成分權重均勻，
+故投影先乘 |ω|（斜坡濾波）再反投影，兩者相消得回原物體。
+不用濾波器：影像嚴重模糊、亮點周圍 1/r 光暈、邊緣消失。
+但 |ω| 無上限放大高頻噪聲，實務上乘 apodization 窗（Hann、Shepp–Logan 等）
+形成不同重建核：銳利核保邊緣但噪聲大，柔和核噪聲小但糊——
+這正是「骨核」與「軟組織核」存在的理由。
+
+## 詳解 4 軸向分辨率與穿透取捨
+
+探頭髮射 2–3 週期短脈衝，空間長度 L=Nλ。兩反射體回波不重疊的條件是
+距離差使往返路程差至少約一個脈衝長度；理想化取 N≈1 時 δz≈λ/2=c/(2f_t)，
+實務 N=2–3 時約為 λ 至 1.5λ，λ/2 是下限量級。計算：2 MHz 心臟探頭
+δz≈1540/(4×10⁶)=0.385 mm；7.5 MHz 血管探頭約 0.103 mm；
+15 MHz 表淺探頭約 0.051 mm。代價在衰減：軟組織衰減約 0.5 dB/cm/MHz，
+10 MHz 穿 10 cm 往返損失約 100 dB，訊號淹沒於噪聲；
+2 MHz 同深度只損失約 20 dB。故口訣：深部用低頻、表淺用高頻，
+先滿足穿透、再追求分辨率。
+
+## 詳解 5 都卜勒因子 2 與角度
+
+紅血球先以運動接收者身份接收波（第一次頻移），再以運動聲源身份反射波
+（第二次頻移），兩次近似相等，相加得 Δf=2f_t v cosθ/c。
+cosθ 只取速度沿波束的分量。例：3 MHz、v=0.4 m/s、θ=45°，
+Δf=2×3×10⁶×0.4×0.707/1540≈1102 Hz。θ=90° 時 cosθ=0，無論流速多快
+頻移為零，探頭與血管垂直是掃描大忌。θ>60° 時 cosθ<0.5，
+角度誤差被 1/cosθ 放大：θ=70° 附近 1° 誤差造成約 5–6% 速度誤差，
+故臨床規範要求 θ≤60° 並作角度校正；估算狹窄程度的峰值流速尤其敏感。
+
+## 詳解 6 混疊、Nyquist 與 PRF
+
+脈衝波都卜勒以 PRF 取樣回波相位，取樣定理要求 PRF≥2Δf_max，
+Nyquist 限即 PRF/2；超過時頻譜「摺疊」到反方向，看似逆流。
+PRF 又受深度綁定：須等最深回波返回才發下一脈衝，PRF_max=c/(2d)。
+例：Δf_max=5 kHz 需 PRF≥10 kHz；但深度 20 cm 時
+PRF_max=1540/0.40=3850 Hz，Nyquist 只有 1925 Hz，必然混疊。
+解法：減小深度、降低 f_t（Δf 隨之減小）、移基線（baseline shift），
+或改用連續波都卜勒——無 PRF 故不混疊，但失去深度分辨，
+適合主動脈瓣狹窄約 4 m/s 的高速射流。
+
+## 詳解 7 HU 推導與 +100 HU 的意義
+
+由 I=I₀e^(−μx) 得 μ=−(1/x)ln(I/I₀)，CT 重建出每像素 μ 後與水比較：
+HU=1000(μ−μ_w)/μ_w=1000(μ/μ_w−1)。HU=+100 時 μ/μ_w=1.10，
+即衰減係數比水大 10%。工作例（修正數量級）：病灶 μ=0.242 cm⁻¹、
+水 μ_w=0.220 cm⁻¹，HU=1000×0.022/0.220=+100。注意 μ 必須用真實量級
+（約 0.2 cm⁻¹），若誤用 0.025 與 0.020 會得到 +250 HU 但物理上不合理。
+線性標尺使 CT 可定量：骨密度、碘濃度、肺氣腫比例都建基於此；
+但 HU 隨 kVp 與束硬化漂移，跨掃描儀比較須校準。
+
+## 詳解 8 光電效應的成像—劑量悖論
+
+光電吸收把光子全部能量交給光電子，電子在微米尺度內耗散能量，
+即能量沉積在病人體內形成劑量，尤其骨髓與高 Z 界面附近。
+但正因為「全有或全無」，高 Z 區域光子被完全移除、低 Z 區域通過，
+對比最乾淨。康普頓散射只轉移部分能量，散射光子偏離原路徑，
+有的仍到達探測器卻落在錯誤位置，形成霧狀噪聲——付出劑量卻不帶資訊。
+理想成像是純光電吸收，但軟組織在約 80 keV 以上康普頓已主導，
+故實務靠防散射濾線柵、準直與較高 kVp 在對比、劑量、散射之間平衡。
+兒童與乳腺組織對劑量更敏感，參數選擇更保守。
+
+## 詳解 9 束硬化偽影與校正
+
+120 kVp 管產生的能譜約 40–120 keV。穿過組織時低能光子按 μ(E) 較大而
+先被吸收，射束平均能量隨路徑上升（硬化）。重建算法假設單一 μ，
+於是穿過最厚路徑的中心射線被低估 μ，影像中心偏暗，稱杯狀偽影（cupping）；
+兩塊緻密骨之間的射線硬化最嚴重，產生暗帶條紋。校正四法：
+一、蝶形濾過器（bowtie filter）預先硬化邊緣射束並均勻化強度；
+二、水等效線性化校準，把測量值按路徑長度修正；
+三、迭代式束硬化校正，分割骨後重算；
+四、雙能 CT 合成單能量影像，原理上最徹底但設備與流程成本高。
+現代掃描儀前兩者已內建，杯狀偽影少見，顱底等骨密集區仍最易出現。
+
+## 詳解 10 三模態六軸比較與選擇
+
+| 軸線 | X 光 | CT | 超聲 |
+|---|---|---|---|
+| 電離輻射 | 有，低（胸片約 0.02 mSv） | 有，較高（約 2–20 mSv） | 無 |
+| 實時性 | 靜態 | 近實時重建、非連續 | 實時，大於 30 fps |
+| 軟組織對比 | 差 | 良好，HU 定量 | 優秀且動態 |
+| 深度 | 全身 | 全身 | 約 25 cm 內，受氣體骨骼阻擋 |
+| 成本 | 極低 | 中高 | 低，可床邊 |
+| 操作者依賴 | 低 | 低 | 高 |
+
+情境建議：肢體骨折篩查用 X 光，快而足夠；頭部外傷、中風、內出血用 CT，
+速度與骨／血對比俱佳；產科、膽囊、FAST 創傷評估、血管血流用超聲，
+無輻射加都卜勒；癌症分期與肺結節用 CT；引流置管導引與重複檢查用超聲。
+總原則是 ALARA 的臨床版：用能回答問題的最低輻射模態，
+而不是用最先進的模態回答所有問題。
+
+## 自測計算題 Self-Test Calculations
+
+1. 6 cm 組織 μ=0.30 cm⁻¹、入射 800 單位，出射強度？
+   解：I=800e^(−1.8)=800×0.165≈132 單位；HVL=2.31 cm，6 cm≈2.6 HVL，2^(−2.6)≈0.165 一致。
+2. 肌肉 Z₁=1.71 MRayl、骨 Z₂=6.8 MRayl，反射係數？
+   解：R=((6.8−1.71)/(6.8+1.71))²=(0.598)²≈0.358，即 35.8% 能量反射。
+3. 軟組織 ρ=1060 kg/m³、c=1540 m/s，聲阻抗？
+   解：Z=1060×1540≈1.63×10⁶ Rayl=1.63 MRayl。
+4. 80 kVp 射束在鋁中 HVL=2.5 mm，μ 為何？加濾過後有效 μ 降至 0.7 倍，新 HVL？
+   解：μ=0.693/0.25=2.77 cm⁻¹；新 μ=1.94 cm⁻¹，新 HVL=0.693/1.94≈3.57 mm。
+5. CT 投影 1200 個角度，角取樣限制的矩陣上限？
+   解：N_θ≥πN/2，故 N≤2×1200/π≈764，實務另受探測器單元數限制。
+
+```mermaid
+flowchart LR
+  A[Quiz attempt] --> B[Check units]
+  B --> C[Estimate magnitude]
+  C --> D[Compare 詳解]
+  D --> E{Correct reasoning}
+  E -->|Yes| F[Next topic]
+  E -->|No| G[Review model]
+  G --> A
+```
+
+## 總結 Summary
+
+本週一條主線貫穿三種模態：影像對比來自物理相互作用的差異——
+X 光看 μ 與 Z、CT 把 μ 線性化成 HU 並用投影幾何重建、
+超聲看聲阻抗界面與都卜勒頻移。掌握指數衰減、Z 冪次、斜坡濾波、
+λ/2 分辨率與 Nyquist 限五個數量級工具，再以 ALARA 做模態選擇，
+即達到 BMED3501 本週的考核核心：由方程推到臨床決策。
+
+參考學者與年份（正文已引）：Lambert 1760、Doppler 1842、Beer 1852、
+Radon 1917、Langevin 1917、Cormack 1963、Ramachandran 1971、
+Hounsfield 1973、Brooks 1976、Curry 1990、Hubbell 2004、
+Brenner 2007、Madani 2007、Samei 2010、Abramowicz 2013、
+Marin 2014、McCollough 2015。

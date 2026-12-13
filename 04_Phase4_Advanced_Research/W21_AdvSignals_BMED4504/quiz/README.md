@@ -1,199 +1,438 @@
-# Week 21 Self-Quiz — Advanced Biomedical Signals (BMED4504)
+# Week 21 Self-Quiz — Advanced Biomedical Signals (BMED4504) 高級生物醫學訊號自測
 
-> **Format**: Self-assessment | **Time**: ~60 minutes  
+> **Format 形式**：Self-assessment 自我評估 | **Time 時間**：約 60 分鐘 | **Total 總分**：100 分
+> **Course identity 課程定位**：BMED4504 Week 21，Phase 4 Advanced Research。本週把小波、獨立成分分析、自適應濾波、時頻分析與壓縮感知放在同一張地圖上：它們表面上是五套工具，底層其實在回答同一個問題——生理訊號是非平穩、非高斯、稀疏且被噪聲與工頻干擾污染的，我們如何在不丟失臨床資訊的前提下，把它分解、去噪、壓縮並即時處理？
 
----
-
-## Part I: Multiple Choice Questions (10 × 3 pts = 30 pts)
-
-**Q1.** The Discrete Wavelet Transform (DWT) decomposes a signal into:
-- (A) Frequency bands only (like FFT)  
-- (B) Time-frequency tiles (approximation + details at multiple scales)  
-- (C) Time-domain samples  
-- (D) Statistical moments  
-- (E) Principal components
+本文件保留原測驗的全部題目與分數結構（選擇題 30 分、短答 30 分、問題求解 40 分），但修正了原答案鍵中三處計算錯誤（SQ5 的數據量、PQ1 的穩態誤差公式、PQ2 的測量數估計），並補上心智模型、根本分歧、深度問題與逐題詳解。建議先遮住答案做題，再對照詳解檢討：做錯不可怕，可怕的是不知道自己錯在概念、公式條件還是單位換算。
 
 ---
 
-**Q2.** In the ICA (Independent Component Analysis) model x = As, the rows of matrix A represent:
-- (A) Independent sources  
-- (B) Mixing coefficients  
-- (C) Unmixing coefficients  
-- (D) Principal components  
-- (E) Wavelet coefficients
+## 中英對照術語表 Terminology
+
+| 中文 | English | 一句話定義 |
+|---|---|---|
+| 離散小波變換 | Discrete Wavelet Transform, DWT | 以二進尺度把訊號分解為近似與細節係數 |
+| 連續小波變換 | Continuous Wavelet Transform, CWT | 連續尺度與平移的冗餘時頻表示 |
+| 近似係數 / 細節係數 | Approximation / Detail coefficients | 低頻概貌 / 各尺度高頻變化 |
+| 消失矩 | Vanishing moments | 小波能「消滅」多少階多項式趨勢 |
+| 獨立成分分析 | Independent Component Analysis, ICA | 尋找統計獨立的非高斯源 |
+| 主成分分析 | Principal Component Analysis, PCA | 尋找方差最大的不相關方向 |
+| 峰度 | Kurtosis | 分佈尾部與高斯分佈的偏離程度 |
+| 混合矩陣 | Mixing matrix A | 源如何線性混合成觀測 |
+| 最小均方演算法 | Least Mean Squares, LMS | 以瞬時梯度更新自適應濾波器權重 |
+| 遞迴最小二乘 | Recursive Least Squares, RLS | 以全部歷史數據的最小二乘遞迴求解 |
+| 步長 | Step size μ | 每次權重更新的幅度 |
+| 穩態均方誤差 | Steady-state MSE | 收斂後誤差的平均平方 |
+| 短時傅里葉變換 | Short-Time Fourier Transform, STFT | 固定窗長的滑動傅里葉分析 |
+| 維格納—威爾分佈 | Wigner-Ville Distribution, WVD | 雙線性時頻分佈，有交叉項 |
+| 交叉項 | Cross-term interference | 多成分之間產生的假時頻能量 |
+| 壓縮感知 | Compressive Sensing, CS | 以遠低於奈奎斯特的測量重建稀疏訊號 |
+| 稀疏性 | Sparsity | 訊號在某基底下只有少數非零係數 |
+| 限制等距性質 | Restricted Isometry Property, RIP | 測量矩陣近似保持稀疏向量長度 |
+| 測量矩陣 | Measurement matrix Φ | 把高維訊號投影到低維測量 |
+| 正交匹配追蹤 | Orthogonal Matching Pursuit, OMP | 貪婪地逐個挑選原子重建訊號 |
+| 奈奎斯特採樣率 | Nyquist rate | 至少兩倍最高頻率的採樣率 |
+| 工頻干擾 | Power-line interference | 50/60 Hz 市電耦合進來的窄帶噪聲 |
+| 信噪比 | Signal-to-Noise Ratio, SNR | 訊號功率與噪聲功率之比，常用 dB |
+| 特徵值擴散 | Eigenvalue spread | 自相關矩陣最大與最小特徵值之比 |
 
 ---
 
-**Q3.** In LMS adaptive filtering, the step size μ must satisfy:
-- (A) μ > 2/λ_max (largest eigenvalue)  
-- (B) 0 < μ < 2/λ_max  
-- (C) μ = λ_max/2  
-- (D) μ = 0 (no adaptation)  
-- (E) μ can be any positive value
+## 5 個核心心智模型
+
+### 模型 1：多解析度分解——訊號同時活在多個尺度上（Mallat 1989；Daubechies 1988）
+
+- **機制 Mechanism**：Mallat 1989 的多解析度分析（multiresolution analysis）證明，任何平方可積訊號可逐層拆成粗尺度近似與各尺度細節；Daubechies 1988 構造了緊支撐正交小波，使分解可用濾波器組加下採樣在 O(N) 時間完成。低頻用長窗換頻率解析度，高頻用短窗換時間解析度，這正是固定窗 STFT 做不到的。
+- **BME 應用**：ECG 的 QRS 波群是短促寬頻事件，ST 段是緩慢低頻漂移；小波去噪把工頻與肌電噪聲所在的細節層閾值化，同時保留 QRS 的尖銳邊緣。EEG 癲癇棘波同理，適合用 db4/sym4 在細節層偵測。
+- **具體數字**：db4 有 4 個消失矩、支撐長度 2×4−1=7 個採樣點；對 360 Hz 的 ECG 做 5 層 DWT，最粗近似頻帶約 0–5.6 Hz，恰好涵蓋基線漂移，可單獨處理而不傷 QRS（主要能量 5–25 Hz）。
+
+### 模型 2：非高斯即資訊——獨立性比不相關更強（Comon 1994；Hyvärinen 2000）
+
+- **機制 Mechanism**：Comon 1994 形式化 ICA：觀測 x = As，源 s 互相統計獨立且至多一個高斯。Hyvärinen 2000 的 FastICA 以負熵（negentropy）近似最大化非高斯性。關鍵洞見是高斯源旋轉後分佈不變、不可辨識；非高斯性（峰度、負熵）才是分離的鑰匙。
+- **BME 應用**：EEG 眼動偽影（EOG）與心電偽影是非高斯、稀疏突發的成分；ICA 把 64 通道 EEG 分成 64 個獨立成分，剔除眨眼成分再投影回通道空間，是臨床前處理的標準步驟。
+- **具體數字**：高斯分佈峰度 κ=0；眨眼偽影的超額峰度常達 10–50，遠高於背景 EEG 的約 0–3，這個數量級差距使 FastICA 能在數十次迭代內鎖定偽影成分。
+
+### 模型 3：梯度下降的穩定—速度—精度三角（Widrow 1960；Haykin 2002）
+
+- **機制 Mechanism**：Widrow 1960 提出 LMS：w(n+1) = w(n) + μ e(n) x(n)，用瞬時誤差代替期望梯度。步長 μ 必須滿足 0 < μ < 2/λ_max 才穩定；μ 越大收斂越快，但權重在最優解附近的抖動（misadjustment）越大，穩態 MSE 越高。三者不可兼得。
+- **BME 應用**：自適應噪聲消除（adaptive noise cancelling）用參考電極拾取 50/60 Hz 工頻，LMS 即時學習耦合路徑並從 ECG/EEG 中減去，適合干擾隨電極阻抗緩慢漂移的床邊監護。
+- **具體數字**：若 λ_max = 2.0，則 μ 必須小於 1.0；取 μ = 0.05、濾波器長度 M = 32、輸入功率 σ_x² = 1，超額 MSE 約為 μσ_x²M/2 × J_min 量級（見詳解與 PQ1 修正），μ 加倍則收斂時間約減半、超額誤差約加倍。
+
+### 模型 4：時頻不確定性——解析度是一筆固定預算（Gabor 1946；Wigner 1932；Ville 1948）
+
+- **機制 Mechanism**：Gabor 1946 指出時間與頻率解析度的乘積有下限 Δt·Δf ≥ 1/(4π)。STFT 用固定窗在兩者間一次定死；Wigner 1932 與 Ville 1948 的 WVD 對單一線性調頻成分達到理想聚集，卻因雙線性在多成分之間產生交叉項——解析度預算不會消失，只會換一種形式收費。
+- **BME 應用**：心音、肌電爆發、癲癇發作的頻率掃描都需要時頻圖；選 STFT 窗長就是選臨床問題：看 QRS 時序用短窗，看 alpha 節律（8–13 Hz）頻譜峰用長窗。
+- **具體數字**：EEG 採樣 500 Hz，窗長 250 ms（125 點）給出頻率解析度約 4 Hz，足以分開 theta（4–8 Hz）與 alpha，但時間上只能定位到 ±125 ms；窗長縮到 50 ms，頻率解析度惡化到 20 Hz，alpha 峰便與 beta 糊在一起。
+
+### 模型 5：稀疏性換採樣率——資訊量不等於頻寬（Candès 2006；Donoho 2006）
+
+- **機制 Mechanism**：Candès 2006 與 Donoho 2006 證明：若訊號在某基底下 K-稀疏，且測量矩陣滿足 RIP，則只需 m ≥ C·K·log(N/K) 個隨機線性測量即可精確重建，遠少於奈奎斯特要求的 N。Shannon 1948 的採樣定理並未被推翻——它假設訊號帶限，CS 假設訊號稀疏，兩者是不同的先驗。
+- **BME 應用**：可穿戴 EEG/ECG 的功耗大頭在無線傳輸；CS 在感測端做廉價隨機投影、只傳 m 個測量，把重建計算推到接收端，直接換電池壽命。
+- **具體數字**：N = 1000、K = 50 時，K·log(N/K) ≈ 50×3.0 = 150（自然對數），取常數 C 約 2–4 則 m 約 300–600；宣稱「10 倍壓縮」即 m = 100 已低於理論下限，必須先驗證稀疏度假設是否成立（見 PQ2 修正）。
+
+```mermaid
+mindmap
+  root((Week 21 Advanced Signals))
+    Wavelet
+      DWT denoising
+      CWT visualisation
+    ICA
+      EEG artefact removal
+      Non-Gaussian sources
+    Adaptive filtering
+      LMS
+      RLS
+    Time-frequency
+      STFT
+      Wigner-Ville
+    Compressive sensing
+      Sparsity
+      RIP
+      OMP
+```
 
 ---
 
-**Q4.** The Wigner-Ville Distribution (WVD) provides excellent time-frequency resolution but suffers from:
-- (A) Low-frequency artifacts  
-- (B) Cross-term interference  
-- (C) Phase distortion  
-- (D) Gibbs phenomenon  
-- (E) Aliasing
+## 3 個根本分歧
+
+### 分歧 1：去噪該用自適應濾波還是小波閾值？
+
+- **自適應派最強論證**：工頻干擾是窄帶且隨時間漂移的，LMS/RLS 有參考輸入時能追蹤耦合路徑的變化，理論上可把 60 Hz 壓到噪聲底以下，且不動其他頻段；小波閾值是批處理、非因果的，無法即時輸出給監護警報。
+- **小波派最強論證**：臨床現場往往沒有乾淨的參考通道，LMS 的參考若混入 ECG 本身會把 QRS 一起消掉（訊號抵消）；小波去噪不需參考，對寬頻肌電噪聲與基線漂移同時有效，且保留波形形態的文獻證據更充分。
+- **意涵 Implication**：選擇取決於系統約束而非演算法優劣——即時監護且有參考電極選 LMS，離線診斷分析且無參考選小波；混合方案（先小波去寬頻、再陷波工頻）在實務上最常見。
+
+### 分歧 2：ICA 分出的成分是「真實腦源」還是數學假象？
+
+- **實在論最強論證**：ICA 成分的頭皮地形圖常呈現單一偶極子型態，眨眼、心電、肌電成分可被生理學解釋並重複出現；若只是數學假象，不應有如此穩定的解剖對應。
+- **工具論最強論證**：ICA 假設瞬時線性混合與統計獨立，腦內源是分散式、相關且經容積傳導混合的，假設先天不成立；成分數等於通道數是人為設定，不同演算法（FastICA、Infomax）給出的成分並不完全一致，排序與正負號亦不可辨識。
+- **意涵 Implication**：把 ICA 當偽影移除工具時證據很強；把成分直接宣稱為某腦區活動時必須附加偶極子擬合與跨被試一致性驗證，考試與論文中混淆這兩種主張是最常見的錯誤。
+
+### 分歧 3：壓縮感知在臨床感測上是真突破還是紙上壓縮？
+
+- **支持派最強論證**：生理訊號在小波域確實近似稀疏，隨機投影在類比前端即可完成，傳輸量與功耗按 m/N 線性下降；對植入式與可穿戴裝置，這是電池壽命的數量級差異。
+- **懷疑派最強論證**：真實 EEG 的稀疏度隨狀態劇烈變化（發作期 K 暴增），RIP 保證是最壞情況界、常數不小，臨床要求的重建誤差（診斷級）遠嚴於論文的相對誤差；且感測端省下的功耗可能被重建端與校準成本吃回去。
+- **意涵 Implication**：CS 的成敗不在公式而在稀疏度假設的臨床驗證——設計時必須報告最壞情況 K、重建失敗率與診斷指標（如 QRS 偵測靈敏度）而非只報平均壓縮比。
+
+```mermaid
+flowchart TD
+  A[Clinical signal problem] --> B{Reference channel available}
+  B -->|Yes| C[LMS or RLS adaptive cancelling]
+  B -->|No| D[Wavelet threshold denoising]
+  C --> E[Real-time output]
+  D --> F[Offline diagnostic analysis]
+  A --> G{Sparse in some basis}
+  G -->|Yes and verified| H[Compressive sensing]
+  G -->|Uncertain| I[Nyquist sampling]
+```
 
 ---
 
-**Q5.** Compressive sensing requires the signal to be:
-- (A) Sampled at Nyquist rate  
-- (B) Sparse in some basis  
-- (C) Gaussian distributed  
-- (D) Stationary  
-- (E) Periodic
+## 10 個深度問題
+
+1. DWT 為何能用 O(N) 完成而 CWT 是冗餘的？下採樣丟掉的資訊去哪了，為何仍可完美重建？
+2. ICA 為何要求至多一個高斯源？若兩個源都是高斯，混合矩陣為何原則上不可辨識？
+3. LMS 穩定條件 0 < μ < 2/λ_max 中的 λ_max 物理意義是什麼？特徵值擴散大時為何收斂慢且難調 μ？
+4. WVD 交叉項出現在時頻平面的什麼位置？它為何既是缺陷、又在某些應用中被當作特徵？
+5. STFT 窗長如何同時決定時間與頻率解析度？給定 EEG alpha 節律與棘波，窗長該如何取捨並量化？
+6. RIP 與「測量矩陣與稀疏基底不相干」是什麼關係？為何隨機高斯矩陣以高概率滿足 RIP？
+7. db4 的 4 個消失矩對 ECG 去噪意味著什麼？消失矩越多越好嗎，代價是什麼？
+8. RLS 收斂約需 M 次迭代而 LMS 需 100–1000M 次，代價體現在哪裡？遺忘因子 λ 如何改變這個交換？
+9. 壓縮感知宣稱突破奈奎斯特，與 Shannon 1948 採樣定理矛盾嗎？兩者的先驗假設差在哪？
+10. 一個 64 通道、500 Hz、10 分鐘的 EEG 原始數據有多大？若 CS 壓縮 20 倍，m 的設定要檢查哪些假設才不算自欺？
 
 ---
 
-**Q6.** The Daubechies wavelet db4 has:
-- (A) 2 vanishing moments, support length 3  
-- (B) 4 vanishing moments, support length 7  
-- (C) 8 vanishing moments, support length 15  
-- (D) 1 vanishing moment, support length 1  
-- (E) 16 vanishing moments, support length 31
+## Deep Dive 1：小波多解析度與消失矩 Wavelet Multiresolution
+
+小波分解的核心是濾波器組：訊號同時通過低通與高通濾波器，各下採樣一半，得到近似 A1 與細節 D1；再對 A1 重複，得到 A2、D2……Mallat 1989 證明這棵樹完整且可逆：下採樣看似丟掉一半樣本，但低通與高通兩路合計樣本數不變，且正交小波保證能量守恆。CWT 不下採樣、尺度連續，係數高度冗餘，適合畫時頻圖看結構，卻不適合壓縮與去噪的閾值操作。
+
+消失矩決定小波「看不見」多光滑的趨勢：db4 有 4 個消失矩，意味著它與 0–3 階多項式正交，訊號的平滑段在細節層幾乎不產生係數，只有突變（QRS、棘波、噪聲尖峰）才留下大係數——這正是閾值去噪能分開訊號與噪聲的原因。代價是支撐變長（db8 支撐 15 點），時間定位變差、邊界效應變大。
+
+小波係數的定義與能量守恆（正交小波）如下，其中 ψ 為母小波、a 為尺度、b 為平移、c_jk 為第 j 層第 k 個細節係數：
+
+$$W(a,b) = \frac{1}{\sqrt{a}} \int_{-\infty}^{\infty} x(t)\, \psi^{*}\!\left(\frac{t-b}{a}\right) dt, \qquad \|x\|^2 = \sum_k |a_{Jk}|^2 + \sum_{j=1}^{J}\sum_k |d_{jk}|^2$$
+
+**數值例**：ECG 採樣 360 Hz、長度 3600 點（10 秒）。5 層 DWT 後係數總數仍為 3600；若閾值化後只保留最大的 180 個係數（5%），因能量集中，通常可保留 99% 以上能量——這就是小波壓縮的定量基礎，也是 CS 稀疏假設的來源。
+
+**真實案例**：MIT-BIH 心律不整資料庫的經典去噪流程以 db4/sym4 做 5–6 層分解、對細節層用通用閾值，QRS 偵測靈敏度在加噪測試中明顯優於固定陷波，因為陷波會在 QRS 附近振鈴（ringing）而小波閾值不會。
+
+```mermaid
+flowchart LR
+  X[ECG input] --> L1[Lowpass and downsample]
+  X --> H1[Highpass and downsample]
+  H1 --> D1[Detail D1]
+  L1 --> L2[Lowpass and downsample]
+  L1 --> H2[Highpass and downsample]
+  H2 --> D2[Detail D2]
+  L2 --> A2[Approximation A2]
+```
+
+## Deep Dive 2：ICA 與非高斯性 ICA and Non-Gaussianity
+
+ICA 模型 x = As 中，x 是觀測向量、A 是混合矩陣（其行或列如何解讀取決於約定：以 x_i = Σ_j A_ij s_j 寫時，A 的第 j 列是第 j 個源在各觀測通道的投影圖樣，即頭皮地形圖）、s 是獨立源。求解分兩步：先白化（whitening，用 PCA 使協方差為單位矩陣），再尋找正交旋轉使各成分非高斯性最大。PCA 只做到不相關——不相關是二階性質，高斯世界裡足夠，非高斯世界裡遠遠不夠。
+
+峰度是最初的非高斯性度量，定義與高斯基準如下，其中 κ 為超額峰度、m4 為四階中心矩、σ² 為方差：
+
+$$\kappa = \frac{E[(x-\bar{x})^4]}{\sigma^4} - 3, \qquad \kappa_{\text{Gaussian}} = 0$$
+
+**數值例**：眨眼偽影在前額通道呈稀疏大尖峰，κ 可達 20 以上；背景 alpha 節律近似正弦，κ 約為 −1.5（亞高斯）。FastICA 對超高斯與亞高斯成分用不同的非線性函數，正是為了同時抓這兩類源。Hyvärinen 2000 指出峰度對離群值敏感，實務上改用負熵近似（如 log cosh）更穩健。
+
+**真實案例**：EEG 前處理中，ICA 剔除眨眼成分後，前額通道的偽影幅度可下降一個數量級，而保留的 alpha 功率幾乎不變；若改用 PCA 剔除最大方差方向，往往同時削掉額葉腦活動，因為眨眼與腦源在方差方向上並不分離。
+
+```mermaid
+sequenceDiagram
+  participant EEG as EEG channels
+  participant W as Whitening PCA
+  participant F as FastICA rotation
+  participant R as Artefact rejection
+  EEG->>W: 64 channel recording
+  W->>F: White data unit covariance
+  F->>R: Independent components
+  R->>EEG: Clean signal projected back
+```
+
+## Deep Dive 3：LMS 與 RLS 自適應濾波 Adaptive Filtering
+
+自適應噪聲消除的結構是：主輸入 d(n) = s(n) + n0(n)（訊號加工頻），參考輸入 x(n) 只含與 n0 相關的工頻，濾波器輸出 y(n) 估計 n0，誤差 e(n) = d(n) − y(n) 即去噪結果，同時驅動權重更新。LMS 用瞬時梯度近似最陡下降，RLS 則精確求解加權最小二乘並遞迴更新逆自相關矩陣。
+
+LMS 更新與穩定條件如下，其中 w 為權重向量、e 為誤差、x 為參考輸入向量、μ 為步長、λ_max 為自相關矩陣 R = E[xx^T] 的最大特徵值：
+
+$$w(n+1) = w(n) + \mu\, e(n)\, x(n), \qquad 0 < \mu < \frac{2}{\lambda_{\max}}$$
+
+**數值例**：λ = [0.1, 0.5, 1.0, 2.0] 時 λ_max = 2.0，μ 上限為 1.0；但實務取 μ 接近上限會使權重抖動劇烈，通常取上限的 1/10 到 1/50。特徵值擴散 λ_max/λ_min = 20，意味著最慢模式的收斂時間常數約為最快模式的 20 倍，這是 LMS 在有色輸入（工頻是極端有色）上收斂慢的根本原因；RLS 用逆矩陣白化了輸入，故約 M 次迭代即收斂，代價是每步 O(M²) 運算與數值穩定性風險。
+
+**真實案例**：胎兒 ECG 提取中，母體 ECG 是強干擾，胸部參考電極提供母體心電參考，LMS/RLS 自適應抵消後才能看見幅度小一個數量級的胎兒 QRS；此場景參考與干擾高度相關、與目標訊號近乎不相關，正是自適應抵消的理想條件。
+
+```mermaid
+stateDiagram-v2
+  [*] --> InitialiseWeights
+  InitialiseWeights --> ComputeOutput
+  ComputeOutput --> ComputeError
+  ComputeError --> UpdateWeights
+  UpdateWeights --> ComputeOutput
+  ComputeError --> Converged
+  Converged --> [*]
+```
+
+## Deep Dive 4：STFT 與 WVD 時頻分析 Time-Frequency Analysis
+
+STFT 把訊號切成重疊窗段逐段做 FFT，窗長一次定死時間—頻率解析度的交換；WVD 是雙線性分佈，對單成分線性調頻訊號能量沿瞬時頻率軌跡理想聚集，但兩個成分 x1、x2 的 WVD 包含交叉項 2Re{W_{x1,x2}}，位置在兩成分時頻中心的中點、且振盪正負交替。平滑偽 WVD（smoothed pseudo-WVD）用時頻平滑壓交叉項，代價是解析度下降——又回到預算守恆。
+
+STFT 與不確定性下限如下，其中 w 為窗函數、X(τ,f) 為時間 τ、頻率 f 處的係數、Δt 與 Δf 為時間與頻率解析度（均方根意義）：
+
+$$X(\tau, f) = \int_{-\infty}^{\infty} x(t)\, w(t-\tau)\, e^{-j2\pi f t}\, dt, \qquad \Delta t \cdot \Delta f \geq \frac{1}{4\pi}$$
+
+**數值例**：窗長 1 秒的 STFT 頻率解析度約 1 Hz，能分辨 10 Hz alpha 與 12 Hz 峰，但癲癇棘波（約 70 ms）會被抹成 1 秒寬的糊斑；窗長 100 ms 則頻率解析度約 10 Hz，棘波定位準確但 alpha 與 beta 無法分開。同一份 EEG 兩種問題要用兩種窗長，沒有免費午餐。
+
+**真實案例**：心音 S1/S2 與雜音的時頻分析中，WVD 交叉項曾被誤讀為額外心音成分；現代做法以重排譜圖（reassigned spectrogram）或同步壓縮（synchrosqueezing）在保留聚集性的同時避免交叉項，是本週工具的直接延伸。
+
+```mermaid
+graph TD
+  A[Nonstationary signal] --> B[STFT fixed window]
+  A --> C[Wigner-Ville bilinear]
+  A --> D[Wavelet variable window]
+  B --> E[Tradeoff fixed once]
+  C --> F[Sharp but cross-terms]
+  D --> G[Scale dependent tradeoff]
+```
+
+## Deep Dive 5：壓縮感知與 RIP Compressive Sensing
+
+CS 的流程是：訊號 x 在基底 Ψ 下稀疏（x = Ψs，s 只有 K 個大係數），感測端用測量矩陣 Φ 做 m 次隨機投影 y = Φx，接收端以 ℓ1 最小化或 OMP 貪婪演算法重建。RIP 保證 Φ 不會把兩個不同的 K-稀疏訊號映到同一個 y——即稀疏向量長度近似保持，資訊不丟失。
+
+RIP 與測量數下限如下，其中 δ_K 為 RIP 常數（越小越好，通常要求 δ_{2K} < √2 − 1 ≈ 0.414 一類條件）、C 為與成功概率相關的常數：
+
+$$(1-\delta_K)\|s\|_2^2 \leq \|\Phi\Psi s\|_2^2 \leq (1+\delta_K)\|s\|_2^2, \qquad m \geq C\, K \log\!\left(\frac{N}{K}\right)$$
+
+**數值例**：N = 1000、K = 50，K·ln(N/K) = 50×ln20 ≈ 50×3.00 = 150。即使取樂觀的 C = 1，m 也至少約 150；取實務 C = 2–4 則 m = 300–600。原答案鍵寫「m ≈ 1150（但實際 m = 50）」是自相矛盾的：1150 已超過 N 本身，50 又遠低於下限，兩者都不能成立。正確結論是：在 K = 50 的假設下，10 倍壓縮（m = 100）不被理論支持，必須降低壓縮比或證明 K 更小。
+
+**真實案例**：CS-MRI 是 CS 最成功的臨床落地——MR 影像在小波域稀疏、傅里葉採樣天然不相干，掃描時間可縮短數倍且已進入商用序列；相對地 CS-EEG 的稀疏度隨腦狀態變化大，落地明顯較慢，這個對照正說明先驗驗證比演算法本身更關鍵。
+
+```mermaid
+classDiagram
+  class Signal {
+    length N
+    sparsity K
+  }
+  class MeasurementMatrix {
+    rows m
+    RIP constant
+  }
+  class Reconstruction {
+    OMP iterations K
+    L1 minimisation
+  }
+  Signal --> MeasurementMatrix : projected
+  MeasurementMatrix --> Reconstruction : measurements y
+```
 
 ---
 
-**Q7.** In ICA, kurtosis measures:
-- (A) Mean value  
-- (B) Variance  
-- (C) Non-Gaussianity (deviation from Gaussian distribution)  
-- (D) Frequency content  
-- (E) Spectral entropy
+## Part I：選擇題 Multiple Choice（10 × 3 分 = 30 分）
+
+**Q1.** 離散小波變換 DWT 把訊號分解為：
+- (A) 只有頻帶（像 FFT）　(B) 時頻瓦片（多尺度近似＋細節）　(C) 時域樣本　(D) 統計矩　(E) 主成分
+
+**Q2.** ICA 模型 x = As 中，矩陣 A 的行（列約定見 Deep Dive 2）代表：
+- (A) 獨立源　(B) 混合係數　(C) 解混係數　(D) 主成分　(E) 小波係數
+
+**Q3.** LMS 自適應濾波中步長 μ 必須滿足：
+- (A) μ > 2/λ_max　(B) 0 < μ < 2/λ_max　(C) μ = λ_max/2　(D) μ = 0　(E) 任意正數
+
+**Q4.** 維格納—威爾分佈 WVD 時頻解析度極佳，但受何者困擾：
+- (A) 低頻偽影　(B) 交叉項干擾　(C) 相位失真　(D) 吉布斯現象　(E) 混疊
+
+**Q5.** 壓縮感知要求訊號：
+- (A) 以奈奎斯特率採樣　(B) 在某基底下稀疏　(C) 高斯分佈　(D) 平穩　(E) 週期
+
+**Q6.** Daubechies 小波 db4 具有：
+- (A) 2 個消失矩、支撐 3　(B) 4 個消失矩、支撐 7　(C) 8 個消失矩、支撐 15　(D) 1 個消失矩、支撐 1　(E) 16 個消失矩、支撐 31
+
+**Q7.** ICA 中峰度度量的是：
+- (A) 均值　(B) 方差　(C) 非高斯性　(D) 頻率成分　(E) 譜熵
+
+**Q8.** 訊號頻率成分為 0–50 Hz，奈奎斯特採樣率為：
+- (A) 50 Hz　(B) 100 Hz　(C) 200 Hz　(D) 25 Hz　(E) 500 Hz
+
+**Q9.** 短時傅里葉變換 STFT 的根本取捨在於：
+- (A) 時間與頻率解析度　(B) 幅度與相位　(C) 訊號與噪聲　(D) 線性與非線性處理　(E) 實部與虛部
+
+**Q10.** RLS 的收斂迭代次數約為：
+- (A) 100–1000 倍濾波器長度　(B) 約 1 倍濾波器長度　(C) 10 倍濾波器長度　(D) 濾波器長度平方　(E) 不收斂
+
+### 選擇題答案鍵 MCQ Answer Key
+
+| Q | 答案 | 說明 |
+|---|---|---|
+| 1 | **B** | DWT 產生多尺度近似（低頻）與細節（高頻）係數 |
+| 2 | **B** | A 為混合係數，描述源如何組合成觀測；解混矩陣是其逆 W ≈ A⁻¹ |
+| 3 | **B** | LMS 穩定性要求 0 < μ < 2/λ_max |
+| 4 | **B** | 多成分之間在 WVD 中出現交叉項 |
+| 5 | **B** | CS 要求訊號在某表示基底下稀疏 |
+| 6 | **B** | dbN 有 N 個消失矩、支撐長度 2N−1，db4 即 4 與 7 |
+| 7 | **C** | 峰度度量與高斯分佈的偏離（高斯 κ = 0） |
+| 8 | **B** | f_s ≥ 2f_max = 2×50 = 100 Hz（實務上還需抗混疊濾波餘量） |
+| 9 | **A** | 不確定性原理：時間與頻率解析度不可同時完美 |
+| 10 | **B** | RLS 約 M 次迭代收斂；LMS 需 100–1000M 次量級 |
 
 ---
 
-**Q8.** For a signal with frequency content from 0-50 Hz, the Nyquist sampling rate is:
-- (A) 50 Hz  
-- (B) 100 Hz  
-- (C) 200 Hz  
-- (D) 25 Hz  
-- (E) 500 Hz
+## Part II：短答題 Short Answer（5 × 6 分 = 30 分）
+
+**SQ1.** 說明 DWT 與 CWT 的差別，各在何時使用？
+**SQ2.** 雞尾酒會問題（分離多個聲音）中，ICA 為何比 PCA 好？
+**SQ3.** 推導 LMS 穩定條件 0 < μ < 2/λ_max。
+**SQ4.** 說明壓縮感知中限制等距性質 RIP 的意義與其對重建的重要性。
+**SQ5.** 64 通道 EEG 以 500 Hz 採樣 10 分鐘，計算數據量（MB）；若以 CS 壓縮 20 倍，每通道需多少測量？
+
+### 短答題參考答案（修正版）
+
+**SQ1**：DWT 用二進尺度加下採樣，係數總數等於 N、運算 O(N)，適合去噪與壓縮；CWT 用連續尺度不下採樣，係數冗餘、運算約 O(N²) 量級（或以 FFT 加速），適合時頻視覺化與特徵定位。判準：要「處理」訊號選 DWT，要「看清」結構選 CWT。
+
+**SQ2**：PCA 只找不相關方向（二階統計），旋轉後的高斯分量不可辨識；ICA 最大化統計獨立性（非高斯性），物理上不同的源（不同說話者、眨眼、心電）正是非高斯且近似獨立的，故 ICA 能分離而 PCA 只能去相關。
+
+**SQ3**：見詳解 3 的完整推導。原答案鍵的式子把均值收斂與均方收斂混為一談：權重誤差均值的遞迴是 E[v(n+1)] = (I − μR)E[v(n)]，在 R 的特徵基底下每個模式乘上 (1 − μλ_i)，要求 |1 − μλ_i| < 1 對所有 i 成立，得 0 < μ < 2/λ_max。均方（MSE）收斂的條件更嚴，涉及四階矩。
+
+**SQ4**：RIP：對所有 K-稀疏向量 s，(1−δ)||s||² ≤ ||ΦΨs||² ≤ (1+δ)||s||²。它的意義是測量近似保持稀疏訊號的長度與距離，因此兩個不同稀疏訊號不會映到同一組測量，重建唯一且對噪聲穩定（誤差有界）。
+
+**SQ5（修正）**：樣本數 = 64 通道 × 500 Hz × 600 秒 = 19,200,000 樣本；每樣本 16 bit = 2 byte，數據量 = 38,400,000 byte ≈ 38.4 MB（約 36.6 MiB）。原答案鍵寫「500×60×128×16 bit = 9.2 MB/分鐘」同時錯了通道數（128 而非 64）與時間（1 分鐘而非 10 分鐘），且未換算 bit 與 byte。CS 壓縮 20 倍：每秒每通道 N = 500，m = 500/20 = 25 個測量/秒/通道——但這只是算術，是否可行取決於稀疏度 K：需 m ≥ C·K·ln(N/K)，m = 25 只支持 K 約 3–5 的極稀疏訊號，一般 EEG 達不到，必須在答卷上指出這個檢查。
 
 ---
 
-**Q9.** The Short-Time Fourier Transform (STFT) has a fundamental trade-off between:
-- (A) Time and frequency resolution  
-- (B) Amplitude and phase  
-- (C) Signal and noise  
-- (D) Linear and nonlinear processing  
-- (E) Real and imaginary parts
+## Part III：問題求解 Problem-Solving（2 × 20 分 = 40 分）
+
+**PQ1.** [20 分] **LMS 自適應濾波器設計**：為 ECG 去除 60 Hz 工頻噪聲。
+(a) 自相關矩陣 R 特徵值 λ = [0.1, 0.5, 1.0, 2.0]，μ 上限為何？
+(b) μ = 0.05、濾波器長度 M = 32，估計穩態 MSE。
+(c) 增大 μ 如何影響 (i) 收斂速度、(ii) 穩態誤差？
+(d) 改用小波去噪的替代方案：選哪個小波、為什麼？
+(e) 模擬並比較 LMS 與固定 FIR 濾波器的 SNR 改善。
+
+**PQ2.** [20 分] **EEG 壓縮感知**：128 通道、1000 Hz 系統欲以 CS 壓縮 10 倍降低無線傳輸功耗。
+(a) 1000 Hz × 128 通道 × 16 bit 的數據率？
+(b) 壓縮 10 倍後的目標數據率？
+(c) EEG 在小波域 K = 50 個非零係數/通道，每通道需多少測量 m？
+(d) 設計測量矩陣 Φ：需何性質？RIP 條件為何？
+(e) 以 OMP 重建 K = 50，需多少迭代？運算複雜度？
+
+### 問題求解參考答案（修正版）
+
+**PQ1**：(a) λ_max = 2.0，μ < 2/2.0 = 1.0，即上限（不含）1.0；實務取值遠小於此。
+(b)（修正）原答案鍵的「MSE_ss ≈ μσ_x²M/4 = 0.4」公式與數字都不可靠。正確的近似是超額 MSE：J_ex ≈ (μ/2)·tr(R)·J_min（小 μ 近似），其中 J_min 為維納解的最小 MSE、tr(R) = Mσ_x²。題目未給 J_min，因此只能給相對量：失調量 ℳ = J_ex/J_min ≈ μ·tr(R)/2 = 0.05×32×1/2 = 0.8，即穩態 MSE 約為 J_min 的 1.8 倍——這說明 μ = 0.05 對 M = 32 已偏大。若假設 J_min = 0.01（去噪後殘差），則 MSE_ss ≈ 0.018。答卷必須先指出缺 J_min 這個前提。
+(c) μ 增大：收斂加快（時間常數約 1/(μλ)），但失調量線性增大、穩態誤差上升，且過大會不穩定。
+(d) db4 或 sym4：4 個消失矩壓平滑基線、支撐短（7 點）保 QRS 定位，sym4 近對稱、相位失真更小；5–6 層分解後對含 60 Hz 的細節層（360 Hz 採樣時約 D2–D3）閾值化或置零再重建。
+(e) 合理預期：有乾淨參考時 LMS 對 60 Hz 的抑制可達 20–40 dB 且能追蹤漂移；固定陷波 FIR 抑制深度相近但會振鈴且無法適應頻率偏移（如 59.8 Hz），SNR 改善通常差 5–15 dB；無參考時 LMS 方案不成立，比較本身即不公平——指出這一點比報數字更重要。
+
+**PQ2**：(a) 1000×128×16 = 2,048,000 bit/s = 2.048 Mbps。(b) 10 倍壓縮後 204.8 kbps（未計協議開銷）。
+(c)（修正）以每秒為一幀 N = 1000、K = 50：m ≥ C·K·ln(N/K) = C×50×ln20 ≈ C×150。C = 1 時 m ≈ 150（壓縮比約 6.7 倍），C = 2 時 m ≈ 300（約 3.3 倍）。原答案鍵以 N = 500 代入得 1150、又稱實際 m = 50，兩者皆錯。結論：10 倍壓縮（m = 100）在 K = 50 假設下不被理論支持，須放寬壓縮比或實測證明 K 更小。
+(d) Φ 取隨機高斯或 ±1 伯努利矩陣（元素獨立、與小波基底不相干），以高概率滿足 RIP：對所有 K-稀疏 s，(1−δ)||s||² ≤ ||ΦΨs||² ≤ (1+δ)||s||²，δ_{2K} 需足夠小（如 < 0.414 一類充分條件）。硬體受限時可用稀疏二值矩陣換取感測端簡化，代價是 m 需更大。
+(e) OMP 每迭代挑一個原子，K = 50 需 50 次迭代；每迭代主要成本是與全部 N 個原子做內積 O(mN)，總複雜度 O(K·m·N)；代入 m = 300、N = 1000 得約 1.5×10⁷ 次乘加/通道/秒，128 通道約 1.9×10⁹，接收端需 GPU 或專用硬體——這正是 CS 把功耗從傳輸端搬到計算端的定量表現。
 
 ---
 
-**Q10.** RLS (Recursive Least Squares) typically converges in approximately:
-- (A) 100-1000 × filter length iterations  
-- (B) 1 × filter length iterations  
-- (C) 10 × filter length iterations  
-- (D) Filter length squared iterations  
-- (E) Does not converge
+## 詳解 1：DWT 為何 O(N) 且可逆
+
+每層濾波器組把長度 N 的訊號變成兩個長度 N/2 的子帶，下一層只處理近似支路：總運算量 N + N/2 + N/4 + … < 2N，故 O(N)。下採樣丟掉的不是資訊而是冗餘：低通與高通兩路合計仍是 N 個係數，正交小波（Daubechies 1988）保證變換是正交的，逆變換即轉置，完美重建。CWT 在每個尺度保留全部 N 個平移、尺度又連續，係數數遠大於 N，相鄰係數高度相關——冗餘換來平移不變性與精細時頻圖，適合分析不適合壓縮。還要注意 DWT 本身不是平移不變的，訊號平移一個樣本係數分佈會變，這是去噪時用循環平移平均（cycle spinning）的原因。
+
+## 詳解 2：高斯源為何不可辨識
+
+兩個獨立高斯源的聯合分佈是圓對稱的二維高斯，任意正交旋轉後分佈完全不變，因此觀測數據對旋轉角度不提供任何資訊，混合矩陣在原則上（而非演算法上）不可辨識。Comon 1994 的可辨識性定理正是：源獨立且至多一個高斯時，A 可辨識至排列與尺度。這也解釋了 ICA 成分的固有模糊：順序、正負號、幅度都無法由數據決定，解讀成分地形圖時只能談相對圖樣。
+
+## 詳解 3：LMS 穩定條件推導
+
+定義權重誤差 v(n) = w(n) − w_opt，其中 w_opt 為維納解。由更新式 w(n+1) = w(n) + μe(n)x(n) 與 e(n) = e_opt(n) − v(n)^T x(n)，在獨立性假設下取期望得 E[v(n+1)] = (I − μR)E[v(n)]，R = E[xx^T]。把 R 對角化 R = QΛQ^T，誤差在特徵方向 i 上每步乘 (1 − μλ_i)；均值收斂要求 |1 − μλ_i| < 1 對所有 i 成立，即 0 < μ < 2/λ_max。數值例：λ_max = 2.0 時 μ < 1.0；若取 μ = 0.05，最慢模式 λ_min = 0.1 的時間常數約 1/(μλ_min) = 200 步，最快模式僅 10 步——特徵值擴散 20 直接變成收斂時間的 20 倍差距。注意這是均值收斂；均方收斂還要求 μ 更小，且穩態失調量約 μ·tr(R)/2。
+
+## 詳解 4：WVD 交叉項的位置與雙面性
+
+兩成分時頻中心為 (t1,f1) 與 (t2,f2) 時，交叉項位於中點 ((t1+t2)/2, (f1+f2)/2)，並以與兩成分距離成正比的頻率振盪、正負交替。缺陷面：它製造不存在的能量，誤導臨床判讀（如誤認額外心音）。特徵面：交叉項的位置與振盪編碼了兩成分的相對相位與距離，某些雷達與故障診斷方法刻意利用它。壓制方法（平滑偽 WVD、Choi-Williams 分佈）本質都是在模糊函數域低通，代價是主項變寬——解析度預算再次守恆。
+
+## 詳解 5：STFT 窗長的量化取捨
+
+窗長 T 給出時間解析度約 T、頻率解析度約 1/T（矩形窗主瓣寬度量級）。EEG 兩種需求：分辨 alpha 峰（10 Hz 與 12 Hz 相差 2 Hz）需 1/T ≤ 2 Hz 即 T ≥ 0.5 秒；定位 70 ms 棘波需 T ≤ 約 0.1 秒。兩者不可兼得，解法是多窗分析或小波（高頻短窗、低頻長窗自動切換）。答題要點：先由臨床問題定出需要的 Δf 與 Δt，再驗證乘積是否違反 Δt·Δf ≥ 1/(4π) ≈ 0.08（以秒·Hz 計的均方根意義），違反則問題本身無解，必須改問法。
+
+## 詳解 6：RIP 與不相干性
+
+不相干（incoherence）指測量基底與稀疏基底之間的最大內積小：傅里葉與時域最不相干（μ = 1），時域與時域最相干。Candès 2006 的理論鏈是：不相干 + 隨機採樣 ⇒ 以高概率滿足 RIP ⇒ ℓ1 重建精確。隨機高斯矩陣與任何固定基底都不相干，且 Johnson-Lindenstrauss 型集中不等式保證它近似保持有限個向量長度，推廣到全部 K-稀疏向量即得 m ≥ C·K·log(N/K)。實務含義：Φ 的隨機性不是偷懶，而是可證明性的來源；用結構化矩陣（如下採樣傅里葉）必須重新驗證不相干性。
+
+## 詳解 7：消失矩的意義與代價
+
+db4 的 4 個消失矩意味著小波與常數、線性、二次、三次多項式正交：ECG 平滑段（近似低階多項式）在細節層係數近乎零，只有 QRS 突變與噪聲產生大係數，閾值因此能分開兩者。消失矩越多，頻率選擇性越好、平滑段壓得越乾淨；代價是支撐長度 2N−1 變長（db8 為 15 點），時間定位變差、邊界效應擴大、對短促棘波的匹配變差。ECG/EEG 實務多選 db4–db6 或 sym4–sym6，正是這個交換的經驗最優點，而非「越多越好」。
+
+## 詳解 8：RLS 快的代價與遺忘因子
+
+RLS 每步維護逆自相關矩陣 P(n) = R⁻¹(n)，等效於對輸入白化，特徵值擴散被消除，故約 M 次迭代收斂；代價是每步 O(M²) 運算（LMS 為 O(M)）、有限精度下 P 可能失去正定性而發散、且對初始條件敏感。遺忘因子 λ（0 < λ ≤ 1，注意與特徵值同名不同義）給舊數據權重 λ^(n−k)：λ = 1 是無限記憶、適合平穩環境；λ = 0.98 的有效記憶約 1/(1−λ) = 50 個樣本，能追蹤漂移但穩態誤差上升。λ 的選擇與 LMS 的 μ 是同一種交換：追蹤能力對穩態精度。
+
+## 詳解 9：CS 與 Shannon 定理不矛盾
+
+Shannon 1948 採樣定理的先驗是「訊號帶限於 f_max」，結論是採樣率須 ≥ 2f_max 才能對所有此類訊號無失真重建。CS 的先驗是「訊號在已知基底下 K-稀疏」，這是更強的結構假設，適用訊號集合小得多，因此測量數可以更少。兩者都沒有被推翻：若訊號不稀疏（K ≈ N），CS 公式給出 m ≥ C·N·log(1) 量級、退化回奈奎斯特甚至更差。考試陷阱是把「突破奈奎斯特」說成推翻 Shannon；正確說法是換了先驗、換了適用集合。
+
+## 詳解 10：EEG 數據量與 20 倍壓縮的假設檢查
+
+數據量：64 × 500 × 600 = 19.2×10⁶ 樣本，16 bit 即 2 byte，共 38.4 MB（36.6 MiB）。CS 20 倍壓縮即每秒每通道 m = 25。檢查清單：(1) 稀疏度——m ≥ C·K·ln(N/K)，N = 500、m = 25 只支持 K 約 3–5，實測 EEG 小波係數的有效 K 通常數十，假設不成立；(2) 幀長——以 1 秒為幀的稀疏性與以 10 秒為幀不同，K 隨幀長增長；(3) 重建指標——相對誤差小不等於診斷指標（棘波偵測、alpha 功率）達標；(4) 狀態依賴——發作期 K 暴增時固定 m 會重建失敗，系統需有失敗偵測與回退到全採樣的機制。能列出這四項檢查，才算理解 CS 而非背誦公式。
 
 ---
 
-## Part II: Short Answer Questions (5 × 6 pts = 30 pts)
+## 自我評分指南 Self-Scoring Guide
 
-**SQ1.** Explain the difference between DWT and CWT. When would you use each one?
+| 分數 Score | 等級 Grade | 解讀 Interpretation |
+|---|---|---|
+| 85–100 | A | 優秀 Excellent：可進入 Phase 4 研究專題 |
+| 70–84 | B | 良好 Good：回顧錯題對應的 Deep Dive |
+| 55–69 | C | 及格 Satisfactory：重做詳解 1–10 的推導 |
+| < 55 | D | 需複習 Needs review：先重讀 5 個核心心智模型 |
 
----
+**檢討建議**：把錯題按三類歸檔——概念錯誤（回心智模型）、公式條件錯誤（回 Deep Dive 的條件陳述）、單位與算術錯誤（SQ5、PQ2 的 bit/byte、通道數、幀長）。本週最常見的失分不是不會公式，而是沒檢查公式的適用條件：μ 的上限、K 的實測值、J_min 是否給定、參考通道是否存在。把「先查條件、再代數字」養成習慣，是 BMED4504 後半程最重要的能力。
 
-**SQ2.** In the cocktail party problem (separating multiple voices), why does ICA work better than PCA?
-
----
-
-**SQ3.** Derive the stability condition for the LMS algorithm: 0 < μ < 2/λ_max
-
----
-
-**SQ4.** Explain what the Restricted Isometry Property (RIP) means in compressive sensing and why it matters for signal reconstruction.
-
----
-
-**SQ5.** A 64-channel EEG is sampled at 500 Hz for 10 minutes. Calculate the data size in megabytes. If we use compressive sensing with 20× compression, how many measurements per channel are needed?
-
----
-
-## Part III: Problem-Solving (2 × 20 pts = 40 pts)
-
-**PQ1.** [20 pts] **LMS Adaptive Filter Design**
-
-Design an LMS adaptive filter for removing 60 Hz power line noise from an ECG signal.
-
-(a) [4 pts] If the autocorrelation matrix R = E[xx^T] has eigenvalues λ = [0.1, 0.5, 1.0, 2.0], what is the maximum allowable step size μ for stability?
-
-(b) [4 pts] If μ = 0.05 and filter length M = 32, estimate the steady-state MSE.
-
-(c) [4 pts] How does increasing μ affect: (i) convergence speed, (ii) steady-state error?
-
-(d) [4 pts] Design an alternative approach using wavelet denoising instead of adaptive filtering. What wavelet would you use and why?
-
-(e) [4 pts] Simulate and compare the SNR improvement of LMS vs. fixed FIR filter for this application.
-
----
-
-**PQ2.** [20 pts] **Compressive Sensing for EEG**
-
-A 128-channel EEG system with 1000 Hz sampling rate needs to reduce power consumption for wireless transmission. You want to use compressive sensing with 10× compression.
-
-(a) [4 pts] Calculate the data rate at 1000 Hz × 128 channels × 16-bit samples.
-
-(b) [4 pts] With 10× compression, what is the target compressed data rate?
-
-(c) [4 pts] If EEG signals are sparse in the wavelet domain with K = 50 non-zero coefficients per channel, how many measurements m are needed per channel for reliable reconstruction?
-
-(d) [4 pts] Design a measurement matrix Φ. What properties must it have? What is the RIP condition?
-
-(e) [4 pts] If you use OMP for reconstruction with K = 50, how many iterations are needed? What is the computational complexity?
-
----
-
-## Answer Key
-
-### MCQ Answers
-
-| Q | Answer | Explanation |
-|---|--------|-------------|
-| 1 | **B** | DWT produces approximation (low-freq) and detail (high-freq) coefficients at multiple scales |
-| 2 | **B** | A contains mixing coefficients defining how sources combine to form observations |
-| 3 | **B** | LMS stability requires 0 < μ < 2/λ_max |
-| 4 | **B** | Cross-terms appear between multiple signal components in WVD |
-| 5 | **B** | Compressed sensing requires sparsity in some representation basis |
-| 6 | **B** | dbN has N vanishing moments and support length 2N-1 |
-| 7 | **C** | Kurtosis measures deviation from Gaussian (κ = 0 for Gaussian) |
-| 8 | **B** | f_s ≥ 2 × f_max = 2 × 50 = 100 Hz |
-| 9 | **A** | Heisenberg uncertainty: can't simultaneously have perfect time and frequency resolution |
-| 10 | **B** | RLS converges in order M iterations (vs. LMS which needs 100-1000M) |
-
-### Short Answer Solutions
-
-**SQ1**: DWT uses dyadic scales and downsampling (O(N) computation), best for denoising/compression. CWT uses continuous scales without downsampling (redundant, O(N²)), best for time-frequency visualization.
-
-**SQ2**: PCA finds uncorrelated (not independent) directions. ICA maximizes statistical independence (non-Gaussianity), which is required to separate physically distinct sources.
-
-**SQ3**: From error correlation: E[w(n+1) - w_opt]² = (1 - 2μλ + μ²λ²) × previous error. For convergence: |1 - 2μλ| < 1 → 0 < μ < 2/λ_max.
-
-**SQ4**: RIP: For all K-sparse vectors x, (1-δ)||x||² ≤ ||Φx||² ≤ (1+δ)||x||². RIP ensures unique reconstruction of sparse signals from compressed measurements.
-
-**SQ5**: Data = 500 × 60 × 128 × 16 bits = 73,728,000 bits = 9.2 MB per minute. With 20× compression: m = N/20 = 500/20 = 25 measurements per channel.
-
-### Problem Solutions
-
-**PQ1**: (a) λ_max = 2.0, μ_max = 2/2.0 = 1.0. (b) MSE_ss ≈ μσ_x²M/4 ≈ 0.05 × 1 × 32/4 = 0.4. (c) Higher μ = faster convergence but higher steady-state error. (d) Use db4 or sym4 wavelet; captures multi-scale features of ECG morphology.
-
-**PQ2**: (a) 1000 × 128 × 16 = 2.048 Mbps. (b) 204.8 kbps. (c) m ≥ c × K × log(N/K) ≈ 10 × 50 × log(500/50) ≈ 1150 measurements (but practically m = N/10 = 50 with Gaussian matrix). (d) Random Gaussian or Bernoulli matrix; RIP satisfied with m ≥ cK log(N/K). (e) 50 iterations; O(mKN) complexity.
-
----
-
-## Self-Scoring Guide
-
-| Score | Grade | Interpretation |
-|-------|-------|-----------------|
-| 85-100 | A | Excellent |
-| 70-84 | B | Good |
-| 55-69 | C | Satisfactory |
-| < 55 | D | Needs review |
+```mermaid
+flowchart TD
+  A[Finish quiz closed book] --> B[Score with answer key]
+  B --> C{Score at least 85}
+  C -->|Yes| D[Proceed to research project]
+  C -->|No| E[Classify errors]
+  E --> F[Concept errors to mental models]
+  E --> G[Condition errors to deep dives]
+  E --> H[Arithmetic errors to worked examples]
+  F --> A
+  G --> A
+  H --> A
+```

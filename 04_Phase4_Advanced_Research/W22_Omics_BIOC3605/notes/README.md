@@ -1,529 +1,342 @@
 # Week 22 Notes — Omics: Genomics, Proteomics, and Bioinformatics (BIOC3605)
 
-> **Course**: BIOC3605 — Omics and Systems Biology  
-> **Week**: 22 of 24 | **Phase**: 4 (Advanced Research)  
-> **Prerequisites**: Molecular biology, genetics, statistics, linear algebra  
-> **CE advantage**: Your quantitative/statistical skills transfer directly to bioinformatics analysis
+> **Course**: BIOC3605 — Omics and Systems Biology 組學與系統生物學
+> **Week**: 22 of 24 | **Phase**: 4 (Advanced Research) 第四階段：進階研究
+> **Prerequisites**: Molecular biology 分子生物學、genetics 遺傳學、statistics 統計學、linear algebra 線性代數
+> **CE advantage**: 生物醫學工程學生最強的武器不是背基因名，而是把測量誤差、抽樣偏差、多重檢驗與批次效應量化。Omics 的本質是高維測量科學：一次實驗同時測量成千上萬個變量，因此信號與噪聲的分辨，決定結論是否可信。
+
+本週要建立一條完整的證據鏈：DNA 序列如何變成 RNA，RNA 如何變成蛋白質，變異如何與疾病關聯，以及質譜如何把蛋白質變成可計算的峰。每一層組學都不是真相本身，而是帶有特定偏差的測量。基因組學看見潛力，轉錄組學看見當下意圖，蛋白質組學看見執行者，表觀基因組學看見調控狀態。工程師的任務是把四層資料放在同一座標系，檢查它們是否互相支持，而不是挑最漂亮的一張圖。
+
+學習目標有四個。第一，能計算 BLAST E-value、TPM、log2 fold change、Bonferroni 門檻與質譜 ppm 誤差。第二，能解釋為何 p 值小不等於效應大。第三，能設計有對照、有重複、有批次平衡的組學實驗。第四，能指出每個結論最脆弱的一環：比對、歸一化、混雜、連鎖不平衡或蛋白推論。
 
 ---
 
-## 問題 1：5 個核心心智模型
+## 中英對照術語表 Terminology
 
-### 1. The Central Dogma: DNA → RNA → Protein / 中心法則
-
-**The Flow of Genetic Information**:
-
-```
-DNA ( genome ) ──transcription──→ mRNA ( transcriptome )
-                                       │
-                                  translation
-                                       │
-                    Protein ( proteome ) ←──────────
-                         
-                         Epigenome ────→ Regulates transcription
-```
-
-**Key Numbers**:
-| Genome | Size |
-|--------|------|
-| Human genome | 3.2 billion bp (3.2 Gbp) |
-| Protein-coding genes | ~20,000-21,000 |
-| Non-coding DNA | ~98.5% |
-| Average gene length | ~27,000 bp |
-| Average protein length | ~480 amino acids |
-
-**The Genome**:
-- Chromosomes: 22 autosomes + X + Y
-- ~3.2 × 10⁹ base pairs
-- ~20,000 protein-coding genes
-- Gene density: ~1 gene per 100,000 bp
-
-**The Transcriptome**:
-- Total RNA: ~1% of DNA
-- mRNA: ~1-5% of total RNA
-- Alternative splicing: average human gene produces ~3-5 isoforms
-- RNA-seq depth: 10-50 million reads per sample
-
-**The Proteome**:
-- ~20,000-21,000 proteins (1:1 with genes, approximately)
-- Post-translational modifications (PTMs): phosphorylation, glycosylation, ubiquitination
-- Mass spec sensitivity: fmol (10⁻¹⁵ mol) level
-
-**學者**: Francis Crick (DNA structure, 1953); James Watson (DNA structure); Frederick Sanger (DNA sequencing).
+| 中文 | English | 一句話定義 |
+|---|---|---|
+| 基因組 | Genome | 一個生物體完整的 DNA 序列集合 |
+| 轉錄組 | Transcriptome | 特定時間與條件下全部 RNA 分子 |
+| 蛋白質組 | Proteome | 特定時間與條件下全部蛋白質及其修飾 |
+| 表觀基因組 | Epigenome | 不改變 DNA 序列的化學調控標記集合 |
+| 單核苷酸多態性 | Single nucleotide polymorphism, SNP | 人群中常見的單一鹼基變異 |
+| 連鎖不平衡 | Linkage disequilibrium, LD | 鄰近變異非隨機共同遺傳的程度 |
+| 差異表達 | Differential expression | 兩條件間基因表達量的系統性差異 |
+| 假發現率 | False discovery rate, FDR | 被宣稱顯著的結果中假陽性的期望比例 |
+| 批次效應 | Batch effect | 與生物學無關、由實驗批次造成的系統差異 |
+| 翻譯後修飾 | Post-translational modification, PTM | 蛋白質合成後的磷酸化、糖基化等修飾 |
+| 質荷比 | Mass-to-charge ratio, m/z | 質譜儀實際測量的量 |
+| 同位素標記 | Isobaric labelling | 以同質量標籤標記不同樣本、再以報告離子定量 |
+| 遺傳度 | Heritability | 表型變異中可由遺傳變異解釋的比例 |
+| 群體分層 | Population stratification | 祖源差異同時影響基因型與表型造成混雜 |
+| 序列比對 | Sequence alignment | 把兩條序列對齊以量化相似度 |
+| 歸一化 | Normalisation | 消除測序深度與文庫大小差異的校正 |
 
 ---
 
-### 2. Sequence Alignment / 序列比對
+## 5 個核心心智模型
 
-**Why Alignment?** Compare DNA/protein sequences to find evolutionary relationships, functional homology, or mutations.
+### 模型 1：中心法則是資訊流，不是單向管道 — Crick 1958
 
-**Types of Alignment**:
+Francis Crick 在 Crick 1958 提出中心法則，Watson 與 Crick 的雙螺旋工作見 Watson 1953。機制是 DNA 經轉錄 transcription 產生 RNA，RNA 經翻譯 translation 產生蛋白質；但每一箭頭都有調控閥門：染色質開放程度決定轉錄因子能否接近 DNA，選擇性剪接 alternative splicing 讓一個基因產生多個異構體，microRNA 抑制翻譯，蛋白質降解決定半衰期。人類基因組約 3.2 Gbp，蛋白編碼基因約 20,000 個，編碼序列只佔約 1.5%，平均基因長約 27 kb，平均蛋白約 480 個胺基酸。BME 應用：設計基因治療載體時，啟動子強度、剪接位點與蛋白穩定性要一起優化，只提高 mRNA 不保證提高功能蛋白。具體數字：若 mRNA 增加 4 倍但翻譯效率下降一半、蛋白半衰期縮短一半，穩態蛋白只增加約 1 倍。
 
-| Type | Description |
-|------|-------------|
-| Global | Align entire sequences (Needleman-Wunsch) |
-| Local | Align best-matching subsequences (Smith-Waterman) |
-| Pairwise | Two sequences |
-| Multiple | Three or more sequences |
+```mermaid
+flowchart LR
+    DNA[DNA genome] --> RNA[mRNA transcriptome]
+    RNA --> Protein[Protein proteome]
+    Epi[Epigenome] --> DNA
+    miRNA[microRNA] --> RNA
+    Protein --> Feedback[Feedback regulation]
+    Feedback --> DNA
+```
 
-**Scoring System**:
-- Match: +1
-- Mismatch: -1
-- Gap opening: -10
-- Gap extension: -1
+### 模型 2：序列相似度必須換算成機率 — Altschul 1990
 
-**BLAST (Basic Local Alignment Search Tool)**:
-Altschul et al. (1990) — the most widely used bioinformatics tool.
+Needleman 1970 的全域比對與 Smith 1981 的局部比對建立了動態規劃框架，Altschul 1990 的 BLAST 把它加速到資料庫規模。機制是先找短種子詞 seed，再向兩側延伸，用替代矩陣如 BLOSUM62 給匹配與錯配打分，空位罰分 gap penalty 懲罰插入缺失。關鍵洞見是分數本身沒有意義，必須問：在這麼大的資料庫裡，隨機出現這麼高分數的期望次數是多少，這就是 E-value。BME 應用：為醫療器械尋找同源蛋白、檢查引物特異性、判斷病原體序列來源，都要用 E-value 而非百分比一致性作門檻。具體數字：90% 一致但只有 20 個胺基酸的比對，可能不如 40% 一致但長 300 個胺基酸的比對可信，因為後者隨機出現的機率低得多。
 
-$$E\text{-value} = K \cdot m \cdot n \cdot e^{-\lambda S}$$
+### 模型 3：RNA-seq 是計數實驗，不是連續測量 — Love 2014
 
-where m = query length, n = database size, S = alignment score.
+Anders 2010 與 Love 2014 的 DESeq2 把 RNA-seq 建模為負二項分佈 negative binomial：每個基因的讀數 count 有平均值與離散度 dispersion，生物重複之間的變異遠大於 Poisson 噪聲。機制上，原始 count 受三件事影響：基因真實表達、基因長度、文庫總深度。TPM 校正長度與深度，DESeq2 的 size factor 校正文庫大小，收縮估計 shrinkage 借用全基因組資訊穩定低 count 基因的估計。BME 應用：比較腫瘤與正常組織、評估支架材料引起的炎症反應，都需要至少 3 個生物重複，技術重複不能替代。具體數字：典型 bulk RNA-seq 每樣本 20–50 million reads，150 bp paired-end；log2 fold change 大於 1 代表至少 2 倍變化。
 
-**BLAST Output**:
-- Query coverage
-- Percent identity
-- E-value (expected matches by chance)
-- Bit score
+```mermaid
+sequenceDiagram
+    participant Lab as Wet lab
+    participant Seq as Sequencer
+    participant QC as Quality control
+    participant Stats as DESeq2 analysis
+    Lab->>Seq: cDNA library
+    Seq->>QC: FASTQ reads
+    QC->>QC: Trim and align
+    QC->>Stats: Count matrix
+    Stats->>Stats: Normalise and test
+    Stats-->>Lab: Ranked gene list
+```
 
-**Key thresholds**:
-| E-value | Interpretation |
-|---------|----------------|
-| < 10⁻¹⁰⁰ | Identical sequences |
-| < 10⁻⁵⁰ | Highly similar |
-| < 10⁻⁵ | Similar (possible homology) |
-| < 0.01 | Weakly similar |
-| > 1 | Not significant |
+### 模型 4：GWAS 是相關性地圖，不是因果證明 — Visscher 2017
 
-**學者**: Stephen Altschul (NCBI); Margaret Dayhoff (PAM matrices); Henikoff & Henikoff (BLOSUM matrices).
+Visscher 2017 系統總結了 GWAS 十年經驗。全基因組關聯研究 genome-wide association study 對數百萬個 SNP 逐一做關聯檢驗，靠連鎖不平衡讓標記 SNP 代表鄰近的因果變異。機制核心是多重檢驗：檢驗約 100 萬個獨立變異，Bonferroni 校正把門檻壓到 p 小於 5e-8。群體分層用主成分分析 PCA 校正，親緣關係用線性混合模型處理。BME 應用：藥物基因組學 pharmacogenomics 用 GWAS 找到影響藥物代謝的變異，指導劑量；風險預測模型 polygenic risk score 把成千上萬小效應加總。具體數字：多數常見病 SNP 的 odds ratio 小於 1.5，樣本量常需 10 萬到 100 萬人才能穩定檢出。
+
+### 模型 5：質譜測的是肽段，蛋白是推論出來的 — Aebersold 2003
+
+Aebersold 2003 與 Mann 2003 分別從定量策略與儀器靈敏度推動蛋白質組學。機制是先用胰蛋白酶 trypsin 把蛋白切成肽段，液相色譜分離，MS1 測母離子 m/z，碎裂後 MS2 測子離子，搜尋資料庫反推肽段序列，再由肽段推論蛋白。共享肽段 shared peptides 造成蛋白推論問題 protein inference problem：一個肽段可能屬於多個蛋白異構體。BME 應用：血液生物標誌物、植入物表面吸附蛋白、細胞外囊泡貨物分析都靠質譜。具體數字：Orbitrap 質量準確度小於 2 ppm，鑑定靈敏度達 femtomole 級，靶向 SRM 可達 attomole 級。
+
+```mermaid
+stateDiagram-v2
+    [*] --> Extracted
+    Extracted --> Digested
+    Digested --> Separated
+    Separated --> MS1
+    MS1 --> Fragmented
+    Fragmented --> MS2
+    MS2 --> Identified
+    Identified --> Quantified
+    Quantified --> [*]
+```
 
 ---
 
-### 3. RNA-seq and Differential Expression / RNA測序與差異表達
+## 3 個根本分歧
 
-**RNA-seq Workflow**:
+### 分歧 1：無假設的 GWAS 對假設驅動的候選基因研究
 
+支持 GWAS 的最強論證：候選基因時代大量研究因樣本小、門檻寬鬆而無法重複，GWAS 用嚴格門檻與大樣本換來可重複性，並發現許多落在已知生物學之外的位點。支持候選路徑的最強論證：GWAS 只擅長常見變異與小效應，罕見高外顯率變異、基因與環境交互作用仍需家族研究與功能假設引導；而且 GWAS 找到的是標記而非機制。含義：發現階段用無偏掃描，機制階段回到假設與實驗驗證，兩者是流水線的兩段而非對手。工程上這對應先做全域敏感度分析，再對關鍵參數做精細建模。
+
+### 分歧 2：RNA-seq 對微陣列，以及 bulk 對單細胞
+
+支持 RNA-seq 的最強論證：不需預設探針，動態範圍超過 1e5，能發現新轉錄本與剪接異構體。支持微陣列的最強論證：在超大隊列中成本與標準化仍有優勢，歷史資料可比性強。更深的分歧在 bulk 與 single-cell 之間：bulk 把數百萬細胞平均，掩蓋稀有細胞群；單細胞解析異質性，但每個細胞的捕獲效率低、dropout 嚴重、成本高。含義：問題決定工具。問組織整體反應可用 bulk 加足夠重複；問哪一類細胞在反應，必須用單細胞或空間轉錄組，並接受更高的噪聲模型複雜度。
+
+### 分歧 3：mRNA 還是蛋白質更接近功能真相
+
+支持 mRNA 的最強論證：測量便宜、動態範圍大、技術成熟，轉錄變化常是調控的第一步。支持蛋白質的最強論證：執行功能的是蛋白，翻譯效率、蛋白降解與 PTM 使 mRNA 與蛋白相關性在許多系統只有約 0.4–0.6；磷酸化可以在 mRNA 完全不變時改變訊號通路。含義：若結論是關於通路活性或藥物靶點，必須測蛋白或其修飾；若結論是關於調控程序與細胞身份，mRNA 往往足夠。最穩健的設計是同一樣本配對測量兩層，用不一致之處定位調控發生在哪一層。
+
+```mermaid
+mindmap
+  root((Omics evidence))
+    Genome
+      SNP
+      GWAS
+      Rare variants
+    Transcriptome
+      RNA-seq
+      Splicing
+      Single cell
+    Proteome
+      Mass spec
+      PTM
+      Biomarkers
+    Epigenome
+      Methylation
+      Chromatin
 ```
-RNA extraction → mRNA enrichment → cDNA synthesis → Library prep → Sequencing
-     ↓
-Cluster generation → Illumina sequencing (150 bp paired-end)
-     ↓
-Quality control (FastQC) → Trimming → Alignment (STAR/HISAT2)
-     ↓
-Quantification → Normalization → Differential expression (DESeq2/edgeR)
-```
 
-**Expression Quantification**:
+---
 
-**RPKM** (Reads Per Kilobase per Million mapped reads):
-$$RPKM = \frac{10^6 \cdot R}{N \cdot L}$$
-where R = reads mapping to gene, N = total mapped reads (millions), L = gene length (kb).
+## 核心公式與數值例題
 
-**FPKM** (Fragments Per Kilobase per Million): Same as RPKM but for paired-end reads (1 fragment = 2 reads).
+### 公式 1：BLAST E-value
 
-**TPM** (Transcripts Per Million):
+$$E = K m n e^{-\lambda S}$$
+
+其中 $m$ 是查詢序列有效長度，$n$ 是資料庫有效大小，$S$ 是原始比對分數，$K$ 與 $\lambda$ 是依替代矩陣與空位罰分而定的統計參數。數值例：取 $K=0.1$、$m=1000$、$n=10^9$、$\lambda=0.3$、$S=50$，則指數項為 $e^{-15}\approx3.06\times10^{-7}$，$E=0.1\times1000\times10^9\times3.06\times10^{-7}\approx30600$。這表示隨機期望出現約三萬次，完全不顯著。要讓 $E$ 降到 $10^{-5}$，需要 $S$ 約增至 117，因為每增加約 7.7 分，E 值下降約十倍。這說明短比對即使一致率高，也可能毫無統計意義。
+
+### 公式 2：TPM 歸一化
+
 $$TPM_i = \frac{R_i / L_i}{\sum_j (R_j / L_j)} \times 10^6$$
 
-TPM is preferred because it normalizes for both gene length AND sequencing depth.
+其中 $R_i$ 是基因 $i$ 的讀數，$L_i$ 是以 kb 計的有效長度。數值例：基因 A 長 1 kb 得 1000 reads，基因 B 長 4 kb 得 1000 reads，其餘基因的 $R/L$ 總和為 1,000,000。A 的 $R/L=1000$，B 的 $R/L=250$，所以 A 的 TPM 約 999，B 約 250。原始 count 相同，TPM 卻相差 4 倍，因為同樣讀數攤在更長的基因上代表每分子產生的片段更少、分子數更低。所有基因 TPM 總和恆為 $10^6$，這是它跨樣本可比的原因。
 
-**Differential Expression Analysis**:
+### 公式 3：負二項變異與 fold change
 
-**DESeq2** method (Love et al., 2014):
-- Uses negative binomial distribution
-- Models variance as function of mean
-- Includes shrinkage for dispersion estimation
+$$Var = \mu + \alpha \mu^2, \qquad \log_2 FC = \log_2 \frac{\bar{x}_T}{\bar{x}_C}$$
 
-**Fold Change**:
-$$\text{FC} = \frac{\text{Expression}_{treatment}}{\text{Expression}_{control}}$$
-$$\log_2\text{FC} = \log_2\left(\frac{\text{Expr}_T}{\text{Expr}_C}\right)$$
+其中 $\mu$ 是平均 count，$\alpha$ 是離散度，$\bar{x}_T$ 與 $\bar{x}_C$ 是處理組與對照組歸一化表達。數值例：$\mu=100$、$\alpha=0.1$ 時變異為 $100+1000=1100$，標準差約 33，遠大於 Poisson 的 10。若處理組均值 400、對照組 100，$\log_2 FC=2$，即 4 倍上調。但若每組只有 2 個重複且離散度大，這 4 倍仍可能不顯著，這正是 DESeq2 借用資訊估計離散度的原因。
 
-**Significance**:
-- p-value < 0.05 (or adjusted p < 0.05 after FDR correction)
-- |log2FC| > 1 (2-fold change)
+### 公式 4：Bonferroni 與 FDR
 
-**學者**: Simon Anders (DESeq2); Michael Love (DESeq2); Rafael Irizarry (R/Bioconductor).
+$$p_{threshold} = \frac{0.05}{N}, \qquad q_{(i)} = p_{(i)} \frac{N}{i}$$
 
----
+其中 $N$ 是檢驗總數，$p_{(i)}$ 是排序後第 $i$ 小的 p 值，Benjamini 1995 的程序控制 FDR。數值例：GWAS 檢驗 $10^6$ 個獨立變異，門檻為 $5\times10^{-8}$。RNA-seq 檢驗 20,000 個基因，若第 100 小的 p 值為 0.0002，則 q 值為 $0.0002\times20000/100=0.04$，在 FDR 5% 下顯著。Bonferroni 控制的是犯任何一次錯的機率，FDR 控制的是錯誤在發現中所佔比例，後者更適合探索性組學。
 
-### 4. GWAS — Genome-Wide Association Studies / 全基因組關聯研究
+### 公式 5：質譜質量誤差
 
-**The GWAS Revolution**: From candidate gene studies to unbiased genome-wide screening.
+$$ppm = \frac{m_{measured} - m_{theoretical}}{m_{theoretical}} \times 10^6$$
 
-**GWAS Workflow**:
+數值例：理論 m/z 為 1000.0000，測量值 1000.0015，誤差為 1.5 ppm，符合 Orbitrap 小於 2 ppm 的規格。若誤差達 50 ppm，候選肽段數量暴增，假鑑定率上升。質量準確度因此直接決定資料庫搜尋的特異性，儀器校準不是例行公事，而是統計推論的一部分。
 
-```
-Cases (disease) vs. Controls (healthy)
-         ↓
-DNA extraction → Genotyping (SNP arrays) or Sequencing
-         ↓
-QC: call rate, HWE, MAF > 5%
-         ↓
-Association test: χ² or logistic regression per SNP
-         ↓
-Multiple testing correction (Bonferroni: p < 5×10⁻⁸)
-         ↓
-Manhattan plot → QQ plot → Functional annotation
-```
+### 公式 6：遺傳度分解
 
-**Key Numbers**:
-| Parameter | Value |
-|-----------|-------|
-| Human SNPs | ~10 million known |
-| GWAS SNP array | ~500K - 5M variants |
-| Whole genome sequencing | ~3 billion bp |
-| Significant threshold | p < 5 × 10⁻⁸ |
-| Typical sample size | 1,000 - 1,000,000+ |
+$$h^2_{SNP} = \frac{Var(G_{common})}{Var(P)}$$
 
-**Population Stratification**:
-- Systematic differences in ancestry between cases/controls
-- Confounds association tests
-- Solution: PCA-based correction, linear mixed models
+其中分子是常見 SNP 解釋的遺傳變異，分母是總表型變異。數值例：雙胞胎研究估計身高遺傳度約 0.8，常見 SNP 只解釋約 0.4–0.5，差距來自罕見變異、未被標記的變異與基因交互作用，這就是缺失遺傳度 missing heritability。注意遺傳度是群體統計量，不是個人命運的百分比。
 
-**Heritability**:
-- SNP-based heritability (h²SNP): ~0.2-0.5 for common diseases
-- Missing heritability: many variants have small effects
-
-**GWAS Limitations**:
-1. Linkage disequilibrium (LD) — associated SNP may not be causal
-2. Non-coding variants — function often unclear
-3. Effect sizes — typically OR < 1.5
-4. Sample size — need 10,000s for rare variants
-
-**學者**: David Altshuler (Broad Institute); Eric Lander (Broad); Robert Plenge (DEX, Inc).
-
----
-
-### 5. Proteomics and Mass Spectrometry / 蛋白質組學與質譜
-
-**Mass Spectrometry Workflow**:
-
-```
-Protein extraction → Digestion (trypsin) → LC-MS/MS → Database search → Quantification
-                                    ↓
-                              Peptide fragmentation
-                                    ↓
-                              MS/MS spectra
+```mermaid
+classDiagram
+    class Sample {
+        +tissue
+        +batch
+        +condition
+    }
+    class Genome {
+        +variants
+        +callRate
+    }
+    class Transcriptome {
+        +counts
+        +TPM
+    }
+    class Proteome {
+        +peptides
+        +intensity
+    }
+    Sample --> Genome
+    Sample --> Transcriptome
+    Sample --> Proteome
 ```
 
-**MS Instrument Types**:
-
-| Instrument | Resolution | Accuracy | Application |
-|------------|------------|----------|-------------|
-| MALDI-TOF | Medium | ~100 ppm | Peptide mass fingerprinting |
-| Q-TOF | High | < 10 ppm | Proteomics |
-| Orbitrap | Very high | < 2 ppm | Deep proteomics |
-| FT-ICR | Ultra-high | < 1 ppm | Highest accuracy |
-
-**Quantification Methods**:
-
-**Label-free quantification (LFQ)**:
-- Spectral counting
-- Peak intensity
-- Software: MaxQuant, Proteome Discoverer
-
-**Isobaric labeling**:
-- TMT (Tandem Mass Tags): 6-plex, 10-plex, 16-plex
-- iTRAQ: 4-plex, 8-plex
-- Method: Reporter ion intensities at m/z 126-131
-
-**SILAC** (Stable Isotope Labeling by Amino acids in Cell culture):
-- Light: ¹²C₆¹⁴N₂-lysine
-- Medium: ²H₄-lysine
-- Heavy: ¹³C₆¹⁵N₂-lysine
-
-**Key Sensitivity Numbers**:
-| Method | Sensitivity |
-|--------|------------|
-| MS/MS identification | fmol (10⁻¹⁵ mol) |
-| Targeted (SRM/MRM) | attomol (10⁻¹⁸ mol) |
-| DIA/SWATH | ~50% of proteome |
-
-**學者**: Matthias Mann (Max Planck); John Yates (Scripps); Ruedi Aebersold (ETH Zurich).
-
 ---
 
-## 問題 2：3 個根本分歧
+## Deep Dive 1 — 非編碼基因組：垃圾 DNA 還是調控系統
 
-### 分歧 1：GWAS vs. Candidate Gene Studies — Which Approach?
+人類基因組約 98.5% 不編碼蛋白。早期稱為垃圾 DNA junk DNA，現在理解為多層調控系統：啟動子與增強子 enhancer 決定基因何時開啟，絕緣子劃分染色質域，長非編碼 RNA 與 microRNA 調節 RNA 穩定性與翻譯，重複序列影響基因組結構。ENCODE 計劃曾宣稱大部分基因組有生化活性，引發爭論，因為生化活性不等於演化上被選擇的功能。嚴謹的判準是保守性與擾動實驗：刪掉一段序列，表型是否改變。GWAS 位點大多落在非編碼區，正說明調控變異是常見病的主要來源。案例：FTO 基因座的肥胖關聯 SNP 實際調控鄰近的 IRX3 基因，提醒我們最近的基因未必是因果基因。BME 含義：基因編輯的安全評估不能只看編碼區，增強子擾動同樣可能致病。
 
-**Candidate gene studies**:
-- Test specific, hypothesis-driven genes
-- Small sample sizes (100-1000)
-- Higher false positive rate
-- Limited to known biology
+## Deep Dive 2 — 比對統計：從分數到可信度
 
-**GWAS**:
-- Unbiased, genome-wide screening
-- Large sample sizes (10,000-1,000,000+)
-- Stringent multiple testing correction
-- Discovers novel associations
+局部比對的統計理論由 Karlin 與 Altschul 建立：隨機序列的最高局部比對分數服從極值分佈，因此 E-value 可以解析計算。替代矩陣的選擇要配合演化距離：BLOSUM62 適合中距離，BLOSUM45 適合遠源同源，PAM 矩陣由 Dayhoff 的工作發展而來。空位罰分分為開啟與延伸兩部分，因為一個長缺失在演化上通常是一次事件而非多次。工作例：查詢 500 胺基酸蛋白，資料庫 $n=10^{10}$，要達到 $E<10^{-10}$ 需要原始分數約 150 以上。案例：用 BLAST 檢查 CRISPR 嚮導 RNA 的脫靶位點時，短序列使 E-value 統計失效，必須改用專門的脫靶預測工具，這是工具適用範圍的典型教訓。
 
-**Resolution**: GWAS has revolutionized discovery; candidate gene studies are now mostly used for replication and functional follow-up. Use GWAS for discovery, candidate studies for validation.
+## Deep Dive 3 — 差異表達的陷阱：組成偏差與批次效應
 
----
+RNA-seq 的 count 是組成數據 compositional data：文庫總讀數固定，一個高表達基因暴增會擠壓所有其他基因的比例，造成假性下調。DESeq2 用中位數比值法估計 size factor，假設大多數基因不變；若處理使全轉錄組放大，這個假設崩潰，需要 spike-in 對照。批次效應更隱蔽：若處理組全部在週一測序、對照組全部在週五，批次與條件完全混雜，任何統計校正都救不回來。正確做法是實驗設計階段就隨機化與平衡批次。案例：許多早期癌症生物標誌物研究因病例與對照來自不同中心而失敗，模型學到的是中心而非癌症。工程類比：這等於傳感器校準漂移與被測量同時變化，事後無法分離。
 
-### 分歧 2：RNA-seq vs. Microarrays — Which Technology?
+```mermaid
+graph TD
+    Design[Balanced design] --> Randomise[Randomise batches]
+    Randomise --> Sequence[Sequence samples]
+    Sequence --> PCA[PCA check]
+    PCA --> BatchFound{Batch dominates}
+    BatchFound --> Correct[Correct or redesign]
+    BatchFound --> Test[Differential test]
+    Correct --> Test
+```
 
-**Microarrays**:
-- Hybridization-based
-- Pre-specified probes
-- Lower cost per sample
-- Cross-hybridization issues
-- Limited dynamic range (~10³-10⁴)
+## Deep Dive 4 — GWAS 設計：功效、混雜與可攜性
 
-**RNA-seq**:
-- Sequencing-based
-- No probes needed (de novo)
-- Wider dynamic range (>10⁵)
-- Detects novel transcripts, splice variants
-- Higher cost, more complex analysis
+GWAS 功效由樣本量、等位基因頻率與效應大小共同決定。頻率 5%、odds ratio 1.2 的 SNP 需要數萬病例才能在 $5\times10^{-8}$ 門檻下檢出。群體分層是最重要的混雜：若病例中某祖源比例更高，該祖源常見的 SNP 會假性關聯。PCA 校正與混合模型是標準防線，QQ plot 的整體膨脹是警訊。另一個問題是可攜性 portability：以歐洲祖源為主訓練的多基因風險分數，在其他祖源人群中準確度明顯下降，因為 LD 結構與等位基因頻率不同。案例：身高與教育程度的 GWAS 樣本超過百萬，找到數千位點，顯示多基因性狀由極多微小效應組成。BME 含義：把風險分數用於臨床篩檢前，必須在目標人群驗證校準度，否則會系統性誤判。
 
-**Resolution**: RNA-seq is now standard for most applications. Use microarrays only for large epidemiological studies with many samples where cost is critical.
+## Deep Dive 5 — 定量蛋白質組學：標記、無標記與缺失值
 
----
-
-### 分歧 3：Protein vs. mRNA Expression — Which Matters More?
-
-**mRNA advantages**:
-- Technically easier to measure
-- Larger dynamic range
-- cheaper
-
-**Protein advantages**:
-- Functional read-out
-- Post-translational modifications
-- mRNA/protein correlation often < 0.5
-
-**Resolution**: Both matter. mRNA is a proxy for protein, but translation efficiency, protein stability, and PTMs create divergence. For mechanistic studies, measure both.
+無標記定量 label-free quantification 比較不同運行之間的肽段峰強度，樣本數不受限，但運行間變異與缺失值多。同位素標記如 TMT 把最多 16–18 個樣本混合後一次測量，減少缺失，卻有比值壓縮 ratio compression：共分離的干擾離子把真實倍數變化壓向 1。SILAC 在細胞培養階段標記，適合細胞系但不適合臨床組織。數據獨立採集 DIA 系統性碎裂所有母離子，減少隨機缺失，成為大隊列趨勢。案例：血漿蛋白質組動態範圍超過 $10^{10}$，白蛋白佔一半以上，低豐度生物標誌物需要耗竭或富集。含義：定量方法的選擇是缺失值、壓縮與通量之間的三角取捨，沒有免費午餐。
 
 ---
 
 ## 10 個深度問題
 
-1. The human genome is ~3.2 Gbp but contains only ~20,000 protein-coding genes. What does the remaining ~98.5% of the genome do?
-
-2. Calculate the E-value for a BLAST alignment with score S = 50, λ = 0.3, K = 0.1, m = 1000 (query), n = 10⁹ (database). Is this significant?
-
-3. In RNA-seq, why is TPM preferred over RPKM for comparing expression across samples?
-
-4. A GWAS identifies a SNP with p = 10⁻⁶. Is this genome-wide significant? What correction would you apply?
-
-5. Explain why SNP-based heritability (h²SNP) is typically lower than narrow-sense heritability (H²) from twin studies.
-
-6. In mass spectrometry, explain the difference between MS (mass-to-charge ratio) and MS/MS (tandem mass spectrometry). What does each provide?
-
-7. Design an experiment to identify protein-protein interactions using mass spectrometry. What controls would you include?
-
-8. What is linkage disequilibrium (LD)? How does it affect the interpretation of GWAS results?
-
-9. Compare TMT labeling vs. label-free quantification for proteomics. What are the advantages and disadvantages of each?
-
-10. In the central dogma, information flows from DNA to RNA to protein. What additional layers of regulation exist at each step?
+1. 人類基因組 3.2 Gbp 只有約 20,000 個蛋白編碼基因，其餘約 98.5% 在做什麼？如何區分生化活性與真正功能？
+2. 計算 BLAST E-value：$S=50$、$\lambda=0.3$、$K=0.1$、$m=1000$、$n=10^9$。顯著嗎？要多高分才顯著？
+3. 為何 TPM 比 RPKM 更適合跨樣本比較？用組成數據的觀點解釋。
+4. GWAS 找到 $p=10^{-6}$ 的 SNP，算全基因組顯著嗎？應如何校正與跟進？
+5. 為何 SNP 遺傳度通常低於雙胞胎研究的遺傳度？缺失的部分去哪了？
+6. MS 與 MS/MS 各提供什麼資訊？為何只靠 MS1 不能鑑定蛋白？
+7. 設計一個用質譜找蛋白交互作用的實驗，需要哪些對照？
+8. 什麼是連鎖不平衡？它如何同時使 GWAS 可能又使因果定位困難？
+9. 比較 TMT 標記與無標記定量：通量、缺失值、比值壓縮各如何取捨？
+10. 中心法則每一箭頭有哪些調控層？舉例說明 mRNA 不變但功能大變的情況。
 
 ---
 
-# 核心概念深化（中英對照）
+## 詳解 1 — 非編碼區的功能判準
 
-## 1. 基因組學 Genomics
+非編碼區包含調控元件、非編碼 RNA 基因、內含子、重複序列與結構性 DNA。判準分三層：生化活性如轉錄或蛋白結合只是最弱證據；演化保守性顯示選擇壓力；擾動實驗如 CRISPR 刪除或鹼基編輯改變表型是最強證據。計算上，編碼區約 1.5%，但保守序列約 5%，GWAS 顯著位點約九成落在非編碼區且富集於增強子。結論不是 98.5% 全有用或全是垃圾，而是功能密度不均勻，必須逐段驗證。FTO 與 IRX3 的例子說明調控元件可以越過最近基因作用於遠處靶基因，三維染色質接觸圖因此成為註釋 GWAS 位點的必需工具。
 
-### 1.1 中英對照
+## 詳解 2 — E-value 計算
 
-| 中文 | English |
-|------|---------|
-| 基因組 (Genome) | Complete set of DNA in an organism |
-| 染色體 (Chromosome) | Linear DNA + proteins |
-| 單核苷酸多態性 (SNP) | Single nucleotide polymorphism |
-| 測序 (Sequencing) | Determining nucleotide order |
+代入 $E=Kmn e^{-\lambda S}=0.1\times1000\times10^9\times e^{-15}$。$e^{-15}\approx3.06\times10^{-7}$，前因子為 $10^{11}$，故 $E\approx3.06\times10^4$，隨機期望三萬次，完全不顯著。求 $E=10^{-5}$ 的分數：$e^{-0.3S}=10^{-16}$，取對數得 $0.3S=16\ln10\approx36.8$，$S\approx123$。直覺是資料庫每大十倍，需要多約 7.7 分補償。實務門檻常用 $E<10^{-5}$ 提示可能同源，$E<10^{-50}$ 近乎確定同源，但還要看比對覆蓋率與功能域完整性。
 
----
+## 詳解 3 — TPM 的組成邏輯
 
-## 2. 轉錄組學 Transcriptomics
+RPKM 先除以文庫大小再除以長度，問題是每個樣本 RPKM 總和不固定：若樣本 A 有一個基因佔據半數讀數，其餘基因的 RPKM 被整體壓低，與樣本 B 比較時會假性下調。TPM 先把每個基因換算成每分子產量 $R_i/L_i$，再歸一化到總和 $10^6$，因此 TPM 可解讀為每百萬轉錄本中該基因的分子數，跨樣本同尺度。數值上，前面例題中 A 與 B 原始 count 相同，TPM 分別約 999 與 250，正確反映分子數差 4 倍。注意 TPM 適合表達量展示與跨樣本比較，差異檢驗仍應把原始 count 交給 DESeq2，因為檢驗需要計數噪聲模型。
 
-### 2.1 中英對照
+## 詳解 4 — GWAS 顯著性判斷
 
-| 中文 | English |
-|------|---------|
-| 轉錄組 (Transcriptome) | Complete set of RNA in a cell |
-| 差異表達 (Differential Expression) | Genes with different expression between conditions |
-| RPKM/FPKM | Reads/Fragments Per Kilobase per Million |
-| TPM | Transcripts Per Million |
-| RNA-seq | RNA sequencing |
+$p=10^{-6}$ 未達 $5\times10^{-8}$ 的全基因組門檻，該門檻來自約 $10^6$ 個獨立檢驗的 Bonferroni 校正 $0.05/10^6$。在 $10^{-6}$ 水平，全基因組掃描期望約有 1 個假陽性，所以單獨看不可信。跟進路徑：先看 QQ plot 是否整體膨脹排除分層，再在獨立隊列複製 replication，方向與效應一致才升級證據；同時做精細定位 fine-mapping 與功能註釋。若研究是候選位點的預設假設，門檻可放寬，但必須事先聲明，不能事後挑門檻。
 
----
+## 詳解 5 — 缺失遺傳度
 
-## 3. 蛋白質組學 Proteomics
+雙胞胎遺傳度包含全部遺傳變異的貢獻，SNP 遺傳度只包含被常見 SNP 標記到的部分。差距來源：罕見變異未被晶片捕獲、結構變異標記不良、基因與基因交互作用、基因與環境交互作用，以及雙胞胎模型假設同卵與異卵共享環境相同所造成的可能高估。隨著全基因組測序與更大樣本，SNP 遺傳度估計逐步上升，身高等性狀已能解釋大部分雙胞胎遺傳度。含義是缺失遺傳度多半是測量與功效問題，而非神秘生物學；但它提醒我們多基因預測的上限由遺傳架構決定。
 
-### 3.1 中英對照
+## 詳解 6 — MS 與 MS/MS
 
-| 中文 | English |
-|------|---------|
-| 蛋白質組 (Proteome) | Complete set of proteins |
-| 質譜 (Mass Spectrometry) | MS technique for protein identification |
-| 翻譯後修飾 (PTM) | Post-translational modification |
-| 翻譯 (Translation) | mRNA → protein |
+MS1 測量完整肽段母離子的 m/z 與強度，給出質量與定量資訊，但同一質量可對應許多序列，無法唯一鑑定。MS/MS 選一個母離子碎裂，子離子質量階梯對應胺基酸序列的斷裂位置，相鄰峰差即胺基酸質量，因此能讀出序列。鑑定靠把實驗譜圖與資料庫理論譜圖匹配打分，並用 decoy 資料庫估計 FDR，通常控制在 1%。定量可用 MS1 峰強度、TMT 報告離子或 DIA 碎片強度。質量準確度例：1000 m/z 處 1.5 ppm 誤差只有 0.0015 Da，候選空間因此大幅縮小。
 
----
+## 詳解 7 — 交互作用組實驗設計
 
-## 5 個 Mermaid 圖解
+用親和純化加質譜 AP-MS：把誘餌蛋白加標籤在接近生理水平表達，裂解細胞，樹脂捕獲，洗滌，酶切，LC-MS/MS。對照至少四類：空標籤對照排除樹脂背景、無關誘餌對照排除黏性蛋白、生物重複至少三次、以及互惠驗證用獵物作誘餌反向捕獲。定量比較用無標記強度或 TMT，統計上用 SAINT 等工具依對照分佈給交互作用打分。假陽性主要來自高豐度污染物與裂解後才形成的人工結合，可用交聯質譜或鄰近標記如 BioID 在活細胞內捕捉短暫交互作用補強。結論要區分直接結合與同複合體共存，質譜本身只證明後者。
 
-### 圖 1: 中心法則
+## 詳解 8 — 連鎖不平衡的雙面性
 
-```mermaid
-graph LR
-    DNA[DNA<br>基因組<br>3.2 Gbp] -->|"轉錄<br>Transcription"| RNA[mRNA<br>轉錄組]
-    RNA -->|"翻譯<br>Translation"| Protein[蛋白質<br>蛋白質組]
-    
-    DNA -.->|"調控"| RNA
-    Protein -.->|"反饋抑制<br>Feedback"| DNA
-    
-    DNA -.->|"非編碼RNA"| ncRNA[非編碼RNA<br>miRNA, lncRNA]
-    ncRNA --> RNA
-    
-    style DNA fill:#f96
-    style RNA fill:#9f9
-    style Protein fill:#bff
-```
+LD 是鄰近等位基因非隨機共同出現，用 $r^2$ 量化，源於重組率有限：距離越近，歷史上越少被重組打散。GWAS 因此只需基因分型標記 SNP，就能代理未測的因果變異，晶片用約 50 萬標記覆蓋全基因組。但同一機制使顯著位點是一整段相關變異，無法直接指出哪一個因果，需要精細定位結合功能註釋與跨祖源 LD 差異縮小候選集。計算直覺：$r^2=0.8$ 的標記能捕獲因果變異大部分訊號，但效應估計被稀釋，所需樣本量約放大 $1/r^2=1.25$ 倍。
 
-### 圖 2: RNA-seq 工作流
+## 詳解 9 — TMT 對無標記
 
-```mermaid
-graph TD
-    A[RNA提取<br>RNA Extraction] --> B[mRNA 富集<br>mRNA Enrichment<br>polyA or rRNA depletion]
-    
-    B --> C[cDNA 合成<br>cDNA Synthesis]
-    C --> D[片段化<br>Fragmentation<br>200-300 bp]
-    
-    D --> E[接頭連接<br>Adapter Ligation]
-    E --> F[PCR 擴增<br>PCR Amplification]
-    F --> G[文庫質量控制<br>Library QC]
-    
-    G --> H[Illumina 測序<br>150 bp PE]
-    H --> I[Raw Data<br>FastQ]
-    
-    I --> J[QC: FastQC]
-    J --> K[Trim: Trimmomatic<br>Cutadapt]
-    
-    K --> L[比對<br>Alignment<br>STAR/HISAT2]
-    L --> M[比對質量控制<br>Mapping QC]
-    
-    M --> N[定量<br>Quantification<br>featureCounts]
-    
-    N --> O[歸一化<br>Normalization<br>TPM/FPKM]
-    O --> P[差異表達<br>DE Analysis<br>DESeq2/edgeR]
-    
-    P --> Q[功能富集<br>GO/KEGG Enrichment]
-    
-    style H fill:#f9f
-    style P fill:#bff
-```
+TMT 優勢是多樣本同運行測量，缺失值少、通量高、適合時間序列；劣勢是比值壓縮使真實 4 倍變化可能只測到 2 倍，且標記試劑成本高、樣本數上限約 16–18。無標記優勢是樣本數不限、無壓縮、流程簡單；劣勢是運行間變異大、隨機採樣造成缺失值、需要嚴格的保留時間對齊與歸一化。選擇原則：小隊列精確比較可用 TMT 並用 MS3 減輕壓縮；大隊列生物標誌物研究傾向 DIA 無標記。無論哪種，都要報告缺失值處理方式，因為缺失常與低豐度相關，隨意填補會製造假差異。
 
-### 圖 3: GWAS 工作流
+## 詳解 10 — 每層調控與不一致案例
 
-```mermaid
-graph TD
-    subgraph 樣本
-        A1[病例<br>Cases] --> A3[DNA提取<br>DNA Extraction]
-        A2[對照<br>Controls] --> A3
-    end
-    
-    A3 --> B[基因分型<br>Genotyping<br>SNP Array / WGS]
-    
-    B --> C[質量控制<br>QC]
-    C --> C1[呼叫率<br>Call rate]
-    C --> C2[Hardy-Weinberg<br>平衡]
-    C --> C3[MAF篩選<br>MAF filter]
-    
-    C1 --> D[關聯檢驗<br>Association Test<br>χ² / Logistic Reg]
-    
-    D --> E[多重檢驗校正<br>MTC<br>Bonferroni / FDR]
-    
-    E --> F{"p < 5×10⁻⁸?"}
-    F -->|"Yes| G[顯著SNP<br>Significant SNPs]
-    F -->|"No| H[需要更多樣本<br>Need more samples]
-    
-    G --> I[功能注釋<br>Functional Annotation<br>CADD, SIFT, PolyPhen]
-    
-    I --> J[LD分析<br>Linkage Disequilibrium]
-    J --> K[候選因果SNP<br>Causal SNP Candidates]
-    
-    G --> L[Replication<br>獨立隊列驗證]
-    
-    style G fill:#9f9
-    style H fill:#f99
-```
-
-### 圖 4: 質譜蛋白質組學
-
-```mermaid
-graph LR
-    subgraph 樣品製備
-        P[蛋白質] --> D[胰蛋白酶消化<br>Trypsin Digestion]
-        D --> Peptides[肽段<br>Peptides]
-    end
-    
-    subgraph LC-MS
-        Peptides --> LC[液相色譜<br>HPLC]
-        LC --> MS1[MS1: 母離子<br>Parent Ion]
-        MS1 --> Frag[片段化<br>Fragmentation<br>CID/HCD/ETD]
-        Frag --> MS2[MS2: 子離子<br>Fragment Ions]
-    end
-    
-    subgraph 數據分析
-        MS2 --> ID[數據庫搜索<br>Database Search<br>MaxQuant/Sequest]
-        ID --> Proteins[蛋白質鑒定<br>Protein IDs]
-        MS2 --> Quant[定量<br>Quantification<br>LFQ/TMT/SILAC]
-    end
-    
-    style LC fill:#ff9
-    style MS1 fill:#bff
-    style MS2 fill:#bff
-```
-
-### 圖 5: 基因富集分析
-
-```mermaid
-graph BT
-    DE[差異表達基因<br>DEGs<br>N genes] --> GO[Gene Ontology]
-    
-    GO --> BP[生物學過程<br>Biological Process]
-    GO --> MF[分子功能<br>Molecular Function]
-    GO --> CC[細胞組分<br>Cellular Component]
-    
-    BP --> Enrich[富集分析<br>Hypergeometric test]
-    MF --> Enrich
-    CC --> Enrich
-    
-    Enrich --> KEGG[KEGG通路<br>Pathway Analysis]
-    Enrich --> Reactome[Reactome]
-    
-    Enrich --> Pval[p-value]
-    Pval -->|"< 0.05"| Sig[顯著通路<br>Significant]
-    Pval -->|"≥ 0.05"| NS[不顯著]
-    
-    Sig --> Top[Top pathways]
-    Top --> Vis[可視化<br>Bar plot, Network]
-    
-    style DE fill:#f96
-    style Enrich fill:#bff
-```
+DNA 層：甲基化與染色質狀態決定可接近性。RNA 層：轉錄因子、增強子、剪接、RNA 修飾與降解決定 mRNA 量與異構體。翻譯層：microRNA、起始因子磷酸化如 eIF2α 在壓力下整體抑制翻譯。蛋白層：磷酸化、泛素化、定位與降解決定活性。經典不一致案例：胰島素訊號在數分鐘內經磷酸化級聯改變蛋白活性，mRNA 完全來不及變化；鐵調節蛋白 IRP 在缺鐵時結合 ferritin mRNA 抑制其翻譯，mRNA 量不變而蛋白下降。結論是測量層次必須對準問題的時間尺度與機制層次。
 
 ---
+
+## 實驗設計檢查清單與常見錯誤
+
+- 重複：生物重複至少 3 個，條件與批次交叉平衡，隨機化處理順序。
+- 對照：陰性對照、spike-in、空標籤、獨立複製隊列，缺一不可時要說明理由。
+- 歸一化：展示用 TPM，檢驗用 count 模型；蛋白定量報告歸一化與缺失值策略。
+- 多重檢驗：事先聲明門檻，GWAS 用 $5\times10^{-8}$，組學探索用 FDR 並報告 q 值。
+- 混雜：PCA 檢查批次與祖源，QQ plot 檢查膨脹，效應量與信賴區間和 p 值一起報告。
+- 可重複性：記錄參考基因組版本、軟體版本、參數與隨機種子，原始數據上傳公共資料庫。
+
+常見錯誤包括用技術重複冒充生物重複、只報 p 值不報效應量、用百分比一致性代替 E-value、把 GWAS 標記當因果變異、把 mRNA 變化直接寫成蛋白功能變化。每一項錯誤的共同點是把測量當真相，忘記中間的統計與生物學轉換。
 
 ## 總結 Summary
 
-### 關鍵數字
+| 項目 | 關鍵數字 |
+|---|---|
+| Human genome 人類基因組 | 3.2 Gbp，約 20,000 蛋白編碼基因 |
+| RNA-seq depth 測序深度 | 每樣本 20–50 million reads |
+| GWAS threshold 顯著門檻 | p 小於 5e-8 |
+| BLAST significance 比對顯著 | E 小於 1e-5 提示同源 |
+| Mass spec sensitivity 質譜靈敏度 | femtomole 鑑定，attomole 靶向 |
+| mRNA-protein correlation 相關性 | 常約 0.4–0.6 |
 
-| Parameter | Value |
-|-----------|-------|
-| Human genome | 3.2 Gbp |
-| Protein-coding genes | ~20,000 |
-| RNA-seq depth | 10-50 M reads |
-| GWAS significance | p < 5 × 10⁻⁸ |
-| Mass spec sensitivity | fmol level |
+五句話帶走本週：中心法則是帶閥門的資訊流；相似度要換算成機率才可信；計數數據要用計數模型；相關性地圖需要功能實驗才能變成因果；蛋白是從肽段推論的，推論步驟就是誤差來源。把這五句用在任何組學論文上，先問測量、再問模型、最後才問結論，BME 的量化訓練就真正轉移到了生物學問題上。
 
-### Week 22 核心 takeaways
+---
 
-1. **中心法则是基础** — DNA→RNA→蛋白質的信息流，加上表觀遺傳調控
-2. **BLAST 是序列比對的基礎工具** — E-value 判斷顯著性
-3. **RNA-seq 需要 TPM 歸一化** — 比較跨樣本表達
-4. **GWAS 發現疾病相關變異** — 需要多重檢驗校正
-5. **質譜是蛋白質組學的核心** — 從 MS1 到 MS/MS 的肽段鑒定
+## 附錄：本週自學安排與判讀練習
+
+### 七天安排
+
+- 第一天：重讀中心法則與非編碼區，畫出資訊流與每層調控閥門。
+- 第二天：手算三個 E-value，改變資料庫大小觀察門檻如何移動。
+- 第三天：用試算表手算 TPM，驗證總和恆為一百萬。
+- 第四天：比較 Poisson 與負二項變異，理解生物重複的價值。
+- 第五天：推導 Bonferroni 門檻，並用 Benjamini 程序算 q 值。
+- 第六天：追蹤一個肽段從酶切到 MS2 鑑定的完整路徑。
+- 第七天：挑一篇組學論文，用檢查清單逐項審查設計與結論。
+
+### 判讀任何組學圖表的五個問題
+
+1. 測量的是哪一層：DNA、RNA、蛋白還是修飾？
+2. 重複是生物重複還是技術重複，批次是否與條件混雜？
+3. 歸一化假設是什麼，該假設在這個系統成立嗎？
+4. 門檻是事先聲明的還是事後挑選的，效應量有多大？
+5. 結論需要因果證據嗎，作者提供了擾動或複製驗證嗎？
+
+### 與 BME 其他週次的連結
+
+- 生物材料週：植入物表面吸附蛋白質組決定免疫反應。
+- 訊號處理週：質譜峰檢測與 RNA-seq 歸一化共享噪聲模型思維。
+- 影像週：空間轉錄組把基因表達放回組織座標。
+- 機器學習週：高維小樣本正是組學的典型困境，正則化與交叉驗證不可或缺。
+- 臨床轉譯週：生物標誌物從發現到檢測的驗證鏈條最長，失敗多在複製階段。
+
+記住工程師的判讀順序：先問測量如何產生，再問模型假設了什麼，最後才接受結論。順序顛倒，是組學文獻中最常見也最昂貴的錯誤。
