@@ -4,12 +4,16 @@
 > **Course 課程**：BIOC3605，Week 22，Phase 4 Advanced Research
 > **主題**：Genomics 基因組學、Transcriptomics 轉錄組學、Proteomics 蛋白質組學與統計推斷
 
+Format: self-assessment | Time: approximately 60 minutes. Course: BIOC3605, Week 22, Phase 4 Advanced Research. Topic: genomics, transcriptomics, proteomics, and statistical inference.
+
 本文件保留原測驗的全部題型：十道選擇題、五道短答、兩道綜合計算題與完整答案，
 並在其後加入心智模型、根本分歧、深度問題與逐題詳解。做題時請先計時六十分鐘，
 不要看答案；完成後再用後半部檢查自己是真正理解機制，還是只記住了名詞。
 組學的核心困難從來不是產生數據，而是把高維、帶噪聲、受批次與群體結構污染的
 測量，轉化為可重現的生物學結論。每一個正規化方法、每一個顯著性門檻，
 背後都是一個關於「什麼應該保持不變」的假設；假設錯了，結論再漂亮也站不住。
+
+This document retains all the question types of the original quiz: ten multiple-choice questions, five short-answer questions, two integrated problem-solving questions, and complete answers, and then adds mental models, fundamental disagreements, deep questions, and detailed explanations of each question. When attempting the questions, first time yourself for sixty minutes and do not look at the answers; after finishing, use the second half to check whether you truly understand the mechanisms or have merely memorised the terminology. The core difficulty of omics has never been generating data, but converting high-dimensional, noisy measurements contaminated by batch effects and population structure into reproducible biological conclusions. Behind every normalisation method and every significance threshold lies an assumption about "what should remain unchanged"; if the assumption is wrong, no matter how beautiful the conclusion looks, it cannot stand.
 
 ## 中英對照術語表 Terminology
 
@@ -117,17 +121,27 @@
 **SQ1.** Explain the difference between global alignment (Needleman-Wunsch) and local alignment (Smith-Waterman). When would you use each?
 說明全域比對與局部比對的分別，以及各自的適用情境。
 
+Explain the difference between global alignment and local alignment, and the situations in which each is appropriate.
+
 **SQ2.** Why is TPM preferred over RPKM for comparing expression across samples? Include the mathematical reasoning.
 為何跨樣本比較時 TPM 優於 RPKM？請寫出數學理由。
+
+Why is TPM superior to RPKM for comparisons across samples? Please give the mathematical reasoning.
 
 **SQ3.** What is "missing heritability" in GWAS? What are some proposed explanations?
 什麼是 GWAS 的「遺失遺傳率」？有哪些解釋？
 
+What is "missing heritability" in GWAS? What explanations are there?
+
 **SQ4.** In mass spectrometry-based proteomics, explain what MS/MS (tandem mass spectrometry) provides that MS alone cannot.
 串聯質譜提供了單級質譜無法提供的什麼資訊？
 
+What information does tandem mass spectrometry provide that single-stage mass spectrometry cannot provide?
+
 **SQ5.** In GO enrichment analysis, what does the hypergeometric test measure and why is multiple testing correction important?
 GO 富集的超幾何檢驗量度什麼？為何必須校正多重檢驗？
+
+What does the hypergeometric test in GO enrichment measure? Why must multiple testing be corrected?
 
 ## Part III: Problem-Solving (2 × 20 pts = 40 pts) 綜合計算題
 
@@ -173,19 +187,29 @@ You perform a GWAS with 1 million SNPs in 5000 cases and 5000 controls.
 **SQ1**：全域比對把兩條序列全長對齊，適合長度相近、整體同源的序列；
 局部比對只找最相似的子序列，適合找功能域、基序或嵌合蛋白中的共享片段。
 
+**SQ1**: Global alignment aligns two sequences over their full length and is suitable for sequences of similar length that are homologous overall; local alignment looks only for the most similar subsequence and is suitable for finding functional domains, motifs, or shared fragments within chimeric proteins.
+
 **SQ2**：TPM 先除以基因長度得 RPK，再以全部 RPK 之和縮放至一百萬，
 故每樣本 TPM 總和恆為 10⁶；RPKM 先除總讀段，樣本間總和不固定，
 高表達基因會擠壓其他基因的 RPKM，令跨樣本比較失真。
+
+**SQ2**: TPM first divides by gene length to obtain RPK, then scales by the sum of all RPK values to one million, so the TPM values in every sample always sum to 10⁶; RPKM first divides by the total number of reads, so its sum is not fixed across samples, and highly expressed genes squeeze the RPKM values of other genes, distorting comparisons across samples.
 
 **SQ3**：遺失遺傳率指 SNP 估計的遺傳率低於雙生子研究估計。
 解釋包括未被晶片捕捉的罕見變異、結構變異、基因與環境交互作用、
 上位性，以及雙生子估計本身可能偏高。
 
+**SQ3**: Missing heritability means that the heritability estimated from SNPs is lower than that estimated from twin studies. Explanations include rare variants not captured by genotyping arrays, structural variants, gene–environment interactions, epistasis, and the possibility that twin estimates themselves are inflated.
+
 **SQ4**：MS 只給前體離子的 m/z 與強度；MS/MS 選定前體、碎裂、
 再測碎片離子，碎片質量差可讀出肽段序列，故能鑑定而非僅稱重。
 
+**SQ4**: MS gives only the m/z and intensity of precursor ions; MS/MS selects a precursor, fragments it, and then measures the fragment ions, and the mass differences between fragments can be read as the peptide sequence, so it can identify peptides rather than merely weighing them.
+
 **SQ5**：超幾何檢驗量度某 GO 類別基因在差異表達集合中是否過度出現；
 同時檢驗數千個 GO 類別時，偶然陽性大量出現，必須校正。
+
+**SQ5**: The hypergeometric test measures whether genes of a particular GO category are over-represented in the differentially expressed set; when thousands of GO categories are tested simultaneously, chance positives arise in large numbers, so correction is essential.
 
 ### Problem Solutions 綜合題簡解
 
@@ -194,10 +218,14 @@ You perform a GWAS with 1 million SNPs in 5000 cases and 5000 controls.
 Benjamini-Hochberg 校正值；(d) 深度五倍提高低表達基因的檢出與定量精度，
 但高表達基因收益遞減；(e) 以 Western blot 或靶向質譜 SRM/PRM 在蛋白層驗證。
 
+**PQ1**: (a) RPKM = 500 / (2 × 10) = 25; (b) log2FC = log2(3) ≈ 1.58; (c) after a rough correction the p-value is about 0.001 × 20000 = 20, which is greater than 1 and not significant, so one must look at the Benjamini-Hochberg corrected value after ranking; (d) a fivefold increase in depth improves the detection and quantification accuracy of lowly expressed genes, but the benefit diminishes for highly expressed genes; (e) validate at the protein level using Western blotting or targeted mass spectrometry such as SRM/PRM.
+
 **PQ2**：(a) α = 0.05 / 1,000,000 = 5 × 10⁻⁸；(b) 否，10⁻⁶ 大於門檻；
 (c) 群體分層是病例與對照祖源比例不同造成的虛假關聯，以主成分校正；
 (d) SNP2 很可能亦顯著，但不能斷定何者為因果；(e) 精細定位、
 跨祖源比較、功能實驗如 CRISPR 編輯與等位基因特異表達。
+
+**PQ2**: (a) α = 0.05 / 1,000,000 = 5 × 10⁻⁸; (b) no, 10⁻⁶ is greater than the threshold; (c) population stratification is a spurious association caused by different ancestry proportions in cases and controls, corrected using principal components; (d) SNP2 is very likely also significant, but one cannot determine which is causal; (e) fine-mapping, cross-ancestry comparison, and functional experiments such as CRISPR editing and allele-specific expression.
 
 ## Self-Scoring Guide 自我評分
 
@@ -231,6 +259,8 @@ BME 應用：設計基因治療或 mRNA 疫苗時，劑量不能只看轉錄本�
 具體數字：人單倍體基因組約 3.2 Gb，編碼基因約 20,000 個，
 編碼序列僅佔約 1.5%，其餘多為調控與非編碼區域。
 
+Mechanism: the central dogma states that information flows from DNA through RNA to protein, and at every step there is regulation and loss: transcription rate, splicing, RNA degradation, translation efficiency, and protein degradation each have their own half-life. Therefore the correlation coefficient between mRNA and protein in most mammalian studies is only about 0.4 to 0.6; this is not a measurement failure but the multilayer buffering of biology itself. BME application: when designing gene therapy or an mRNA vaccine, the dose cannot be judged from transcript copy number alone; protein output and its duration must be measured, and in biomarker development one must likewise decide which layer is closest to the phenotype. Concrete numbers: the human haploid genome is about 3.2 Gb, with about 20,000 protein-coding genes, and coding sequence makes up only about 1.5%, the rest being mostly regulatory and non-coding regions.
+
 ### 模型 2：計數即抽樣 — Mortazavi 2008
 
 機制：RNA-seq 讀段是從轉錄本池中隨機抽樣的計數，期望計數正比於
@@ -240,6 +270,8 @@ BME 應用：腫瘤轉錄組分型、藥物反應預測都依賴正確正規化�
 組成偏差下 RPKM 會系統性誤判，TPM 或 DESeq2 的中位數比值法較穩健。
 具體數字：10M 讀段中某 2 kb 基因得 500 讀段，RPKM 為 25；
 深度升至 50M 時同基因期望約 2,500 讀段，相對泊松噪聲由約 4.5% 降至 2%。
+
+Mechanism: RNA-seq reads are counts randomly sampled from the transcript pool, and the expected count is proportional to transcript abundance multiplied by effective length multiplied by sequencing depth. A long gene receives more reads at the same abundance, and deeper sequencing raises the counts of all genes; normalisation is precisely the removal of these two multiplicative factors. BME application: tumour transcriptome subtyping and drug-response prediction both depend on correct normalisation; under compositional bias RPKM is systematically misleading, whereas TPM or the median-of-ratios method of DESeq2 is more robust. Concrete numbers: in 10M reads, a 2 kb gene receiving 500 reads has an RPKM of 25; when depth rises to 50M the same gene is expected to receive about 2,500 reads, and the relative Poisson noise falls from about 4.5% to 2%.
 
 ### 模型 3：多重檢驗的代價 — Benjamini 1995
 
@@ -251,6 +283,8 @@ BME 應用：兩萬個基因、百萬個 SNP、數千個 GO 類別，全部需�
 具體數字：20,000 個基因以 p 小於 0.001 為準，虛無下期望仍有 20 個假陽性；
 GWAS 以 5 × 10⁻⁸ 為門檻，約對應一百萬個獨立檢驗的 Bonferroni 校正。
 
+Mechanism: when m hypotheses are tested simultaneously, even if all of them are null, the expected number of false positives is mα. Benjamini and Hochberg proposed controlling the false discovery rate, FDR, rather than strictly controlling the family-wise error rate for any false positive, in exchange for usable statistical power in high-dimensional omics. BME application: twenty thousand genes, a million SNPs, and thousands of GO categories all require correction; an uncorrected "list of significant genes" is almost certain to be irreproducible in translational medicine. Concrete numbers: with 20,000 genes and p less than 0.001 as the criterion, 20 false positives are still expected under the null; GWAS uses 5 × 10⁻⁸ as its threshold, corresponding roughly to the Bonferroni correction for one million independent tests.
+
 ### 模型 4：相關不等於因果 — Manolio 2009
 
 機制：GWAS 找到的是與因果變異處於連鎖不平衡的標籤 SNP。
@@ -261,6 +295,8 @@ BME 應用：多基因風險評分可用標籤 SNP 預測，但藥物靶點選�
 具體數字：典型 GWAS 單一 SNP 的勝算比僅 1.05 至 1.3，
 身高遺傳率約 0.8，而早期 GWAS 命中位點只解釋約 5% 的表型變異。
 
+Mechanism: what GWAS finds is a tag SNP in linkage disequilibrium with the causal variant. Within an LD block, dozens of SNPs are simultaneously significant, and statistics alone can hardly distinguish which one drives the phenotype; the missing-heritability problem compiled by Manolio and colleagues arises precisely because effects are dispersed among large numbers of small-effect variants. BME application: polygenic risk scores can use tag SNPs for prediction, but drug-target selection must identify the causal gene, otherwise a clinical trial will hit the wrong target; fine-mapping and functional validation cannot be omitted. Concrete numbers: the odds ratio of a typical single GWAS SNP is only 1.05 to 1.3, the heritability of height is about 0.8, yet the loci hit by early GWAS explained only about 5% of phenotypic variation.
+
 ### 模型 5：碎裂讀序 — Aebersold 2003
 
 機制：蛋白質組學不直接測完整蛋白，而是把蛋白酶切成肽段，
@@ -270,6 +306,8 @@ BME 應用：血漿生物標誌物、磷酸化訊號通路、TMT 多重定量皆
 動態範圍是瓶頸，血漿蛋白濃度跨越約十個數量級。
 具體數字：胰蛋白酶在賴氨酸與精氨酸後切割，典型肽段長 7 至 25 個胺基酸，
 質譜質量精度可達百萬分之幾，足以區分多數胺基酸組成。
+
+Mechanism: proteomics does not measure intact proteins directly; instead it digests proteins into peptides, separates them by liquid chromatography, measures m/z by mass spectrometry, then fragments precursor ions and reads the fragment spectra, inferring the sequence from fragment mass differences and reassembling the protein. BME application: plasma biomarkers, phosphorylation signalling pathways, and TMT multiplex quantification are all built on this foundation; dynamic range is the bottleneck, as plasma protein concentrations span about ten orders of magnitude. Concrete numbers: trypsin cleaves after lysine and arginine, typical peptides are 7 to 25 amino acids long, and mass-spectrometric mass accuracy can reach a few parts per million, enough to distinguish most amino-acid compositions.
 
 ```mermaid
 mindmap
@@ -303,6 +341,8 @@ mindmap
 spike-in 標準品做絕對定量。含義：選正規化方法前先問生物學問題——
 你要的是相對組成，還是每細胞的絕對拷貝數；兩者答案可以相反。
 
+One side advocates DESeq2-style median-of-ratios or the TMM method, assuming that most genes do not change in expression and estimating sample scaling factors on that basis, which is most robust to compositional bias, with Love (2014) as a representative. The other side points out that in cancer, viral infection, or differentiation, global transcription can rise or fall as a whole, in which case the "most genes unchanged" assumption normalises away a real global change, and exogenous spike-in standards must be used for absolute quantification. Implication: before choosing a normalisation method, first ask the biological question — do you want relative composition, or the absolute copy number per cell? The two answers can be opposite.
+
 ### 分歧 2：遺失遺傳率是未找到的變異，還是估計方法的假象
 
 一方認為遺傳率真實存在，只是分散在罕見變異、結構變異與
@@ -312,6 +352,8 @@ Visscher 2012 的 GREML 分析支持 SNP 遺傳率隨標記密度上升。
 「遺失」有一部分從未存在。含義：這決定投資方向——
 是把錢花在更大 GWAS，還是花在環境與表觀遺傳測量。
 
+One side holds that heritability is real but dispersed among rare variants, structural variants, and gene interactions, and will gradually be recovered as whole-genome sequencing and larger samples become available; the GREML analysis of Visscher (2012) supports SNP heritability rising with marker density. The other side holds that twin estimates are inflated by shared environment and non-additive effects, so part of what is "missing" never existed. Implication: this determines the direction of investment — whether to spend money on larger GWAS or on measuring environment and epigenetics.
+
 ### 分歧 3：蛋白定量應走標記法還是無標記法
 
 一方主張 TMT 等同量異位標記：多樣本同批測量、缺失值少、
@@ -320,6 +362,8 @@ Visscher 2012 的 GREML 分析支持 SNP 遺傳率隨標記密度上升。
 通量高、無標記成本、動態範圍較好，但跨批次對齊與缺失值處理更難。
 含義：BME 轉譯研究選方法時，要在比值準確度、樣本數與重現性之間取捨，
 沒有免費的午餐，必須在論文中明說取捨。
+
+One side advocates isobaric labelling such as TMT: many samples measured in the same batch, few missing values, and small batch effects, suiting clinical cohorts; but co-isolation interference compresses ratios, so a true fourfold change may be measured as only twofold. The other side advocates label-free DIA: high throughput, no labelling cost, and better dynamic range, but cross-batch alignment and missing-value handling are harder. Implication: when BME translational research chooses a method, it must trade off ratio accuracy, sample number, and reproducibility; there is no free lunch, and the trade-off must be stated explicitly in the paper.
 
 ```mermaid
 graph LR
@@ -333,15 +377,25 @@ graph LR
 ## 10 個深度問題
 
 1. 若某樣本中一個基因佔全部讀段的 50%，其他基因的 RPKM 與 TPM 分別如何被扭曲？哪個扭曲更嚴重，為什麼？
+   If one gene in a sample accounts for 50% of all reads, how are the RPKM and TPM values of the other genes each distorted? Which distortion is more serious, and why?
 2. log2FC 等於 2 但校正後 p 值為 0.4，與 log2FC 等於 0.3 但 p-adj 為 10⁻¹⁰，哪個更值得追蹤？取決於什麼？
+   Between log2FC equal to 2 but an adjusted p-value of 0.4, and log2FC equal to 0.3 but a p-adj of 10⁻¹⁰, which is more worth following up? What does it depend on?
 3. 為何 GWAS 門檻是 5 × 10⁻⁸ 而非 0.05 除以實際檢驗的 SNP 數？LD 在其中扮演什麼角色？
+   Why is the GWAS threshold 5 × 10⁻⁸ rather than 0.05 divided by the actual number of SNPs tested? What role does LD play in this?
 4. E-value 為 10⁻⁵⁰ 與身分百分比 100% 有何不同？短肽段完全匹配時 E-value 為何可能不顯著？
+   How does an E-value of 10⁻⁵⁰ differ from 100% identity? When a short peptide matches perfectly, why may its E-value still not be significant?
 5. 全域比對與局部比對在分數矩陣的初始化與回溯上有何本質差別？這如何改變生物學結論？
+   What are the essential differences between global and local alignment in matrix initialisation and traceback? How does this change the biological conclusion?
 6. MS 測到一個精確質量，為何仍不足以鑑定肽段？同量異位與近同量異位如何造成歧義？
+   MS measures an exact mass; why is that still insufficient to identify a peptide? How do isobaric and near-isobaric species create ambiguity?
 7. GO 富集的背景集合應選全基因組還是已檢測基因？選錯會如何製造假富集？
+   Should the background set for GO enrichment be the whole genome or the detected genes? How does choosing wrongly manufacture false enrichment?
 8. 群體分層與真實關聯在 Manhattan 圖與 QQ 圖上各呈現什麼圖案？主成分校正的代價是什麼？
+   What patterns do population stratification and true association each show on a Manhattan plot and a QQ plot? What is the cost of principal-component correction?
 9. 深度由 10M 升至 50M 讀段，為何對低表達轉錄本幫助大、對高表達基因幾乎無幫助？請量化。
+   When depth rises from 10M to 50M reads, why does it help lowly expressed transcripts greatly but highly expressed genes hardly at all? Please quantify.
 10. mRNA 上調四倍而蛋白不變，可能有哪些機制？設計實驗分辨轉錄、翻譯與降解三層解釋。
+   If mRNA is upregulated fourfold but protein is unchanged, what mechanisms are possible? Design experiments to distinguish the three layers of explanation: transcription, translation, and degradation.
 
 ```mermaid
 sequenceDiagram
@@ -364,6 +418,8 @@ TPM 先除以長度得 RPK，再把全部 RPK 縮放到總和一百萬。
 English: TPM sums to one million in every sample by construction,
 so a TPM of 100 means the same share of transcripts in any sample.
 
+Chinese explanation: both correct for length and depth, and the only difference is the order of operations, but the order determines comparability across samples. RPKM first divides the count by the total number of reads (in millions), then divides by length (in kilobases); TPM first divides by length to obtain RPK, then scales all RPK values so that they sum to one million.
+
 $$
 \mathrm{RPKM}_i = \frac{C_i}{L_i \times N / 10^9}, \qquad
 \mathrm{TPM}_i = \frac{C_i / L_i}{\sum_j C_j / L_j} \times 10^6
@@ -379,12 +435,16 @@ TPM 等於 0.25 / 250,000 × 10⁶ 等於 1.0。
 高表達基因組成漂移，TPM 消除了此漂移，故現今表達量報告以 TPM 為主，
 而差異檢驗則應直接用原始計數加縮放因子，如 DESeq2。
 
+Variable definitions: C_i is the read count of gene i, L_i is the gene length (in bases), N is the total number of aligned reads, and the sum runs over all genes j. Numerical example: with C equal to 500, L equal to 2000, and N equal to 10⁷, RPKM equals 500 divided by (2 × 10), which equals 25. If the sum of all RPK values in the same sample is 250,000 and this gene's RPK is 0.25, then TPM equals 0.25 / 250,000 × 10⁶, which equals 1.0. Real case: after a systematic comparison, Wagner (2012) pointed out that the sample sum of RPKM drifts with the composition of highly expressed genes, whereas TPM eliminates this drift, so expression levels are nowadays reported mainly in TPM, while differential testing should use raw counts directly with scaling factors, as in DESeq2.
+
 ## Deep Dive 2 倍數變化與差異表達檢驗
 
 中文講解：倍數變化描述效應大小，p 值描述證據強度，兩者不可互換。
 log2 變換把乘性變化變成加性且對稱：上調四倍為 +2，下調四倍為 −2。
 English: effect size and statistical evidence answer different questions;
 report both, ideally with shrinkage of noisy fold changes.
+
+Chinese explanation: fold change describes effect size and the p-value describes strength of evidence; the two are not interchangeable. The log2 transformation turns multiplicative changes into additive and symmetric ones: a fourfold upregulation is +2 and a fourfold downregulation is −2.
 
 $$
 \log_2\mathrm{FC} = \log_2\left(\frac{\mathrm{TPM}_{treat}}{\mathrm{TPM}_{control}}\right)
@@ -398,6 +458,8 @@ log2FC 等於 2 對應四倍上調，正是 Q6 的答案。
 在癌症藥物研究中，火山圖同時呈現 log2FC 與 −log10(p-adj)，
 右上角的基因才是效應大且證據強的候選靶點。
 
+Variable definitions: TPM_treat and TPM_control are the normalised expression levels of the treatment and control groups. Numerical example: 300 divided by 100 equals 3, and log2(3) is about 1.58; a log2FC equal to 2 corresponds to a fourfold upregulation, which is exactly the answer to Q6. Real case: DESeq2 by Love (2014) uses a negative binomial model to handle the overdispersion of counts and shrinks the log2FC of low-count genes, avoiding a "count of 2 versus 8" being misreported as a fourfold upregulation. In cancer drug research, a volcano plot displays log2FC and −log10(p-adj) simultaneously, and the genes in the upper-right corner are the candidate targets with both large effects and strong evidence.
+
 ## Deep Dive 3 多重檢驗：Bonferroni 與 FDR
 
 中文講解：檢驗一萬個虛無假設、用 α 等於 0.05，期望有五百個假陽性。
@@ -406,6 +468,8 @@ Bonferroni 把 α 除以檢驗數，保證任一假陽性的機率不超過 α�
 允許一定比例假陽性，換取檢出力。
 English: Bonferroni controls family-wise error; BH controls the
 expected proportion of false discoveries among rejections.
+
+Chinese explanation: testing ten thousand null hypotheses with α equal to 0.05 yields an expectation of five hundred false positives. Bonferroni divides α by the number of tests, guaranteeing that the probability of any false positive does not exceed α; it is conservative but simple. The Benjamini-Hochberg procedure controls the false discovery rate, allowing a certain proportion of false positives in exchange for statistical power.
 
 $$
 \alpha_{Bonf} = \frac{\alpha}{m}, \qquad
@@ -421,6 +485,8 @@ BH 校正約為 20,000 / 10 × 0.001 等於 2，截斷為 1，非顯著；
 真實案例：GWAS 門檻 5 × 10⁻⁸ 源於歐洲人群約一百萬個
 獨立 LD 區塊的估計，沿用至今成為領域慣例。
 
+Variable definitions: m is the total number of tests, p_(j) is the j-th p-value when sorted from smallest to largest, and k is the rank of the target gene. Numerical example: with m equal to 10⁶ and α equal to 0.05, the threshold is 5 × 10⁻⁸, so a p-value equal to 10⁻⁶ does not reach genome-wide significance. In RNA-seq, with m equal to 20,000, a gene with p equal to 0.001 ranked 10th has a BH correction of about 20,000 / 10 × 0.001, which equals 2 and is truncated to 1, so it is not significant; even if it ranked 1st it would likewise not be significant, showing that a p-value of 0.001 alone is far from enough. Real case: the GWAS threshold of 5 × 10⁻⁸ derives from the estimate of about one million independent LD blocks in European populations, and it has been retained ever since as the field's convention.
+
 ## Deep Dive 4 序列比對與 BLAST 統計
 
 中文講解：Needleman 1970 的全域比對以動態規劃對齊全長，
@@ -429,6 +495,8 @@ BH 校正約為 20,000 / 10 × 0.001 等於 2，截斷為 1，非顯著；
 並用 E-value 給出統計顯著性。
 English: the E-value is the expected number of alignments with
 score at least S arising by chance in a database of that size.
+
+Chinese explanation: the global alignment of Needleman (1970) aligns the full length by dynamic programming, and scores can be negative; the local alignment of Smith (1981) resets negative scores to zero and retains only the best sub-fragment. BLAST by Altschul (1990) accelerates the search with heuristic seeds and gives statistical significance through the E-value.
 
 $$
 E = K \, m \, n \, e^{-\lambda S}
@@ -441,6 +509,8 @@ K 與 λ 為依分數矩陣與空位罰分決定的常數。
 因為短序列隨機完全匹配並不罕見。
 真實案例：BLAST 搜尋蛋白功能域時，局部比對能在一條長蛋白中
 找到共享的激酶域，全域比對則會被兩端不相關序列稀釋分數而漏檢。
+
+Variable definitions: m is the length of the query sequence, n is the total length of the database, S is the alignment score, and K and λ are constants determined by the scoring matrix and gap penalties. Numerical example: an E-value equal to 10⁻⁵⁰ means the expected number of chance occurrences is essentially zero, so it is highly significant; but even if a short peptide of 8 amino acids matches perfectly, S is small and E may be greater than 1, because a perfect random match of a short sequence is not rare. Real case: when searching for a protein functional domain with BLAST, local alignment can find a shared kinase domain within a long protein, whereas global alignment would have its score diluted by unrelated sequences at both ends and would miss the hit.
 
 ```mermaid
 stateDiagram-v2
@@ -462,6 +532,8 @@ stateDiagram-v2
 English: MS1 measures precursor mass; MS2 fragment spectra
 identify the peptide sequence and, with TMT, reporter ions quantify it.
 
+Chinese explanation: tryptic digestion, liquid-chromatography separation, MS1 measurement of precursor m/z, selection of high-intensity precursors for fragmentation, MS2 measurement of fragment ions, and database searching to match theoretical spectra form the standard pipeline of bottom-up proteomics. TMT tags have identical mass at the MS1 stage and release reporter ions of different masses upon fragmentation, so many samples can be quantified in the same batch.
+
 $$
 \mathrm{ppm\ error} = \frac{m_{observed} - m_{theoretical}}{m_{theoretical}} \times 10^6
 $$
@@ -474,6 +546,8 @@ $$
 訊號通路的開關多由磷酸化控制。
 真實案例：TMT 十六重標籤可一次比較十六個臨床樣本，
 但共分離干擾壓縮比值，嚴謹研究會以 SPS-MS3 或靶向 PRM 複核關鍵蛋白。
+
+Variable definitions: m_observed is the measured mass and m_theoretical is the theoretical mass. Numerical example: with a theoretical m/z of 500.2500 and a measured value of 500.2510, the error is 0.0010 / 500.25 × 10⁶, about 2 ppm, which is within the normal range for a high-accuracy instrument. Phosphorylation increases a peptide's mass by about 79.966 Da; setting this modification as a variable modification in the search allows phosphorylation sites to be localised, which is one reason phosphorylation is the most commonly analysed modification in Q8: the switches of signalling pathways are mostly controlled by phosphorylation. Real case: sixteen-plex TMT labelling can compare sixteen clinical samples at once, but co-isolation interference compresses ratios, so rigorous studies re-check key proteins with SPS-MS3 or targeted PRM.
 
 ```mermaid
 classDiagram
@@ -498,6 +572,8 @@ classDiagram
 以中位數估計縮放因子，避開少數高表達基因的槓桿效應。
 若全域轉錄真的改變，則須 spike-in 絕對定量，見分歧 1。
 
+Suppose sample A has no highly expressed gene and sample B has one gene accounting for 50% of the reads. The raw counts of the remaining genes in B are squeezed by half, so their RPKM values all halve, appearing as global downregulation when it is in fact a compositional effect. The fixed sum of TPM is likewise affected by composition: the highly expressed gene takes up 500,000 TPM and the remaining genes share the other half, so their relative proportions are still compressed. The difference is that TPM at least guarantees a comparable sum and a predictable distortion; the sum of RPKM also drifts with the length distribution, making its distortion incomparable. The truly robust approach is the DESeq2 median-of-ratios or TMM, which assumes most genes are unchanged and estimates the scaling factor from the median, avoiding the leverage of a few highly expressed genes. If global transcription genuinely changes, spike-in absolute quantification is required; see Disagreement 1.
+
 ## 詳解 2 效應大小對證據強度
 
 log2FC 等於 2、p-adj 等於 0.4：效應看似大，但可能來自低計數噪聲，
@@ -507,6 +583,8 @@ log2FC 等於 2、p-adj 等於 0.4：效應看似大，但可能來自低計數�
 前者在增加重複後值得複核；建預測模型則小而穩定的效應更有用。
 正確報告方式是同時給收縮後的 log2FC、信賴區間與 p-adj，
 而非只用 p 值排序，這正是 Love 2014 強調的實踐。
+
+log2FC equal to 2 with p-adj equal to 0.4: the effect looks large but may come from low-count noise, for example counts of 3 versus 12, which Poisson noise alone can explain. log2FC equal to 0.3 with p-adj equal to 10⁻¹⁰: the effect is small but the evidence is extremely strong, possibly a genuine fine adjustment of a highly expressed housekeeping pathway. Which one to follow up depends on the purpose: finding a drug target requires a large, druggable effect, so the former is worth re-checking after adding replicates; building a predictive model makes small but stable effects more useful. The correct way to report is to give the shrunken log2FC, the confidence interval, and p-adj together, rather than ranking by p-value alone; this is precisely the practice emphasised by Love (2014).
 
 ## 詳解 3 GWAS 門檻的由來
 
@@ -518,6 +596,8 @@ log2FC 等於 2、p-adj 等於 0.4：效應看似大，但可能來自低計數�
 獨立檢驗更多，同一門檻相對寬鬆。理解這點就明白：
 門檻是關於有效獨立假設數的陳述，不是魔法數字。
 
+If Bonferroni is applied SNP by SNP, testing one million SNPs gives 5 × 10⁻⁸; but SNPs are in LD with one another, so the number of independent tests is smaller than the number of SNPs. The effective number of independent blocks in European populations is about one million, so 5 × 10⁻⁸ was set as the conventional threshold, and even when array or imputed SNPs increase to ten million, the threshold is not tightened proportionally, because the newly added SNPs are mostly highly correlated with existing SNPs. Conversely, LD blocks are shorter in African populations and there are more independent tests, so the same threshold is relatively lenient. Understanding this makes clear that the threshold is a statement about the effective number of independent hypotheses, not a magic number.
+
 ## 詳解 4 E-value 與身分百分比
 
 身分百分比只描述比對本身，不考慮長度與資料庫大小；
@@ -527,6 +607,8 @@ E-value 把三者一起納入。長蛋白 40% 身分、E 等於 10⁻⁵⁰，
 計算上 E 正比於查詢長度與資料庫大小、隨分數指數下降，
 見 Deep Dive 4 公式。實務判讀：先看 E-value 定顯著性，
 再看覆蓋度與身分百分比定生物學意義，兩者缺一不可。
+
+Percent identity describes only the alignment itself, without considering length or database size; the E-value takes all three into account together. A long protein with 40% identity and E equal to 10⁻⁵⁰ is almost certainly homologous; a short peptide with 100% identity but a length of only 8 occurs randomly many times in a database of hundreds of millions of residues, so E may be greater than 1 and not significant. Computationally, E is proportional to query length and database size and falls exponentially with score; see the formula in Deep Dive 4. In practical interpretation: first look at the E-value to judge significance, then look at coverage and percent identity to judge biological meaning; neither alone is sufficient.
 
 ## 詳解 5 全域與局部比對的矩陣差別
 
@@ -538,6 +620,8 @@ E-value 把三者一起納入。長蛋白 40% 身分、E 等於 10⁻⁵⁰，
 全域比對需選合適空位罰分，否則末端不對齊拖垮總分。
 選方法即選問題：問「是否整體同源」用全域，問「有無共享片段」用局部。
 
+Both fill in a dynamic-programming matrix, and they differ in three places: local alignment resets negative scores to zero, allowing an alignment to start anywhere; the traceback starting point is the bottom-right corner for global alignment but the position of the matrix maximum for local alignment; and local alignment stops when the score falls to zero, whereas global alignment must proceed to the beginning. Biological consequence: for two proteins sharing only one functional domain, local alignment gives a high score and global alignment a low one; for two proteins that are homologous overall but differ in length at the ends, global alignment requires a suitable gap penalty, otherwise the unaligned ends drag down the total score. Choosing the method is choosing the question: use global alignment to ask "are they homologous overall?" and local alignment to ask "is there a shared fragment?"
+
 ## 詳解 6 精確質量為何不足以鑑定肽段
 
 許多肽段質量相同或極接近：亮氨酸與異亮氨酸完全同量，
@@ -547,6 +631,8 @@ MS/MS 碎裂後，b 離子與 y 離子系列的質量差逐個讀出胺基酸，
 順序資訊由此而來。即使如此，亮氨酸與異亮氨酸在常規碎裂下
 仍不可區分，須靠保留時間、基因組序列或特殊碎裂方式輔助。
 這解釋了 SQ4：串聯質譜提供的是序列資訊，而非更精確的稱重。
+
+Many peptides have identical or extremely close masses: leucine and isoleucine are completely isobaric, different amino-acid combinations can add up to nearly the same total mass, and modifications further increase the combinatorial explosion. MS1 gives only the total mass, equivalent to knowing the sum of a string of numbers but not their order. After MS/MS fragmentation, the mass differences in the b-ion and y-ion series read out the amino acids one by one, and this is where the sequence information comes from. Even so, leucine and isoleucine remain indistinguishable under routine fragmentation and require assistance from retention time, genomic sequence, or special fragmentation methods. This explains SQ4: tandem mass spectrometry provides sequence information, not merely more accurate weighing.
 
 ## 詳解 7 GO 富集的背景集合
 
@@ -560,6 +646,8 @@ MS/MS 碎裂後，b 離子與 y 離子系列的質量差逐個讀出胺基酸，
 換成全基因組 20,000 背景，期望變 5 個，p 值更小但結論被誇大。
 再對數千個 GO 類別做 FDR 校正，才是完整流程。
 
+The hypergeometric test compares the proportion of a given GO category in the differentially expressed gene set with the proportion of that category in the background set. The background should be "the genes detectable in this experiment", that is, genes expressed in the sample and passing filters, not the whole genome. If the whole genome is used, categories of tissue-specific genes that are not expressed are systematically diluted, making categories related to the expressed tissue falsely enriched. Numerical example: among 10,000 detected background genes, a category has 200 genes, and among 500 differentially expressed genes, 40 belong to that category, whereas only 10 are expected — a fourfold enrichment with an extremely small hypergeometric p-value; switching to a whole-genome background of 20,000 changes the expectation to 5, making the p-value even smaller but exaggerating the conclusion. Applying FDR correction across thousands of GO categories then completes the full workflow.
+
 ## 詳解 8 群體分層的圖形診斷
 
 群體分層令大量 SNP 的 p 值整體膨脹：QQ 圖上觀測值系統性
@@ -571,6 +659,8 @@ QQ 圖前段貼合對角線、尾端少數點陡然上揚。
 且主成分數目需取捨，太少校正不足、太多損失檢出力。
 混合模型以親緣矩陣同時處理分層與親緣關係，是現代 GWAS 的標準。
 
+Population stratification inflates the p-values of large numbers of SNPs overall: on a QQ plot the observed values lie systematically above the expected diagonal, the genomic inflation factor lambda is clearly greater than 1, and the Manhattan plot shows small peaks everywhere rather than a few sharp peaks. A true association, by contrast, has a QQ plot that hugs the diagonal in its first part with a few points rising steeply at the tail. Using genotype principal components as covariates can correct for ancestry differences, at a cost: if the phenotype itself is genuinely related to ancestry, the correction also weakens the true signal, and the number of principal components must be chosen carefully, since too few under-correct and too many lose statistical power. Mixed models, which handle stratification and relatedness simultaneously through a kinship matrix, are the standard in modern GWAS.
+
 ## 詳解 9 定序深度的邊際收益
 
 計數服從近似泊松分布，相對標準差約為計數平方根的倒數。
@@ -581,6 +671,8 @@ QQ 圖前段貼合對角線、尾端少數點陡然上揚。
 瓶頸轉為生物學重複間的變異而非定序噪聲。
 結論：加深度買的是低表達與稀有轉錄本的靈敏度；
 要提高差異檢驗檢出力，增加生物學重複通常比加深度更划算。
+
+Counts follow an approximately Poisson distribution, and the relative standard deviation is about the reciprocal of the square root of the count. A lowly expressed gene receiving a count of 4 at 10M depth has relative noise of about 50% and often falls below the detection threshold; at 50M depth its count is about 20, the noise falls to about 22%, and the detection probability rises greatly. A highly expressed gene whose count rises from 10,000 to 50,000 sees its relative noise fall from 1% to 0.45%, which has almost no effect on fold-change estimation, and the bottleneck becomes variation between biological replicates rather than sequencing noise. Conclusion: added depth buys sensitivity for lowly expressed and rare transcripts; to increase the power of differential testing, adding biological replicates is usually better value than adding depth.
 
 ## 詳解 10 mRNA 上調而蛋白不變
 
@@ -594,17 +686,29 @@ QQ 圖前段貼合對角線、尾端少數點陡然上揚。
 蛋白層驗證首選靶向質譜 PRM 或 Western blot，
 並以管家蛋白正規化，這正是 PQ1(e) 的設計要點。
 
+There are at least four layers of possible mechanism: translation is suppressed by microRNAs or upstream open reading frames; protein degradation accelerates and the ubiquitin–proteasome system clears the excess protein; the protein is secreted out of the cell, so the intracellular amount is unchanged; or there is a time lag, with mRNA rising first and protein not yet accumulated. Experiments to distinguish them: polysome profiling or Ribo-seq measures mRNA undergoing translation to identify translational suppression; treat with a proteasome inhibitor and then measure protein, and if the protein rebounds the explanation is degradation; measure secreted protein in the culture medium to check secretion; and measure mRNA and protein simultaneously in a time series to check the time lag. For protein-level validation, targeted mass spectrometry PRM or Western blotting is preferred, normalised to a housekeeping protein, which is exactly the design point of PQ1(e).
+
 ## 延伸練習與複習清單 Extended Practice
 
 - 手算一組三個基因的 TPM 與 RPKM，驗證 TPM 總和為一百萬。
+  Calculate TPM and RPKM by hand for a set of three genes and verify that the TPM values sum to one million.
 - 用自己的話解釋為何 p 等於 0.001 在兩萬個檢驗中不算顯著。
+  Explain in your own words why p equal to 0.001 is not significant among twenty thousand tests.
 - 畫出 LD 區塊示意圖，標出標籤 SNP 與可能的因果 SNP。
+  Draw a schematic diagram of an LD block, marking the tag SNP and the possible causal SNP.
 - 比較 Needleman 1970 與 Smith 1981 的矩陣初始化差別。
+  Compare the matrix initialisation differences between Needleman (1970) and Smith (1981).
 - 說明 TMT 報告離子在哪個階段產生、為何 MS1 看不見樣本差異。
+  Explain at which stage TMT reporter ions are produced and why sample differences are invisible in MS1.
 - 列出遺失遺傳率的四種解釋，並各給一個可檢驗的預測。
+  List four explanations for missing heritability and give one testable prediction for each.
 - 設計一個含生物學重複、批次隨機化與 spike-in 的 RNA-seq 實驗。
+  Design an RNA-seq experiment incorporating biological replicates, batch randomisation, and spike-ins.
 - 解釋 QQ 圖膨脹與真實關聯尾端上揚的圖形差別。
+  Explain the graphical difference between QQ-plot inflation and the tail upturn of a true association.
 
 完成以上清單並能口頭講清每個機制，才算真正通過 Week 22；
 分數只是診斷工具，理解正規化假設、多重檢驗代價與相關非因果，
 才是 BIOC3605 組學部分帶得走的能力。
+
+Only after completing the above checklist and being able to explain each mechanism aloud have you truly passed Week 22; the score is merely a diagnostic tool, whereas understanding normalisation assumptions, the cost of multiple testing, and that correlation is not causation is the ability from the omics part of BIOC3605 that you can take with you.
