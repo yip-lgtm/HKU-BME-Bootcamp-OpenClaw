@@ -1,6 +1,8 @@
 # Week 21 Code Lab — Advanced Biomedical Signals (BMED4504) 進階生物醫學訊號程式實驗
 
 > 小波、獨立成分分析、自適應濾波、壓縮感知與 EEG 管線：由合成訊號走向可驗證的處理鏈
+>
+> Wavelets, independent component analysis, adaptive filtering, compressive sensing and the EEG pipeline: from synthetic signals to a verifiable processing chain
 
 本章以中英對照方式重寫：先保留原文的正確事實與作業結構，再補上心智模型、根本分歧、深度問題、專題深挖與編號詳解。閱讀時請把英文術語視為考試與文獻中的正式名稱，把中文解說視為理解其機制、邊界與取捨的橋樑；兩者對照使用，才能在答題、做實驗與寫報告時同時做到準確與可解釋。凡原文有明顯錯誤或過度簡化之處，本章會直接指出修正理由，而不是悄悄改掉，因為知道錯誤為何誘人，本身就是進階學習的一部分。
 
@@ -581,11 +583,17 @@ The lab report must record, for each exercise, the reasons for parameter choices
 ## 十一、自我檢核清單（Self-Check）
 
 - [ ] 能不用看筆記說出五個心智模型各自的預測與失效條件
+  - [ ] I can state, without looking at my notes, the predictions and failure conditions of each of the five mental models
 - [ ] 能為三個分歧各寫出雙方最強論點與條件式裁決
+  - [ ] I can write out, for each of the three disagreements, the strongest argument on each side and a conditional verdict
 - [ ] 能回答十個深度問題並指出證據與邊界
+  - [ ] I can answer the ten deep questions and point out the evidence and the boundaries
 - [ ] 能獨立重做十個編號詳解並完成單位與量級檢查
+  - [ ] I can independently redo the ten numbered solutions and complete the unit and order-of-magnitude checks
 - [ ] 能解釋每條方程的符號、單位與假設
+  - [ ] I can explain the symbols, units and assumptions of every equation
 - [ ] 能把本章方法遷移到一個未見過的臨床或研究情境
+  - [ ] I can transfer the methods of this chapter to an unseen clinical or research situation
 
 勾選時要誠實：能認出答案不等於能生成答案。建議隔日閉卷重做一次，把卡住的位置標記為下一次複習的起點。學習的進步往往不是多讀一遍，而是把「看懂」轉化為「能預測、能設計、能反駁」。
 

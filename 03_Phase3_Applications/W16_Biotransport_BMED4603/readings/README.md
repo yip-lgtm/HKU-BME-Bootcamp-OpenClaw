@@ -98,8 +98,11 @@ Interpretation points: when applying this model to a real problem, first confirm
 ### 分歧 1：只用 Fick 定律，還是必須用 Kedem–Katchalsky 全式？
 
 - **甲方最強論點**：Fick 派最強論點：小分子 σ 接近 0、溶液稀薄時耦合項可忽略，簡單模型參數少、易驗證，過度參數化反而造成不可辨識。
+   Strongest argument for side A: the Fick camp argues that for small molecules with sigma near 0 in dilute solution the coupling terms are negligible; the simple model has few parameters and is readily validated, while over-parameterisation makes parameters unidentifiable.
 - **乙方最強論點**：耦合派最強論點：白蛋白等大分子 σ 接近 0.9 以上，溶劑拖曳與滲透效應決定通量方向，忽略耦合會連符號都預測錯誤，透析與毛細血管濾過必須用全式。
+   Strongest argument for side B: the coupling camp argues that for macromolecules such as albumin, with sigma around 0.9 or higher, solvent drag and osmotic effects determine flux direction; neglecting coupling can get even the sign wrong, so dialysis and capillary filtration need the full formulation.
 - **裁決與判準**：裁決：以 σ 與 Pe 判斷；σ<0.1 且 Pe 小可用 Fick，蛋白與高濾過情境用 Kedem–Katchalsky，並報告參數來源。
+   Adjudication and criterion: decide using sigma and Pe; Fick's law suffices when sigma is below 0.1 and Pe is small, whereas proteins and high-filtration settings call for Kedem-Katchalsky, with parameter sources reported.
 
 - **Strongest argument for side A:** The Fick camp's strongest argument: when σ is close to 0 for small molecules and the solution is dilute, the coupling terms can be neglected; a simple model has few parameters and is easy to validate, whereas over-parameterisation causes non-identifiability.
 - **Strongest argument for side B:** The coupling camp's strongest argument: for macromolecules such as albumin σ is close to 0.9 or above, and solvent drag and osmotic effects determine the direction of flux; ignoring coupling can predict even the sign wrongly, so dialysis and capillary filtration require the full equations.
@@ -112,8 +115,11 @@ Discussion discipline: state the other side's argument at a strength they would 
 ### 分歧 2：經典 Starling 模型對靜脈端再吸收的描述是否仍成立？
 
 - **甲方最強論點**：經典派：動脈端濾過、靜脈端再吸收的圖像教學上清晰，在某些組織與條件下淨再吸收確可發生。
+   Strongest argument for side A: the classical camp notes that filtration at the arteriolar end and reabsorption at the venular end is a clear teaching picture, and net reabsorption can genuinely occur in some tissues under some conditions.
 - **乙方最強論點**：修訂派：糖萼下間隙的蛋白濃度低，跨內皮滲透梯度在大部分微血管維持濾過，間質液主要靠淋巴回流；Levick 與 Michel 的工作支持修訂觀點。
+   Strongest argument for side B: the revised camp points to the low protein concentration in the sub-glycocalyx space, which keeps the transendothelial osmotic gradient favouring filtration in most microvessels, leaving interstitial fluid to return mainly through the lymphatics; the work of Levick and Michel supports this revised view.
 - **裁決與判準**：裁決：採用修訂 Starling 框架作預設，同時承認組織差異；計算時須說明 π 應取糖萼下而非整體間質值。
+   Adjudication and criterion: use the revised Starling framework as the default while recognising differences between tissues; in calculations, specify that pi is the sub-glycocalyx value, not the bulk interstitial value.
 
 - **Strongest argument for side A:** The classical camp: the picture of filtration at the arteriolar end and reabsorption at the venular end is clear for teaching, and net reabsorption can indeed occur in some tissues and conditions.
 - **Strongest argument for side B:** The revised camp: protein concentration in the sub-glycocalyx space is low, so the transendothelial osmotic gradient maintains filtration across most microvessels and interstitial fluid returns mainly via the lymphatics; the work of Levick and Michel supports the revised view.
@@ -126,8 +132,11 @@ Discussion discipline: state the other side's argument at a strength they would 
 ### 分歧 3：一維解析模型是否足以代表三維組織氧合？
 
 - **甲方最強論點**：解析派：Krogh 圓柱給出閉式解與清晰的參數敏感度，適合設計估算與教學。
+   Strongest argument for side A: the analytical camp observes that the Krogh cylinder yields a closed-form solution with clear parameter sensitivity, well suited to design estimates and teaching.
 - **乙方最強論點**：三維派：真實毛細血管網絡彎曲、血流異質、耗氧率隨氧分壓變化，一維模型會低估缺氧區比例。
+   Strongest argument for side B: the three-dimensional camp observes that real capillary networks are tortuous, blood flow is heterogeneous and oxygen consumption varies with oxygen partial pressure, so a one-dimensional model underestimates the proportion of hypoxic tissue.
 - **裁決與判準**：裁決：先用解析模型定數量級與設計邊界，再以三維數值模型檢查異質性；兩者結論不一致時優先信任經實驗驗證者。
+   Adjudication and criterion: use the analytical model first to establish order of magnitude and design limits, then check heterogeneity with a three-dimensional numerical model; where they disagree, give priority to the experimentally validated result.
 
 - **Strongest argument for side A:** The analytical camp: the Krogh cylinder gives a closed-form solution and clear parameter sensitivity, making it suitable for design estimates and teaching.
 - **Strongest argument for side B:** The three-dimensional camp: real capillary networks are tortuous, blood flow is heterogeneous, and oxygen consumption varies with oxygen partial pressure, so a one-dimensional model underestimates the hypoxic fraction.
@@ -219,52 +228,86 @@ if __name__ == "__main__":
 
 程式碼判讀：函數命名對應物理量、參數帶單位後綴、主程式給可核對輸出。先手算一案例再對照程式，不一致時逐行檢查單位換算與指數。
 
+Reading the code: the function names correspond to the physical quantities, the parameters carry unit suffixes, and the main program gives checkable output. First calculate one case by hand and then compare it with the program; if they disagree, check the unit conversions and exponents line by line.
+
 ## 五個深度探討 Five Deep Dives
 
 ### Deep Dive 1：糖萼與修訂 Starling 原則
 
 糖萼是內皮腔面的多糖—蛋白層，決定跨壁蛋白梯度的有效位置。敗血症、缺血再灌注與高血糖可使糖萼脫落，Lp 上升、σ 下降，濾過失控。這解釋為何大量輸液在糖萼受損時更易造成組織水腫，也提示保護糖萼是液體復甦研究的方向。判讀文獻時要區分體外測得的糖萼厚度與活體功能厚度，兩者方法學差異很大。
 
+The glycocalyx is the polysaccharide-protein layer on the luminal surface of the endothelium, and it determines the effective location of the transwall protein gradient. Sepsis, ischaemia-reperfusion and hyperglycaemia can cause the glycocalyx to shed, so that Lp rises, sigma falls and filtration runs out of control. This explains why large-volume fluid infusion more readily causes tissue oedema when the glycocalyx is damaged, and it also suggests that protecting the glycocalyx is a direction for fluid resuscitation research. When reading the literature, distinguish the glycocalyx thickness measured in vitro from its functional thickness in vivo; the methodologies differ greatly.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further reflection: turn the discussion into a testable question - what would be measured, what the control group would be, and what result would overturn the current understanding. Being able to pose such a question marks progress to research-level understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 2：Fåhræus–Lindqvist 效應與血液流變學
 
 當血管直徑小於約 300 μm，紅血球向軸心遷移、近壁形成貧細胞層，表觀黏度下降。血液是非牛頓流體，剪切率低時紅血球聚集使黏度上升。用 Poiseuille 公式估算微血管阻力時，必須用表觀黏度而非大血管黏度，否則系統性高估阻力。
 
+When the vessel diameter is less than about 300 micrometres, red blood cells migrate towards the axis and a cell-poor layer forms near the wall, so the apparent viscosity falls. Blood is a non-Newtonian fluid: at low shear rates red-cell aggregation raises the viscosity. When estimating microvascular resistance with the Poiseuille formula, the apparent viscosity must be used rather than the viscosity in large vessels, otherwise resistance is systematically overestimated.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Extension: recast the discussion as a question that can be tested, specifying the measurement, the comparison group, and the finding that would refute the present view. Formulating questions of this kind signals a move to research-style understanding; check first whether published work already answers the question before selecting it.
 
 ### Deep Dive 3：腫瘤缺氧與放射治療抗性
 
 腫瘤毛細血管間距大、灌注異質，Krogh 半徑被拉長，遠端組織氧分壓低。缺氧細胞對放射治療較不敏感，因為氧參與固定 DNA 損傷。模型預測縮短間距或提高灌注比單純提高吸入氧濃度更有效，但臨床證據須逐腫瘤類型驗證，不可由模型直接外推療效。
 
+Tumour capillaries are widely spaced and perfusion is heterogeneous, so the Krogh radius is stretched and the oxygen partial pressure in distant tissue is low. Hypoxic cells are less sensitive to radiotherapy because oxygen participates in fixing DNA damage. The model predicts that shortening the spacing or improving perfusion is more effective than simply raising the inspired oxygen concentration, but the clinical evidence must be verified tumour type by tumour type, and efficacy cannot be extrapolated directly from the model.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Thinking further: convert the discussion into a testable question by stating what to measure, what serves as the control, and what outcome would overturn current understanding. The ability to ask such a question indicates research-level understanding; before choosing the topic, verify whether existing literature has answered it.
 
 ### Deep Dive 4：透析中的耦合傳輸
 
 尿素 σ 接近 0、通透係數高，擴散即可清除；白蛋白 σ 高、通透係數低而被保留。高通量透析增加對流清除中分子，但同時要注意白蛋白流失與反濾過。Kedem–Katchalsky 框架能定量比較兩類溶質，是設計透析膜孔徑與超濾率的基礎。
 
+Urea has a sigma close to 0 and a high permeability coefficient, so diffusion alone can clear it; albumin has a high sigma and a low permeability coefficient and is therefore retained. High-flux dialysis increases convective clearance of middle molecules, but albumin loss and backfiltration must be watched at the same time. The Kedem-Katchalsky framework can compare the two classes of solute quantitatively and is the basis for designing dialysis membrane pore size and ultrafiltration rate.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: express the discussion as a testable question - the quantity to be measured, the control condition, and the result that would disprove the current interpretation. Posing questions like this represents progress towards research understanding; first check the literature for an existing answer before adopting the topic.
 
 ### Deep Dive 5：肺水腫的定量建模
 
 急性呼吸窘迫症候群中 Lp 上升、σ 下降，Starling 平衡被打破，濾過超過淋巴引流上限即形成肺水腫。建模練習應做敏感度分析：逐一改變 Lp、Pc、σ，比較哪個參數對濾過率影響最大，並討論降低 Pc 的臨床代價。
 
+In acute respiratory distress syndrome Lp rises and sigma falls, the Starling balance is broken, and pulmonary oedema forms once filtration exceeds the upper limit of lymphatic drainage. Modelling exercises should include a sensitivity analysis: vary Lp, Pc and sigma one at a time, compare which parameter has the greatest effect on the filtration rate, and discuss the clinical cost of lowering Pc.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Extended reflection: transform the discussion into a question open to testing, identifying the measurement, the control group, and the result that would overturn the current understanding. Being able to formulate such a question shows research-style understanding; before selecting a topic, check whether it has already been answered in the literature.
 
 ## 十個深度理解問題 Ten Probing Questions
 
 1. 為何擴散時間正比於距離平方而非距離本身？這對細胞大小上限有何含義？
+   1. Why is diffusion time proportional to the square of distance rather than to distance itself? What does this imply for the upper limit on cell size?
 2. σ=0 與 σ=1 分別代表甚麼物理圖像？為何葡萄糖與白蛋白的 σ 差異如此大？
+   2. What physical pictures do sigma = 0 and sigma = 1 represent respectively? Why do glucose and albumin differ so greatly in sigma?
 3. 修訂 Starling 原則下，間質液主要靠甚麼途徑回流？證據是甚麼？
+   3. Under the revised Starling principle, by what route does interstitial fluid mainly return? What is the evidence?
 4. 半徑減半使 Poiseuille 流量降至十六分之一，為何生理上小動脈收縮卻不會使組織血流歸零？
+   4. Halving the radius reduces Poiseuille flow to one sixteenth; why, physiologically, does arteriolar constriction not reduce tissue blood flow to zero?
 5. Pe 數如何決定藥物在腫瘤間質中的分布？提高間質壓力有何後果？
+   5. How does the Peclet number determine drug distribution in the tumour interstitium? What are the consequences of raising interstitial pressure?
 6. Krogh 模型中哪些參數在腫瘤與靜息肌肉之間差異最大？方向如何？
+   6. Which parameters in the Krogh model differ most between a tumour and resting muscle? In which directions?
 7. 血液表觀黏度隨血管直徑下降，對微循環阻力估算有何影響？
+   7. Blood apparent viscosity falls as vessel diameter decreases; what effect does this have on estimates of microcirculatory resistance?
 8. 透析膜如何同時清除尿素又保留白蛋白？用 σ 與 P 定量說明。
+   8. How does a dialysis membrane clear urea while retaining albumin at the same time? Explain quantitatively using sigma and P.
 9. 糖萼脫落如何同時改變 Lp 與 σ？對液體復甦策略有何啟示？
+   9. How does glycocalyx shedding change Lp and sigma simultaneously? What are the implications for fluid resuscitation strategy?
 10. 一維 Krogh 模型在哪些條件下會嚴重誤判缺氧比例？如何驗證？
+   10. Under what conditions will the one-dimensional Krogh model seriously misjudge the hypoxic fraction? How can this be verified?
 
 作答紀律：先結論、再機制、最後證據或數量級；數字給範圍與條件，臨床宣稱區分體外、動物與人體證據。
+
+Answering discipline: conclusion first, then mechanism, and finally evidence or order of magnitude; give numbers as ranges with their conditions, and distinguish in vitro, animal and human evidence for clinical claims.
 
 ## 十題編號詳解 Ten Numbered Solutions
 
@@ -272,61 +315,101 @@ if __name__ == "__main__":
 
 由 ⟨x²⟩=2Dt 得 τ∼L²/(2D)。距離增十倍，時間增百倍，故細胞尺度（10 μm）擴散只需毫秒至秒，毫米尺度卻需數分鐘，器官必須靠循環對流。這也是組織工程構建物厚度受限的根本原因。
 
+From <x-squared> = 2Dt we obtain tau approximately L-squared/(2D). A tenfold increase in distance gives a hundredfold increase in time, so diffusion at the cellular scale (10 micrometres) takes only milliseconds to seconds, whereas the millimetre scale takes several minutes and an organ must rely on circulatory convection. This is also the fundamental reason why the thickness of tissue-engineered constructs is limited.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer gives only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key distinction between grade levels in marking.
 
 ### 詳解 2：反射係數
 
 σ=0 表示溶質與水同等通過、不產生有效滲透壓；σ=1 表示完全反射。葡萄糖分子小、通路多，σ 接近 0；白蛋白大、被糖萼與接合限制，σ 約 0.9 以上。
 
+Sigma = 0 means the solute passes as freely as water and generates no effective osmotic pressure; sigma = 1 means complete reflection. Glucose is a small molecule with many pathways, so its sigma is close to 0; albumin is large and restricted by the glycocalyx and the junctions, so its sigma is about 0.9 or above.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where an answer states a conclusion but no mechanism, or figures without units or conditions, rewrite it as conclusion, mechanism, order of magnitude and limitations; that structure is central to how marks distinguish grade levels.
 
 ### 詳解 3：修訂 Starling
 
 多數微血管維持低速率濾過，間質液靠淋巴系統回流。證據包括糖萼下蛋白濃度低、靜脈端再吸收難以持續測得、淋巴流量與濾過量匹配。
 
+Most microvessels maintain filtration at a low rate, and interstitial fluid returns via the lymphatic system. The evidence includes the low protein concentration beneath the glycocalyx, the difficulty of measuring sustained reabsorption at the venular end, and the matching of lymph flow to the filtration rate.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer with conclusions alone and no mechanism, or numbers lacking units and conditions, should be rewritten in four sections - conclusion, mechanism, order of magnitude, limitations - because this is the key marking distinction between levels.
 
 ### 詳解 4：半徑四次方
 
 單條血管流量大跌，但網絡有並聯血管、側支循環與自體調節，且壓力梯度會代償上升；小動脈收縮的生理目的是重新分配血流與調節血壓，而非關閉單一通路。
 
+Flow in a single vessel falls sharply, but the network contains parallel vessels, collateral circulation and autoregulation, and the pressure gradient rises in compensation; the physiological purpose of arteriolar constriction is to redistribute blood flow and regulate blood pressure, not to shut off a single pathway.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if only the conclusion is given, with no mechanism, or if numbers appear without units and conditions, recast the answer as 'conclusion - mechanism - order of magnitude - limitations'; this is what chiefly separates the grade bands.
 
 ### 詳解 5：Pe 與腫瘤分布
 
 Pe 大表示對流主導；腫瘤間質壓力高、跨壁壓力梯度小，對流輸送弱，大分子藥物主要靠慢擴散，分布不均。降低間質壓力或用小分子可改善穿透。
 
+A large Pe means convection dominates; tumour interstitial pressure is high and the transwall pressure gradient is small, so convective transport is weak and macromolecular drugs rely mainly on slow diffusion, giving uneven distribution. Lowering interstitial pressure or using small molecules can improve penetration.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: should the answer contain a conclusion without its mechanism, or values without units and conditions, rewrite it in the four-part form of conclusion, mechanism, order of magnitude and limitations, the key criterion distinguishing levels of achievement.
 
 ### 詳解 6：Krogh 參數
 
 腫瘤毛細血管間距增大、毛細血管氧分壓因灌注不良而降低、耗氧異質、間質擴散受壓迫基質限制；結果最遠點氧分壓大幅下降、缺氧分率上升。
 
+In tumours the capillary spacing increases, capillary oxygen partial pressure falls because of poor perfusion, oxygen consumption is heterogeneous, and interstitial diffusion is limited by compressed matrix; as a result the oxygen partial pressure at the farthest point falls greatly and the hypoxic fraction rises.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: answers that offer conclusions without mechanisms, or numbers without units or conditions, must be rewritten following conclusion, mechanism, order of magnitude and limitations; this is the principal distinction used in grading.
 
 ### 詳解 7：表觀黏度
 
 Fåhræus–Lindqvist 效應使微血管表觀黏度低於大血管值，用全血黏度估算會高估微血管阻力、低估流量；應按直徑與血細胞比容選表觀黏度。
 
+The Fahraeus-Lindqvist effect makes microvascular apparent viscosity lower than the value in large vessels, so estimating with whole-blood viscosity overestimates microvascular resistance and underestimates flow; the apparent viscosity should be chosen according to diameter and haematocrit.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the response is conclusion-only, mechanism-free, or presents numbers without units and conditions, rewrite it in four parts - conclusion, mechanism, order of magnitude, limitations - as this is the key to the grade boundaries.
 
 ### 詳解 8：透析選擇性
 
 尿素 P 高、σ≈0，擴散通量大；白蛋白 P 低約四個數量級、σ≈0.9，對流拖曳也被 (1−σ) 壓低，故被保留。高通量膜提高對流清除中分子，須監測白蛋白流失。
 
+Urea has a high P and sigma approximately 0, so its diffusive flux is large; albumin has a P lower by about four orders of magnitude and sigma approximately 0.9, and its convective drag is also suppressed by (1 - sigma), so it is retained. High-flux membranes increase convective clearance of middle molecules, and albumin loss must be monitored.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where there is a conclusion but no mechanism, or numbers but no units and conditions, rewrite the answer as conclusion, mechanism, order of magnitude and limitations; this structure is the main marker of grade level.
 
 ### 詳解 9：糖萼脫落
 
 屏障完整性下降使 Lp 上升、有效 σ 下降，同一靜水壓下濾過劇增；液體復甦應避免過量與快速輸注造成糖萼進一步損傷，並以灌注終點而非固定量為目標。
 
+Loss of barrier integrity raises Lp and lowers the effective sigma, so filtration increases sharply at the same hydrostatic pressure; fluid resuscitation should avoid excessive volume and rapid infusion causing further glycocalyx damage, and should target perfusion endpoints rather than a fixed volume.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer lacking a mechanism behind its conclusion, or units and conditions behind its numbers, should be recast as 'conclusion - mechanism - order of magnitude - limitations', the key distinction in assessment.
 
 ### 詳解 10：模型失效
 
 血管網絡異質、血流時變、耗氧率隨氧分壓下降而減少時，一維穩態模型誤判；應以氧電極或磷光淬滅成像測量分布，與模型預測的缺氧分率對比驗證。
 
+When the vascular network is heterogeneous, blood flow varies with time, and the oxygen consumption rate decreases as oxygen partial pressure falls, the one-dimensional steady-state model misjudges the situation; the distribution should be measured with oxygen electrodes or phosphorescence quenching imaging and compared with the model's predicted hypoxic fraction for validation.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer gives conclusions without mechanisms or figures without units and conditions, rewrite it in the four sections of conclusion, mechanism, order of magnitude and limitations; this is the decisive distinction between grades.
 
 ## 圖解 Mermaid Diagrams（五種不同類型）
 
@@ -416,6 +499,8 @@ mindmap
 
 以下為原文標題結構，確保重寫未遺漏範圍；原文明顯錯誤已在上文修正並註明，以修正表述為準。
 
+The following is the heading structure of the original text, ensuring that the rewrite has not omitted any scope; obvious errors in the original have been corrected and flagged above, and the corrected statements prevail.
+
 - # Week 16 Readings — Biotransport (Diffusion and Fluid Mechanics)
 - ## Required Readings
 - ### Primary Textbook
@@ -427,6 +512,8 @@ mindmap
 ## 附錄：原文全文 Appendix — Original Text
 
 （保留原文題目、作業結構或閱讀清單供對照；與上文修正衝突時以上文為準。）
+
+(The original questions, assignment structure or reading list are retained for comparison; where they conflict with the corrections above, the text above prevails.)
 
 # Week 16 Readings — Biotransport (Diffusion and Fluid Mechanics)
 
@@ -443,6 +530,7 @@ mindmap
   - Chapters 1-4: Blood rheology; Poiseuille flow; microcirculation mechanics
   - Chapters 5-7: Starling's hypothesis; transcapillary exchange; interstitial fluid flow
   - Chapters 8-10: Vascular mechanics; wave propagation;心脏血流动力学
+   Chapters 8-10: Vascular mechanics; wave propagation; cardiac haemodynamics.
 
 - **Berger, S.A., Jou, L.-D.** (2000) *Flows in Moving Boundary Problems* — Elsevier. (Reference)
 
@@ -485,4 +573,6 @@ By the end of Week 16, students should be able to:
 6. Levick, J. R., & Michel, C. C. (2010). Microvascular fluid exchange and the revised Starling principle. Cardiovascular Research, 87(2), 198–210.
 
 引用紀律：正文提及學者同時給年份，文末列完整出處；不引用未讀文獻，不把教科書轉引當原典；參數註明來源與量測條件。
+
+Citation discipline: when scholars are mentioned in the main text, give the year at the same time, and list the full source at the end; do not cite literature you have not read, and do not treat a textbook's secondary citation as the primary source; state the source and measurement conditions of parameters.
 

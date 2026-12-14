@@ -98,8 +98,11 @@ Interpretation points: when applying this model to a real problem, first confirm
 ### 分歧 1：FBP 還是迭代重建？
 
 - **甲方最強論點**：FBP 派：速度快、線性可預測、偽影行為已知，長期臨床驗證充分。
+  Strongest argument for side A: the FBP camp - fast, linear and predictable, with known artefact behaviour and ample long-term clinical validation.
 - **乙方最強論點**：迭代派：可建模噪聲與射束物理，在同等劑量下噪聲更低、或同等噪聲下劑量更低，惟計算成本與紋理改變需適應。
+  Strongest argument for side B: the iterative camp - noise and beam physics can be modelled, giving lower noise at the same dose or lower dose at the same noise, although computational cost and changes in texture require adaptation.
 - **裁決與判準**：裁決：低劑量與金屬偽影情境迭代法優勢明顯；報告重建方法時必須同時報告劑量指標，否則影像品質比較無意義。
+  Adjudication and criterion: iterative methods have a clear advantage in low-dose and metal-artefact situations; when reporting a reconstruction method, dose indices must be reported at the same time, otherwise comparisons of image quality are meaningless.
 
 - **Strongest argument for side A:** The FBP camp: fast, linear and predictable, with known artefact behaviour and ample long-term clinical validation.
 - **Strongest argument for side B:** The iterative camp: noise and beam physics can be modelled, giving lower noise at the same dose or lower dose at the same noise, although computational cost and changes in texture require adaptation.
@@ -112,8 +115,11 @@ Discussion discipline: state the other side's argument at a strength they would 
 ### 分歧 2：提高 kVp 還是降低 kVp？
 
 - **甲方最強論點**：低 kVp 派：光電效應增強、碘與骨對比更高，適合血管造影。
+  Strongest argument for side A: the low-kVp camp - the photoelectric effect is enhanced and iodine and bone contrast are higher, suiting angiography.
 - **乙方最強論點**：高 kVp 派：穿透力強、所需 mAs 低、射束硬化較輕，適合大體型病人與肺部。
+  Strongest argument for side B: the high-kVp camp - penetration is strong, the required mAs is low and beam hardening is milder, suiting large patients and the lungs.
 - **裁決與判準**：裁決：依任務選：對比受限任務偏低 kVp，噪聲或穿透受限任務偏高 kVp，並以病人體型調整。
+  Adjudication and criterion: choose by task - favour low kVp for contrast-limited tasks and high kVp for noise- or penetration-limited tasks - and adjust for patient size.
 
 - **Strongest argument for side A:** The low-kVp camp: the photoelectric effect is enhanced and iodine and bone contrast are higher, suiting angiography.
 - **Strongest argument for side B:** The high-kVp camp: penetration is strong, the required mAs is low and beam hardening is milder, suiting large patients and the lungs.
@@ -126,8 +132,11 @@ Discussion discipline: state the other side's argument at a strength they would 
 ### 分歧 3：超聲頻率越高越好嗎？
 
 - **甲方最強論點**：高頻派：波長短、軸向與側向分辨率高，適合淺表結構。
+  Strongest argument for side A: the high-frequency camp - short wavelength and high axial and lateral resolution, suiting superficial structures.
 - **乙方最強論點**：低頻派：衰減隨頻率上升，深部器官高頻根本到不了，穿透深度優先。
+  Strongest argument for side B: the low-frequency camp - attenuation rises with frequency, so high frequencies simply cannot reach deep organs and penetration depth takes priority.
 - **裁決與判準**：裁決：選能到達目標深度的最高頻率；分辨率與穿透的交換由衰減係數約 0.5 dB/(cm·MHz) 量化。
+  Adjudication and criterion: choose the highest frequency that can reach the target depth; the resolution-penetration trade-off is quantified by an attenuation coefficient of about 0.5 dB/(cm.MHz).
 
 - **Strongest argument for side A:** The high-frequency camp: short wavelength and high axial and lateral resolution, suiting superficial structures.
 - **Strongest argument for side B:** The low-frequency camp: attenuation rises with frequency, so high frequencies simply cannot reach deep organs and penetration depth takes priority.
@@ -223,52 +232,86 @@ if __name__ == "__main__":
 
 程式碼判讀：函數命名對應物理量、參數帶單位後綴、主程式給可核對輸出。先手算一案例再對照程式，不一致時逐行檢查單位換算與指數。
 
+Reading the code: function names correspond to physical quantities, parameters carry unit suffixes, and the main program gives checkable output. First calculate one case by hand and then compare it with the program; if they disagree, check the unit conversions and exponents line by line.
+
 ## 五個深度探討 Five Deep Dives
 
 ### Deep Dive 1：射束硬化與杯狀偽影
 
 多色 X 光穿過均勻圓柱時，中心路徑長、低能成分被吸收更多、有效 μ 下降，重建值中心偏低形成杯狀偽影。校正方法包括預硬化濾片、雙能校正與迭代建模。判讀顱底與骨間暗帶時須與真實病灶區分。
 
+When a polychromatic X-ray beam passes through a uniform cylinder, the central path is long, more of the low-energy component is absorbed, and the effective mu falls, so reconstructed values are lower in the centre, forming a cupping artefact. Correction methods include pre-hardening filters, dual-energy correction and iterative modelling. When interpreting dark bands at the skull base and between bones, these must be distinguished from real lesions.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question shows that you have progressed to research-style understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 2：CT 劑量指標的正確使用
 
 CTDIvol 與 DLP 是掃描儀輸出指標，不是病人器官劑量；有效劑量需乘轉換係數且僅適合群體比較。報告劑量時應同時給掃描長度、kVp、mAs 與重建方法，避免以單一數字宣稱安全或危險。
 
+CTDIvol and DLP are scanner output indices, not patient organ doses; effective dose requires multiplication by a conversion coefficient and is suitable only for group comparisons. When reporting dose, also give the scan length, kVp, mAs and reconstruction method, and avoid claiming safety or danger from a single number.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question shows that you have progressed to research-style understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 3：超聲偽影的機制判讀
 
 聲影、後方增強、混響與鏡像偽影都源於回波模型假設被違反：強衰減、弱衰減、多次反射與折射路徑。偽影本身含診斷信息，如膽石聲影、囊腫後方增強，判讀時應解釋機制而非只描述外觀。
 
+Acoustic shadowing, posterior enhancement, reverberation and mirror-image artefacts all arise from violations of the echo model's assumptions: strong attenuation, weak attenuation, multiple reflections and refracted paths. Artefacts themselves contain diagnostic information, such as the acoustic shadow of a gallstone and posterior enhancement behind a cyst; when interpreting them, explain the mechanism rather than merely describing the appearance.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question shows that you have progressed to research-style understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 4：多普勒角度誤差
 
 速度估算正比於 1/cosθ，θ 超過 60° 後誤差急劇放大；角度校正游標必須與血流方向平行。頸動脈狹窄分級依賴峰值收縮速度，角度錯誤可直接改變分級，故報告必須記錄角度。
 
+The velocity estimate is proportional to 1/cosθ, and once θ exceeds 60° the error grows sharply; the angle-correction cursor must be parallel to the direction of blood flow. Grading of carotid stenosis depends on peak systolic velocity, and an angle error can directly change the grade, so the angle must be recorded in the report.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question shows that you have progressed to research-style understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 5：對比噪聲比與可偵測性
 
 CNR 把對比與噪聲放在同一尺度，比單看對比或噪聲更能預測病灶可偵測性。測量時 ROI 位置、大小與重建核都會影響結果，實驗報告須固定並申報這些參數，否則跨組比較無效。
 
+CNR places contrast and noise on the same scale and predicts lesion detectability better than looking at contrast or noise alone. ROI position and size and the reconstruction kernel all affect the measurement, so a laboratory report must fix and declare these parameters; otherwise comparisons between groups are invalid.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question shows that you have progressed to research-style understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ## 十個深度理解問題 Ten Probing Questions
 
 1. 為何骨在 X 光上顯白而在超聲上形成聲影？兩種機制有何不同？
+    Why does bone appear white on X-ray but form an acoustic shadow in ultrasound? How do the two mechanisms differ?
 2. HU 為何以水為零點？脂肪、軟組織、骨的典型 HU 範圍是多少？
+    Why is water the zero point of HU? What are the typical HU ranges of fat, soft tissue and bone?
 3. 反投影為何模糊？斜坡濾波器在頻域做了甚麼？
+    Why is back-projection blurred? What does the ramp filter do in the frequency domain?
 4. 耦合凝膠為何必要？用聲阻抗數字說明。
+    Why is coupling gel necessary? Explain using acoustic-impedance numbers.
 5. 多普勒角度為何應保持在 60° 以下？
+    Why should the Doppler angle be kept below 60°?
 6. 脈衝多普勒混疊如何發生？提高 PRF 與移動基線各有何代價？
+    How does aliasing occur in pulsed Doppler? What are the respective costs of raising the PRF and shifting the baseline?
 7. 劑量加倍為何只改善信噪比 √2 倍？
+    Why does doubling the dose improve the signal-to-noise ratio only by a factor of √2?
 8. 射束硬化偽影與金屬條紋偽影機制有何不同？
+    How do the mechanisms of beam-hardening artefacts and metal streak artefacts differ?
 9. 軸向分辨率由甚麼決定？為何與頻率有關而與深度關係較小？
+    What determines axial resolution? Why is it related to frequency but less related to depth?
 10. CTDIvol 能否直接當作病人劑量？正確報告方式是甚麼？
+    Can CTDIvol be taken directly as the patient dose? What is the correct way to report it?
 
 作答紀律：先結論、再機制、最後證據或數量級；數字給範圍與條件，臨床宣稱區分體外、動物與人體證據。
+
+Answering discipline: conclusion first, then mechanism, and finally evidence or order of magnitude; give ranges and conditions for numbers, and for clinical claims distinguish in-vitro, animal and human evidence.
 
 ## 十題編號詳解 Ten Numbered Solutions
 
@@ -276,61 +319,101 @@ CNR 把對比與噪聲放在同一尺度，比單看對比或噪聲更能預測�
 
 X 光中骨 μ 大、衰減強、探測器接收少而顯白；超聲中骨聲阻抗與軟組織差異大、界面強反射且內部衰減強，後方無回波形成聲影。
 
+In X-ray imaging, bone has a large mu and attenuates strongly, so the detector receives little and it appears white; in ultrasound, bone's acoustic impedance differs greatly from soft tissue, the interface reflects strongly and attenuation within bone is strong, so there are no echoes behind it and an acoustic shadow forms.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 2：HU 標度
 
 水是軟組織參考，定為 0；空氣約 −1000，脂肪約 −100 至 −50，軟組織約 20–60，骨數百至上千。數值隨 kVp 與重建而變，報告須註明條件。
 
+Water is the soft-tissue reference and is defined as 0; air is about -1000, fat about -100 to -50, soft tissue about 20-60, and bone several hundred to over a thousand. The values vary with kVp and reconstruction, so the conditions must be stated in the report.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 3：濾波反投影
 
 直接反投影使影像頻譜被 1/|f| 加權而模糊；斜坡濾波器以 |f| 補償，代價是放大高頻噪聲，故實際用加窗濾波器交換銳利度與噪聲。
 
+Direct back-projection weights the image spectrum by 1/|f| and blurs it; the ramp filter compensates with |f|, at the cost of amplifying high-frequency noise, so in practice windowed filters are used to trade sharpness against noise.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 4：耦合凝膠
 
 空氣 Z 約 0.0004 MRayl、軟組織約 1.6 MRayl，反射係數接近 1，聲波幾乎全反射；凝膠 Z 接近組織，消除空氣間隙使聲波進入人體。
 
+Air has Z of about 0.0004 MRayl and soft tissue about 1.6 MRayl, so the reflection coefficient is close to 1 and the sound wave is almost completely reflected; gel has Z close to tissue, eliminating the air gap and letting the sound wave enter the body.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 5：角度誤差
 
 v 正比於 1/cosθ，θ=60° 時 cos=0.5、誤差敏感度已高，70° 後急劇惡化；保持 θ≤60° 並平行校正可控制速度誤差在臨床可接受範圍。
 
+v is proportional to 1/cosθ; at θ=60°, cos=0.5 and the error sensitivity is already high, and beyond 70° it worsens sharply. Keeping θ≤60° and aligning the correction in parallel keeps the velocity error within a clinically acceptable range.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 6：混疊
 
 取樣定理要求 PRF 大於兩倍最大頻移；提高 PRF 受深度限制（回波須先返回），移動基線只是重新分配顯示範圍、不提高可測上限，連續波多普勒無混疊但無距離分辨。
 
+The sampling theorem requires the PRF to exceed twice the maximum frequency shift; raising the PRF is limited by depth (the echo must return first), shifting the baseline only redistributes the display range and does not raise the measurable limit, and continuous-wave Doppler has no aliasing but no range resolution.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 7：Poisson 噪聲
 
 光子計數噪聲標準差為 √N，信噪比正比於 √N，劑量加倍 N 加倍、信噪比只升 √2；這是低劑量成像的根本限制。
 
+The standard deviation of photon-counting noise is √N and the signal-to-noise ratio is proportional to √N, so doubling the dose doubles N and raises the signal-to-noise ratio only by √2; this is the fundamental limit of low-dose imaging.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 8：兩種偽影
 
 射束硬化源於多色能譜有效 μ 隨路徑改變；金屬條紋源於光子饑餓、散射與部分容積，投影數據不一致。校正方法不同，不可混為一談。
 
+Beam hardening arises because the effective mu of a polychromatic spectrum changes along the path; metal streaks arise from photon starvation, scatter and partial-volume effects, which make the projection data inconsistent. The correction methods differ and the two should not be conflated.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 9：軸向分辨率
 
 約為空間脈衝長度一半，脈衝長度等於波長乘週期數；頻率越高波長越短、分辨率越好，深度主要影響衰減與側向分辨率。
 
+It is about half the spatial pulse length, and the pulse length equals the wavelength multiplied by the number of cycles; the higher the frequency, the shorter the wavelength and the better the resolution, while depth mainly affects attenuation and lateral resolution.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 10：劑量報告
 
 CTDIvol 是標準體模中的輸出指標，非個人劑量；應報告 CTDIvol、DLP、掃描範圍與參數，有效劑量僅作群體層面粗估並註明轉換係數。
 
+CTDIvol is an output index in a standard phantom, not an individual dose; report CTDIvol, DLP, scan range and parameters, and use effective dose only as a rough group-level estimate with the conversion coefficient stated.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ## 圖解 Mermaid Diagrams（五種不同類型）
 
@@ -420,6 +503,8 @@ mindmap
 
 以下為原文標題結構，確保重寫未遺漏範圍；原文明顯錯誤已在上文修正並註明，以修正表述為準。
 
+Below is the heading structure of the original text, ensuring that the rewrite omits no part of its scope; obvious errors in the original have been corrected and flagged above, and the corrected statements take precedence.
+
 - # Week 17 Deliverables — Medical Imaging I (X-ray, CT, Ultrasound)
 - ## Assignment 1: Imaging Physics Problem Set (60 points)
 - ### Section A: X-ray Physics (20 points)
@@ -435,6 +520,8 @@ mindmap
 ## 附錄：原文全文 Appendix — Original Text
 
 （保留原文題目、作業結構或閱讀清單供對照；與上文修正衝突時以上文為準。）
+
+(The original questions, assignment structure or reading list are retained for comparison; where they conflict with the corrections above, the text above takes precedence.)
 
 # Week 17 Deliverables — Medical Imaging I (X-ray, CT, Ultrasound)
 
@@ -615,4 +702,6 @@ Analyze a CT angiography case:
 5. Wells, P. N. T. (2006). Ultrasound imaging. Physics in Medicine and Biology, 51(13), R83–R98.
 
 引用紀律：正文提及學者同時給年份，文末列完整出處；不引用未讀文獻，不把教科書轉引當原典；參數註明來源與量測條件。
+
+Citation discipline: when a scholar is mentioned in the main text, give the year as well, and list the full source at the end; do not cite literature you have not read, and do not treat a textbook's secondary citation as the original source; state the source and measurement conditions of parameters.
 

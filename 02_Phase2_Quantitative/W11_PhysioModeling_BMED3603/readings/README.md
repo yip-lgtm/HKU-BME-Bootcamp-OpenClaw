@@ -1,7 +1,9 @@
 # Week 11 Readings — Physiological Modeling (ODEs) 附註閱讀指南 (BMED3603)
 
 > **課程 Course**：BMED3603　|　**類型 Type**：Readings 附註閱讀指南　|　**建議時間 Suggested time**：閱讀 4–6 小時 hours
+> **Course**: BMED3603 | **Type**: Readings — annotated reading guide | **Suggested time**: 4–6 hours of reading
 > **先修 Prerequisites**：微積分與線性 ODE 基礎
+> **Prerequisites**: foundations of calculus and linear ODEs
 
 ## 導讀 Introduction
 
@@ -219,26 +221,35 @@ sequenceDiagram
 
 ### 主要教材 Primary Textbooks
 - **Keener, J. & Sneyd, J. (2009)**《Mathematical Physiology》第二版，Springer，第 1–4 章。附註：原文誤寫作者與年份，已更正。讀法：先讀細胞動力學章節的方程推導，習題選做與 HH、房室相關者；自測：能不看書寫出膜方程。
+  Keener, J. & Sneyd, J. (2009), Mathematical Physiology, second edition, Springer, Chapters 1–4. Note: the original misstated the authors and year; this has been corrected. How to read: begin with the equation derivations in the cellular-dynamics chapters, select the exercises relating to HH and compartments, and self-test by writing out the membrane equation without looking at the book.
 - **Cobelli, C. & Carson, E. (2008)**《Introduction to Modeling in Physiology and Medicine》，Academic Press，第 1–6 章。附註：系統辨識與模型驗證的權威入門；自測：能列出驗證四層。
+  Cobelli, C. & Carson, E. (2008), Introduction to Modeling in Physiology and Medicine, Academic Press, Chapters 1–6. Note: an authoritative introduction to system identification and model validation; self-test by listing the four layers of validation.
 - **Murray, J.D. (2002)**《Mathematical Biology I》第三版，Springer，第 1–3 章。附註：數學推導最完整，適合想補積分因子與穩定性分析者。
+  Murray, J.D. (2002), Mathematical Biology I, third edition, Springer, Chapters 1–3. Note: the mathematical derivations are the most complete here, suiting readers who want to strengthen integrating factors and stability analysis.
 
 English annotations for the primary textbooks: Keener & Sneyd (2009), Mathematical Physiology, second edition, Springer, Chapters 1–4 — the original miswrote author and year, now corrected; read the equation derivations in the cellular-dynamics chapters first, choose HH- and compartment-related exercises, and self-test by writing the membrane equation from memory. Cobelli & Carson (2008), Introduction to Modeling in Physiology and Medicine, Academic Press, Chapters 1–6 — an authoritative introduction to system identification and model validation; self-test by listing the four validation layers. Murray (2002), Mathematical Biology I, third edition, Springer, Chapters 1–3 — the most complete mathematical derivations, for readers strengthening integrating factors and stability analysis.
 
 ### HKU 課程材料 HKU Course Materials
 - BMED3603（HKU SBME）：一階 ODE、二階系統、房室模型、HH、心血管模型。附註：以課程講義的符號為準，教材符號不同時在筆記旁註對照表。
+  BMED3603 (HKU SBME): first-order ODEs, second-order systems, compartmental models, HH, and cardiovascular models. Note: follow the notation in the course lecture notes, and where textbook notation differs, annotate a conversion table beside your notes.
 
 English annotation for HKU course materials: BMED3603 (HKU SBME) covers first-order ODEs, second-order systems, compartmental models, HH and cardiovascular models; follow the notation of the course notes and annotate a conversion table where textbook notation differs.
 
 ### 關鍵論文 Key Papers
 1. **Hodgkin & Huxley (1952)**《Journal of Physiology》117(4):500–544，1963 年諾貝爾獎。附註：重點讀電流分離方法與 m³h、n⁴ 的擬合理由。
+   Hodgkin & Huxley (1952), Journal of Physiology 117(4):500–544; Nobel Prize in 1963. Note: focus on the method for separating currents and the reasoning behind fitting m³h and n⁴.
 2. **Frank, O. (1899)** Windkessel 概念來源。附註：原文作者名誤植；現代綜述可讀 Westerhof et al. (2009)。
+   Frank, O. (1899), the source of the Windkessel concept. Note: the author's name was misprinted in the original; for a modern review, read Westerhof et al. (2009).
 3. **Kety, S.S. (1948/1951)** 示蹤劑量測局部血流。附註：原文引 1948 年方法論文；廣為引用的是 1951 年腦血流工作，引用時註明版本。
+   Kety, S.S. (1948/1951), tracer measurement of local blood flow. Note: the original cited the 1948 methods paper; the widely cited work is the 1951 cerebral blood flow study, so state the version when citing it.
 4. **Sheppard, C.W. (1948)** 示蹤劑電流與指示劑稀釋理論（原文標題拼寫 Properties of Tracer Currents）。
+   Sheppard, C.W. (1948), the theory of tracer currents and indicator dilution (the original title spelling is Properties of Tracer Currents).
 
 English annotations for the key papers: (1) Hodgkin & Huxley (1952), Journal of Physiology 117(4):500–544, Nobel Prize 1963 — focus on the current-separation method and the rationale for fitting m³h and n⁴. (2) Frank, O. (1899), source of the Windkessel concept — author name misprinted in the original; for a modern review read Westerhof et al. (2009). (3) Kety, S.S. (1948/1951), tracer measurement of local blood flow — the original cited the 1948 methods paper, while the widely cited work is the 1951 cerebral blood flow study; state the version when citing. (4) Sheppard, C.W. (1948), tracer currents and indicator-dilution theory.
 
 ### 線上資源 Online Resources
 - SciPy 文件 solve_ivp：查方法選擇與容差設定。MATLAB ODE 文件：對照 ode45/ode15s 概念。Wolfram Alpha：核對解析解。NIH Physiome / CellML 與 BioModels：查已策展模型及其假設。
+  The SciPy documentation for solve_ivp: look up method selection and tolerance settings. The MATLAB ODE documentation: compare the concepts behind ode45/ode15s. Wolfram Alpha: verify analytic solutions. NIH Physiome / CellML and BioModels: look up curated models and their assumptions.
 
 Models in CellML and BioModels come with assumptions and units; read the assumptions section before the equations to avoid misuse.
 
@@ -498,9 +509,13 @@ x∞=α_x/(α_x+β_x)。
 ## 學者與歷史脈絡 Scholars and Historical Context
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) 動作電位定量描述。
+  Hodgkin, A.L. & Huxley, A.F. (1952): the quantitative description of the action potential.
 - Frank, O. (1899) Windkessel 概念。
+  Frank, O. (1899): the Windkessel concept.
 - Keener, J. & Sneyd, J. (2009)《Mathematical Physiology》第二版。
+  Keener, J. & Sneyd, J. (2009): Mathematical Physiology, second edition.
 - Cobelli, C. & Carson, E. (2008) 生理與醫學建模入門。
+  Cobelli, C. & Carson, E. (2008): an introduction to modelling in physiology and medicine.
 
 - Hodgkin, A.L. & Huxley, A.F. (1952), the quantitative description of the action potential.
 - Frank, O. (1899), the Windkessel concept.
@@ -510,11 +525,17 @@ x∞=α_x/(α_x+β_x)。
 ## 自我檢查清單 Self-Check Checklist
 
 - [ ] 書目已更正並能查到館藏
+  The bibliography has been corrected and the holdings can be found.
 - [ ] 五組核心方程能默寫
+  The five core sets of equations can be written from memory.
 - [ ] 參數表數量級熟記
+  The orders of magnitude in the parameter table are memorised.
 - [ ] 每項必讀有自測題
+  Every required reading item has a self-test question.
 - [ ] 評估對齊清楚
+  The assessment alignment is clear.
 - [ ] 引用格式統一
+  The citation format is uniform.
 
 - [ ] Bibliography corrected and holdings findable
 - [ ] Five core equation sets can be written from memory

@@ -3,6 +3,9 @@
 > **課程 Course**：BMED3603　|　**類型 Type**：Quiz 保留原題加詳解　|　**建議時間 Suggested time**：45 分鐘 minutes
 > **先修 Prerequisites**：Week 11 notes 與 code lab
 
+> **Course**: BMED3603 | **Type**: Quiz, retaining the original questions with detailed solutions | **Suggested time**: 45 minutes
+> **Prerequisites**: Week 11 notes and code lab
+
 ## 導讀 Introduction
 
 本測驗保留原文全部題目：選擇題 10 題（每題 2 分）、簡答 5 題（每題 4 分）、是非 5 題（每題 1 分），總分 45 分。重寫版修正原文三處錯誤並明言：選擇題 3 超調量正確答案是 B（約 37%）而非原文標示的 C；簡答 1 中 C(6.93 hr)=2.5 mg/L 是初值的四分之一（兩個半衰期）而非原文所寫的二分之一；選擇題 10「最慢門控」須視電壓而定，h 與 n 時間常數相近，原文答案 B 只在特定條件下成立。先閉卷作答，再看詳解。
@@ -298,10 +301,15 @@ sequenceDiagram
 
 ### 是非 True or False（5 題 × 1 分）
 1. τ 等於 t½。**False**：t½=0.693τ。
+   1. τ equals t½. **False**: t½=0.693τ.
 2. t_s 與 ζ 成正比。**False**：欠阻尼範圍 t_s∝1/ζ；ζ>1 後公式不適用。
+   2. t_s is directly proportional to ζ. **False**: in the underdamped range t_s∝1/ζ; for ζ>1 the formula does not apply.
 3. 胞外 Na⁺ 升高使靜息電位變正。**True**：E_Na 變正並經漏電導影響靜息電位；原文解釋保留。
+   3. Raising extracellular Na⁺ makes the resting potential more positive. **True**: E_Na becomes more positive and affects the resting potential through leak conductance; the original explanation is retained.
 4. 臨界阻尼比過阻尼安定更快。**True**：同 ω_n 下臨界為無超調最快。
+   4. Critical damping settles faster than overdamping. **True**: at the same ω_n, critical damping is the fastest response without overshoot.
 5. 給藥愈頻繁達穩態愈快。**False**：達穩態時間由 t½ 決定；頻繁給藥提高平均濃度並減小波動。
+   5. More frequent dosing reaches steady state faster. **False**: the time to steady state is set by t½; frequent dosing raises the mean concentration and reduces fluctuation.
 
 For ζ>1 the formula does not apply and t_s lengthens as ζ increases; the monotonic relation holds only in the underdamped range.
 
@@ -566,9 +574,13 @@ B (with conditionality note).
 ## 學者與歷史脈絡 Scholars and Historical Context
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) HH 模型原論文。
+  In English: Hodgkin and Huxley's 1952 paper presenting the original HH model.
 - Frank, O. (1899) Windkessel 概念。
+  In English: Frank's 1899 introduction of the Windkessel concept.
 - Goldman, D.E. (1943) 膜電位定場方程，靜息電位加權平均的來源。
+  In English: Goldman's 1943 constant-field equation for membrane potential, the origin of the weighted-average view of resting potential.
 - Rowland, M. & Tozer, T.N. (2011) 臨床藥代教材，穩態與累積的標準處理。
+  In English: Rowland and Tozer's 2011 clinical pharmacokinetics text, the standard reference for steady state and accumulation.
 
 - Hodgkin, A.L. & Huxley, A.F. (1952), the original HH model paper.
 - Frank, O. (1899), the Windkessel concept.
@@ -578,10 +590,15 @@ B (with conditionality note).
 ## 自我檢查清單 Self-Check Checklist
 
 - [ ] 閉卷完成並計時
+  - [ ] Finish it closed-book, under timed conditions
 - [ ] 三處原文錯誤已訂正
+  - [ ] Correct all three errors in the original
 - [ ] 錯題已歸類
+  - [ ] Sort the missed questions into categories
 - [ ] 公式能默寫
+  - [ ] Be able to write the formulas from memory
 - [ ] 一週後重做錯題
+  - [ ] Redo the missed questions one week later
 
 - [ ] Completed closed-book and timed
 - [ ] Three original errors corrected
@@ -600,3 +617,5 @@ B (with conditionality note).
 
 ---
 *本文件為 HKU BME Bootcamp 教材重寫版，保留原文正確事實並修正明顯錯誤；引用均為真實出版物，學生引用前應核對圖書館館藏版本。This rewrite preserves correct facts from the original, corrects clear errors, and cites only real publications.*
+
+*This document is the rewritten HKU BME Bootcamp teaching material, preserving the correct facts of the original and correcting clear errors; all citations are real publications, and students should check the library holdings version before citing them.*

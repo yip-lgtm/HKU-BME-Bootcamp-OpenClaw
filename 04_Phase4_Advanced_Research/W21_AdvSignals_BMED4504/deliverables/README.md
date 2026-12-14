@@ -1,6 +1,8 @@
 # Week 21 Deliverables — Advanced Biomedical Signals (BMED4504) 作業規格與範例
 
 > EEG 管線報告、自適應噪聲抵消設計與每週反思：規格、評分準則與可仿效範例
+>
+> The EEG pipeline report, the adaptive noise-cancellation design and the weekly reflection: specifications, grading rubrics and worked examples to emulate.
 
 本章以中英對照方式重寫：先保留原文的正確事實與作業結構，再補上心智模型、根本分歧、深度問題、專題深挖與編號詳解。閱讀時請把英文術語視為考試與文獻中的正式名稱，把中文解說視為理解其機制、邊界與取捨的橋樑；兩者對照使用，才能在答題、做實驗與寫報告時同時做到準確與可解釋。凡原文有明顯錯誤或過度簡化之處，本章會直接指出修正理由，而不是悄悄改掉，因為知道錯誤為何誘人，本身就是進階學習的一部分。
 
@@ -505,11 +507,17 @@ Example paragraph (LMS argument): LMS is chosen over RLS for the computation bud
 ## 十一、自我檢核清單（Self-Check）
 
 - [ ] 能不用看筆記說出五個心智模型各自的預測與失效條件
+  - I can state, without looking at my notes, the prediction and the failure conditions of each of the five mental models.
 - [ ] 能為三個分歧各寫出雙方最強論點與條件式裁決
+  - I can write out, for each of the three disagreements, the strongest argument on both sides and a conditional verdict.
 - [ ] 能回答十個深度問題並指出證據與邊界
+  - I can answer the ten deep questions and point out the evidence and the boundaries.
 - [ ] 能獨立重做十個編號詳解並完成單位與量級檢查
+  - I can independently redo the ten numbered solutions and complete the checks on units and orders of magnitude.
 - [ ] 能解釋每條方程的符號、單位與假設
+  - I can explain the symbols, units and assumptions of every equation.
 - [ ] 能把本章方法遷移到一個未見過的臨床或研究情境
+  - I can transfer this chapter's methods to an unseen clinical or research situation.
 
 勾選時要誠實：能認出答案不等於能生成答案。建議隔日閉卷重做一次，把卡住的位置標記為下一次複習的起點。學習的進步往往不是多讀一遍，而是把「看懂」轉化為「能預測、能設計、能反駁」。
 

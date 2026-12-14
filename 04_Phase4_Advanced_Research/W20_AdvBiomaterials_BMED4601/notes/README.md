@@ -224,52 +224,96 @@ if __name__ == "__main__":
 
 程式碼判讀：函數命名對應物理量、參數帶單位後綴、主程式給可核對輸出。先手算一案例再對照程式，不一致時逐行檢查單位換算與指數。
 
+Reading the code: the function names correspond to physical quantities, the parameters carry unit suffixes, and the main program gives checkable output. First calculate one case by hand and then compare it with the program; if they disagree, check the unit conversions and exponents line by line.
+
 ## 五個深度探討 Five Deep Dives
 
 ### Deep Dive 1：蛋白冠決定生物身份
 
 納米粒子入血數秒內吸附蛋白，細胞識別的是蛋白冠而非合成表面。PEG 減少但不消除吸附，抗 PEG 抗體可加速重複給藥清除。設計與報告須包括血清條件下的粒徑與吸附量，純水數據不足。
 
+Within seconds of entering the blood, a nanoparticle adsorbs proteins, and what cells recognise is the protein corona rather than the synthesised surface. PEG reduces but does not eliminate adsorption, and anti-PEG antibodies can accelerate clearance on repeated dosing. Design and reporting must include particle size and the amount adsorbed under serum conditions; data in pure water are not enough.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question - what is measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question marks progress to a research-level understanding; before choosing a topic, first check whether the literature has already answered it.
 
 ### Deep Dive 2：PLGA 自催化與中空殼
 
 本體侵蝕中酸性降解產物在內部積聚、加速內部水解，形成外殼尚存、內部已空的結構，釋放曲線出現後期突釋。粒徑越大自催化越明顯，這是尺寸效應而非材料常數。
 
+In bulk erosion, acidic degradation products accumulate inside and accelerate internal hydrolysis, forming a structure whose outer shell remains while the interior is already hollow, and the release curve shows a late burst release. The larger the particle, the more pronounced the autocatalysis; this is a size effect, not a material constant.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: convert the discussion into a question that can be tested - what would be measured, what serves as the control, and what outcome would refute the present understanding. Posing such a question signals research-style understanding; check first whether existing literature already answers it before settling on a topic.
 
 ### Deep Dive 3：巨噬細胞表型的連續譜
 
 M1/M2 是簡化標籤，實際表型連續且可逆；剛度小於約 1 kPa 偏 M2 的說法依體系而異，原文表述過於絕對。應以多標誌物與功能終點（細胞因子、組織修復）共同判定。
 
+M1/M2 are simplified labels; the actual phenotype is continuous and reversible. The claim that stiffness below about 1 kPa favours M2 varies with the system, and the original statement was too absolute. Judgement should rest jointly on multiple markers and functional endpoints (cytokines, tissue repair).
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: recast the discussion as a testable question - what is to be measured, what is the control group, and what result would overturn the current understanding. The ability to ask this marks a move to research-level understanding; before picking a question, verify whether the literature has already answered it.
 
 ### Deep Dive 4：生物墨水的打印窗口
 
 黏度、屈服應力、恢復時間與細胞存活率構成多目標權衡；提高濃度改善成形卻提高擠出剪切。報告打印參數時須同時給噴嘴直徑、壓力、速度與存活率量測時間點。
 
+Viscosity, yield stress, recovery time and cell viability form a multi-objective trade-off; raising the concentration improves shape fidelity but increases extrusion shear. When reporting printing parameters, also give the nozzle diameter, pressure, speed and the time point at which viability was measured.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn this discussion into a testable question - what to measure, what the control is, and what finding would overturn the current understanding. Being able to formulate that indicates research-style understanding; check whether published work already answers it before choosing the topic.
 
 ### Deep Dive 5：藥物洗脫支架的塗層權衡
 
 塗層須控制抗增殖藥釋放、支持內皮化且不引發晚期血栓；可降解塗層、無聚合物與智能塗層各有證據。比較時終點應包括再狹窄、血栓與內皮覆蓋，而非只看釋放曲線。
 
+The coating must control release of the antiproliferative drug, support endothelialisation and not provoke late thrombosis; degradable coatings, polymer-free designs and smart coatings each have their own evidence. In comparisons, endpoints should include restenosis, thrombosis and endothelial coverage, not the release curve alone.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: transform the discussion into a testable question - what is measured, what is the control group, and what result would overturn the current understanding. Asking such a question shows progress towards research-level understanding; before selecting a topic, check whether the literature already provides an answer.
 
 ## 十個深度理解問題 Ten Probing Questions
 
 1. PNIPAAm 的 LCST 約 32 °C，為何適合又為何不直接適合人體應用？
+
+   The LCST of PNIPAAm is about 32 °C; why is it suitable, and why is it not directly suitable, for use in the human body?
 2. EPR 效應的粒徑窗口為何常引 50–200 nm？人體證據限制是甚麼？
+
+   Why is the particle-size window for the EPR effect often quoted as 50–200 nm? What are the limitations of the human evidence?
 3. PEG 分子量與接枝密度如何決定蘑菇—刷狀轉變？
+
+   How do PEG molecular weight and grafting density determine the mushroom-to-brush transition?
 4. PLGA 50:50 為何比 PLA 降解快？
+
+   Why does PLGA 50:50 degrade faster than PLA?
 5. RGD 間距閾值的幾何與力學解釋各是甚麼？
+
+   What are the geometric and the mechanical explanations of the RGD spacing threshold, respectively?
 6. 軟水凝膠偏 M2 的機制與證據限制是甚麼？
+
+   What is the mechanism by which soft hydrogels favour M2, and what are the limitations of the evidence?
 7. Higuchi 模型在高載藥量下為何失效？
+
+   Why does the Higuchi model fail at high drug loading?
 8. 生物墨水剪切變稀與細胞存活如何權衡？
+
+   How are shear-thinning of a bioink and cell survival to be traded off against each other?
 9. 應力遮蔽如何量化？降低模量有何代價？
+
+   How is stress shielding quantified? What is the cost of lowering the modulus?
 10. 表面改性品質控制應量測甚麼？XPS 與接觸角各告訴甚麼？
 
+    What should be measured for quality control of surface modification? What do XPS and contact angle each tell you?
+
 作答紀律：先結論、再機制、最後證據或數量級；數字給範圍與條件，臨床宣稱區分體外、動物與人體證據。
+
+Answering discipline: conclusion first, then mechanism, and finally evidence or order of magnitude; give numbers as ranges with conditions, and for clinical claims distinguish in vitro, animal and human evidence.
 
 ## 十題編號詳解 Ten Numbered Solutions
 
@@ -277,61 +321,101 @@ M1/M2 是簡化標籤，實際表型連續且可逆；剛度小於約 1 kPa 偏 
 
 32 °C 低於體溫，材料在體內已塌縮；共聚親水單體可把 LCST 調至約 37 °C 附近，須報告轉變寬度與遲滯，而非單點溫度。
 
+32 °C is below body temperature, so the material is already collapsed in the body; copolymerising with a hydrophilic monomer can tune the LCST to around 37 °C, and the transition width and hysteresis must be reported rather than a single temperature point.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if an answer has a conclusion but no mechanism, or numbers without units and conditions, rewrite it in the four parts 'conclusion - mechanism - order of magnitude - limitations'; this is the key to distinguishing grades in marking.
 
 ### 詳解 2：EPR 窗口
 
 太小易腎清除、太大被脾肝截留，50–200 nm 為常用窗口；人體腫瘤異質使積聚不可靠，Wilhelm 等人（2016）的分析顯示送達腫瘤的劑量分率中位數很低，須分層驗證。
 
+Too small and particles are readily cleared by the kidneys; too large and they are trapped by the spleen and liver, so 50–200 nm is the commonly used window. Heterogeneity of human tumours makes accumulation unreliable, and the analysis by Wilhelm et al. (2016) showed that the median fraction of the dose delivered to tumours is very low, so stratified verification is required.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if your answer gives only a conclusion with no mechanism, or figures without units or conditions, rewrite it as four sections - conclusion, mechanism, order of magnitude, limitations; this is what separates the grade bands.
 
 ### 詳解 3：PEG 構象
 
 接枝間距大於鏈迴轉半徑為蘑菇、小於則鏈被迫伸展成刷；刷狀空間位阻強、抗蛋白吸附好，但過密影響配體呈現與細胞攝取。
 
+When the grafting spacing is larger than the chain radius of gyration the chains are mushrooms; when it is smaller the chains are forced to stretch into a brush. The brush gives strong steric hindrance and good resistance to protein adsorption, but if it is too dense it impairs ligand presentation and cellular uptake.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer with a conclusion but no mechanism, or with numbers lacking units and conditions, should be rewritten in four parts - conclusion, mechanism, order of magnitude and limitations - as this is the key grading distinction.
 
 ### 詳解 4：PLGA 降解
 
 GA 含量高使結晶度低、親水性高、水滲入快，50:50 降解最快；PLA 結晶與疏水使水解慢。分子量與端基同樣影響速率。
 
+A high GA content gives low crystallinity, high hydrophilicity and fast water ingress, so 50:50 degrades fastest; the crystallinity and hydrophobicity of PLA make its hydrolysis slow. Molecular weight and end groups likewise affect the rate.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer is conclusion-only without a mechanism, or numbers appear without units and conditions, redo it in the four-part form 'conclusion - mechanism - order of magnitude - limitations'; this is central to how marks are differentiated.
 
 ### 詳解 5：RGD 閾值
 
 幾何上整合素聚集需要配體足夠接近；力學上黏著斑成熟需要張力傳遞。閾值隨細胞與剛度變，引用時須註明條件，原文 20 nm 與 70 nm 並存即顯示情境依賴。
 
+Geometrically, integrin clustering requires ligands to be close enough together; mechanically, focal-adhesion maturation requires transmission of tension. The threshold varies with cell type and stiffness, so conditions must be stated when citing it; the coexistence of 20 nm and 70 nm in the original itself shows this context dependence.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where an answer offers a conclusion with no mechanism, or figures with no units or conditions, rewrite it in four sections - conclusion, mechanism, order of magnitude, limitations - since this is the key to the marking bands.
 
 ### 詳解 6：M2 偏向
 
 軟基質降低細胞張力與促炎訊號、偏向修復表型；但標誌物單一、體系差異大，應以多標誌物與功能終點判定，不可把 1 kPa 當普遍界線。
 
+A soft substrate lowers cell tension and pro-inflammatory signalling and biases cells towards a reparative phenotype; but markers are often single and systems differ greatly, so judgement should use multiple markers and functional endpoints, and 1 kPa must not be treated as a universal boundary.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer contains only a conclusion and no mechanism, or numbers without units and conditions, rewrite it as 'conclusion - mechanism - order of magnitude - limitations' in four parts; this is the crucial distinction in grading.
 
 ### 詳解 7：Higuchi 失效
 
 高載藥量時藥物體積分率大、基質孔隙隨釋放改變、偽穩態與均勻分散假設崩潰，曲線偏離平方根；應改用含孔隙演化的模型或經驗模型並註明範圍。
 
+At high drug loading the drug volume fraction is large, matrix porosity changes as release proceeds, and the pseudo-steady-state and uniform-dispersion assumptions collapse, so the curve departs from square-root behaviour; a model incorporating pore evolution, or an empirical model with its range stated, should be used instead.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer that is all conclusion and no mechanism, or that gives numbers without units or conditions, should be recast in four parts - conclusion, mechanism, order of magnitude, limitations - the key to distinguishing grades.
 
 ### 詳解 8：打印權衡
 
 剪切變稀降低擠出壓力，恢復快保形；濃度升改善成形卻升剪切與營養傳輸阻力。以存活率、成形精度與功能三終點共同定窗口。
 
+Shear-thinning lowers the extrusion pressure and rapid recovery preserves shape; raising concentration improves shape fidelity but increases shear and resistance to nutrient transport. Define the window jointly by the three endpoints of viability, shape accuracy and function.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if your answer has a conclusion but no mechanism, or figures but no units or conditions, rewrite it in the four sections 'conclusion - mechanism - order of magnitude - limitations'; this is what chiefly separates the grade levels.
 
 ### 詳解 9：應力遮蔽
 
 以並聯剛度比估算骨負荷分率；降低植入物模量或用多孔結構可減遮蔽，但強度與疲勞壽命下降，須同時驗證。
 
+Estimate the fraction of load borne by bone from the parallel-stiffness ratio; lowering the implant modulus or using a porous structure can reduce shielding, but strength and fatigue life fall, and these must be verified at the same time.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where only a conclusion is given with no mechanism, or numbers appear with no units or conditions, rewrite the answer in four parts - conclusion, mechanism, order of magnitude and limitations - as this is the key grading distinction.
 
 ### 詳解 10：表面 QC
 
 XPS 給表面元素與化學態、接觸角給潤濕性、橢圓偏振給厚度、細胞黏附給功能；單一量測不足以證明 RGD 密度與活性。
 
+XPS gives surface elements and chemical states, contact angle gives wettability, ellipsometry gives thickness, and cell adhesion gives function; no single measurement is enough to prove RGD density and activity.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer offers a conclusion without a mechanism, or numbers without units and conditions, rewrite it in four parts - conclusion, mechanism, order of magnitude, limitations; this is the key point distinguishing grades in marking.
 
 ## 圖解 Mermaid Diagrams（五種不同類型）
 
@@ -421,6 +505,8 @@ mindmap
 
 以下為原文標題結構，確保重寫未遺漏範圍；原文明顯錯誤已在上文修正並註明，以修正表述為準。
 
+The following is the heading structure of the original, ensuring that the rewrite omits no part of its scope; obvious errors in the original have been corrected and flagged above, and the corrected statements prevail.
+
 - # Week 20 Notes — Advanced Biomaterials (BMED4601)
 - ## 問題 1：5 個核心心智模型
 - ### 1. Smart Materials & Responsive Polymers / 智能材料與響應性聚合物
@@ -461,6 +547,8 @@ mindmap
 ## 附錄：原文要點對照 Appendix
 
 原文篇幅較長，以標題結構對照涵蓋範圍，核心事實、方程式與引用已整合於上文。複習時把原文每標題對應到心智模型或深度探討。
+
+The original is long, so its coverage is mapped by heading structure, while the core facts, equations and citations have been integrated into the text above. When revising, map each heading of the original onto a mental model or a deep dive.
 
 - 對照：# Week 20 Notes — Advanced Biomaterials (BMED4601)
 - 對照：## 問題 1：5 個核心心智模型
@@ -509,4 +597,6 @@ mindmap
 6. Wilhelm, S., Tavares, A. J., Dai, Q., Ohta, S., Audet, J., Dvorak, H. F., & Chan, W. C. W. (2016). Analysis of nanoparticle delivery to tumours. Nature Reviews Materials, 1, 16014.
 
 引用紀律：正文提及學者同時給年份，文末列完整出處；不引用未讀文獻，不把教科書轉引當原典；參數註明來源與量測條件。
+
+Citation discipline: when a scholar is mentioned in the main text, give the year at the same time and list the full source at the end; do not cite literature you have not read, and do not treat a textbook's secondary citation as the primary source; state the source and measurement conditions for parameters.
 

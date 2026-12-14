@@ -4,6 +4,8 @@
 > **編號 Item**：33　|　**類型 Type**：readings  
 > **說明**：重寫教材，保留原文正確事實與結構，修正明顯錯誤並註明；引用為真實文獻。
 
+**Course:** BMED4604 Tissue Engineering; **Item:** 33 | **Type:** readings.
+
 **Note:** Rewritten teaching material that retains the correct facts and structure of the original, corrects obvious errors and flags them as such; the citations are to real literature.
 
 ## 導讀 Introduction
@@ -218,52 +220,86 @@ if __name__ == "__main__":
 
 程式碼判讀：函數命名對應物理量、參數帶單位後綴、主程式給可核對輸出。先手算一案例再對照程式，不一致時逐行檢查單位換算與指數。
 
+Reading the code: function names correspond to physical quantities, parameters carry unit suffixes, and the main program gives checkable output. Calculate one case by hand first and then compare with the program; if they disagree, check unit conversions and exponents line by line.
+
 ## 五個深度探討 Five Deep Dives
 
 ### Deep Dive 1：血管化策略的比較
 
 預血管化、血管生成因子釋放、動靜脈環與微流道灌流各有證據與代價。比較時須用同一終點：植入後多久形成灌注、壞死分率多少、功能維持多久。只報告 CD31 染色陽性不足以證明灌注。
 
+Prevascularisation, angiogenic-factor release, arteriovenous loops and microfluidic perfusion each have their evidence and costs. Comparisons must use the same endpoints: how long after implantation until perfusion forms, what fraction becomes necrotic, and how long function is maintained. Reporting only positive CD31 staining is insufficient to prove perfusion.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: turn the discussion into a testable question—what is measured, what is the control group, and what result would overturn the current understanding. Being able to pose such a question marks progress to research-level understanding; before choosing a topic, first check whether the literature already answers it.
 
 ### Deep Dive 2：孔徑閾值的生物學來源
 
 孔太小細胞與血管無法長入、孔太大比表面積低且力學弱；約 100 μm 常被引為骨長入下限，但最佳值隨材料、部位與負荷而變。原文把單一數字當普遍最優應予修正：應報告範圍與條件。
 
+Pores that are too small prevent cells and blood vessels from growing in, whereas pores that are too large give low specific surface area and weak mechanics; about 100 μm is often cited as a lower limit for bone ingrowth, but the optimum varies with material, site and load. Where the original treats a single number as a universal optimum it should be corrected: report a range and its conditions.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: convert the discussion into a testable question—what will be measured, what serves as the control, and what outcome would overturn the present understanding. Posing such a question signals research-level understanding; before selecting a topic, check first whether existing literature already answers it.
 
 ### Deep Dive 3：地塞米松的劑量窗口
 
 奈摩爾濃度地塞米松經糖皮質激素受體促進成骨相關基因表現，微摩爾則抑制增殖與礦化。劑量—反應呈窗口形，實驗報告必須給濃度與暴露時間，否則結果不可比。
 
+Nanomolar dexamethasone promotes expression of osteogenesis-related genes through the glucocorticoid receptor, whereas micromolar concentrations inhibit proliferation and mineralisation. The dose–response is window-shaped, and experimental reports must give concentration and exposure time, otherwise results are not comparable.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: recast the discussion as a testable question—what is to be measured, what is the control group, and what finding would falsify the current view. The ability to ask this marks a move to research-style understanding; check the literature for an existing answer before choosing the topic.
 
 ### Deep Dive 4：異物反應與纖維包膜
 
 蛋白吸附、巨噬細胞黏附、異物巨細胞與纖維包膜是連續過程；表面化學、剛度與降解產物都可調節。目標未必是完全抑制免疫，而是引導至促修復表型並與功能終點連結。
 
+Protein adsorption, macrophage adhesion, foreign-body giant cells and the fibrous capsule form a continuous process; surface chemistry, stiffness and degradation products can all modulate it. The goal is not necessarily to suppress immunity completely, but to guide it towards a pro-repair phenotype and link this to functional endpoints.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: make the discussion testable—specify the measurement, the control group, and the result that would overturn current understanding. Formulating such a question indicates research-level comprehension; first verify whether the literature has already answered it before committing to a topic.
 
 ### Deep Dive 5：臨床轉化的真正瓶頸
 
 血管化、規模化製造、細胞來源一致性、監管分類與成本共同決定轉化；器官打印的瓶頸還包括多細胞圖案化、成熟時間與血管吻合。評估宣稱時要求人體證據等級而非動物照片。
 
+Vascularisation, scale-up manufacturing, consistency of cell source, regulatory classification and cost jointly determine translation; bottlenecks for organ printing also include multi-cell patterning, maturation time and vascular anastomosis. When assessing claims, demand the level of human evidence rather than animal photographs.
+
 延伸思考：把討論轉化為可檢驗問題——量測甚麼、對照組是甚麼、甚麼結果會推翻目前理解。能提出這種問題代表已進步到研究式理解；選題前先查證是否已有文獻回答。
+
+Further thought: translate the discussion into a testable question—what measurement, what control, and what result would overturn the current understanding. Being able to frame it this way shows research-level understanding; before choosing a topic, check whether prior literature already provides the answer.
 
 ## 十個深度理解問題 Ten Probing Questions
 
 1. 三元組中訊號為何被稱為資訊成分？缺失時發生甚麼？
+   Why are signals in the triad called the information component? What happens when they are absent?
 2. 骨支架孔徑約 100 μm 下限的生物學機制是甚麼？
+   What is the biological mechanism behind the roughly 100 μm lower limit for bone-scaffold pore size?
 3. 氧擴散限制如何決定構建物厚度？三種克服策略各有何代價？
+   How does the oxygen diffusion limit determine construct thickness? What are the costs of three strategies for overcoming it?
 4. MSC 三系分化各由哪些關鍵訊號控制？
+   Which key signals control each of the three MSC differentiation lineages?
 5. Korsmeyer–Peppas 指數 n=0.35 表示甚麼？適用條件是甚麼？
+   What does a Korsmeyer–Peppas exponent n=0.35 indicate? What are its conditions of applicability?
 6. 灌流反應器剪應力如何估算？生物學意義是甚麼？
+   How is shear stress in a perfusion bioreactor estimated? What is its biological significance?
 7. PLGA 水解與膠原酶降解的釋放曲線有何不同？
+   How do release curves differ between PLGA hydrolysis and collagenase degradation?
 8. 基質剛度如何經 YAP/TAZ 影響 MSC 命運？
+   How does matrix stiffness affect MSC fate through YAP/TAZ?
 9. 去細胞支架的放行標準應包括哪些量測？
+   Which measurements should release criteria for a decellularised scaffold include?
 10. 為何器官打印預測反覆落空？列出可驗證的瓶頸。
+   Why do organ-printing predictions repeatedly fall short? List verifiable bottlenecks.
 
 作答紀律：先結論、再機制、最後證據或數量級；數字給範圍與條件，臨床宣稱區分體外、動物與人體證據。
+
+Answering discipline: conclusion first, then mechanism, and finally evidence or order of magnitude; give numbers as ranges with conditions, and for clinical claims distinguish in vitro, animal and human evidence.
 
 ## 十題編號詳解 Ten Numbered Solutions
 
@@ -271,61 +307,101 @@ if __name__ == "__main__":
 
 生長因子與基質結合訊號告訴細胞分化方向與時序；缺訊號時細胞存活但不形成目標組織功能，支架只剩填充作用。
 
+Growth factors and matrix-bound signals tell cells the direction and timing of differentiation; without signals, cells survive but do not form the target tissue function, and the scaffold is left as mere filler.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if an answer has only a conclusion without a mechanism, or numbers without units and conditions, rewrite it in the four parts "conclusion—mechanism—order of magnitude—limitations"; this is the key to grade differentiation in marking.
 
 ### 詳解 2：孔徑下限
 
 孔須容許細胞遷移、血管芽長入與營養交換；過小形成緻密包膜、中心壞死。最佳範圍依組織而異，不應把 100 μm 當普遍常數。
 
+Pores must allow cell migration, vascular sprout ingrowth and nutrient exchange; if too small, a dense capsule forms and the centre becomes necrotic. The optimal range varies by tissue, and 100 μm should not be treated as a universal constant.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where an answer gives a conclusion but no mechanism, or figures without units and conditions, rewrite it as "conclusion—mechanism—order of magnitude—limitations"; this four-part structure is what distinguishes grades in marking.
 
 ### 詳解 3：厚度限制
 
 穿透深度數量級約 100–200 μm；預血管化、灌流通道、降低細胞密度或氧載體可延伸，但分別增加複雜度、剪切損傷或功能稀釋。
 
+Penetration depth is of the order of 100–200 μm; prevascularisation, perfusion channels, reduced cell density or oxygen carriers can extend it, but respectively add complexity, shear damage or functional dilution.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the answer is conclusion-only with no mechanism, or numeric with no units or conditions, recast it in four parts—conclusion, mechanism, order of magnitude, limitations; this is central to how marks are differentiated.
 
 ### 詳解 4：三系訊號
 
 成骨：BMP、Wnt、地塞米松；成軟骨：TGF-β 家族與低氧；成脂肪：PPARγ 激動與胰島素。訊號組合與時序共同作用，單因子解釋不足。
 
+Osteogenesis: BMP, Wnt and dexamethasone; chondrogenesis: the TGF-β family and hypoxia; adipogenesis: PPARγ agonism and insulin. Signal combinations and timing act jointly, and single-factor explanations are insufficient.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer lacking mechanism behind its conclusion, or units and conditions behind its numbers, should be rewritten as conclusion—mechanism—order of magnitude—limitations; this is the key grading discriminator.
 
 ### 詳解 5：釋放指數
 
 平板幾何 n 約 0.5 為 Fick 擴散，n=0.35 提示擴散主導但幾何或多分散影響；模型只適用首約 60% 釋放且須註明幾何。
 
+For slab geometry, n of about 0.5 indicates Fickian diffusion; n=0.35 suggests diffusion dominance but with geometric or polydispersity effects. The model applies only to roughly the first 60% of release and the geometry must be stated.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if there is a conclusion but no mechanism, or a number but no units and conditions, rewrite in the four-part form "conclusion—mechanism—order of magnitude—limitations"; this is what separates grade levels.
 
 ### 詳解 6：剪應力
 
 以 τ=4μQ/(πr³) 估算單孔道剪切；適度剪切促進傳輸與成骨訊號，過高造成細胞脫落與損傷，須與流量分布一併報告。
 
+Estimate shear in a single channel with τ=4μQ/(πr³); moderate shear promotes transport and osteogenic signalling, whereas excessive shear causes cell detachment and damage, and it must be reported together with the flow distribution.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where mechanism is missing from the conclusion or units and conditions from the numbers, redo the answer in four sections—conclusion, mechanism, order of magnitude and limitations; this is the key to grade differentiation.
 
 ### 詳解 7：降解機制
 
 PLGA 本體水解、自催化加速，釋放可出現突釋與後期加速；膠原酶降解由細胞局部調控、與重塑耦合，曲線更依細胞活性。
 
+PLGA undergoes bulk hydrolysis with autocatalytic acceleration, and release can show a burst and late acceleration; collagenase degradation is locally regulated by cells and coupled to remodelling, so its curve depends more on cell activity.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if the response offers only a conclusion, or numbers stripped of units and conditions, rewrite it following conclusion—mechanism—order of magnitude—limitations; marking grades hinge on this.
 
 ### 詳解 8：剛度感測
 
 硬基質促進黏著斑成熟、Rho/ROCK 張力與 YAP/TAZ 核轉位，偏成骨；軟基質偏神經或脂肪方向。效應依配體密度與黏彈性而變。
 
+A stiff matrix promotes focal-adhesion maturation, Rho/ROCK tension and YAP/TAZ nuclear translocation, favouring osteogenesis; a soft matrix favours neural or adipogenic directions. The effect varies with ligand density and viscoelasticity.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: an answer with no mechanism, or with figures lacking units and conditions, needs rewriting in the four parts conclusion, mechanism, order of magnitude, limitations; this is the principal grade discriminator.
 
 ### 詳解 9：放行標準
 
 殘留 DNA 量與片段長度、內毒素、力學強度、基質成分保留、無菌與病毒清除驗證；標準須在實驗前定義。
 
+Residual DNA amount and fragment length, endotoxin, mechanical strength, retention of matrix components, sterility and validation of viral clearance; the criteria must be defined before the experiment.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: if conclusion stands without mechanism, or numbers without units and conditions, restructure into "conclusion—mechanism—order of magnitude—limitations"; this four-part discipline distinguishes the grades.
 
 ### 詳解 10：打印瓶頸
 
 多細胞活性與圖案精度、血管網絡吻合、成熟時間、規模化質控與監管證據；每一項都需量化終點而非口號。
 
+Multi-cell viability and patterning precision, anastomosis of vascular networks, maturation time, scale-up quality control and regulatory evidence; each requires a quantified endpoint rather than a slogan.
+
 自檢：若答案只有結論無機制、或有數字無單位與條件，按「結論—機制—數量級—限制」四段重寫；這是評分區分等級的關鍵。
+
+Self-check: where the answer is mere conclusion or bare numbers without units and conditions, rewrite it as conclusion—mechanism—order of magnitude—limitations; this is the key point at which grades are differentiated.
 
 ## 圖解 Mermaid Diagrams（五種不同類型）
 
@@ -415,6 +491,8 @@ mindmap
 
 以下為原文標題結構，確保重寫未遺漏範圍；原文明顯錯誤已在上文修正並註明，以修正表述為準。
 
+The following is the original heading structure, ensuring the rewrite has not omitted any scope; obvious errors in the original have been corrected and flagged above, and the corrected statements prevail.
+
 - # Week 19 Readings — Tissue Engineering (BMED4604)
 - ## Required Readings
 - ### Primary Literature (Classic Papers)
@@ -428,6 +506,8 @@ mindmap
 ## 附錄：原文全文 Appendix — Original Text
 
 （保留原文題目、作業結構或閱讀清單供對照；與上文修正衝突時以上文為準。）
+
+(The original titles, assignment structure or reading list are retained for comparison; where they conflict with the corrections above, the text above prevails.)
 
 # Week 19 Readings — Tissue Engineering (BMED4604)
 
@@ -510,4 +590,6 @@ By the end of Week 19, students should be able to:
 5. Atala, A. (2009). Engineering tissues, organs and cells. Journal of Tissue Engineering and Regenerative Medicine, 3(2), 83–96.
 
 引用紀律：正文提及學者同時給年份，文末列完整出處；不引用未讀文獻，不把教科書轉引當原典；參數註明來源與量測條件。
+
+Citation discipline: when scholars are mentioned in the main text, give the year as well, and list full sources at the end; do not cite unread literature, do not treat textbook secondary citations as primary sources, and state the source and measurement conditions for parameters.
 
