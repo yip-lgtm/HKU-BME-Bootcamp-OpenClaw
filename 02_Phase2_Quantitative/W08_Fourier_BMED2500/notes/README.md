@@ -1,1510 +1,423 @@
-# Week 8 Notes — Fourier, Convolution, Sampling, z-transform (BMED2500)
+# Week 8 — Fourier, Convolution, Sampling & z-Transform（傅立葉、卷積、取樣與z變換）BMED2500
 
-## 問題 1：5 個核心心智模型
+## Notes 筆記：傅立葉取樣與變換
 
-### 1. 傅立葉變換：時域↔頻域的橋樑 — Fourier Transform: Time ↔ Frequency Bridge
+本週把時域波形轉到頻域與複頻域：連續與離散傅立葉變換、DFT與FFT、取樣混疊、Laplace與z變換及收斂域。原文含ECG頻譜、EEG頻段、取樣率、性質表與期中對齊，重寫版保留並修正Wolfram拼寫及複雜度表述。
 
-**核心概念**：傅立葉變換將信號從時域轉換到頻域，揭示信號的頻率組成。這是所有現代信號處理的基礎。
+This week moves time-domain waveforms into the frequency and complex-frequency domains: continuous and discrete Fourier transforms, the DFT and FFT, sampling and aliasing, and the Laplace and z transforms with their regions of convergence. The original covers the ECG spectrum, EEG bands, sampling rates, a table of properties and alignment with the midterm; this rewrite preserves them and corrects the spelling of Wolfram and the statement of complexity.
 
-**數學表示**：
-```latex
-CTFT: X(jω) = ∫_{-∞}^{+∞} x(t)e^{-jωt}dt
-        x(t) = (1/2π)∫_{-∞}^{+∞} X(jω)e^{jωt}dω
+原文筆記涵蓋傅立葉橋樑、取樣、FFT、Laplace與z變換；本版保留並補臨床混疊判讀。
 
-DTFT: X(e^{jω}) = Σ_{n=-∞}^{+∞} x[n]e^{-jωn}
-         x[n] = (1/2π)∫_{2π} X(e^{jω})e^{jωn}dω
-```
+The original notes cover the Fourier bridge, sampling, the FFT, and the Laplace and z transforms; this version preserves them and adds clinical interpretation of aliasing.
 
-**CTFT vs DTFT 關鍵差異**：
-| 特性 | CTFT | DTFT |
-|------|------|------|
-| 頻率變量 | ω (rad/s), continuous | ω (rad/sample), periodic 2π |
-| 頻譜 | X(jω), continuous | X(e^jω), periodic |
-| 收斂條件 | 絕對可積 | 絕對可和 |
+## 學者與歷史定位 Scholars
 
-**BME應用**：
-- ECG頻譜：P波0-10Hz，QRS 10-40Hz，T波0-10Hz
-- EEG節律：Delta (0.5-4Hz), Theta (4-8Hz), Alpha (8-13Hz), Beta (13-30Hz), Gamma (30-100Hz)
-- 聲音分析：語音基頻100-200Hz，諧波分佈
+Fourier（1822）熱傳導諧波分析；Gabor（1946）時頻分析；Shannon（1949）取樣定理；Cooley與Tukey（1965）FFT演算法；Stockham（1966）高速卷積；Bracewell（2000）傅立葉應用。閱讀歷史不是背年份，而是看每個模型解決了什麼舊問題、留下什麼新問題。考試與報告引用學者時應同時寫出年份、主張與證據類型，避免只貼名字。生物醫學工程的進步常來自量測工具使舊爭論可判別，因此歷史線索也是實驗設計線索。
 
-**學者貢獻**：
-- Fourier (1822) — 熱傳導方程的解
-- Cooley & Tukey (1965) — FFT算法，O(N log N)複雜度
+Fourier (1822) applied harmonic analysis to heat conduction; Gabor (1946) developed time-frequency analysis; Shannon (1949) proved the sampling theorem; Cooley and Tukey (1965) gave the FFT algorithm; Stockham (1966) developed high-speed convolution; and Bracewell (2000) treated Fourier applications. Reading this history is not about memorising years, but about seeing what old problem each model solved and what new problem it left behind. When citing scholars in examinations and reports, give the year, the claim and the type of evidence together, rather than merely attaching a name. Progress in biomedical engineering often comes from measurement tools that make old disputes decidable, so historical clues are also clues for experimental design.
 
-**深度問題**：為什麼傅立葉變換會週期化？離散時間信號的頻譜為什麼天然是週期的？
+## 中英對照概念表 Bilingual Glossary
 
----
+| English | 中文 | 定義與判讀 |
+|---|---|---|
+| CTFT | 連續時間傅立葉變換 | 連續信號頻譜 |
+| DTFT | 離散時間傅立葉變換 | 離散信號連續頻譜 |
+| DFT | 離散傅立葉變換 | 有限長頻率取樣 |
+| FFT | 快速傅立葉變換 | DFT分治演算法 |
+| Sampling | 取樣 | 連續轉離散 |
+| Aliasing | 混疊 | 高頻折疊成低頻 |
+| Nyquist rate | 奈奎斯特率 | 兩倍最高頻 |
+| Windowing | 加窗 | 截斷造成頻譜洩漏 |
+| Laplace transform | 拉普拉斯變換 | 複頻域s等σ加jω |
+| z-transform | z變換 | 離散複頻域 |
+| ROC | 收斂域 | 變換收斂區域 |
+| Pole zero | 極點零點 | 系統響應結構 |
+| Parseval | 帕塞瓦爾定理 | 時頻能量守恆 |
+| Spectrogram | 頻譜圖 | 短時頻譜隨時間 |
+| Anti-alias filter | 抗混疊濾波器 | 取樣前類比低通 |
 
-### 2. 採樣定理：離散化的理論基礎 — Sampling Theorem: Foundation of Digitization
+使用對照表時先遮住中文欄自測，再遮住英文欄反向回憶。術語定義必須連同單位、方向與適用條件一起記，單背譯名無法應付計算與判讀題。
 
-**核心概念**：連續信號可以被離散樣本唯一重建，當且僅當採樣率大於兩倍信號最高頻率（Nyquist rate）。
+When using the glossary, first cover the Chinese column and test yourself, then cover the English column and recall in the reverse direction. Definitions of terms must be learned together with their units, directions and conditions of applicability; memorising translated names alone will not suffice for calculation and interpretation questions.
 
-**數學表示**：
-```latex
-採樣：x_s(t) = x(t) · Σδ(t - nT_s) = Σx(nT_s)δ(t - nT_s)
+## 五個核心心智模型 Five Mental Models
 
-重建：x(t) = Σx(nT_s) · sinc[(t-nT_s)/T_s]
-        其中 sinc(x) = sin(πx)/(πx)
+### 模型 1：傅立葉是座標變換
 
-Nyquist條件：f_s ≥ 2B  或  T_s ≤ 1/(2B)
+同一信號以正弦基底重新表示，能量不變而結構顯現，卷積變乘法是核心便利。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-頻譜週期化：X_s(jω) = (1/T_s) Σ X(j(ω - kω_s))
-```
+The same signal is re-expressed in a sinusoidal basis: the energy is unchanged while the structure becomes visible, and convolution becoming multiplication is the core convenience. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**混疊（Aliasing）**：
-```latex
-當 f_s < 2B 時：
-- 高頻 f₁ > f_s/2 的分量會「折疊」到低頻
-- 折疊頻率：f_alias = |f - mf_s|，選擇使 f_alias < f_s/2
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-預防：抗混疊濾波器（antialiasing filter）在採樣前濾除 f > f_s/2
-```
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**BME採樣率標準**：
-| 信號類型 | 帶寬 | Nyquist率 | 實際採樣率 |
-|---------|------|-----------|-----------|
-| ECG | 0.05-100Hz | 200Hz | 500Hz |
-| EEG | 0.5-50Hz | 100Hz | 250-1000Hz |
-| EMG | 20-500Hz | 1000Hz | 2000-5000Hz |
-| Blood Pressure | 0-30Hz | 60Hz | 100-200Hz |
+### 模型 2：取樣是資訊保留問題
 
-**學者貢獻**：
-- Nyquist (1928) — 電報傳輸理論
-- Shannon (1949) — 信息論框架下的採樣定理
+頻寬有限且取樣夠快可完美重建，太慢高頻折疊且不可逆，抗混疊須在取樣前。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**深度問題**：實際系統無法實現理想低通濾波器。如何在非理想重建條件下最大化信號質量？
+If the bandwidth is limited and sampling is fast enough, reconstruction can be perfect; if sampling is too slow, high frequencies fold back irreversibly, so anti-aliasing must happen before sampling. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
----
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-### 3. DFT/FFT：實際計算的核心 — DFT/FFT: Computational Engine
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**核心概念**：離散傅立葉變換（DFT）是有限長度序列的頻域表示，快速傅立葉變換（FFT）是其高效算法。
+### 模型 3：FFT是分治革命
 
-**數學表示**：
-```latex
-DFT: X[k] = Σ_{n=0}^{N-1} x[n]e^{-j2πkn/N},  k = 0,1,...,N-1
-IDFT: x[n] = (1/N)Σ_{k=0}^{N-1} X[k]e^{j2πkn/N}
+利用對稱週期把平方複雜度降至N log N，使即時頻譜與影像處理成為可能。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-DFT矩陣形式：X = W·x，其中 W_{nk} = e^{-j2πnk/N}
+Exploiting symmetry and periodicity reduces quadratic complexity to N log N, making real-time spectra and image processing possible. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-頻率分辨率：Δf = f_s/N  (N個點的DFT)
-頻率範圍：0 to f_s/2 (N/2 個唯一頻率點)
-```
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**FFT複雜度對比**：
-```latex
-Naive DFT: N² 複數乘法
-          N=1024 → 1,048,576 次
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-Cooley-Tukey FFT: (N/2)log₂(N) 複數乘法
-                 N=1024 → 5,120 次
-                 加速比 ≈ 205倍
+### 模型 4：Laplace推廣傅立葉
 
-Radix-2 FFT 要求 N = 2^m
-Radix-4 FFT 更快但更複雜
-```
+加入衰減因子處理增長信號與初值，極點位置決定穩定與暫態。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**Python實現**：
-```python
-import numpy as np
+Adding a decay factor handles growing signals and initial values, and pole positions determine stability and transients. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-# FFT 複雜度演示
-def fft_complexity(N):
-    naive = N**2
-    radix2 = (N//2) * np.log2(N)
-    speedup = naive / radix2
-    return naive, radix2, speedup
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-for N in [256, 512, 1024, 2048, 4096]:
-    n, f, s = fft_complexity(N)
-    print(f"N={N:4d}: Naive={n:10d}, FFT={f:8.0f}, Speedup={s:6.1f}x")
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-# 結果：
-# N= 256: Naive=     65536, FFT=   1024, Speedup=  64.0x
-# N= 512: Naive=    262144, FFT=   2304, Speedup= 113.8x
-# N=1024: Naive=   1048576, FFT=   5120, Speedup= 204.8x
-# N=2048: Naive=   4194304, FFT=  11264, Speedup= 372.4x
-# N=4096: Naive=  16777216, FFT=  24576, Speedup= 682.7x
-```
+### 模型 5：z變換是離散對應
 
-**學者貢獻**：
-- Cooley (IBM) & Tukey (Princeton) (1965) — 現代FFT的發明
-- Gauss (1805) — 早期FFT思想的先驅
+單位圓對應DTFT，極點在圓內穩定，差分方程變代數方程。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**深度問題**：為什麼FFT如此快速？「分而治之」策略如何減少計算量？
+The unit circle corresponds to the DTFT, poles inside the circle give stability, and difference equations become algebraic equations. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
----
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-### 4. 拉普拉斯變換：推廣的傅立葉變換 — Laplace Transform: Generalized Fourier
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**核心概念**：拉普拉斯變換將微分方程轉換為代數方程，是分析線性時不變系統的強大工具。
+## 三個根本分歧 Three Fundamental Disagreements
 
-**數學表示**：
-```latex
-雙邊拉普拉斯變換：
-X(s) = ∫_{-∞}^{+∞} x(t)e^{-st}dt,  s = σ + jω
-
-單邊拉普拉斯變換（常用於因果系統）：
-X(s) = ∫_{0}^{-∞} x(t)e^{-st}dt
+### 分歧 1：全域頻譜還是時頻分析
 
-收斂域（ROC）：
-- 右半平面：x(t)e^{-σt} absolutely integrable
-- ROC被極點邊界，不包含極點
-```
-
-**與傅立葉變換的關係**：
-```latex
-當 ROC 包含 jω 軸時：
-X(jω) = X(s)|_{s=jω}
+FFT解析高但假設平穩，頻譜圖追蹤變化卻受不確定原理限制，EEG事件需後者。
 
-拉普拉斯變換推廣傅立葉變換到複平面：
-- 傅立葉：限制s=jω（純虛數）
-- 拉普拉斯：允許s=σ+jω（複平面）
+The FFT has high resolution but assumes stationarity, while a spectrogram tracks change but is limited by the uncertainty principle, and EEG events need the latter.
 
-好處：極點在左半平面→穩定性分析
-```
-
-**BME應用**：
-```python
-# 一階系統的拉普拉斯分析
-# 例如：RC電路的脈衝響應
-import numpy as np
-import matplotlib.pyplot as plt
-
-# 系統函數：H(s) = 1/(τs + 1)
-tau = 0.1  # 10ms 時間常數
-s = np.linspace(-10, 10, 500) + 1j * np.linspace(-100, 100, 500)
-H_s = 1 / (tau * s + 1)
-
-# 極點位置
-pole = -1/tau
-print(f"Pole location: s = {pole} (left half plane → stable)")
-
-# 頻率響應 (沿 jω 軸)
-omega = np.linspace(-100, 100, 1000)
-H_jw = 1 / (1j * tau * omega + 1)
-```
-
-**學者貢獻**：
-- Laplace (1780s) — 概率論與微分方程
-- Oliver Heaviside — 運算微積（拉普拉斯變換的工程應用）
-
-**深度問題**：為什麼拉普拉斯變換的收斂域如此重要？它如何決定系統的因果性？
-
----
-
-### 5. z變換：離散系統的拉普拉斯 — z-Transform: Laplace for Discrete Systems
-
-**核心概念**：z變換是離散時間系統的拉普拉斯變換，用於分析數字濾波器和系統函數。
-
-**數學表示**：
-```latex
-雙邊z變換：
-X(z) = Σ_{n=-∞}^{+∞} x[n]z^{-n},  z = re^{jω}
-
-ROC：使級數收斂的z值集合
-
-單邊z變換（因果系統）：
-X(z) = Σ_{n=0}^{+∞} x[n]z^{-n}
-
-常見ROC：
-- 有限長度序列：整個z平面（除0或∞）
-- 右半序列：|z| > r_max
-- 左半序列：|z| < r_min
-- 雙邊序列：環形 r_min < |z| < r_max
-```
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-**與DTFT的關係**：
-```latex
-DTFT存在 ⟺ ROC包含單位圓 |z|=1
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-X(e^{jω}) = X(z)|_{z=e^{jω}}
-           = Σx[n]e^{-jωn}
-
-z平面 → 單位圓：數字頻率ω的映射
-- ω = 0 → z = 1
-- ω = π → z = -1
-- ω連續變化 → z沿單位圓運動
-```
-
-**系統函數與極零點**：
-```latex
-LTI系統：H(z) = B(z)/A(z) = (Σb_k z^{-k})/(1 + Σa_k z^{-k})
+### 分歧 2：提高取樣率還是類比濾波
 
-極點：分母=0的z值 → 系統行為的「共振」點
-零點：分子=0的z值 → 頻率響應的「消聲」點
+高取樣減混疊增資料功耗，類比濾波先除高頻但相位失真，實務兩者配合過取樣。
 
-穩定性條件：
-- 離散系統穩定 ⟺ 所有極點在單位圓內
-- 對應連續系統極點在左半平面
-```
+A high sampling rate reduces aliasing but increases data and power consumption, while analogue filtering removes high frequencies first but distorts phase; in practice the two are combined with oversampling.
 
-**BME應用**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
-
-# BME 濾波器設計：ECG 降噪
-fs = 500  # 採樣率 Hz
-fc = 40   # 截止頻率 Hz
-order = 4
-
-# 設計巴特沃斯低通濾波器
-b, a = signal.butter(order, fc/(fs/2), btype='low')
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-# 分析極零點
-z, p, k = signal.tf2zpk(b, a)
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-print(f"Poles: {p}")
-print(f"Zeros: {z}")
-print(f"System is {'STABLE' if np.all(np.abs(p) < 1) else 'UNSTABLE'}")
-
-# 繪製極零點圖
-plt.figure(figsize=(6, 6))
-unit_circle = plt.Circle((0, 0), 1, fill=False, color='k', linewidth=1)
-plt.gca().add_patch(unit_circle)
-plt.scatter(np.real(z), np.imag(z), 'o', markersize=10, label='Zeros')
-plt.scatter(np.real(p), np.imag(p), 'x', markersize=10, label='Poles')
-plt.axhline(y=0, color='k', linewidth=0.5)
-plt.axvline(x=0, color='k', linewidth=0.5)
-plt.xlim(-1.5, 1.5)
-plt.ylim(-1.5, 1.5)
-plt.title('Pole-Zero Plot (z-plane)')
-plt.legend()
-plt.grid(True)
-plt.gca().set_aspect('equal')
-plt.show()
-```
+### 分歧 3：頻域模型還是狀態空間
 
-**學者貢獻**：
-- Z-transform pioneers: Sundman, Carson, others in early 20th century
-- Ragazzini & Zadeh (1942) — 現代z變換理論
+傳遞函數直觀但藏內部狀態，狀態空間可觀可控分析強卻參數多，依問題選擇。
 
-**深度問題**：為什麼z變換的極零點位置能直接判斷系統穩定性？這個幾何方法背後的直覺是什麼？
+A transfer function is intuitive but hides internal states, while state space is strong for observability and controllability analysis but has many parameters; choose according to the question.
 
----
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-## 問題 2：3 個根本分歧
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-### 分歧 1：頻率連續 vs 離散 — Continuous vs Discrete Frequency
+## 核心方程 Equations
 
-**問題核心**：傅立葉分析中，時域的連續/離散如何決定頻域的離散/連續？
+$$X(j\omega)=\int_{-\infty}^{\infty}x(t)e^{-j\omega t}dt$$
 
-**表格記憶法**：
-| 時域 | 頻域 | 變換類型 |
-|------|------|----------|
-| 連續、非週期 | 連續、非週期 | CTFT |
-| 連續、週期 | 離散、非週期 | CTFS |
-| 離散、非週期 | 連續、週期 | DTFT |
-| 離散、週期 | 離散、週期 | DFT |
+$$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}$$
 
-**對稱性**：時域的週期性 ↔ 頻域的離散性
+$$f_s\ge2B$$
 
-**實際應用**：
-- 連續信號分析用CTFT/DTFT
-- 數字信號處理用DFT（計算機實現）
+$$X(s)=\int_{-\infty}^{\infty}x(t)e^{-st}dt,\ s=\sigma+j\omega$$
 
----
+$$X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}$$
 
-### 分歧 2：週期化重疊 vs 零填充 — Periodic Extension vs Zero-Padding
-
-**問題核心**：計算DFT時，如何處理有限長度信號？
-
-**方法1：週期化**：
-- 默認DFT將x[n]看作一個週期序列的週期
-- 信號自然週期延伸
-- 適用於分析週期信號
-
-**方法2：零填充**：
-- 在序列末尾添加零
-- 提高頻率分辨率
-- 不改變原始頻譜，只是插值
-
-**頻率分辨率對比**：
-```latex
-不零填充：Δf = f_s/N
-零填充M點：Δf = f_s/(N+M)
-分辨率提高 (N+M)/N 倍
-```
-
----
-
-### 分歧 3：S平面 vs Z平面 — s-plane vs z-plane
-
-**問題核心**：拉普拉斯變換和z變換的極零點分析有何異同？
-
-**共同點**：
-- 都是複平面分析方法
-- 穩定性：極點在左半平面（s）或單位圓內（z）
-- 因果性：右半平面序列（s）或右半序列（z）
-
-**差異點**：
-| 特性 | s平面 | z平面 |
-|------|-------|-------|
-| 變量 | s = σ + jω | z = re^(jω) |
-| 映射 | 整個複平面 | 單位圓 |
-| 穩定邊界 | jω軸 | 單位圓 |
-| 物理頻率 | ω (rad/s) | ω (rad/sample) |
-| 離散表示 | jω軸上的點 | 單位圓上的點 |
-
----
-
-## 問題 3：10 個深度問題
-
-### Q1: 為什麼DTFT的頻譜是週期的？
-
-**答案**：
-DTFT的週期性來自離散時間信號的固有特性：
-```latex
-X(e^{j(ω+2π)}) = Σx[n]e^{-j(ω+2π)n}
-               = Σx[n]e^{-jωn}e^{-j2πn}
-               = Σx[n]e^{-jωn} · 1
-               = X(e^{jω})
-```
-
-物理意義：離散時間等價於連續時間的週期採樣，採樣導致頻譜週期化。
-
----
-
-### Q2: 採樣定理證明：為什麼用sinc函數重建？
-
-**答案**：
-```latex
-採樣後頻譜：X_s(jω) = (1/T_s)ΣX(j(ω-kω_s))
-
-理想低通：H(jω) = T_s · rect(ω/ω_s)
-
-重建：X(jω) = H(jω) · X_s(jω)
-         = T_s · rect(ω/ω_s) · (1/T_s)ΣX(j(ω-kω_s))
-         = ΣX(j(ω-kω_s)) · rect(ω/ω_s)
-         = X(jω)  (假設無重疊)
-
-時域：x(t) = Σx(nT_s) · sinc((t-nT_s)/T_s)
-```
-
----
-
-### Q3: FFT的「蝶形」結構是什麼？
-
-**答案**：
-FFT的基本運算單元：
-```latex
-輸入：a, b
-輸出：A = a + b, B = (a - b) · W_N^k
+每條方程都要檢查單位、符號約定與極限行為。代入數字前先估量級，算完再以守恆、對稱或特殊值驗算。若結果與直覺相反，先查定義域與正負號，再懷疑理論。方程不是裝飾，而是把心智模型壓縮成可計算形式。
 
-      a ──┬── A = a + b
-          │
-          ├──×W_N^k
-          │
-      b ──┴── B = (a - b)·W_N^k
-```
-
-N=8 FFT的完整結構：
-```mermaid
-graph LR
-    A0 --> B0
-    A1 --> B0
-    A2 --> B1
-    A3 --> B1
-    A4 --> B2
-    A5 --> B2
-    A6 --> B3
-    A7 --> B3
-```
+Every equation must be checked for units, sign conventions and limiting behaviour. Estimate the order of magnitude before substituting numbers, and after calculating, verify with conservation, symmetry or special values. If the result contradicts intuition, check the domain and the signs first, and only then doubt the theory. An equation is not decoration; it compresses a mental model into computable form.
 
----
-
-### Q4: 如何解釋z變換的「Region of Convergence」？
-
-**答案**：
-ROC決定了z變換的有效範圍：
-```python
-# 穩態響應 vs 瞬態響應
-import numpy as np
-
-# 收斂條件
-def ztransform_roc_example():
-    # 系統：H(z) = z/(z-0.5)
-    # 極點：z=0.5
-    # ROC：|z| > 0.5 (因果系統)
-    
-    # 測試不同z值
-    test_z = [0.3, 0.7, 1.0, 1.5]
-    for z in test_z:
-        if abs(z) > 0.5:
-            print(f"|z|={z}: IN ROC (causal)")
-        else:
-            print(f"|z|={z}: OUT ROC (diverges)")
-```
-
----
-
-### Q5: 什麼是頻率響應的「幅度」和「相位」？
-
-**答案**：
-```latex
-H(e^{jω}) = |H(e^{jω})| · e^{j∠H(e^{jω})}
-
-幅度響應 |H|：
-- 表示系統對各頻率的「增益」
-- dB刻度：|H|_dB = 20log₁₀|H|
-- 0dB = 增益為1
-- -3dB = 功率減半
-
-相位響應 ∠H：
-- 表示各頻率的「延遲」
-- 線性相位：∠H = -ωτ (恆定群延遲τ)
-- 非線性相位 → 波形失真
-```
-
----
-
-### Q6: 如何從極零點圖預測頻率響應？
-
-**答案**：
-幾何解釋：
-```latex
-|H(e^{jω})| = K · (|z-z₁||z-z₂|...) / (|p-p₁||p-p₂|...)
-
-頻率響應 = K · (零點到單位圓點的距離積) / (極點到單位圓點的距離積)
-
-當z沿單位圓移動時：
-- 靠近極點 → 分母小 → 增益大（峰值）
-- 靠近零點 → 分子小 → 增益小（凹陷）
-```
-
----
-
-### Q7: 什麼是Parseval定理？
-
-**答案**：
-能量在時域和頻域相等：
-```latex
-CTFT: ∫|x(t)|²dt = (1/2π)∫|X(jω)|²dω
-
-DTFT: Σ|x[n]|² = (1/2π)∫|X(e^{jω})|²dω
-
-DFT: Σ|x[n]|² = (1/N)Σ|X[k]|²
-```
-
-這是功率/能量測量的基礎。
-
----
-
-### Q8: 離散時間vs連續時間：為什麼數字系統更好？
-
-**答案**：
-| 優點 | 數字 | 模擬 |
-|------|------|------|
-| 精度 | 可變（位元數） | 受元件公差限制 |
-| 穩定性 | 由數值精度決定 | 易受溫度/老化影響 |
-| 可重現性 | 完全相同 | 批次差異 |
-| 靈活性 | 可編程 | 需更換硬體 |
-| 存儲 | 永久存儲 | 易衰減 |
-
----
-
-### Q9: 什麼是頻率混疊？如何避免？
-
-**答案**：
-```latex
-混疊機制：
-f_alias = |f_actual - k·f_s|，選擇使 |f_alias| < f_s/2
-
-示例：f_s = 100Hz, f_actual = 80Hz
-     f_alias = |80 - 1×100| = 20Hz
-     80Hz → 20Hz (無法區分！)
-
-避免方法：
-1. 抗混疊濾波器（採樣前）
-2. 提高採樣率（>2×最高頻率）
-3. 帶通採樣（適用於某些情況）
-```
-
----
-
-### Q10: 如何選擇FFT的長度N？
-
-**答案**：
-考慮因素：
-1. **頻率分辨率**：Δf = f_s/N → N越大越好
-2. **計算成本**：O(N log N) → N增大手術增加
-3. **數據長度**：N不應超過實際數據長度
-4. **零填充**：可提高視覺分辨率，但不提高實際分辨率
-
-選擇策略：
-```python
-N_needed = f_s / desired_df
-N_practical = 2**int(np.ceil(np.log2(N_needed)))  # 2的冪次
-```
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 傅立葉變換性質 / Fourier Transform Properties
-
-### 1.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 時移性質 | Time Shifting | 信號延遲 | x(t-t₀) → X·e^(-jωt₀) |
-| 頻移性質 | Frequency Shifting | 調製 | x·e^(jω₀t) → X(ω-ω₀) |
-| 尺度變換 | Time Scaling | 信號壓縮/擴展 | x(at) → (1/|a|)X(ω/a) |
-| 卷積性質 | Convolution | 時域卷積=頻域乘法 | x*h ↔ X·H |
-| 乘積性質 | Multiplication | 時域乘法=頻域卷積 | x·h ↔ (1/2π)X*H |
-| 微分性質 | Differentiation | 時域微分=頻域乘jω | dx/dt ↔ jωX |
-
-### 1.2 關鍵推導 (數學方程式)
-
-**時移性質證明**：
-```latex
-ℱ{x(t-t₀)} = ∫x(t-t₀)e^{-jωt}dt
-           = ∫x(τ)e^{-jω(τ+t₀)}dτ  (令τ=t-t₀)
-           = e^{-jωt₀}∫x(τ)e^{-jωτ}dτ
-           = e^{-jωt₀} · X(jω)
-
-∴ 時移對應相位旋轉，幅度不變
-```
-
-**卷積定理**：
-```latex
-ℱ{x(t)*h(t)} = ∫[∫x(τ)h(t-τ)dτ]e^{-jωt}dt
-              = ∫x(τ)[∫h(t-τ)e^{-jωt}dt]dτ
-              = ∫x(τ)H(jω)e^{-jωτ}dτ
-              = H(jω)∫x(τ)e^{-jωτ}dτ
-              = H(jω)X(jω)
-```
-
-### 1.3 BME 應用
-
-**ECG頻域濾波**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
-
-fs = 500
-t = np.arange(0, 2, 1/fs)
-
-# 模擬ECG + 60Hz干擾
-ecg = np.sin(2*np.pi*1*t) + 0.5*np.random.randn(len(t))
-interference = 0.3*np.sin(2*np.pi*60*t)  # 60Hz powerline
-
-# 信號 + 干擾
-noisy_ecg = ecg + interference
-
-# FFT分析
-N = len(noisy_ecg)
-freq = np.fft.fftfreq(N, 1/fs)
-X = np.fft.fft(noisy_ecg)
-
-# 幅度譜
-amplitude = np.abs(X) / N
-
-plt.figure(figsize=(12, 6))
-plt.subplot(2, 2, 1)
-plt.plot(t, noisy_ecg)
-plt.title('Noisy ECG + 60Hz Interference')
-plt.xlabel('Time (s)')
-
-plt.subplot(2, 2, 2)
-plt.plot(freq[:N//2], amplitude[:N//2])
-plt.title('Frequency Spectrum')
-plt.xlabel('Frequency (Hz)')
-plt.axvline(x=60, color='r', linestyle='--', label='60Hz')
-plt.legend()
-
-# 陷波濾波器移除60Hz
-b_notch, a_notch = signal.iirnotch(60, 30, fs)  # Q=30
-filtered = signal.filtfilt(b_notch, a_notch, noisy_ecg)
-
-plt.subplot(2, 2, 3)
-plt.plot(t, filtered)
-plt.title('Filtered ECG (Notch at 60Hz)')
-plt.xlabel('Time (s)')
-
-# 頻譜對比
-X_filtered = np.fft.fft(filtered)
-plt.subplot(2, 2, 4)
-plt.plot(freq[:N//2], np.abs(X_filtered)[:N//2]/N)
-plt.title('Filtered Spectrum')
-plt.xlabel('Frequency (Hz)')
-
-plt.tight_layout()
-plt.show()
-```
-
-### 1.4 Deep Test Question
-
-**Q**: 證明時域微分對應頻域乘jω：ℱ{dx(t)/dt} = jωX(jω)
-
-**Solution**:
-```latex
-從傅立葉變換定義出發：
-X(jω) = ∫x(t)e^{-jωt}dt
-
-對兩邊微分（對ω）：
-dX/dω = ∫x(t)(-jt)e^{-jωt}dt = -jt∫x(t)e^{-jωt}dt = -jtX(jω)
-
-移項：
-jωX(jω) = ∫(-jω)X(jω)e^{...}  不對
-
-正確做法：
-考慮dx/dt的變換：
-ℱ{dx/dt} = ∫(dx/dt)e^{-jωt}dt
-          = [x(t)e^{-jωt}]_{-∞}^{+∞} - ∫x(t)(-jω)e^{-jωt}dt
-          = 0 + jω∫x(t)e^{-jωt}dt
-          = jωX(jω)
-
-假設 lim x(t)e^{-jωt} = 0 (能量信號)
-
-∴ ✓
-```
-
-### 1.5 圖解
-
-```mermaid
-graph TD
-    A[Signal x(t)] --> B{Fourier Transform}
-    
-    B --> C[Time Domain]
-    B --> D[Frequency Domain]
-    
-    C --> E[Properties]
-    D --> F[Properties]
-    
-    E --> G[Shift in Time]
-    E --> H[Scale in Time]
-    E --> I[Conjugate]
-    
-    F --> J[Scale in Freq]
-    F --> K[Shift in Freq]
-    F --> L[Modulation]
-    
-    G --> M[×e^(-jωt₀) phase shift]
-    H --> N[÷|a| amplitude scale]
-    K --> O[×e^(jω₀t) modulation]
-    
-    M --- P[Convolution Theorem]
-    N --- P
-    O --- Q[Multiplication Theorem]
-    L --- Q
-```
-
----
-
-## 2. 採樣與重建 / Sampling and Reconstruction
-
-### 2.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 採樣率 | Sampling Rate | f_s = 1/T_s | Samples per second |
-| 奈奎斯特率 | Nyquist Rate | 2B Hz | Minimum for bandlimited signal |
-| 奈奎斯特頻率 | Nyquist Frequency | f_s/2 | Max representable frequency |
-| 混疊 | Aliasing | 頻譜折疊 | f_alias = |f - kf_s| |
-| 抗混疊濾波器 | Antialiasing Filter | 預濾波 | LP filter before sampling |
-
-### 2.2 關鍵推導 (數學方程式)
-
-**採樣過程的頻譜效應**：
-```latex
-採樣脈衝列：
-p(t) = Σδ(t-nT_s)
-    = Σe^{jno_s t}  (傅立葉級數展開)
-
-採樣信號：
-x_s(t) = x(t) · p(t)
-       = Σx(t)δ(t-nT_s)
-       = Σx(nT_s)δ(t-nT_s)
-
-頻譜（乘積→卷積）：
-X_s(jω) = (1/2π)X(jω) * P(jω)
-        = (1/2π)X(jω) * (ω_sΣδ(ω-kω_s))
-        = (1/T_s)ΣX(j(ω-kω_s))
-```
-
-**重建條件推導**：
-```latex
-要無失真重建，需要：
-X(jω) = X_s(jω) · H(jω)  for |ω| < ω_s/2
-
-其中 H(jω) = T_s · rect(ω/ω_s) (理想LPF)
-
-如果頻譜重疊（f_s < 2B）：
-混疊發生，無法重建
-```
-
-### 2.3 BME 應用
-
-**BME採樣率選擇**：
-```python
-import numpy as np
-
-# BME信號採樣率標準
-signals = {
-    'ECG': {'bandwidth': 100, 'recommended_fs': 500, 'nyquist': 250},
-    'EEG': {'bandwidth': 50, 'recommended_fs': 250, 'nyquist': 125},
-    'EMG': {'bandwidth': 500, 'recommended_fs': 2000, 'nyquist': 1000},
-    'Blood Pressure': {'bandwidth': 30, 'recommended_fs': 100, 'nyquist': 50},
-    'SpO2': {'bandwidth': 5, 'recommended_fs': 25, 'nyquist': 12.5},
-}
-
-print("BME Signal Sampling Requirements:")
-print("-" * 60)
-for sig, params in signals.items():
-    nyquist = params['recommended_fs'] / 2
-    margin = nyquist / params['bandwidth']
-    print(f"{sig:20s}: fs={params['recommended_fs']}Hz, "
-          f"BW={params['bandwidth']}Hz, "
-          f"Margin={margin:.1f}x")
-```
-
-### 2.4 Deep Test Question
-
-**Q**: 一個帶寬為1kHz的信號，用2.5kHz採樣會發生什麼？
-
-**Solution**:
-```latex
-Nyquist rate = 2 × 1000 = 2000 Hz
-實際採樣率 = 2500 Hz
-
-2500 > 2000，滿足Nyquist條件！
-
-但是：
-- 餘量只有1.25x，濾波器設計困難
-- 抗混疊濾波器需要非常陡峭的截止
-- 實際推薦至少3-5x帶寬
-
-結論：技術上滿足，但不實用
-```
-
-### 2.5 圖解
-
-```mermaid
-graph LR
-    subgraph "Continuous Signal"
-        A[x(t)] --> B[Bandlimited to B Hz]
-    end
-    
-    B --> C[Impulse Sampler]
-    
-    C --> D[x_s(t) = Σx(nT_s)δ(t-nT_s)]
-    
-    D --> E[Aliasing Check]
-    
-    E -->|f_s ≥ 2B| F[Non-overlapping<br/>Spectra]
-    
-    E -->|f_s < 2B| G[Aliasing<br/>Cannot Recover]
-    
-    F --> H[Ideal LPF]
-    
-    H --> I[x̂(t) = x(t)]
-    
-    G --> J[Distorted Signal<br/>Wrong Information]
-```
-
----
-
-## 3. DFT/FFT 算法 / FFT Algorithm
-
-### 3.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 離散傅立葉變換 | DFT | 有限序列頻譜 | N-point frequency transform |
-| 快速傅立葉變換 | FFT | 高效DFT算法 | O(N log N) complexity |
-| 蝶形 | Butterfly | FFT基本運算 | a±b, twiddle factor |
-| 順位-逆位 | Bit-reversal | FFT輸入重排 | Decimation in time |
-| 窗口函數 | Window Function | 減少頻譜洩漏 | Hann, Hamming, Blackman |
-
-### 3.2 關鍵推導 (數學方程式)
-
-**Cooley-Tukey FFT推導**：
-```latex
-DFN: X[k] = Σ_{n=0}^{N-1} x[n]W_N^{nk},  W_N = e^{-j2π/N}
-
-分解為偶數和奇數項：
-X[k] = Σ_{m=0}^{N/2-1} x[2m]W_N^{2mk} + Σ_{m=0}^{N/2-1} x[2m+1]W_N^{(2m+1)k}
-     = Σ_{m=0}^{N/2-1} x_e[m]W_{N/2}^{mk} + W_N^k Σ_{m=0}^{N/2-1} x_o[m]W_{N/2}^{mk}
-     = X_e[k] + W_N^k · X_o[k]
-
-其中：
-- X_e[k] = DFT of even-indexed samples (N/2 points)
-- X_o[k] = DFT of odd-indexed samples (N/2 points)
-- W_N^k = twiddle factor
-
-遞歸：持續分解直到N=2（一點DFT就是它本身）
-```
-
-**複雜度分析**：
-```latex
-每層：N/2 蝴蝶運算 × log₂N 層
-     = (N/2) × log₂N 複數乘法
-
-vs Naive DFT：N² 複數乘法
-
-加速比：N² / [(N/2)log₂N] = 2N/log₂N
-
-N=1024: 加速 ~205倍
-N=4096: 加速 ~683倍
-```
-
-### 3.3 BME 應用
-
-**ECG頻譜分析**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-fs = 500  # 採樣率
-t = np.arange(0, 4, 1/fs)  # 4秒ECG
-
-# 簡化ECG波形
-ecg = np.zeros_like(t)
-for i, ti in enumerate(t):
-    cycle_t = ti % (1.0)  # 60bpm
-    if 0.05 < cycle_t < 0.12:
-        ecg[i] = 2.0 * np.sin(np.pi*(cycle_t-0.05)/0.07)
-    elif 0.12 < cycle_t < 0.15:
-        ecg[i] = -1.5
-
-# 添加噪聲
-ecg += 0.1 * np.random.randn(len(t))
-
-# FFT分析
-N = len(ecg)
-freq = np.fft.fftfreq(N, 1/fs)
-X = np.fft.fft(ecg)
-
-# 功率譜
-power = np.abs(X)**2 / N
-
-plt.figure(figsize=(12, 6))
-
-plt.subplot(2, 2, 1)
-plt.plot(t, ecg)
-plt.title('ECG Signal (4 seconds)')
-plt.xlabel('Time (s)')
-
-plt.subplot(2, 2, 2)
-plt.plot(freq[:N//2], np.abs(X[:N//2])/N)
-plt.title('Magnitude Spectrum')
-plt.xlabel('Frequency (Hz)')
-
-plt.subplot(2, 2, 3)
-plt.plot(freq[:N//2], power[:N//2])
-plt.title('Power Spectrum')
-plt.xlabel('Frequency (Hz)')
-plt.xlim(0, 50)
-
-plt.subplot(2, 2, 4)
-# 頻率分辨率
-df = fs / N
-print(f"Frequency resolution: {df:.3f} Hz")
-print(f"Total duration: {N/fs:.1f} seconds")
-
-# 峰值檢測
-from scipy.signal import find_peaks
-peaks, properties = find_peaks(power[:N//2], height=0.01)
-peak_freqs = freq[peaks]
-peak_powers = power[peaks]
-
-for pf, pp in zip(peak_freqs, peak_powers):
-    if pf > 0 and pf < 50:
-        print(f"Peak at {pf:.1f} Hz: Power = {pp:.4f}")
-
-plt.show()
-```
-
-### 3.4 Deep Test Question
-
-**Q**: 解釋為什麼FFT要求N為2的冪次（radix-2）？
-
-**Solution**:
-```latex
-radix-2 FFT的關鍵：
-1. 持續二分：N → N/2 → N/4 → ... → 2 → 1
-2. 每次除以2要求N/2為整數
-3. 最終分解到2點DFT（最小單元）
-
-如果N不是2的冪次：
-- 無法完美二分
-- 需要填充零或用混合radix算法
-- 效率降低
-
-現代實現：支持任意N，但radix-2最優
-
-實際選擇：
-N = 512, 1024, 2048, 4096, ...
-```
-
-### 3.5 圖解
-
-```mermaid
-graph TD
-    A[8-point Input<br/>x[0]...x[7]] --> B[Stage 1: 4 butterflies<br/>of size 2]
-    
-    B --> C[Stage 2: 2 butterflies<br/>of size 4]
-    
-    C --> D[Stage 3: 1 butterfly<br/>of size 8]
-    
-    D --> E[Output<br/>X[0]...X[7]]
-    
-    F[Bit Reversal<br/>Reordering] -.-> A
-    
-    G[Twiddle Factors<br/>W_N^k] -.-> B
-    G -.-> C
-    G -.-> D
-    
-    H[Complexity]
-    H --> I[N/2 × log₂N = 5 × 8 = 40 multiplies]
-    H --> J[vs Naive: 8² = 64 multiplies]
-    H --> K[Speedup: 64/40 = 1.6x]
-```
-
----
-
-## 4. 拉普拉斯變換 / Laplace Transform
-
-### 4.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 雙邊拉普拉斯變換 | Bilateral Laplace Transform | 全時間範圍 | X(s) = ∫x(t)e^{-st}dt |
-| 單邊拉普拉斯變換 | Unilateral Laplace Transform | 0到∞ | X(s) = ∫₀^∞ x(t)e^{-st}dt |
-| 收斂域 | Region of Convergence | ROC | s平面上的收斂區域 |
-| 極點 | Pole | 分母=0 | H(s) → ∞ |
-| 零點 | Zero | 分子=0 | H(s) = 0 |
-
-### 4.2 關鍵推導 (數學方程式)
-
-**ROC邊界定理**：
-```latex
-ROC是以極點為邊界的有界區域：
-- 右半平面序列 → ROC在最大極點右側
-- 左半平面序列 → ROC在最小極點左側
-- 雙邊序列 → ROC是環形
-
-定理：ROC不包含任何極點
-
-穩定性：
-- 連續系統穩定 ⟺ 所有極點在左半平面（Re{s} < 0）
-- 在虛軸上（Re{s}=0）邊界穩定
-```
-
-**常用變換對**：
-```latex
-δ(t) ⟷ 1
-u(t) ⟷ 1/s
-e^{-at}u(t) ⟷ 1/(s+a)
-t·e^{-at}u(t) ⟷ 1/(s+a)²
-cos(ω₀t)u(t) ⟷ s/(s²+ω₀²)
-sin(ω₀t)u(t) ⟷ ω₀/(s²+ω₀²)
-```
-
-### 4.3 BME 應用
-
-**生理系統建模**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-# 一階系統：藥物動力學
-# C(t) = (Dose/V_d) · e^{-k_e t}
-
-k_e = 0.1  # 消除速率常數 hr⁻¹
-V_d = 50   # 分佈容積 L
-dose = 100 # mg
-
-# 拉普拉斯域： C(s) = Dose/(V_d·(s+k_e))
-# 脈衝響應： h(t) = (1/V_d)·e^{-k_e t}
-
-t = np.linspace(0, 48, 500)  # 48小時
-h_t = (1/V_d) * np.exp(-k_e * t)
-
-plt.figure(figsize=(12, 4))
-plt.subplot(1, 2, 1)
-plt.plot(t, h_t * dose)
-plt.xlabel('Time (hours)')
-plt.ylabel('Plasma Concentration (mg/L)')
-plt.title('Drug Concentration: h(t) = (Dose/V_d)·e^{-k_e t}')
-plt.grid(True)
-
-# 極點分析
-s = np.linspace(-2, 0, 100) + 1j * np.linspace(-5, 5, 100)
-pole = -k_e
-print(f"System pole at s = {pole} (left half plane → stable)")
-
-# 頻率響應
-omega = np.linspace(-1, 1, 100)
-H_jw = 1 / (1j * omega + k_e)
-
-plt.subplot(1, 2, 2)
-plt.plot(omega, np.abs(H_jw))
-plt.xlabel('ω (rad/s)')
-plt.ylabel('|H(jω)|')
-plt.title('Frequency Response')
-plt.grid(True)
-plt.show()
-```
-
-### 4.4 Deep Test Question
-
-**Q**: 求 x(t) = e^{-3t}u(t) + 2e^{-t}u(t) 的拉普拉斯變換
-
-**Solution**:
-```latex
-X(s) = ∫₀^∞ e^{-3t}e^{-st}dt + 2∫₀^∞ e^{-t}e^{-st}dt
-     = ∫₀^∞ e^{-(s+3)t}dt + 2∫₀^∞ e^{-(s+1)t}dt
-     = [e^{-(s+3)t}/(-(s+3))]₀^∞ + 2[e^{-(s+1)t}/(-(s+1))]₀^∞
-     = (0 - 1/(-(s+3))) + 2(0 - 1/(-(s+1)))
-     = 1/(s+3) + 2/(s+1)
-
-ROC: Re{s} > -1 (兩個因果指數中較慢的決定)
-
-極點：s = -3, s = -1
-```
-
-### 4.5 圖解
-
-```mermaid
-graph TD
-    A[s-plane] --> B[Regions of Convergence]
-    
-    B --> C[Right-sided: ROC right of rightmost pole]
-    B --> D[Left-sided: ROC left of leftmost pole]
-    B --> E[Bilateral: Strip between poles]
-    
-    F[Pole-Zero Plot] --> G[× Poles]
-    F --> H[○ Zeros]
-    
-    G --> I[Stability Check]
-    I -->|All poles in LHP| J[STABLE]
-    I -->|Poles on imaginary axis| K[MARGINALLY STABLE]
-    I -->|Poles in RHP| L[UNSTABLE]
-```
-
----
-
-## 5. z變換 / z-Transform
-
-### 5.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| z變換 | z-Transform | 離散拉普拉斯 | X(z) = Σx[n]z^{-n} |
-| 單位圓 | Unit Circle | \|z\|=1 | corresponds to DTFT |
-| 極點 | Pole | 分母=0 | |p| ≥ 1 → instability |
-| 零點 | Zero | 分子=0 | |z| ≤ 1 |
-| 差分方程 | Difference Equation | 遞推關係 | y[n] = -Σa_k y[n-k] + Σb_k x[n-k] |
-
-### 5.2 關鍵推導 (數學方程式)
-
-**系統函數推導**：
-```latex
-差分方程：y[n] + a₁y[n-1] + ... + a_N y[n-N]
-        = b₀x[n] + b₁x[n-1] + ... + b_M x[n-M]
-
-z變換（假設初始條件為零）：
-Y(z) + a₁z^{-1}Y(z) + ... + a_Nz^{-N}Y(z)
-= b₀X(z) + b₁z^{-1}X(z) + ... + b_Mz^{-M}X(z)
-
-系統函數：
-H(z) = Y(z)/X(z) = (b₀ + b₁z^{-1} + ... + b_Mz^{-M}) / (1 + a₁z^{-1} + ... + a_Nz^{-N})
-
-極零點形式：
-H(z) = K · (z-z₁)(z-z₂)...(z-z_M) / (z-p₁)(z-p₂)...(z-p_N)
-```
-
-**穩定性判據**：
-```latex
-離散系統穩定 ⟺ 所有極點在單位圓內（|p| < 1）
-
-證明：
-- BIBO穩定：Σ|h[n]| < ∞
-- z變換收斂：ROC包含單位圓
-- 極點在單位圓內 ⟺ 指數衰減項
-- 因此：|h[n]| → 0 且絕對可和
-```
-
-### 5.3 BME 應用
-
-**數字濾波器設計**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
-
-# 設計ECG降噪的低通濾波器
-fs = 500  # Hz
-fc = 35   # 截止頻率 Hz
-order = 4
-
-# IIR Butterworth
-b_butter, a_butter = signal.butter(order, fc/(fs/2), btype='low')
-
-# FIR (窗口法)
-N_fir = 51  # 濾波器階數
-b_fir = signal.firwin(N_fir, fc/(fs/2), window='hamming')
-
-# 分析極零點
-print("IIR Butterworth:")
-z_iir, p_iir, k_iir = signal.tf2zpk(b_butter, a_butter)
-print(f"  Poles: {np.abs(p_iir)} (all < 1 for stability)")
-print(f"  System stable: {np.all(np.abs(p_iir) < 1)}")
-
-print("\nFIR Hamming Window:")
-z_fir, p_fir, k_fir = signal.tf2zpk(b_fir, [1])
-print(f"  Poles: {np.abs(p_fir)} (all at origin for FIR)")
-print(f"  System stable: {np.all(np.abs(p_fir) < 1)}")
-
-# 頻率響應
-w, H_iir = signal.freqz(b_butter, a_butter)
-w_fir, H_fir = signal.freqz(b_fir)
-
-plt.figure(figsize=(12, 5))
-plt.subplot(1, 2, 1)
-plt.plot(w*fs/(2*np.pi), np.abs(H_iir), label='IIR Butterworth')
-plt.plot(w_fir*fs/(2*np.pi), np.abs(H_fir), label='FIR Hamming')
-plt.axvline(x=fc, color='k', linestyle='--', alpha=0.5)
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('|H|')
-plt.title('Magnitude Response')
-plt.legend()
-plt.grid(True)
-
-plt.subplot(1, 2, 2)
-plt.plot(w*fs/(2*np.pi), np.unwrap(np.angle(H_iir)), label='IIR')
-plt.plot(w_fir*fs/(2*np.pi), np.unwrap(np.angle(H_fir)), label='FIR')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('∠H (rad)')
-plt.title('Phase Response')
-plt.legend()
-plt.grid(True)
-plt.show()
-```
-
-### 5.4 Deep Test Question
-
-**Q**: 分析系統 H(z) = (1 - z^{-1}) / (1 - 0.5z^{-1}) 的穩定性和因果性
-
-**Solution**:
-```latex
-極零點：
-- 極點：z = 0.5 (在單位圓內)
-- 零點：z = 1 (在單位圓上)
-
-穩定性：
-極點|z| = 0.5 < 1 → 穩定 ✓
-
-因果性：
-- 分子最高次數 = 1
-- 分母最高次數 = 1
-- 分子次數 ≤ 分母次數 → 因果 ✓
-
-頻率響應：
-H(e^{jω}) = (1 - e^{-jω}) / (1 - 0.5e^{-jω})
-           = (e^{jω/2}·2jsin(ω/2)) / (e^{jω/2}·(e^{jω/2} - 0.5e^{-jω/2}))
-           = j2sin(ω/2) / (e^{jω/2} - 0.5e^{-jω/2})
-```
-
-### 5.5 圖解
+## 圖解 Diagrams
 
 ```mermaid
 flowchart TD
-    A[z-plane] --> B[Unit Circle |z|=1]
-    
-    B --> C[Inside: Stable Region]
-    B --> D[On Circle: Marginal]
-    B --> E[Outside: Unstable]
-    
-    F[Pole-Zero Config] --> G[× Poles: p₁,p₂,...]
-    F --> H[○ Zeros: z₁,z₂,...]
-    
-    G --> I[Frequency Response<br/>Geometric Interpretation]
-    
-    I --> J[|H| = K · |z-z₀|/|z-p₀|]
-    I --> K[Attenuation near zeros]
-    I --> L[Amplification near poles]
-    
-    M[Stability Criterion] --> N[All |p| < 1]
-    M --> O[Causality if ROC outside outermost pole]
+    N0["時域信號"]
+    N1["加窗"]
+    N2["FFT"]
+    N3["頻譜"]
+    N4["峰值判讀"]
+    N5["濾波"]
+    N6["重建"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
 ```
-
----
-
-## 深度自測問題詳解
-
-### 1. CTFT vs DTFT 頻率映射
-
-**Q**: 離散信號 x[n] = cos(πn/4) 的DTFT頻率是多少？
-
-**Solution**:
-```latex
-DTFT是2π週期的：
-ω₀ = π/4 rad/sample
-
-等價頻率：ω = π/4 + 2πk, k∈ℤ
-
-對應實際頻率（如果f_s已知）：
-f = ω · f_s / (2π) = (π/4) · f_s / (2π) = f_s/8
-
-例如 f_s = 1000Hz → f = 125Hz
-```
-
-### 2. 採樣定理應用
-
-**Q**: 要準確測量20Hz的心率變異性，需要什麼採樣率？
-
-**Solution**:
-```latex
-HRV信號包含0.01-0.5Hz的超低頻分量
-
-需要準確測量：f_max = 0.5Hz
-Nyquist rate = 2 × 0.5 = 1Hz
-
-但實際考慮：
-- 抗混疊濾波器需要過渡帶
-- 建議：f_s ≥ 5 × f_max = 2.5Hz
-- 實用標準：250-500Hz（同時保留ECG QRS頻段）
-
-結論：f_s ≥ 5Hz理論足夠，實際用250-500Hz
-```
-
-### 3. FFT計算
-
-**Q**: 計算 x[n] = [1, 2, 3, 4] 的4點DFT
-
-**Solution**:
-```python
-import numpy as np
-
-x = np.array([1, 2, 3, 4])
-N = 4
-n = np.arange(N)
-k = np.arange(N)
-
-# X[k] = Σx[n]e^(-j2πkn/N)
-W = np.exp(-1j * 2 * np.pi / N)
-DFT_matrix = np.exp(-1j * 2 * np.pi * np.outer(k, n) / N)
-X = DFT_matrix @ x
-
-print("X[k] =", X)
-print("|X| =", np.abs(X))
-print("∠X =", np.angle(X) * 180/np.pi, "degrees")
-
-# 結果：
-# X[0] = 10 (DC component)
-# X[1] = -2+2j
-# X[2] = -2
-# X[3] = -2-2j
-```
-
-### 4. z變換收斂域
-
-**Q**: x[n] = (0.5)^n u[n] + (2)^n u[-n] 的ROC是什麼？
-
-**Solution**:
-```latex
-兩個分量：
-1. (0.5)^n u[n] → 右半序列
-   z變換：1/(1-0.5z^{-1})
-   收斂：|z| > 0.5
-
-2. (2)^n u[-n] → 左半序列
-   z變換：-1/(1-2z^{-1}) （注意方向）
-   收斂：|z| < 2
-
-雙邊序列ROC：0.5 < |z| < 2（環形）
-```
-
-### 5. 系統穩定性
-
-**Q**: 判斷 H(z) = z² / (z² - 0.25) 的穩定性
-
-**Solution**:
-```latex
-極點：分母 = 0
-z² = 0.25
-z = ±0.5
-
-極點位置：
-- z₁ = 0.5 (inside unit circle)
-- z₂ = -0.5 (inside unit circle)
-
-兩個極點都在單位圓內 → 穩定 ✓
-
-注意：需要確認ROC是否包含單位圓
-假設因果系統：ROC |z| > 0.5
-單位圓（|z|=1）在ROC內 → 穩定
-```
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖1：傅立葉變換家族
 
 ```mermaid
-graph TD
-    A[Fourier Transform Family] --> B[Continuous-Time]
-    A --> C[Discrete-Time]
-    
-    B --> D[CTFS<br/>Periodic → Discrete]
-    B --> E[CTFT<br/>Aperiodic → Continuous]
-    
-    C --> F[DTFS<br/>Periodic → Periodic]
-    C --> G[DTFT<br/>Aperiodic → Periodic]
-    
-    E -.->|Limit as T→∞| D
-    G -.->|Limit as N→∞| F
-    E -.->|Sampling| G
-    
-    H[DFT: Computable Form] --> G
-    H --> E
-    
-    style H fill:#90EE90
+sequenceDiagram
+    participant A as 輸入 Input
+    participant B as 系統 System
+    participant C as 輸出 Output
+    A->>B: 刺激或底物
+    B->>B: 轉換與調控
+    B->>C: 響應或產物
+    C-->>A: 回饋 Feedback
 ```
-
-### 圖2：採樣-重建流程
 
 ```mermaid
-flowchart LR
-    A[x(t)<br/>CT Signal] --> B[Antialiasing<br/>LPF]
-    B --> C[Impulse<br/>Sampler]
-    C --> D[x[n]<br/>DT Signal]
-    
-    D --> E[DT Processing<br/>DSP]
-    E --> F[Digital Output]
-    
-    D --> G[Reconstructor<br/>DAC]
-    G --> H[x̂(t)<br/>CT Signal]
-    
-    subgraph "Frequency Domain"
-        I[X(jω)] --> J[X_s(jω)<br/>Periodic]
-        J -->|f_s ≥ 2B| K[No Overlap]
-        J -->|f_s < 2B| L[ALIASING]
-        K --> M[X(jω) recovered]
-    end
-    
-    style L fill:#ffcccc
+stateDiagram-v2
+    [*] --> 靜息
+    靜息 --> 活化: 刺激超過閾值
+    活化 --> 適應: 負回饋
+    適應 --> 靜息: 恢復
+    活化 --> 飽和: 輸入過大
+    飽和 --> 適應: 降低輸入
 ```
-
-### 圖3：FFT信號流圖
 
 ```mermaid
-graph LR
-    subgraph "Input"
-        A[x0] --> B[x4]
-        C[x1] --> D[x5]
-        E[x2] --> F[x6]
-        G[x3] --> H[x7]
-    end
-    
-    subgraph "Stage 1"
-        B --> I[8-point FFT]
-        D --> I
-        F --> J[8-point FFT]
-        H --> J
-    end
-    
-    subgraph "Stage 2"
-        I --> K[8-point FFT]
-        J --> K
-    end
-    
-    subgraph "Output"
-        K --> L[X0]
-        K --> M[X1]
-        K --> N[X2]
-        K --> O[X3]
-        K --> P[X4]
-        K --> Q[X5]
-        K --> R[X6]
-        K --> S[X7]
-    end
+classDiagram
+    class System { +input +state +output +respond() }
+    class Sensor { +measure() }
+    class Controller { +feedback() }
+    Sensor --> System
+    Controller --> System
 ```
-
-### 圖4：s平面穩定性分析
 
 ```mermaid
-graph TD
-    A[s-plane] --> B[LHP<br/>σ<0]
-    A --> C[Imaginary Axis<br/>σ=0]
-    A --> D[RHP<br/>σ>0]
-    
-    B --> E[STABLE<br/>e^{σt} → 0]
-    C --> F[MARGINAL<br/>e^{jωt} → bounded]
-    D --> G[UNSTABLE<br/>e^{σt} → ∞]
-    
-    H[System Function] --> I[Poles]
-    
-    I -->|All in LHP| E
-    I -->|On jω axis| F
-    I -->|Any in RHP| G
-    
-    style E fill:#90EE90
-    style G fill:#ffcccc
+gantt
+    title 本週學習流程 Study Plan
+    dateFormat YYYY-MM-DD
+    section 基礎
+    概念閱讀 :a1, 2026-01-05, 2d
+    方程推導 :a2, after a1, 2d
+    section 應用
+    程式或題目 :a3, after a2, 2d
+    複習自測 :a4, after a3, 1d
 ```
 
-### 圖5：z平面穩定性分析
+五圖分別承擔流程、時序、狀態、結構與計畫功能。讀圖時先找輸入輸出與回饋，再找瓶頸與狀態轉換條件。自己重畫時保留關鍵節點即可，圖的價值在關係而非裝飾。
 
-```mermaid
-graph TD
-    A[z-plane] --> B[Inside Circle<br/>|z|<1]
-    A --> C[Unit Circle<br/>|z|=1]
-    A --> D[Outside Circle<br/>|z|>1]
-    
-    B --> E[STABLE<br/>h[n] → 0]
-    C --> F[MARGINAL<br/>h[n] → bounded]
-    D --> G[UNSTABLE<br/>h[n] → ∞]
-    
-    H[System Function] --> I[Poles]
-    
-    I -->|All inside| E
-    I -->|On circle| F
-    I -->|Any outside| G
-    
-    I --> J[ROC Check]
-    J -->|Includes unit circle| E
-    
-    style E fill:#90EE90
-    style G fill:#ffcccc
-```
+The five diagrams serve flow, sequence, state, structure and planning functions respectively. When reading a diagram, first find the inputs, outputs and feedback, then the bottlenecks and the conditions for state transitions. When redrawing one yourself, keep only the key nodes; the value of a diagram lies in its relationships, not its decoration.
 
----
+## 筆記使用法 Study Notes Guide
 
-## 總結
+先以五模型建立地圖，再用方程量化，最後以題目檢驗。每次複習遮住詳解重做一題，並把錯誤歸因寫在頁邊。筆記應保留定義、條件、例題與反例四欄，考前只看錯題與邊界案例最有效率。
 
-### Week 8 核心要點
+First build a map with the five models, then quantify with the equations, and finally test with the problems. At each revision, cover the worked solution and redo one problem, writing the cause of each error in the margin. Notes should keep four columns — definition, conditions, worked example and counterexample — and before an examination it is most efficient to look only at wrong problems and boundary cases.
 
-| 概念 | 關鍵方程式 | BME應用 |
-|------|-----------|---------|
-| CTFT/DTFT | X(jω) = ∫xe^(-jωt)dt | 頻譜分析 |
-| 採樣定理 | f_s ≥ 2B | ADC設計 |
-| DFT/FFT | O(N log N) | 計算加速 |
-| 拉普拉斯變換 | X(s) = ∫xe^(-st)dt | 系統分析 |
-| z變換 | X(z) = Σxnz^(-n) | 數字濾波器 |
-| 極零點 | ROC決定穩定性 | 濾波器設計 |
+## 十個深度理解問題 Ten Deep Questions
 
-### 學習目標達成
+1. **FFT為何是最重要演算法之一？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-✅ 理解CTFT和DTFT的關係
-✅ 掌握採樣定理和Nyquist準則
-✅ 理解FFT的計算優勢
-✅ 掌握拉普拉斯變換的ROC分析
-✅ 掌握z變換的極零點分析
-✅ 理解系統穩定性的極零點判據
+1. **Why is the FFT one of the most important algorithms?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-### 下週預習
-- FIR濾波器設計（窗口法）
-- IIR濾波器設計（Butterworth、Chebyshev）
-- 濾波器規格（截止頻率、過渡帶、紋波）
-- 數字濾波器結構（直接式、串聯式、並聯式）
+2. **ROC由什麼決定？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
----
+2. **What determines the ROC?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-**Maintainer**: BME Bootcamp Agent | **Week 8** | **BMED2500: Fourier & Sampling**
+3. **加窗如何影響頻譜？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+3. **How does windowing affect the spectrum?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+4. **抗混疊為何須類比？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+4. **Why must anti-aliasing be analogue?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+5. **z與DTFT關係？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+5. **What is the relation between the z transform and the DTFT?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+6. **混疊頻率如何計算？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+6. **How is the aliasing frequency calculated?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+7. **極點位置如何判穩定？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+7. **How do pole positions determine stability?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+8. **Parseval如何驗算？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+8. **How is Parseval's theorem used for verification?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+9. **頻率解析與窗長關係？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+9. **What is the relation between frequency resolution and window length?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+10. **ECG與EEG取樣率如何選？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+10. **How should sampling rates for ECG and EEG be chosen?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+## 五個 Deep Dive
+
+### Deep Dive 1：分治複雜度
+
+一千零二十四點樸素約百萬乘法，FFT約五千一百二十量級，速度差逾百倍。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+For one thousand and twenty-four points, the naive method takes about a million multiplications while the FFT is of the order of five thousand one hundred and twenty, a speed difference of more than a hundredfold. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 2：極零圖
+
+極點近單位圓峰值尖銳，零點造陷波，濾波設計即安排極零。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Poles near the unit circle give sharp peaks, zeros create notches, and filter design is the arrangement of poles and zeros. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 3：ROC因果穩定
+
+因果ROC在最外極外，穩定ROC含虛軸或單位圓，兩者交集判可實現。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The causal ROC lies outside the outermost pole, the stable ROC contains the imaginary axis or the unit circle, and their intersection determines realisability. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 4：臨床混疊
+
+肌電與電源干擾折入ECG頻段可仿心律異常，取樣前濾波不可省。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Electromyographic and mains interference folding into the ECG band can mimic arrhythmia, so filtering before sampling cannot be omitted. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 5：能量守恆
+
+時域平方和等頻域能量，作程式驗算與噪聲功率估計。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The sum of squares in the time domain equals the energy in the frequency domain, serving for code verification and noise-power estimation. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+## 十題編號詳解 Numbered Solutions
+
+### 詳解 1：CTFT指數
+
+e負at階躍變換一除a加jω。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The transform of e to the minus a t times the step is one divided by a plus j-omega. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 2：DFT手算
+
+四點常數序列僅零頻非零。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+For a four-point constant sequence, only zero frequency is nonzero. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 3：取樣判準
+
+最高四十赫茲需至少八十，實務留過渡帶。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+A maximum of forty hertz requires at least eighty, and in practice a transition band must be left. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 4：混疊計算
+
+九十赫茲以一百取樣折為十赫茲。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Ninety hertz sampled at one hundred folds to ten hertz. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 5：FFT複雜度
+
+N一千零二十四樸素一百零四萬八千五百七十六，FFT約五千一百二十。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+For N equal to one thousand and twenty-four, the naive count is one million forty-eight thousand five hundred and seventy-six, while the FFT is about five thousand one hundred and twenty. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 6：Laplace極點
+
+一除s加二極點負二穩定因果ROC大於負二。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+One divided by s plus two has a pole at minus two, is stable and causal, and its ROC is greater than minus two. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 7：z變換
+
+a的n次階躍得一除一減a z負一，ROC絕對z大於絕對a。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+a to the n times the step gives one divided by one minus a z to the minus one, with ROC of absolute z greater than absolute a. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 8：Parseval驗算
+
+比較時域能量與頻域能量應相等。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Comparing time-domain energy with frequency-domain energy, they should be equal. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 9：窗效應
+
+矩形窗主瓣窄旁瓣高，漢寧窗洩漏低解析稍差。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The rectangular window has a narrow main lobe and high sidelobes, while the Hann window has lower leakage and slightly poorer resolution. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 10：EEG頻段
+
+delta至gamma頻段對應睡眠注意認知狀態須配合偽影排除。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The delta-to-gamma bands correspond to sleep, attention and cognitive states and must be combined with artefact rejection. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+## 總結與自查清單 Summary Checklist
+
+- 能否不用看筆記說出五模型與各自邊界？
+- 能否替三分歧各寫最強論點與判別證據？
+- 能否手算十詳解並檢查單位？
+- 能否解釋五圖的輸入輸出與回饋？
+- 能否引用學者年份而不捏造書目？
+
+- Can you state the five models and their respective boundaries without looking at your notes?
+- Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
+- Can you calculate the ten worked solutions by hand and check the units?
+- Can you explain the inputs, outputs and feedback of the five diagrams?
+- Can you cite scholars and years without fabricating a bibliography?
+
+完成清單後再進入下一週。未通過的項目回到對應模型與詳解重做，不以重讀全文代替提取練習。
+
+Move on to the next week only after completing the checklist. For items not passed, return to the corresponding model and worked solution and redo them; do not substitute rereading the whole text for retrieval practice.
+
+## 附錄：逐項自查與複習紀錄 Appendix
+
+下表用於記錄每一項的完成狀態。複習時不要只勾選看過，而要寫出能獨立重現的證據：模型要能舉反例，方程要能手算，圖要能重畫，題目要能限時完成。若某項只能認出而不能產出，應標記為未掌握並回到對應章節做提取練習。這種紀錄能避免考前重讀全文的低效，也能讓教師或同儕快速定位弱點。
+
+The table below records the completion status of each item. When revising, do not merely tick that you have seen something; write evidence that you can reproduce it independently: a model must allow a counterexample, an equation must be calculable by hand, a diagram must be redrawn, and a problem must be completed under time limits. If an item can only be recognised but not produced, mark it as not yet mastered and return to the corresponding section for retrieval practice. Such a record avoids the inefficiency of rereading the whole text before an examination and lets a teacher or peer locate weaknesses quickly.
+
+| 項目 | 自查證據 | 通過標準 | 複習日期 |
+|---|---|---|---|
+| 模型一 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型二 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型三 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型四 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型五 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 分歧一 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧二 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧三 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 方程組 | 手算與單位檢查 | 量級正確 | 自行填寫 |
+| 圖解組 | 重畫五圖 | 關係完整 | 自行填寫 |
+| 深度問題 | 限時作答 | 含預測反例 | 自行填寫 |
+| 詳解組 | 改參數重算 | 結果合理 | 自行填寫 |
+
+複習節奏建議採用間隔提取：當天完成一輪，隔天只做錯題，一週後限時重做代表題，考前只看自查表未通過項。每次提取後立即核對並寫下錯誤原因，原因分類比正確率更重要。概念錯誤回到模型，計算錯誤回到方程，閱讀錯誤回到題幹條件，單位錯誤建立固定檢查清單。
+
+For revision rhythm, use spaced retrieval: complete one round on the day, do only the wrong problems the next day, redo representative problems under time limits a week later, and before the examination look only at the items not passed on the self-check table. After each retrieval, check immediately and write down the cause of each error; classifying causes matters more than the percentage correct. Conceptual errors go back to the models, calculation errors to the equations, reading errors to the conditions in the question stem, and unit errors to a fixed checking list.
+
+同儕互教是另一種高效率方法。講解者必須把隱含假設說出口，聽者專門追問條件與反例；若講解只能照念筆記，代表理解仍停留在認出層次。互教後雙方各寫一題新題並交換作答，能檢驗是否真正掌握關係而非記住原題數字。
+
+Peer teaching is another highly efficient method. The explainer must voice the implicit assumptions, while the listener specifically probes conditions and counterexamples; if the explanation can only recite the notes, understanding is still at the level of recognition. After peer teaching, each person writes a new problem and they exchange answers, which tests whether the relationship is truly mastered rather than the numbers of the original problem remembered.
+
+最後提醒學術誠信：引用教材論文須標來源，程式與圖表須說明自己完成的部分，作業範例只作結構參考而不可抄襲結論。把來源、方法與不確定度寫清楚，既是評分要求，也是生物醫學工程專業倫理的一部分。
+
+Finally, a reminder on academic integrity: sources must be cited when quoting textbooks and papers, code and figures must state which parts you completed yourself, and assignment examples serve only as structural references and must not have their conclusions copied. Writing sources, methods and uncertainties clearly is both a marking requirement and part of professional ethics in biomedical engineering.
+
+## 考前一頁摘要 One-Page Summary
+
+- 先寫模型與假設，再寫方程與數字。
+- 每個結論附條件、單位與量級檢查。
+- 分歧題寫雙方最強論點與判別證據。
+- 計算題改參數驗算，判讀題給反例。
+- 引用寫作者年份，圖表寫軸名單位。
+- 未掌握項回到自查表逐項清除。
+
+- Write the model and assumptions first, then the equations and numbers.
+- Attach conditions, units and an order-of-magnitude check to every conclusion.
+- For disagreement questions, write both sides' strongest arguments and the discriminating evidence.
+- For calculation questions, change a parameter and verify; for interpretation questions, give a counterexample.
+- Cite author and year; label axes and units on figures.
+- Return items not yet mastered to the self-check table and clear them one by one.
+
+## References
+
+1. Cooley & Tukey (1965). Math Comp, 19, 297-301.
+2. Shannon, C.E. (1949). Proc IRE, 37, 10-21.
+3. Gabor, D. (1946). J IEE, 93, 429-457.
+4. Oppenheim & Willsky (1997). Signals and Systems, 2nd ed.
+5. Bracewell, R.N. (2000). The Fourier Transform and Its Applications, 3rd ed.

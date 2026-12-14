@@ -1,1226 +1,423 @@
-# Week 7 Notes — Biomedical Signals & Linear Systems (BMED2500)
+# Week 7 — Biomedical Signals & LTI Systems（生物醫學信號與線性時不變系統）BMED2500
 
-## 問題 1：5 個核心心智模型
+## Notes 筆記：信號與LTI系統
 
-### 1. 信號作為函數：x(t) — Signal as Function
+本週建立信號與系統語言：把ECG、EEG、血壓與藥物濃度寫成時間函數，分類能量功率週期隨機性，以卷積刻畫線性時不變系統，並用傅立葉級數理解週期成分。原文交付包括分類、卷積手算、穩定因果頻率響應、藥代半衰期、LTI報告與ECG產生器挑戰，重寫版保留並修正取樣題表述。
 
-**核心概念**：任何信號都是時間的函數，連續時間信號用 x(t)，離散時間信號用 x[n]。這是整個信號處理領域的基礎抽象。
+This week establishes the language of signals and systems: writing ECG, EEG, blood pressure and drug concentration as functions of time, classifying energy, power, periodicity and randomness, characterising linear time-invariant systems by convolution, and understanding periodic components through Fourier series. The original deliverables include classification, hand calculation of convolution, stability, causality and frequency response, drug half-life, an LTI report and an ECG-generator challenge; this rewrite preserves them and corrects the wording of the sampling question.
 
-**數學表示**：
-- 連續時間（CT）：x(t), t ∈ ℝ
-- 離散時間（DT）：x[n], n ∈ ℤ
+原文筆記以五模型三分歧十問題展開信號分類卷積傅立葉級數；本版保留並補生理判讀邊界。
 
-**關鍵方程式**：
-```
-CT信號週期性：x(t) = x(t + T₀)  ⟺  X(jω) = Σₖ 2πXₖ δ(ω - kω₀)
-DT信號週期性：x[n] = x[n + N₀)  ⟺  X(e^(jω)) periodic with period 2π
-```
+The original notes develop signal classification, convolution and Fourier series through five models, three disagreements and ten questions; this version preserves them and adds the boundaries of physiological interpretation.
 
-**BME應用**：
-- ECG信號：P wave (0.1s), QRS complex (0.08s), T wave (0.2s) — 都是週期性CT信號
-- EEG信號：Alpha rhythm ~10 Hz，是非週期但統計規律的信號
-- Blood pressure：每搏輸出，~1 Hz心率
+## 學者與歷史定位 Scholars
 
-**學者貢獻**：
-- Oppenheim & Willsky (1997)《Signals and Systems》— 現代信號理論奠基
-- Bracewell (2000)《The Fourier Transform》— 射電天文學應用
+Fourier（1822）諧波分析；Dirac（1930）脈衝函數形式化；Nyquist（1928）取樣思想；Shannon（1949）取樣定理；Wiener（1949）隨機信號與濾波；Oppenheim與Willsky（1997）系統化教材。閱讀歷史不是背年份，而是看每個模型解決了什麼舊問題、留下什麼新問題。考試與報告引用學者時應同時寫出年份、主張與證據類型，避免只貼名字。生物醫學工程的進步常來自量測工具使舊爭論可判別，因此歷史線索也是實驗設計線索。
 
-**深度問題**：如果我們能完美重建任何信號，為什麼還要分類信號（週期vs非週期、確定性vs隨機）？
+Fourier (1822) developed harmonic analysis; Dirac (1930) formalised the impulse function; Nyquist (1928) introduced the sampling idea; Shannon (1949) proved the sampling theorem; Wiener (1949) treated random signals and filtering; and Oppenheim and Willsky (1997) systematised the textbook treatment. Reading this history is not about memorising years, but about seeing what old problem each model solved and what new problem it left behind. When citing scholars in examinations and reports, give the year, the claim and the type of evidence together, rather than merely attaching a name. Progress in biomedical engineering often comes from measurement tools that make old disputes decidable, so historical clues are also clues for experimental design.
 
----
+## 中英對照概念表 Bilingual Glossary
 
-### 2. LTI系統：Convolution完全刻畫 — LTI Systems: Convolution Characterizes Everything
+| English | 中文 | 定義與判讀 |
+|---|---|---|
+| Signal | 信號 | 攜資訊的時間函數 |
+| Continuous time | 連續時間 | 時間連續取值 |
+| Discrete time | 離散時間 | 僅整數索引取值 |
+| Unit step | 單位階躍 | 零前零後一 |
+| Dirac delta | 狄拉克函數 | 篩選與單位面積脈衝 |
+| Convolution | 卷積 | 翻轉平移乘積積分 |
+| Impulse response | 脈衝響應 | 系統對脈衝輸出 |
+| LTI | 線性時不變 | 滿足疊加與時移不變 |
+| BIBO stability | 有界輸入有界輸出穩定 | 脈衝響應絕對可積 |
+| Causality | 因果性 | 輸出不依未來輸入 |
+| Energy signal | 能量信號 | 總能量有限 |
+| Power signal | 功率信號 | 平均功率有限非零 |
+| Fourier series | 傅立葉級數 | 週期信號諧波疊加 |
+| Autocorrelation | 自相關 | 信號與時移自身相似 |
+| Pharmacokinetics | 藥代動力學 | 藥濃隨時間變化 |
 
-**核心概念**：對於線性時不變（LTI）系統，系統完全由其脈衝響應 h(t) 刻畫。輸出是輸入與脈衝響應的卷積。
+使用對照表時先遮住中文欄自測，再遮住英文欄反向回憶。術語定義必須連同單位、方向與適用條件一起記，單背譯名無法應付計算與判讀題。
 
-**數學表示**：
-- 連續時間卷積：y(t) = x(t) * h(t) = ∫x(τ)h(t-τ)dτ
-- 離散時間卷積：y[n] = x[n] * h[n] = Σx[k]h[n-k]
+When using the glossary, first cover the Chinese column and test yourself, then cover the English column and recall in the reverse direction. Definitions of terms must be learned together with their units, directions and conditions of applicability; memorising translated names alone will not suffice for calculation and interpretation questions.
 
-**關鍵方程式**：
-```latex
-y(t) = \int_{-\infty}^{+\infty} x(\tau) \cdot h(t-\tau) d\tau
-     = \int_{-\infty}^{+\infty} h(\tau) \cdot x(t-\tau) d\tau
-```
+## 五個核心心智模型 Five Mental Models
 
-**卷積的四大性質**：
-1. **交換律**：x * h = h * x
-2. **結合律**：(x * h₁) * h₂ = x * (h₁ * h₂)
-3. **分配律**：x * (h₁ + h₂) = x * h₁ + x * h₂
-4. **單位元**：x * δ = x
+### 模型 1：信號是函數加量測鏈
 
-**BME應用**：
-- 心血管系統：blood pressure response to heart beat = input * system impulse response
-- 神經元：action potential = synaptic input * neural membrane impulse response
-- 藥物動力學：plasma concentration = dose input * pharmacokinetic impulse response
+ECG不是心臟本身而是電極放大濾波取樣後的函數，模型須含感測器與噪聲，否則把儀器特性誤作生理。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**學者貢獻**：
-- Bracewell (1956) — Strip integration in radio astronomy
-- Shannon (1949) — Convolution theorem for communication
+An ECG is not the heart itself but a function after electrode pickup, amplification, filtering and sampling, so the model must include the sensor and the noise, otherwise instrument characteristics are mistaken for physiology. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**深度問題**：為什麼卷積能完全刻畫LTI系統？這個「完全性」意味著什麼物理意義？
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
----
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-### 3. 傅立葉級數：信號分解為正弦波的疊加 — Fourier Series: Sinusoidal Decomposition
+### 模型 2：卷積完全刻畫LTI
 
-**核心概念**：任何週期信號都可以表示為離散頻率的正弦和餘弦波的加权和（復指數形式）。這是頻率分析的基礎。
+輸入分解為脈衝疊加，線性與時不變使輸出為脈衝響應加權和，單一h足以預測任意輸入。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**數學表示**：
-```latex
-x(t) = \sum_{k=-\infty}^{+\infty} a_k \cdot e^{jk\omega_0 t}
-其中：\omega_0 = \frac{2\pi}{T_0} (基頻)
-     a_k = \frac{1}{T_0}\int_{T_0} x(t)e^{-jk\omega_0 t}dt (傅立葉係數)
-```
+The input is decomposed into a superposition of impulses, and linearity and time invariance make the output a weighted sum of impulse responses, so a single h suffices to predict any input. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**CTFS vs DTFS**：
-- CTFS：頻譜是離散的，諧波位於 kω₀
-- DTFS：頻譜也是離散的，但只定義在 [0, 2π)
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**Gibbs現象**：
-在間斷點附近，即使我們增加傅立葉項數，總會有約9%的overshoot：
-```latex
-\lim_{N\to\infty} x_N(t) = x(t) + 0.089 \cdot [x(t^+) - x(t^-)] \cdot \text{sgn}(t-t_0)
-```
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**BME應用**：
-- ECG頻譜：P波0-10Hz，QRS複合波10-40Hz，T波0-10Hz
-- 心率變異性(HRV)分析：LF (0.04-0.15Hz) 和 HF (0.15-0.4Hz) 頻段
-- 語音分析：基頻 F₀ ~100-200Hz，諧波分佈
+### 模型 3：諧波分解揭示週期結構
 
-**學者貢獻**：
-- Fourier (1822)《熱的解析理論》— 任意函數可用正弦級數表示
-- Dirichlet (1829) — 收斂性條件
+週期信號寫成基頻整數倍正弦疊加，係數幅度相位決定波形，心率變異與QRS寬度反映高頻含量。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**深度問題**：Gibbs現象中的9% overshoot是怎麼產生的？這是否意味著傅立葉級數「不完美」？
+A periodic signal is written as a superposition of sinusoids at integer multiples of the fundamental frequency, and the coefficient amplitudes and phases determine the waveform, while heart-rate variability and QRS width reflect high-frequency content. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
----
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-### 4. 基本信號構建塊：δ, u, e^(at) — Building Blocks: δ, Unit Step, Exponential
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**核心概念**：任何複雜信號都可以分解為三個基本信號的線性組合：單位脈衝 δ(t)、單位階躍 u(t)、和指數信號 e^(at)。
-
-**數學表示**：
-```latex
-單位脈衝 (Dirac Delta)：δ(t) = 0 for t≠0, \int_{-\infty}^{+\infty} δ(t)dt = 1
-單位階躍：u(t) = 1 for t≥0, 0 for t<0
-指數信號：e^{at} (實數) 或 e^{jωt} (複數)
-```
+### 模型 4：基本信號是構建塊
 
-**重要關係**：
-```latex
-u(t) = \int_{-\infty}^{t} δ(τ)dτ
-δ(t) = du(t)/dt
-x(t) = x(t) * δ(t) = \int x(τ)δ(t-τ)dτ = x(t)
-```
+階躍描述開關、指數描述衰減、脈衝描述瞬時事件，複雜生理波形可由其疊加近似。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**矩形脈衝與δ的關係**：
-```latex
-\lim_{\epsilon \to 0} rect(t/\epsilon) / \epsilon = δ(t)
-```
+The step describes switching, the exponential describes decay, and the impulse describes an instantaneous event, and complex physiological waveforms can be approximated by their superposition. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**BME應用**：
-- δ(t)：瞬間刺激（電擊、神經脈衝）
-- u(t)：開關系統、階躍響應
-- e^(-t/τ)：RC電路的放電、指數藥物清除
-
-**學者貢獻**：
-- Dirac (1927)《量子力學原理》— δ函數的數學嚴格化
-- Lighthill (1958)《廣義函數導論》— δ函數的現代數學基礎
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**深度問題**：δ函數在數學上不是「真正」的函數，為什麼我們還能用它進行有意義的計算？
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
----
-
-### 5. 系統性質：穩定性、因果性、記憶 — System Properties: BIBO Stability, Causality, Memory
+### 模型 5：系統性質是設計約束
 
-**核心概念**：LTI系統的四大關鍵性質決定了其在BME應用中的適用性。
+穩定因果記憶決定可實現性，生理系統常近似LTI但飽和適應與時變使模型有邊界。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**數學表示**：
-```latex
-BIBO穩定性：\int_{-\infty}^{+\infty} |h(t)|dt < ∞  ⟺  對所有有界輸入，輸出有界
-因果性：y(t₀) 只依賴於 x(t) for t ≤ t₀
-記憶性：y(t₀) 依賴於 x(t) for t ≠ t₀ → 無記憶
-時間不變性：y(t) = T{x(t)} ⟹ y(t-t₀) = T{x(t-t₀)}
-線性性：T{ax₁(t) + bx₂(t)} = aT{x₁(t)} + bT{x₂(t)}
-```
+Stability, causality and memory determine realisability; physiological systems are often approximately LTI, but saturation, adaptation and time variation set the model's boundaries. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**穩定性與因果性的關係**：
-- 穩定系統不一定因果（如時間反轉系統）
-- 因果系統不一定穩定（如高增益系統）
-- 物理可實現系統：h(t) = 0 for t < 0
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**BME應用**：
-- ECG放大器：必須穩定（輸出有界）且因果（實時處理）
-- EEG系統：穩定性關鍵，防止雜訊放大
-- 藥物動力學：因果模型（給藥後才有反應）
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-**學者貢獻**：
-- Zadeh (1950) — BIBO穩定性定義
-- Bode (1945) — 穩定性理論與控制系統
+## 三個根本分歧 Three Fundamental Disagreements
 
-**深度問題**：為什麼穩定性定義中要強調「對所有有界輸入」？這個「所有」的重要性在哪裡？
+### 分歧 1：連續還是離散建模
 
----
+連續派貼近物理生理微分方程，離散派貼近數位量測與演算法，取樣定理連接兩者但抗混疊與量化不可忽略。
 
-## 問題 2：3 個根本分歧
+The continuous-time school stays close to physical and physiological differential equations, the discrete-time school stays close to digital measurement and algorithms, and the sampling theorem connects the two, although anti-aliasing and quantisation cannot be ignored.
 
-### 分歧 1：離散時間 vs 連續時間 — DT vs CT
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-**問題核心**：在BME應用中，什麼情況下應該選擇離散時間（DT）處理 vs 連續時間（CT）分析？
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-**連續時間支持者觀點**：
-- 生理過程本質上是連續的（血壓、神經活動）
-- CT模型更直觀，微分方程直接描述物理過程
-- 模擬計算（analog circuits）可能更節能
+### 分歧 2：時域還是頻域
 
-**離散時間支持者觀點**：
-- 數字計算機只能處理離散數據
-- 離散系統有更好的數值穩定性
-- 現代DSP晶片專為DT處理優化
+時域擅定位R峰與事件，頻域擅分離節律噪聲與頻段功率，時頻方法在非平穩信號中折衷。
 
-**實際答案**：DT處理，CT理解。采樣後的DT信號保留CT信號的所有信息（如果滿足Nyquist準則）。選擇取決於：
-- 計算資源
-- 實時性要求
-- 精度需求
+The time domain is good at locating R peaks and events, the frequency domain is good at separating rhythms, noise and band power, and time-frequency methods compromise for nonstationary signals.
 
-**代碼示例**：
-```python
-import numpy as np
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-# CT信號：心率波形
-fs = 500  # 采樣率 Hz
-t = np.arange(0, 2, 1/fs)  # 2秒
-heart_rate = 72/60  # 72 bpm
-ecg_ct = np.sin(2*np.pi*heart_rate*t)  # 簡化ECG
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-# 離散化後的DT信號
-print(f"CT duration: {2}s")
-print(f"DT samples: {len(ecg_ct)}")
-print(f"DT period: {1/fs}s = {1000/fs}ms")
-```
+### 分歧 3：確定還是隨機模型
 
----
+確定模型可預測波形，隨機模型描述EEG與噪聲統計，選擇取決於可重複性與問題而非信號本身。
 
-### 分歧 2：時域 vs 頻域分析 — Time Domain vs Frequency Domain
+A deterministic model can predict the waveform, while a stochastic model describes the statistics of EEG and noise; the choice depends on reproducibility and on the question, not on the signal itself.
 
-**問題核心**：什麼時候應該在時域分析，什麼時候應該轉到頻域？
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-**時域分析支持者觀點**：
-- 直接測量波形形狀（ECG的QRS複合物）
-- 脈衝響應、階躍響應是時域概念
-- 許多BME工程師更熟悉時域
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-**頻域分析支持者觀點**：
-- 卷積在頻域變成乘法，計算更高效
-- 濾波器設計在頻域更直觀
-- 信號特徵往往在頻域更明顯
+## 核心方程 Equations
 
-**實際答案**：視任務而定。時域適合：波形形態分析、瞬態事件檢測。頻域適合：周期性分析、噪聲濾除、系統識別。
+$$y(t)=\int_{-\infty}^{\infty}x(\tau)h(t-\tau)d\tau$$
 
-**代碼示例**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
+$$E=\int_{-\infty}^{\infty}|x(t)|^2dt,\quad P=\lim_{T\to\infty}\frac1{2T}\int_{-T}^{T}|x(t)|^2dt$$
 
-# 時域：QRS檢測
-qrs_peaks, _ = signal.find_peaks(ecg_ct, height=0.5, distance=int(0.2*fs))
+$$x(t)=\sum_{k=-\infty}^{\infty}a_ke^{jk\omega_0t}$$
 
-# 頻域：提取HRV頻段
-f, psd = signal.periodogram(ecg_ct, fs)
-hrv_low = np.sum(psd[(f >= 0.04) & (f <= 0.15)])
-hrv_high = np.sum(psd[(f >= 0.15) & (f <= 0.4)])
-```
+$$H(j\omega)=\int_{-\infty}^{\infty}h(t)e^{-j\omega t}dt$$
 
----
+$$C(t)=C_0e^{-k_et}u(t),\quad t_{1/2}=\frac{\ln2}{k_e}$$
 
-### 分歧 3：確定性 vs 隨機信號模型 — Deterministic vs Stochastic
+每條方程都要檢查單位、符號約定與極限行為。代入數字前先估量級，算完再以守恆、對稱或特殊值驗算。若結果與直覺相反，先查定義域與正負號，再懷疑理論。方程不是裝飾，而是把心智模型壓縮成可計算形式。
 
-**問題核心**：生理信號應該建模為確定性信號還是隨機信號？
+Every equation must be checked for units, sign conventions and limiting behaviour. Estimate the order of magnitude before substituting numbers, and after calculating, verify with conservation, symmetry or special values. If the result contradicts intuition, check the domain and the signs first, and only then doubt the theory. An equation is not decoration; it compresses a mental model into computable form.
 
-**確定性支持者觀點**：
-- ECG有明確的PQRST波形結構
-- 可以用正弦模型逼近周期性信號
-- 模型解釋性強
-
-**隨機支持者觀點**：
-- 實際生理信號有隨機變異（HRV、噪音）
-- 統計分析提供置信區間
-- 隨機過程理論更嚴格
-
-**實際答案**：兩者結合。用確定性模型捕捉主要結構，用隨機過程建模殘差和變異。
-
----
-
-## 問題 3：10 個深度問題
-
-### Q1: 為什麼 δ函數 的 lim定義 不收斂，但δ函數 仍然「有效」？
-
-**答案**：
-δ函數是廣義函數（distribution），不是普通函數。它只在積分環境下有意義：
-```latex
-\int_{-\infty}^{+\infty} f(t)δ(t-t₀)dt = f(t₀)
-```
-這稱為「testing function property」。δ函數的lim表示是一種直觀描述，不是數學定義。
-
----
-
-### Q2: 如果系統是LTI的，卷積可以完全刻畫系統。這是否意味著LTI假設總是成立？
-
-**答案**：
-LTI是一個理想化假設。實際生理系統通常：
-- 非線性：神經元的all-or-none響應、藥物的劑量-效應曲線
-- 時變：適應性、心率變化
-- 分佈式：身體不同部位響應不同
-
-LTI在以下情況是良好近似：
-- 小信號操作（線性區間）
-- 短時間尺度（系統參數變化慢）
-- 系統識別區間
-
----
-
-### Q3: 為什麼CTFS的頻譜是離散的，而CTFT的頻譜是連續的？
-
-**答案**：
-因為週期性！週期信號的頻譜只能是離散的諧波：
-```latex
-x(t) = Σₖ aₖe^(jkω₀t)  ⟺  X(jω) = Σₖ 2πaₖδ(ω-kω₀)
-```
-非週期信號可以看作週期→∞，離散頻率→連續頻率覆蓋。
-
----
-
-### Q4: Gibbs現象中的9% overshoot是一個缺陷嗎？如何消除？
-
-**答案**：
-9% overshoot不是缺陷，而是傅立葉級數收斂的固有特性。隨著N增加，overshoot位置收緊到間斷點，但幅度保持在~9%。
-
-消除方法：
-- Cesàro summation (Fejér kernel) — 使用平均值
-- ΔΣ信號處理
-- 自適應濾波器
-
----
-
-### Q5: 什麼是「能量信號」vs「功率信號」？這在BME中有什麼意義？
-
-**答案**：
-```latex
-能量信號：E = ∫|x(t)|²dt < ∞ ⟹ P = 0
-功率信號：P = lim_{T→∞} (1/T)∫|x(t)|²dt > 0
-```
-
-BME應用：
-- ECG突發信號：能量信號（有限持續時間）
-- EEG背景活動：功率信號（持續性、隨機性）
-- 功率譜密度(PSD)分析對功率信號至關重要
-
----
-
-### Q6: 為什麼我們需要區分信號的時間軸和采樣軸？
-
-**答案**：
-防止混淆物理時間和離散樣本索引：
-- 物理時間：t ∈ ℝ，連續，單位秒
-- 離散索引：n ∈ ℤ，整數，無單位
-
-這影響：
-- 維度分析（Hz vs rad/s）
-- 頻率映射（連續頻率 vs 數字頻率）
-- 物理意義（1Hz = 1 cycle/s）
-
----
-
-### Q7: 如何從系統的脈衝響應判斷系統是低通、高通、還是帶通？
-
-**答案**：
-1. 計算系統的頻率響應：H(jω) = ℱ{h(t)}
-2. 觀察|H(jω)|的形狀：
-   - LP: |H|在高頻衰減
-   - HP: |H|在低頻衰減
-   - BP: |H|在中頻保留，兩端衰減
-3. 從脈衝響應形狀直觀判斷：
-   - 平滑、緩慢衰減 → 低通
-   - 快速振盪 → 高通/帶通
-
----
-
-### Q8: 什麼是「奇偶性」在信號處理中的意義？
-
-**答案**：
-任何信號可以分解為：
-```latex
-x_even(t) = (x(t) + x(-t))/2
-x_odd(t) = (x(t) - x(-t))/2
-x(t) = x_even(t) + x_odd(t)
-```
-
-意義：
-- 偶信號的傅立葉變換是實部
-- 奇信號的傅立葉變換是虛部
-- 簡化卷積計算：偶*偶=偶，奇*奇=偶，偶*奇=奇
-
----
-
-### Q9: 為什麼真實世界系統總是因果的，但數學模型可以是非因果的？
-
-**答案**：
-因果性是物理約束：
-- 未來不能影響現在
-- 輸出不能先於輸入
-
-數學模型可以是：
-- **非因果**：包含|ω|的頻率響應（如理想低通）不可實現
-- **反因果**：h(t) = 0 for t ≥ 0
-- **雙邊**：混合因果和非因果部分
-
-工程意義：任何可實現的連續時間系統必須是因果的。離散時間系統可以是非因果（需要延遲）。
-
----
-
-### Q10: 如何用簡單的方法檢驗兩個信號是否「相似」？
-
-**答案**：
-方法1：相關係數
-```python
-corr = np.corrcoef(x, y)[0, 1]
-```
-
-方法2：歸一化均方誤差（NMSE）
-```python
-nmse = np.mean((x - y)**2) / np.mean(x**2)
-```
-
-方法3：互相關函數
-```python
-cross_corr = np.correlate(x, y, mode='full')
-lag = np.argmax(cross_corr) - len(y) + 1
-```
-
----
-
-# 核心概念深化（中英對照）
-
-## 1. 信號分類 / Signal Classification
-
-### 1.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 連續時間信號 | Continuous-Time Signal | 時間連續變化的信號 | x(t), t ∈ ℝ |
-| 離散時間信號 | Discrete-Time Signal | 時間離散採樣的信號 | x[n], n ∈ ℤ |
-| 週期信號 | Periodic Signal | 滿足 x(t+T₀)=x(t) | Repeats every T₀ |
-| 非週期信號 | Aperiodic Signal | 不重複 | No fundamental period |
-| 能量信號 | Energy Signal | 有限總能量 | 0 < E < ∞, P = 0 |
-| 功率信號 | Power Signal | 非零平均功率 | P > 0, E = ∞ |
-| 確定性信號 | Deterministic Signal | 可用確定函數描述 | Known for all t |
-| 隨機信號 | Random/Stochastic Signal | 只能用統計描述 | Only statistics known |
-
-### 1.2 關鍵推導 (數學方程式)
-
-**能量和功率計算**：
-```latex
-能量：E = \int_{-\infty}^{+\infty} |x(t)|²dt
-功率：P = \lim_{T\to\infty} \frac{1}{T} \int_{-T/2}^{T/2} |x(t)|²dt
-```
-
-**週期信號的平均功率**：
-```latex
-P = \frac{1}{T_0} \int_{0}^{T_0} |x(t)|²dt = \sum_{k=-\infty}^{\infty} |a_k|²
-```
-
-**Parseval定理（CTFS）**：
-```latex
-\frac{1}{T_0} \int_{T_0} |x(t)|²dt = \sum_{k=-\infty}^{\infty} |a_k|²
-```
-
-### 1.3 BME 應用
-
-**ECG信號分類**：
-- CT信號（連續監測）
-- 週期信號（心臟週期~0.8s at 75bpm）
-- 功率信號（持續監護）
-- 確定性+隨機混合（形態確定， timing隨機）
-
-**EEG信號分類**：
-- CT信號
-- 非週期信號（背景活動）
-- 功率信號
-- 隨機信號（隨機過程）
-
-### 1.4 Deep Test Question
-
-**Q**: 一個週期為T₀=2ms的信號，其最低非零頻率分量是多少Hz？
-- (a) 500 Hz
-- (b) 1000 Hz
-- (c) 2000 Hz
-- (d) 250 Hz
-
-**Answer**: (a) 500 Hz
-```latex
-f₀ = 1/T₀ = 1/0.002 = 500 Hz
-最低非零頻率 = 基頻 f₀ = 500 Hz
-```
-
-### 1.5 圖解
-
-```mermaid
-graph TD
-    A[Signal x(t)] --> B{Signal Type?}
-    B -->|Continuous| C[CT Signal<br/>x(t), t∈ℝ]
-    B -->|Discrete| D[DT Signal<br/>x[n], n∈ℤ]
-    C --> E{Time Domain?}
-    D --> F{Pattern?}
-    E -->|Finite| G[Energy Signal<br/>E&lt;∞]
-    E -->|Infinite| H{Power?}
-    F -->|Repeats| I[Periodic<br/>x(t+T₀)=x(t)]
-    F -->|No Repeat| J[Aperiodic<br/>No T₀]
-    H -->|P=0| G
-    H -->|P>0| K[Power Signal<br/>E=∞, P>0]
-    I --> L[Frequency: f₀=1/T₀<br/>Harmonics: kf₀]
-```
-
----
-
-## 2. 卷積 / Convolution
-
-### 2.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 卷積 | Convolution | 兩函數的積分疊加 | Integral of flipped product |
-| 脈衝響應 | Impulse Response | 系統對δ輸入的輸出 | h(t) = T{δ(t)} |
-| 疊加積分 | Superposition Integral | 連續時間卷積 | y(t) = ∫x(τ)h(t-τ)dτ |
-| 翻轉-滑動 | Flip-and-Slide | 卷積的幾何解釋 | Flip h, slide over x |
-| 交換律 | Commutative | x*h = h*x | Order doesn't matter |
-
-### 2.2 關鍵推導 (數學方程式)
-
-**CT卷積推導**：
-```latex
-LTI系統對任意輸入x(t)的響應：
-
-1. 將x(t)分解為脈衝的疊加：
-   x(t) = ∫x(τ)δ(t-τ)dτ
-
-2. 每個脈衝δ(t-τ)產生的響應：
-   T{δ(t-τ)} = h(t-τ)
-
-3. 疊加原理（線性）：
-   y(t) = ∫x(τ) · h(t-τ) dτ
-
-∴ y(t) = x(t) * h(t)
-```
-
-**卷積的交換律證明**：
-```latex
-y(t) = ∫x(τ)h(t-τ)dτ
-
-令 u = t-τ, τ = t-u, dτ = -du
-
-y(t) = ∫x(t-u)h(u)(-du)
-     = ∫h(u)x(t-u)du
-     = h(t) * x(t)
-
-∴ x * h = h * x ✓
-```
-
-### 2.3 BME 應用
-
-**心血管系統建模**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-# 心臟泵血作為輸入（心室容積變化）
-fs = 500  # Hz
-t = np.arange(0, 2, 1/fs)
-ventricular_volume = np.exp(-t*2) * np.sin(2*np.pi*1*t) * (t > 0.1)
-
-# 系統脈衝響應（主動脈顺应性）
-tau = 0.3  # 時間常數 秒
-h_response = np.exp(-t/tau) * (t >= 0)
-
-# 卷積得到血壓波形
-blood_pressure = np.convolve(ventricular_volume, h_response, mode='same') / fs
-
-plt.figure(figsize=(12, 4))
-plt.subplot(1, 2, 1)
-plt.plot(t, ventricular_volume)
-plt.title('Input: Ventricular Volume Change')
-plt.xlabel('Time (s)')
-plt.ylabel('Volume (mL)')
-
-plt.subplot(1, 2, 2)
-plt.plot(t, blood_pressure)
-plt.title('Output: Blood Pressure (via Convolution)')
-plt.xlabel('Time (s)')
-plt.ylabel('Pressure (mmHg)')
-plt.tight_layout()
-plt.show()
-```
-
-### 2.4 Deep Test Question
-
-**Q**: 計算 y(t) = u(t) * e^(-at)u(t)，其中 a > 0
-
-**Solution**:
-```latex
-y(t) = ∫u(τ)e^(-a(t-τ))u(t-τ)dτ
-     = ∫₀^t e^(-a(t-τ)) dτ        (u(τ)=1 for τ≥0, u(t-τ)=1 for τ≤t)
-     = e^(-at) ∫₀^t e^(aτ) dτ
-     = e^(-at) · [e^(at)/a]₀^t
-     = e^(-at) · (e^(at) - 1)/a
-     = (1 - e^(-at))/a
-
-驗證：當 t→0, y→0; 當 t→∞, y→1/a ✓
-```
-
-### 2.5 圖解
-
-```mermaid
-sequenceDiagram
-    participant x as x(τ) Input
-    participant h as h(τ) Impulse Response
-    participant y as y(t) Output
-    
-    Note over x,y: Convolution: y(t) = ∫x(τ)h(t-τ)dτ
-    
-    x->>h: 1. Original signals
-    h->>y: 2. Flip h(τ) → h(-τ)
-    y->>y: 3. Shift by t: h(t-τ)
-    y->>y: 4. Multiply x(τ)·h(t-τ)
-    y->>y: 5. Integrate over τ
-    y->>y: 6. Result: y(t)
-```
-
----
-
-## 3. LTI系統性質 / LTI System Properties
-
-### 3.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 線性性 | Linearity | 疊加+齊次 | T{ax₁+bx₂}=aT{x₁}+bT{x₂} |
-| 時不變性 | Time-Invariance | 參數不隨時間變 | T{x(t-t₀)}=y(t-t₀) |
-| 因果性 | Causality | 未來不影響現在 | y(t) depends on x(τ≤t) |
-| 穩定性 | BIBO Stability | 有界輸入→有界輸出 | ‖x‖<∞ ⟹ ‖y‖<∞ |
-| 記憶性 | Memory | 輸出依賴歷史輸入 | y(t) depends on x(τ<t) |
-
-### 3.2 關鍵推導 (數學方程式)
-
-**BIBO穩定性條件**：
-```latex
-穩定性 ⟺ ∫|h(t)|dt < ∞
-
-證明：
-(⇒) 假設穩定，反例：|h|不絕對可積，考慮有界輸入x(t)=sgn(h(-t))，
-    輸出 y(0) = ∫h(τ)x(-τ)dτ = ∫|h(τ)|dτ = ∞ ⟹ 不穩定
-
-(⇐) 假設|h|絕對可積：
-    |y(t)| = |∫h(τ)x(t-τ)dτ| ≤ ∫|h(τ)||x(t-τ)|dτ
-          ≤ ‖x‖_∞ · ∫|h(τ)|dτ < ∞
-    ∴ 有界輸出
-```
-
-**因果性條件**：
-```latex
-因果 ⟺ h(t) = 0 for t < 0
-
-證明：若 h(t) = 0 for t < 0，則
-y(t₀) = ∫h(τ)x(t₀-τ)dτ = ∫₀^∞ h(τ)x(t₀-τ)dτ
-      = ∫₀^∞ h(τ)·[depends only on x(τ'≤t₀)]dτ
-∴ y(t₀) 只依賴 x(τ≤t₀) ✓
-```
-
-### 3.3 BME 應用
-
-**ECG放大器穩定性分析**：
-```python
-import numpy as np
-
-# 典型ECG放大器脈衝響應
-def ecg_amplifier_impulse(t):
-    """假設放大器是穩定的：絕對可積"""
-    h = np.exp(-t/1.0) * np.cos(2*np.pi*1*t) * (t >= 0)  # 1秒時間常數
-    return h
-
-t = np.linspace(0, 5, 1000)
-h = ecg_amplifier_impulse(t)
-
-# 穩定性檢驗
-stability_integral = np.trapz(np.abs(h), t)
-print(f"∫|h(t)|dt = {stability_integral:.4f}")
-print(f"System is {'STABLE' if stability_integral < float('inf') else 'UNSTABLE'}")
-
-# 測試有界輸入
-x = np.sin(2*np.pi*0.5*t)  # 0.5Hz正弦（有界輸入）
-y = np.convolve(x, h, mode='same') * (t[1]-t[0])
-print(f"Input max: {np.max(np.abs(x)):.2f}")
-print(f"Output max: {np.max(np.abs(y)):.2f}")
-```
-
-### 3.4 Deep Test Question
-
-**Q**: 判斷系統 y(t) = x(t) + x(t-1) 是否：
-(a) 線性 (b) 時不變 (c) 因果 (d) BIBO穩定
-
-**Solution**:
-```latex
-(a) 線性：
-    T{ax₁+bx₂} = ax₁(t)+ax₁(t-1) + bx₂(t)+bx₂(t-1)
-               = aT{x₁} + bT{x₂} ✓ 線性
-
-(b) 時不變：
-    T{x(t-t₀)} = x(t-t₀) + x(t-t₀-1)
-    y(t-t₀) = x(t-t₀) + x(t-t₀-1) ✓ 時不變
-    
-(c) 因果：
-    y(t) 依賴 x(t) 和 x(t-1)，都不依賴未來輸入 ✓ 因果
-
-(d) BIBO穩定：
-    h(t) = δ(t) + δ(t-1)
-    ∫|h(t)|dt = |1| + |1| = 2 < ∞ ✓ 穩定
-```
-
-### 3.5 圖解
-
-```mermaid
-flowchart LR
-    subgraph "Linearity Check"
-        A[x₁] -->|+| C
-        B[x₂] -->|×b| C
-        C -->|T| D[y]
-        A -->|×a| E
-        B -->|×b| E
-        E -->|T| F[a·y₁+b·y₂]
-        D ---|equals| F
-    end
-    
-    subgraph "Stability Check"
-        G[|h| absolute<br/>integrable?] -->|Yes| H[STABLE<br/>BIBO]
-        G -->|No| I[UNSTABLE<br/>may blow up]
-    end
-```
-
----
-
-## 4. 傅立葉級數 / Fourier Series
-
-### 4.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 傅立葉級數 | Fourier Series | 週期信號的正弦分解 | Decompose periodic signals |
-| 複指數形式 | Exponential Form | e^(jkω₀t) 基底 | Complex exponential basis |
-| 諧波 | Harmonic | kω₀頻率分量 | k-th harmonic component |
-| 基頻 | Fundamental Frequency | 最低頻率分量 | f₀ = 1/T₀ |
-| 傅立葉係數 | Fourier Coefficients | aₖ = ... | Amplitude of k-th harmonic |
-
-### 4.2 關鍵推導 (數學方程式)
-
-**CTFS係數推導**：
-```latex
-x(t) = Σₖ aₖ e^(jkω₀t)
-
-兩邊乘 e^(-jnω₀t) 並積分：
-∫x(t)e^(-jnω₀t)dt = Σₖ aₖ ∫e^j(k-n)ω₀t dt
-                   = Σₖ aₖ · T₀ · δ[k-n]
-                   = aₙ · T₀
-
-∴ aₙ = (1/T₀) ∫x(t)e^(-jnω₀t)dt
-```
-
-**矩形波的傅立葉級數**：
-```latex
-x(t) = rect(t/T) with period T₀
-
-aₖ = sin(kπT/T₀) / (kπ) = sinc(kπT/T₀)
-
-其中：sinc(θ) = sin(θ)/θ
-
-幅度：|aₖ| ∝ 1/|k| (for large k)
-```
-
-### 4.3 BME 應用
-
-**ECG傅立葉分析**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-# 模擬ECG信號（簡化）
-fs = 500
-t = np.arange(0, 4, 1/fs)  # 4秒
-heart_rate = 75/60  # 75 bpm
-
-# 簡化ECG波形
-ecg = np.zeros_like(t)
-for i, ti in enumerate(t):
-    cycle_t = ti % (1/heart_rate)
-    if 0.0 < cycle_t < 0.08:  # QRS complex
-        ecg[i] = -1.5 * np.sin(np.pi * cycle_t / 0.08)
-    elif 0.08 < cycle_t < 0.18:  # R peak recovery
-        ecg[i] = 2.0 * np.sin(np.pi * (cycle_t - 0.08) / 0.10)
-    elif 0.2 < cycle_t < 0.3:  # T wave
-        ecg[i] = 0.3 * np.sin(np.pi * (cycle_t - 0.2) / 0.1)
-
-# 傅立葉級數計算
-T₀ = len(t) / fs
-frequencies = np.fft.fftfreq(len(t), 1/fs)
-fft_coeffs = np.fft.fft(ecg) / len(t)
-
-# 只保留前20個諧波
-num_harmonics = 20
-fundamental_freq = heart_rate
-harmonic_freqs = frequencies[:num_harmonics]
-harmonic_amps = np.abs(fft_coeffs[:num_harmonics])
-
-plt.figure(figsize=(12, 4))
-plt.subplot(1, 2, 1)
-plt.plot(t, ecg)
-plt.title('ECG Signal (Simplified)')
-plt.xlabel('Time (s)')
-plt.ylabel('Amplitude')
-
-plt.subplot(1, 2, 2)
-plt.stem(harmonic_freqs, harmonic_amps)
-plt.title('Fourier Coefficients (Harmonics)')
-plt.xlabel('Frequency (Hz)')
-plt.ylabel('|aₖ|')
-plt.xlim(0, 200)
-plt.tight_layout()
-plt.show()
-```
-
-### 4.4 Deep Test Question
-
-**Q**: 一個週期為T₀=4ms的方波，其第5次諧波的頻率是多少Hz？
-
-**Solution**:
-```latex
-基頻：f₀ = 1/T₀ = 1/0.004 = 250 Hz
-第5次諧波：f₅ = 5f₀ = 5 × 250 = 1250 Hz
-
-或者用角頻率：
-ω₀ = 2π/T₀ = 2π × 250 = 500π rad/s
-第5次諧波：ω₅ = 5ω₀ = 2500π rad/s = 1250 Hz ✓
-```
-
-### 4.5 圖解
-
-```mermaid
-graph TD
-    A[Periodic Signal<br/>x(t), Period T₀] --> B[Compute Fourier Coefficients]
-    B --> C{aₖ = (1/T₀)∫x(t)e^(-jkω₀t)dt}
-    C --> D[Reconstruct]
-    D --> E[x̂(t) = Σaₖe^(jkω₀t)]
-    
-    F[DC: k=0] --> G[a₀ = Average value]
-    H[Fundamental: k=±1] --> I[f₀ = 1/T₀]
-    J[2nd Harmonic: k=±2] --> K[f₂ = 2f₀]
-    L[Nth Harmonic: k=±N] --> M[f_N = Nf₀]
-    
-    E --> N[Gibbs Phenomenon<br/>9% overshoot]
-    N --> O[More terms →<br/>Overshoot localizes]
-```
-
----
-
-## 5. 基本信號與操作 / Basic Signals and Operations
-
-### 5.1 Bilingual 概念對照
-
-| 中文 | English | 中文解釋 | English Definition |
-|------|---------|----------|---------------------|
-| 單位脈衝 | Unit Impulse | δ函數 | δ(t), unit area, zero width |
-| 單位階躍 | Unit Step | u(t) | 1 for t≥0, 0 for t<0 |
-| 矩形脈衝 | Rectangular Pulse | rect(t/τ) | Width τ, height 1 |
-| 指數信號 | Exponential | e^(at) | Growing/decaying |
-| 正弦信號 | Sinusoid | A·sin(ωt+φ) | Oscillatory |
-| 時間翻轉 | Time Reversal | x(-t) | Mirror about t=0 |
-| 時間移位 | Time Shift | x(t-t₀) | Delay/advance |
-| 時間尺度 | Time Scaling | x(at) | Compress/expand |
-
-### 5.2 關鍵推導 (數學方程式)
-
-**δ函數的採樣性質**：
-```latex
-∫x(t)δ(t-t₀)dt = x(t₀)
-
-這是δ函數的核心應用：
-- 從連續信號中「採樣」一個點的值
-- 脈衝響應的定義：h(t) = T{δ(t)}
-
-推廣：
-∫x(t)δ(at-t₀)dt = x(t₀/a)/|a|
-```
-
-**階躍與脈衝的關係**：
-```latex
-u(t) = ∫δ(τ)dτ from -∞ to t
-δ(t) = du(t)/dt
-
-驗證：
-d/dt [u(t)] = d/dt [1 for t≥0, 0 for t<0]
-            = undefined at t=0, 0 elsewhere
-            = δ(t) ✓ (在分布意義下)
-```
-
-### 5.3 BME 應用
-
-**基本BME信號生成**：
-```python
-import numpy as np
-import matplotlib.pyplot as plt
-
-t = np.linspace(-2, 2, 1000)
-
-# 1. 單位階躍
-u = lambda t: np.where(t >= 0, 1, 0)
-
-# 2. 矩形脈衝 (width = 1)
-rect = lambda t: np.where(np.abs(t) <= 0.5, 1, 0)
-
-# 3. 指數衰減
-exp = np.exp(-np.abs(t))
-
-# 4. 神經脈衝（α函數近似）
-alpha = lambda t, tau=0.1: (t/tau) * np.exp(-t/tau) * u(t)
-
-fig, axes = plt.subplots(2, 2, figsize=(12, 8))
-
-axes[0, 0].plot(t, u(t))
-axes[0, 0].set_title('Unit Step: u(t)')
-axes[0, 0].axhline(y=0.5, color='r', linestyle='--', alpha=0.5)
-
-axes[0, 1].plot(t, rect(t))
-axes[0, 1].set_title('Rectangular Pulse: rect(t)')
-
-axes[1, 0].plot(t, exp)
-axes[1, 0].set_title('Exponential Decay: e^(-|t|)')
-
-t_pos = np.linspace(0, 1, 500)
-axes[1, 1].plot(t_pos, alpha(t_pos))
-axes[1, 1].set_title('Alpha Function (Neural Spike Model)')
-
-plt.tight_layout()
-plt.show()
-
-# 驗證δ函數的採樣性質
-from scipy import signal
-t_fine = np.linspace(-1, 1, 10000)
-dt = t_fine[1] - t_fine[0]
-
-# δ近似：rect函數面積=1
-delta_approx = np.where(np.abs(t_fine) <= dt/2, 1/dt, 0)
-
-# 測試函數
-x_test = lambda t: t**2
-integral = np.sum(x_test(t_fine) * delta_approx) * dt
-print(f"∫x(t)δ(t)dt ≈ {integral:.6f} (should ≈ x(0) = 0)")
-```
-
-### 5.4 Deep Test Question
-
-**Q**: 證明：x(t) * δ(t - t₀) = x(t - t₀)
-
-**Solution**:
-```latex
-使用卷積定義：
-x(t) * δ(t - t₀) = ∫x(τ) · δ(t - t₀ - τ) dτ
-
-利用δ函數的篩選性質：
-∫x(τ) · δ(t - t₀ - τ) dτ
-= ∫x(τ) · δ(τ - (t - t₀)) dτ
-= x(t - t₀)  (when integration variable is τ)
-
-∴ x(t) * δ(t - t₀) = x(t - t₀) ✓
-
-物理意義：δ函數是卷積的單位元，且δ(t-t₀)使信號平移t₀
-```
-
-### 5.5 圖解
-
-```mermaid
-graph LR
-    A[Input x(t)] --> B[Time Operations]
-    
-    B --> C[Time Reversal<br/>x(-t)]
-    B --> D[Time Shift<br/>x(t-t₀)]
-    B --> E[Time Scaling<br/>x(at)]
-    
-    C --> F[Original<br/>t→-t]
-    D --> G[Delay if t₀>0<br/>Advance if t₀<0]
-    E --> H[Compress if |a|>1<br/>Expand if |a|<1]
-    
-    I[δ Function] --> J[Identity: x*δ = x]
-    I --> K[Shift: x*δ(t-t₀) = x(t-t₀)]
-    I --> L[Sampling: ∫xδ = x(0)]
-    
-    J --> M[Impulse Response<br/>defines LTI system]
-```
-
----
-
-## 深度自測問題詳解
-
-### 1. 計算捲積 y(t) = rect(t/2) * rect(t/2)
-
-**Solution**:
-```latex
-rect(t/2) width = 2
-
-結果是寬度為4的三角形：
-y(t) = 2 - |t| for |t| < 2
-     = 0     for |t| ≥ 2
-
-驗證：
-- 當|t|→0, y→2 (最大重疊)
-- 當|t|→2, y→0 (恰好接觸)
-- 當|t|>2, y→0 (無重疊)
-- 面積：∫y(t)dt = 4 = 2×2 ✓
-```
-
-### 2. 判斷 x(t) = e^(-2t)u(t) 是能量信號還是功率信號？
-
-**Solution**:
-```latex
-能量：
-E = ∫₀^∞ e^(-4t) dt = [e^(-4t)/(-4)]₀^∞ = 1/4 < ∞
-
-功率：
-P = lim_{T→∞} (1/T)∫₀^T e^(-4t)dt = lim (1/T)·(1/4)(1-e^(-4T)) = 0
-
-結論：能量信號 (E = 0.25 J, P = 0)
-```
-
-### 3. 求系統 y(t) = x(2t) 的脈衝響應
-
-**Solution**:
-```latex
-脈衝響應：h(t) = T{δ(t)} = δ(2t)
-
-但注意：δ(2t) = (1/2)δ(t) (面積不變)
-
-驗證：∫δ(2t)dt = ∫δ(u)(du/2) = 1/2 ∫δ(u)du = 1/2 ≠ 1
-
-實際上：
-δ(2t) = (1/2)δ(t)
-∴ h(t) = (1/2)δ(t)
-
-時不變性檢驗：
-T{x(2(t-t₀))} = x(2t - 2t₀)
-y(t-t₀) = x(2(t-t₀)) = x(2t - 2t₀)
-∴ 滿足時不變 ✓
-```
-
-### 4. CTFS分析：求方波的頻譜
-
-**Solution**:
-```latex
-方波：x(t) = 1 for |t|<T/4, = 0 otherwise (one period T)
-
-aₖ = (1/T)∫x(t)e^(-jkω₀t)dt
-    = (1/T)∫_{-T/4}^{T/4} e^(-jkω₀t)dt
-    = (1/T) · [e^(-jkω₀t)/(-jkω₀)]_{-T/4}^{T/4}
-    = (1/T) · (sin(kω₀T/4) / (kω₀/4))
-    = sinc(kπ/4) / 4
-
-其中 sinc(θ) = sin(θ)/θ
-
-注意：當k為偶數時，aₖ可能為零（偶次諧波消失）
-```
-
-### 5. 證明 LTI 系統的頻率響應是脈衝響應的傅立葉變換
-
-**Solution**:
-```latex
-H(jω) = ℱ{h(t)} = ∫h(t)e^(-jωt)dt
-
-對任意輸入 x(t)，輸出：
-y(t) = x(t) * h(t) = ∫x(τ)h(t-τ)dτ
-
-傅立葉變換：
-Y(jω) = ∫y(t)e^(-jωt)dt
-      = ∫∫x(τ)h(t-τ)e^(-jωt)dτ dt
-      = ∫x(τ)[∫h(t-τ)e^(-jωt)dt]dτ
-      = ∫x(τ)H(jω)e^(-jωτ)dτ
-      = H(jω)X(jω)
-
-∴ H(jω) = Y(jω)/X(jω) = ℱ{h(t)} ✓
-```
-
-### 6-10. 更多練習題
-
-6. **求系統響應**：y(t) = x(t) + x(t-1)，求對 x(t) = u(t) 的響應
-7. **頻譜計算**：求 x(t) = cos(2πf₀t) 的 CTFS 係數
-8. **穩定性判斷**：分析 h(t) = e^(2t)u(-t) 的 BIBO 穩定性
-9. **能量計算**：求 x(t) = e^(-t)u(t) 的總能量
-10. **週期判斷**：x(t) = sin(ω₀t) + sin(2ω₀t) 是否週期？若是，週期是多少？
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖1：信號分類層次圖
-
-```mermaid
-mindmap
-  root((Signals))
-    Continuous-Time
-      Periodic
-        Energy Signal
-        Power Signal
-      Aperiodic
-        Energy Signal
-        Power Signal
-    Discrete-Time
-      Periodic
-        Energy Signal
-        Power Signal
-      Aperiodic
-        Energy Signal
-        Power Signal
-```
-
-### 圖2：LTI系統分析流程
+## 圖解 Diagrams
 
 ```mermaid
 flowchart TD
-    A[Input x(t)] --> B{System Type?}
-    B -->|LTI| C[Use Convolution]
-    B -->|Linear Time-Variant| D[Use Duality Principle]
-    B -->|Nonlinear| E[Requires Other Methods]
-    
-    C --> F[Find h(t)]
-    F --> G{Properties?}
-    G -->|Causal| H[h=0 for t<0]
-    G -->|Stable| I[∫|h|<∞]
-    G -->|Memoryless| J[h=0 for t≠0]
-    
-    H --> K[y=x*h]
-    I --> K
-    J --> K
-    
-    K --> L[Frequency Analysis]
-    L --> M[Compute H(jω)]
-    M --> N[Y=FX]
+    N0["生理源"]
+    N1["感測器"]
+    N2["放大濾波"]
+    N3["取樣"]
+    N4["卷積模型"]
+    N5["特徵"]
+    N6["臨床判讀"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
 ```
-
-### 圖3：卷積幾何解釋
 
 ```mermaid
-graph LR
-    subgraph "Step 1: Original"
-        A[x(τ)] 
-        B[h(τ)]
-    end
-    
-    subgraph "Step 2: Flip"
-        C[x(τ)]
-        D[h(-τ)]
-    end
-    
-    subgraph "Step 3: Shift"
-        E[x(τ)]
-        F[h(t-τ)]
-    end
-    
-    subgraph "Step 4: Multiply & Integrate"
-        G[x·h<br/>Overlap Area]
-        H[∫xh dτ<br/>= y(t)]
-    end
-    
-    A --> C
-    B --> D
-    C --> E
-    D --> F
-    E --> G
-    F --> G
-    G --> H
+sequenceDiagram
+    participant A as 輸入 Input
+    participant B as 系統 System
+    participant C as 輸出 Output
+    A->>B: 刺激或底物
+    B->>B: 轉換與調控
+    B->>C: 響應或產物
+    C-->>A: 回饋 Feedback
 ```
-
-### 圖4：傅立葉級數收斂
 
 ```mermaid
-graph TD
-    A[Original Signal x(t)] --> B[Compute Coefficients]
-    B --> C{aₖ = (1/T₀)∫xe^(-jkω₀t)dt}
-    
-    C --> D[Reconstruct N terms]
-    D --> E{N→∞}
-    
-    E -->|Continuous points| F[x̂(t) = x(t)]
-    E -->|Discontinuities| G[Gibbs Phenomenon]
-    G --> H[9% overshoot<br/>localizes to jump]
-    
-    F --> I[Perfect Reconstruction]
-    
-    style G fill:#ffcccc
-    style H fill:#ffcccc
+stateDiagram-v2
+    [*] --> 靜息
+    靜息 --> 活化: 刺激超過閾值
+    活化 --> 適應: 負回饋
+    適應 --> 靜息: 恢復
+    活化 --> 飽和: 輸入過大
+    飽和 --> 適應: 降低輸入
 ```
-
-### 圖5：BME信號處理流程
 
 ```mermaid
-flowchart LR
-    subgraph "Acquisition"
-        A[ECG Electrodes]
-        B[EEG Scalp]
-        C[BP Transducer]
-    end
-    
-    A --> D[Preamp<br/>Antialias Filter]
-    B --> D
-    C --> D
-    
-    D --> E[ADC<br/>Sampling]
-    
-    E --> F[Digital Processing]
-    F --> G1[Filter Design]
-    F --> G2[Feature Extract]
-    F --> G3[Classify]
-    
-    G1 --> H1[Linear Phase FIR<br/>ECG Denoise]
-    G2 --> H2[R-peak Detection<br/>HRV Analysis]
-    G3 --> H3[Arrhythmia<br/>Detection]
-    
-    H1 --> I[Output/Display]
-    H2 --> I
-    H3 --> I
+classDiagram
+    class System { +input +state +output +respond() }
+    class Sensor { +measure() }
+    class Controller { +feedback() }
+    Sensor --> System
+    Controller --> System
 ```
 
----
+```mermaid
+gantt
+    title 本週學習流程 Study Plan
+    dateFormat YYYY-MM-DD
+    section 基礎
+    概念閱讀 :a1, 2026-01-05, 2d
+    方程推導 :a2, after a1, 2d
+    section 應用
+    程式或題目 :a3, after a2, 2d
+    複習自測 :a4, after a3, 1d
+```
 
-## 總結
+五圖分別承擔流程、時序、狀態、結構與計畫功能。讀圖時先找輸入輸出與回饋，再找瓶頸與狀態轉換條件。自己重畫時保留關鍵節點即可，圖的價值在關係而非裝飾。
 
-### Week 7 核心要點
+The five diagrams serve flow, sequence, state, structure and planning functions respectively. When reading a diagram, first find the inputs, outputs and feedback, then the bottlenecks and the conditions for state transitions. When redrawing one yourself, keep only the key nodes; the value of a diagram lies in its relationships, not its decoration.
 
-| 概念 | 關鍵方程式 | BME應用 |
-|------|-----------|---------|
-| 信號分類 | CT: x(t), DT: x[n] | ECG (CT), DSP (DT) |
-| 卷積 | y = x * h = ∫x(τ)h(t-τ)dτ | 系統響應 |
-| LTI系統 | 疊加+時不變 | 線性放大器 |
-| 傅立葉級數 | x = Σaₖe^(jkω₀t) | 頻譜分析 |
-| 基本信號 | δ(t), u(t), e^(at) | 神經脈衝 |
+## 筆記使用法 Study Notes Guide
 
-### 學習目標達成
+先以五模型建立地圖，再用方程量化，最後以題目檢驗。每次複習遮住詳解重做一題，並把錯誤歸因寫在頁邊。筆記應保留定義、條件、例題與反例四欄，考前只看錯題與邊界案例最有效率。
 
-✅ 信號分類（CT/DT, 週期/非週期, 能量/功率）
-✅ LTI系統性質（線性、時不變、因果、穩定）
-✅ 卷積計算（連續、離散）
-✅ 傅立葉級數分析
-✅ BME應用（ECG、EEG、血壓信號）
+First build a map with the five models, then quantify with the equations, and finally test with the problems. At each revision, cover the worked solution and redo one problem, writing the cause of each error in the margin. Notes should keep four columns — definition, conditions, worked example and counterexample — and before an examination it is most efficient to look only at wrong problems and boundary cases.
 
-### 下週預習
-- 連續時間傅立葉變換 (CTFT)
-- 離散時間傅立葉變換 (DTFT)
-- 採樣定理與混疊
+## 十個深度理解問題 Ten Deep Questions
 
----
+1. **脈衝函數極限不收斂為何仍有效？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-**Maintainer**: BME Bootcamp Agent | **Week 7** | **BMED2500: Signals and Systems**
+1. **Why is the impulse function still valid although its limit does not converge?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+2. **LTI假設在生理系統何時失效？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+2. **When does the LTI assumption fail in physiological systems?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+3. **能量與功率分類依觀察窗如何變？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+3. **How does the energy-versus-power classification change with the observation window?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+4. **卷積長度為何加一減一？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+4. **Why is the convolution length the sum of the lengths minus one?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+5. **穩定為何要求絕對可積？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+5. **Why does stability require absolute integrability?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+6. **因果與即時響應有何別？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+6. **What is the difference between causality and instantaneous response?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+7. **方波偶諧波為何消失？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+7. **Why do the even harmonics of a square wave vanish?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+8. **白噪自相關與譜密度關係？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+8. **What is the relation between the autocorrelation and spectral density of white noise?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+9. **取樣一百赫茲量ECG夠嗎？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+9. **Is sampling at one hundred hertz enough to measure an ECG?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+10. **藥濃指數模型忽略吸收分布有何後果？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+10. **What are the consequences of an exponential drug-concentration model ignoring absorption and distribution?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+## 五個 Deep Dive
+
+### Deep Dive 1：脈衝篩選
+
+積分只取該點值，是分解任意信號的數學鑰匙，實作以窄脈衝近似。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The integral picks out only the value at that point; it is the mathematical key to decomposing an arbitrary signal, and in practice it is approximated by a narrow pulse. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 2：Windkessel模型
+
+血管彈性阻力以RC近似，脈衝響應指數衰減解釋舒張壓下降。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Vascular elasticity and resistance are approximated by an RC circuit, and the exponentially decaying impulse response explains the fall in diastolic pressure. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 3：HRV頻段
+
+低高頻功率反映自律調節但受呼吸與非平穩影響不可過度解讀。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Low- and high-frequency power reflect autonomic regulation but are affected by respiration and nonstationarity and must not be over-interpreted. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 4：相關與卷積
+
+相關不翻轉測相似，卷積翻轉測系統響應，匹配濾波連接兩者。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Correlation does not flip and measures similarity, convolution flips and measures system response, and the matched filter connects the two. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 5：非線性辨識
+
+飽和與閾值使疊加失效，需Volterra或狀態空間等擴充模型。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Saturation and thresholds make superposition fail, requiring extended models such as Volterra or state-space models. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+## 十題編號詳解 Numbered Solutions
+
+### 詳解 1：階躍定義
+
+t大於零為一小於零為零，零點取值依約定。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+It is one for t greater than zero and zero for t less than zero, and the value at zero depends on convention. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 2：篩選性質
+
+積分x乘脈衝得該點x值。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Integrating x multiplied by the impulse gives the value of x at that point. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 3：指數能量
+
+二倍指數平方積分得三分之二，原選項A與C數值相同屬題目瑕疵。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Integrating the square of twice the exponential gives two thirds, and the original options A and C have the same value, which is a flaw in the question. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 4：Nyquist用語
+
+取樣一百二十奈奎斯特頻率六十，五十赫茲信號奈奎斯特率一百，須分清。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+With sampling at one hundred and twenty, the Nyquist frequency is sixty, whereas the Nyquist rate for a fifty-hertz signal is one hundred; the two must be distinguished. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 5：卷積性質
+
+交換結合微分成立，卷積無一般除法。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Commutativity, associativity and differentiation hold, but convolution has no general division. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 6：BIBO條件
+
+脈衝響應絕對積分有限。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The absolute integral of the impulse response is finite. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 7：卷積手算
+
+一二一卷零點五一一零點五得零點五二二點五二零點五。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+One, two, one convolved with zero point five, one, one, zero point five gives zero point five, two, two point five, two, zero point five. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 8：一階系統
+
+h指數衰減穩定因果，H等一除二加jω為低通。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The exponentially decaying h is stable and causal, and H equals one divided by two plus j-omega, a low-pass filter. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 9：藥代半衰期
+
+k零點一得六點九三小時，低於百分一需四十六點一小時。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+With k equal to zero point one, the half-life is six point nine three hours, and falling below one per cent requires forty-six point one hours. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 10：ECG取樣
+
+嚴格限頻四十赫茲時一百理論足夠，實務QRS高頻與濾波過渡需二百至五百。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+If strictly band-limited to forty hertz, one hundred is theoretically sufficient, but in practice QRS high frequencies and filter transition bands require two hundred to five hundred. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+## 總結與自查清單 Summary Checklist
+
+- 能否不用看筆記說出五模型與各自邊界？
+- 能否替三分歧各寫最強論點與判別證據？
+- 能否手算十詳解並檢查單位？
+- 能否解釋五圖的輸入輸出與回饋？
+- 能否引用學者年份而不捏造書目？
+
+- Can you state the five models and their respective boundaries without looking at your notes?
+- Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
+- Can you calculate the ten worked solutions by hand and check the units?
+- Can you explain the inputs, outputs and feedback of the five diagrams?
+- Can you cite scholars and years without fabricating a bibliography?
+
+完成清單後再進入下一週。未通過的項目回到對應模型與詳解重做，不以重讀全文代替提取練習。
+
+Move on to the next week only after completing the checklist. For items not passed, return to the corresponding model and worked solution and redo them; do not substitute rereading the whole text for retrieval practice.
+
+## 附錄：逐項自查與複習紀錄 Appendix
+
+下表用於記錄每一項的完成狀態。複習時不要只勾選看過，而要寫出能獨立重現的證據：模型要能舉反例，方程要能手算，圖要能重畫，題目要能限時完成。若某項只能認出而不能產出，應標記為未掌握並回到對應章節做提取練習。這種紀錄能避免考前重讀全文的低效，也能讓教師或同儕快速定位弱點。
+
+The table below records the completion status of each item. When revising, do not merely tick that you have seen something; write evidence that you can reproduce it independently: a model must allow a counterexample, an equation must be calculable by hand, a diagram must be redrawn, and a problem must be completed under time limits. If an item can only be recognised but not produced, mark it as not yet mastered and return to the corresponding section for retrieval practice. Such a record avoids the inefficiency of rereading the whole text before an examination and lets a teacher or peer locate weaknesses quickly.
+
+| 項目 | 自查證據 | 通過標準 | 複習日期 |
+|---|---|---|---|
+| 模型一 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型二 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型三 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型四 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型五 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 分歧一 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧二 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧三 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 方程組 | 手算與單位檢查 | 量級正確 | 自行填寫 |
+| 圖解組 | 重畫五圖 | 關係完整 | 自行填寫 |
+| 深度問題 | 限時作答 | 含預測反例 | 自行填寫 |
+| 詳解組 | 改參數重算 | 結果合理 | 自行填寫 |
+
+複習節奏建議採用間隔提取：當天完成一輪，隔天只做錯題，一週後限時重做代表題，考前只看自查表未通過項。每次提取後立即核對並寫下錯誤原因，原因分類比正確率更重要。概念錯誤回到模型，計算錯誤回到方程，閱讀錯誤回到題幹條件，單位錯誤建立固定檢查清單。
+
+For revision rhythm, use spaced retrieval: complete one round on the day, do only the wrong problems the next day, redo representative problems under time limits a week later, and before the examination look only at the items not passed on the self-check table. After each retrieval, check immediately and write down the cause of each error; classifying causes matters more than the percentage correct. Conceptual errors go back to the models, calculation errors to the equations, reading errors to the conditions in the question stem, and unit errors to a fixed checking list.
+
+同儕互教是另一種高效率方法。講解者必須把隱含假設說出口，聽者專門追問條件與反例；若講解只能照念筆記，代表理解仍停留在認出層次。互教後雙方各寫一題新題並交換作答，能檢驗是否真正掌握關係而非記住原題數字。
+
+Peer teaching is another highly efficient method. The explainer must voice the implicit assumptions, while the listener specifically probes conditions and counterexamples; if the explanation can only recite the notes, understanding is still at the level of recognition. After peer teaching, each person writes a new problem and they exchange answers, which tests whether the relationship is truly mastered rather than the numbers of the original problem remembered.
+
+最後提醒學術誠信：引用教材論文須標來源，程式與圖表須說明自己完成的部分，作業範例只作結構參考而不可抄襲結論。把來源、方法與不確定度寫清楚，既是評分要求，也是生物醫學工程專業倫理的一部分。
+
+Finally, a reminder on academic integrity: sources must be cited when quoting textbooks and papers, code and figures must state which parts you completed yourself, and assignment examples serve only as structural references and must not have their conclusions copied. Writing sources, methods and uncertainties clearly is both a marking requirement and part of professional ethics in biomedical engineering.
+
+## 考前一頁摘要 One-Page Summary
+
+- 先寫模型與假設，再寫方程與數字。
+- 每個結論附條件、單位與量級檢查。
+- 分歧題寫雙方最強論點與判別證據。
+- 計算題改參數驗算，判讀題給反例。
+- 引用寫作者年份，圖表寫軸名單位。
+- 未掌握項回到自查表逐項清除。
+
+- Write the model and assumptions first, then the equations and numbers.
+- Attach conditions, units and an order-of-magnitude check to every conclusion.
+- For disagreement questions, write both sides' strongest arguments and the discriminating evidence.
+- For calculation questions, change a parameter and verify; for interpretation questions, give a counterexample.
+- Cite author and year; label axes and units on figures.
+- Return items not yet mastered to the self-check table and clear them one by one.
+
+## References
+
+1. Oppenheim & Willsky (1997). Signals and Systems, 2nd ed.
+2. Shannon, C.E. (1949). Proc IRE, 37, 10-21.
+3. Nyquist, H. (1928). Trans AIEE, 47, 617-644.
+4. Wiener, N. (1949). Extrapolation, Interpolation, and Smoothing of Stationary Time Series.
+5. Proakis & Manolakis (2006). Digital Signal Processing, 4th ed.

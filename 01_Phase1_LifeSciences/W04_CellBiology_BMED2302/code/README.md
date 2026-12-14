@@ -1,1120 +1,426 @@
-# Week 4 Code Lab — Cell Biology & Membrane Transport
+# Week 4 — Cell Biology & Membrane Transport（細胞生物學與膜運輸）BMED2302
 
-## Lab 1: 細胞膜擴散模擬 — Fick's Law Implementation
+## Code Lab 程式實驗：擴散與離子通道
 
-### Objective
-使用 Python 模擬分子通過細胞膜的擴散過程，基於 Fick's Law。計算不同條件下的擴散通量和滲透系數。
+本週把細胞視為膜分隔、蛋白機器運作、骨架支撐的工程系統。原文目標包括流動鑲嵌模型、胞器功能、Fick定律、被動與主動運輸、鈉鉀泵、囊泡運輸及生物感測與藥物遞送應用。重寫版保留Alberts與Lodish範圍並修正擴散時間答案矛盾。
 
-### Background Theory
+This week treats the cell as an engineering system partitioned by membranes, operated by protein machines and supported by a cytoskeleton. The original objectives include the fluid mosaic model, organelle functions, Fick's law, passive and active transport, the sodium-potassium pump, vesicular transport, and applications in biosensing and drug delivery. This rewrite preserves the scope of Alberts and Lodish and corrects the contradiction in the diffusion-time answer.
 
-**Fick's First Law of Diffusion**:
+原文實驗含Fick定律、膜運輸模擬、視覺化與簡化Hodgkin-Huxley模型；本版以函數重現電位計算並討論數值穩定。
+
+The original laboratory work included Fick's law, membrane-transport simulation, visualisation and a simplified Hodgkin-Huxley model; this version reproduces the potential calculations with functions and discusses numerical stability.
+
+## 學者與歷史定位 Scholars
+
+Singer與Nicolson（1972）流動鑲嵌模型；Skou（1957）發現鈉鉀泵；Hodgkin與Huxley（1952）動作電位模型；Goldman（1943）膜電位方程；Blobel與Dobberstein（1975）訊號假說；Sutherland闡明cAMP並於1971年獲諾貝爾獎。閱讀歷史不是背年份，而是看每個模型解決了什麼舊問題、留下什麼新問題。考試與報告引用學者時應同時寫出年份、主張與證據類型，避免只貼名字。生物醫學工程的進步常來自量測工具使舊爭論可判別，因此歷史線索也是實驗設計線索。
+
+Singer and Nicolson (1972) proposed the fluid mosaic model; Skou (1957) discovered the sodium-potassium pump; Hodgkin and Huxley (1952) modelled the action potential; Goldman (1943) gave the membrane-potential equation; Blobel and Dobberstein (1975) proposed the signal hypothesis; and Sutherland elucidated cAMP and received the Nobel Prize in 1971. Reading this history is not about memorising years, but about seeing what old problem each model solved and what new problem it left behind. When citing scholars in examinations and reports, give the year, the claim and the type of evidence together, rather than merely attaching a name. Progress in biomedical engineering often comes from measurement tools that make old disputes decidable, so historical clues are also clues for experimental design.
+
+## 中英對照概念表 Bilingual Glossary
+
+| English | 中文 | 定義與判讀 |
+|---|---|---|
+| Fluid mosaic | 流動鑲嵌模型 | 蛋白嵌於流動雙層可側移 |
+| Bilayer | 磷脂雙層 | 親水頭外疏水尾內 |
+| Fick law | 菲克定律 | 通量正比濃度梯度 |
+| Facilitated diffusion | 促進擴散 | 經通道載體順梯度 |
+| Primary active | 初級主動運輸 | 直接水解ATP逆梯度 |
+| Secondary active | 次級主動運輸 | 借離子梯度驅動溶質 |
+| NaK ATPase | 鈉鉀泵 | 排三鈉攝二鉀 |
+| Nernst | 能斯特電位 | 單離子平衡電位 |
+| Goldman | 高盛方程 | 通透加權膜電位 |
+| Osmosis | 滲透 | 水朝高溶質側移動 |
+| Endocytosis | 胞吞作用 | 膜內陷攝入囊泡 |
+| Clathrin | 網格蛋白 | 包被小窩籠狀蛋白 |
+| Cytoskeleton | 細胞骨架 | 肌動蛋白中間絲微管 |
+| Second messenger | 第二信使 | 如cAMP放大訊號 |
+| Amplification | 訊號放大 | 級聯產生大量效應 |
+
+使用對照表時先遮住中文欄自測，再遮住英文欄反向回憶。術語定義必須連同單位、方向與適用條件一起記，單背譯名無法應付計算與判讀題。
+
+When using the glossary, first cover the Chinese column and test yourself, then cover the English column and recall in the reverse direction. Definitions of terms must be learned together with their units, directions and conditions of applicability; memorising translated names alone will not suffice for calculation and interpretation questions.
+
+## 五個核心心智模型 Five Mental Models
+
+### 模型 1：膜是選擇性介面
+
+雙層通氣體疏水分子而擋離子極性分子，選擇性由通道載體泵決定，流動性容受體聚集與膜融合。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
+
+The bilayer passes gases and hydrophobic molecules but blocks ions and polar molecules; selectivity is determined by channels, carriers and pumps, and fluidity permits receptor clustering and membrane fusion. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
+
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
+
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
+
+### 模型 2：梯度是細胞電池
+
+鈉梯度驅葡萄糖共運、質子梯度驅ATP、鈣梯度作訊號，泵充電通道放電，穩態成本高。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
+
+The sodium gradient drives glucose cotransport, the proton gradient drives ATP synthesis, and the calcium gradient serves as a signal; pumps charge and channels discharge, and homeostasis is costly. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
+
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
+
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
+
+### 模型 3：擴散快於微米慢於毫米
+
+時間隨距離平方增，跨細胞約十分之一秒，跨組織則需循環灌流，解釋肺泡與支架設計。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
+
+Time increases with the square of distance: about a tenth of a second across a cell, whereas across tissue, circulation and perfusion are required, which explains alveolar and scaffold design. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
+
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
+
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
+
+### 模型 4：胞器靠身份標籤分工
+
+Rab與SNARE等標籤維持胞器身份與囊泡地址，LDL受體缺陷致家族高膽固醇。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
+
+Labels such as Rab and SNARE maintain organelle identity and vesicle addresses, and defects in the LDL receptor cause familial hypercholesterolaemia. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
+
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
+
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
+
+### 模型 5：放大與專一權衡
+
+cAMP級聯放大百萬倍亦放大噪聲，分解與去敏感化負責關閉，系統需增益與復位。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
+
+The cAMP cascade amplifies a millionfold and also amplifies noise; degradation and desensitisation are responsible for switching it off, so the system needs both gain and reset. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
+
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
+
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
+
+## 三個根本分歧 Three Fundamental Disagreements
+
+### 分歧 1：漂浮還是骨架圍欄
+
+流動模型證據為融合與光漂白恢復，圍欄模型指骨架脂筏限制奈米域，現代觀點為動態異質膜。
+
+The evidence for the fluid model is fusion and fluorescence recovery after photobleaching; the fence model holds that the cytoskeleton and lipid rafts restrict nanodomains; and the modern view is of a dynamic, heterogeneous membrane.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+### 分歧 2：鉀通透還是泵定電位
+
+鉀漏即時定電位近EK，泵貢數毫伏並長期維梯度，抑制泵先小去極化後梯度慢耗。
+
+Potassium leak sets the potential near EK almost immediately, while the pump contributes a few millivolts and maintains the gradient over the long term; inhibiting the pump causes first a small depolarisation and then slow dissipation of the gradient.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+### 分歧 3：專一受體還是胞飲
+
+受體介導專一飽和適合LDL，胞飲量大專一低，藥物遞送須權衡靶向攝取與逃逸。
+
+Receptor-mediated uptake is specific and saturable and suits LDL, whereas pinocytosis takes up large amounts with low specificity, so drug delivery must trade off targeting, uptake and escape.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+## 核心方程 Equations
+
+$$J=-D\frac{dC}{dx}$$
+
+$$\langle x^2\rangle=2Dt$$
+
+$$E_X=\frac{RT}{zF}\ln\frac{[X]_o}{[X]_i}$$
+
+$$V_m=\frac{RT}{F}\ln\frac{P_K[K]_o+P_{Na}[Na]_o+P_{Cl}[Cl]_i}{P_K[K]_i+P_{Na}[Na]_i+P_{Cl}[Cl]_o}$$
+
+$$\Pi=iCRT$$
+
+每條方程都要檢查單位、符號約定與極限行為。代入數字前先估量級，算完再以守恆、對稱或特殊值驗算。若結果與直覺相反，先查定義域與正負號，再懷疑理論。方程不是裝飾，而是把心智模型壓縮成可計算形式。
+
+Every equation must be checked for units, sign conventions and limiting behaviour. Estimate the order of magnitude before substituting numbers, and after calculating, verify with conservation, symmetry or special values. If the result contradicts intuition, check the domain and the signs first, and only then doubt the theory. An equation is not decoration; it compresses a mental model into computable form.
+
+## 圖解 Diagrams
+
+```mermaid
+flowchart TD
+    N0["胞外"]
+    N1["膜"]
+    N2["通道"]
+    N3["載體"]
+    N4["泵"]
+    N5["胞質"]
+    N6["胞器"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
 ```
-J = -D × (dC/dx)
+
+```mermaid
+sequenceDiagram
+    participant A as 輸入 Input
+    participant B as 系統 System
+    participant C as 輸出 Output
+    A->>B: 刺激或底物
+    B->>B: 轉換與調控
+    B->>C: 響應或產物
+    C-->>A: 回饋 Feedback
 ```
 
-其中:
-- J = 擴散通量 (mol/m²/s)
-- D = 擴散係數 (m²/s)
-- dC/dx = 濃度梯度 (mol/m³/m)
-
-** Steady-State Diffusion Through Membrane**:
+```mermaid
+stateDiagram-v2
+    [*] --> 靜息
+    靜息 --> 活化: 刺激超過閾值
+    活化 --> 適應: 負回饋
+    適應 --> 靜息: 恢復
+    活化 --> 飽和: 輸入過大
+    飽和 --> 適應: 降低輸入
 ```
-J = -D × (C₁ - C₂) / d
+
+```mermaid
+classDiagram
+    class System { +input +state +output +respond() }
+    class Sensor { +measure() }
+    class Controller { +feedback() }
+    Sensor --> System
+    Controller --> System
 ```
 
-其中 d = 膜厚度
+```mermaid
+gantt
+    title 本週學習流程 Study Plan
+    dateFormat YYYY-MM-DD
+    section 基礎
+    概念閱讀 :a1, 2026-01-05, 2d
+    方程推導 :a2, after a1, 2d
+    section 應用
+    程式或題目 :a3, after a2, 2d
+    複習自測 :a4, after a3, 1d
+```
 
-### Code Implementation
+五圖分別承擔流程、時序、狀態、結構與計畫功能。讀圖時先找輸入輸出與回饋，再找瓶頸與狀態轉換條件。自己重畫時保留關鍵節點即可，圖的價值在關係而非裝飾。
+
+The five diagrams serve flow, sequence, state, structure and planning functions respectively. When reading a diagram, first find the inputs, outputs and feedback, then the bottlenecks and the conditions for state transitions. When redrawing one yourself, keep only the key nodes; the value of a diagram lies in its relationships, not its decoration.
+
+## 程式實驗 Code Lab
+
+以下程式可直接執行，核心函數與本週方程一一對應。執行前先手算預期值，執行後比較；再改變參數觀察敏感度。程式正確性包含語法、單位、邊界與可重現性，圖表須標軸名單位與參數。
+
+The following code can be run directly, and its core functions correspond one-to-one with this week's equations. Calculate the expected values by hand before running it and compare afterwards; then change the parameters to observe sensitivity. Correctness of code includes syntax, units, boundary cases and reproducibility, and charts must label axis names, units and parameters.
 
 ```python
-"""
-BMED2302 Cell Biology Lab 4 - Part 1
-Week 4: Membrane Diffusion Simulation
-Based on Fick's Law of Diffusion
-
-Author: HKU BME Bootcamp
-Date: 2026-07
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from dataclasses import dataclass
-from typing import List, Tuple, Dict
-from enum import Enum
-from scipy.constants import R, N_A
-
-
-# ============================================================
-# PART 1: Fick's Law Calculator
-# ============================================================
-
-class FicksLawCalculator:
-    """Calculate diffusion through cell membranes using Fick's Law."""
-    
-    # Common diffusion coefficients (m²/s at 25°C)
-    DIFFUSION_COEFFICIENTS = {
-        'O2': 2.0e-9,           # Oxygen in water
-        'CO2': 1.6e-9,          # Carbon dioxide in water
-        'Glucose': 6.0e-10,     # Glucose in water
-        'NaCl': 1.5e-9,         # NaCl in water
-        'Water': 2.3e-9,        # Water in lipid bilayer
-        'Ethanol': 1.2e-9,      # Ethanol in water
-        'Urea': 1.4e-9,          # Urea in water
-    }
-    
-    # Membrane thickness estimates (m)
-    MEMBRANE_THICKNESS = {
-        'plasma_membrane': 7e-9,      # 7 nm
-        'capillary_wall': 1e-6,       # 1 μm
-        'endothelium': 0.5e-6,        # 0.5 μm
-    }
-    
-    def __init__(self, molecule: str, temperature: float = 310):
-        """
-        Initialize calculator.
-        
-        Args:
-            molecule: Name of molecule
-            temperature: Temperature in Kelvin (default 310K = 37°C)
-        """
-        if molecule not in self.DIFFUSION_COEFFICIENTS:
-            raise ValueError(f"Unknown molecule: {molecule}")
-        
-        self.molecule = molecule
-        self.D = self.DIFFUSION_COEFFICIENTS[molecule]
-        self.temperature = temperature
-    
-    def calculate_flux(
-        self, 
-        C1: float, 
-        C2: float, 
-        membrane_thickness: float = 7e-9
-    ) -> float:
-        """
-        Calculate diffusion flux using Fick's Law.
-        
-        Args:
-            C1: Concentration on side 1 (mol/m³)
-            C2: Concentration on side 2 (mol/m³)
-            membrane_thickness: Thickness of membrane (m)
-        
-        Returns:
-            J: Diffusion flux (mol/m²/s)
-        """
-        dC_dx = (C1 - C2) / membrane_thickness
-        J = -self.D * dC_dx
-        return J
-    
-    def calculate_permeability(
-        self, 
-        C_outside: float, 
-        C_inside: float,
-        flux_measured: float
-    ) -> float:
-        """
-        Calculate membrane permeability coefficient.
-        
-        P = J / (C_outside - C_inside)
-        
-        Args:
-            C_outside: External concentration (mol/m³)
-            C_inside: Internal concentration (mol/m³)
-            flux_measured: Measured flux (mol/m²/s)
-        
-        Returns:
-            P: Permeability coefficient (m/s)
-        """
-        return flux_measured / (C_outside - C_inside)
-    
-    def calculate_equilibrium_time(
-        self, 
-        cell_radius: float = 10e-6,
-        C_initial: float = 0,
-        C_final: float = 1.0
-    ) -> float:
-        """
-        Estimate time to reach equilibrium.
-        
-        τ ≈ L² / (π² × D)
-        where L is characteristic length (e.g., cell radius)
-        
-        Args:
-            cell_radius: Radius of cell (m)
-            C_initial: Initial concentration
-            C_final: Final concentration
-        
-        Returns:
-            t: Characteristic time (seconds)
-        """
-        L = cell_radius  # Characteristic diffusion length
-        tau = L**2 / (np.pi**2 * self.D)
-        return tau
-    
-    def simulate_diffusion_1d(
-        self, 
-        length: float, 
-        n_points: int,
-        C_left: float,
-        C_right: float,
-        time_steps: int = 100,
-        dt: float = 1e-6
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """
-        Simulate 1D steady-state diffusion.
-        
-        Uses finite difference method.
-        
-        Args:
-            length: Total length (m)
-            n_points: Number of spatial points
-            C_left: Concentration at left boundary
-            C_right: Concentration at right boundary
-            time_steps: Number of time steps
-            dt: Time step size
-        
-        Returns:
-            x: Spatial coordinates
-            C: Concentration profile
-            J: Flux profile
-        """
-        # Spatial grid
-        dx = length / (n_points - 1)
-        x = np.linspace(0, length, n_points)
-        
-        # Initial condition
-        C = np.linspace(C_left, C_right, n_points)
-        
-        # Time evolution (explicit method)
-        r = self.D * dt / dx**2
-        
-        for _ in range(time_steps):
-            C_new = C.copy()
-            C_new[1:-1] = C[1:-1] + r * (C[2:] - 2*C[1:-1] + C[:-2])
-            C = C_new
-        
-        # Calculate flux
-        J = -self.D * np.gradient(C, dx)
-        
-        return x, C, J
-    
-    def calculate_flux_density(
-        self, 
-        partial_pressure_1: float,
-        partial_pressure_2: float,
-        solubility: float = 1.3e-6  # mol/(L·mmHg) for O2 in water
-    ) -> float:
-        """
-        Calculate flux from partial pressures (Henry's Law).
-        
-        J = P × D × (P1 - P2) / thickness
-        
-        Args:
-            partial_pressure_1: Partial pressure side 1 (mmHg)
-            partial_pressure_2: Partial pressure side 2 (mmHg)
-            solubility: Gas solubility coefficient
-        
-        Returns:
-            J: Flux (mol/m²/s)
-        """
-        dP = partial_pressure_1 - partial_pressure_2
-        thickness = self.MEMBRANE_THICKNESS['plasma_membrane']
-        
-        # Convert concentration difference
-        C1 = solubility * partial_pressure_1  # mol/L × mmHg
-        C2 = solubility * partial_pressure_2
-        C1_mol_m3 = C1 * 1000  # Convert to mol/m³
-        C2_mol_m3 = C2 * 1000
-        
-        return self.calculate_flux(C1_mol_m3, C2_mol_m3, thickness)
-    
-    def analyze_oxygen_diffusion(self) -> Dict:
-        """
-        Analyze oxygen diffusion through cell membrane.
-        
-        Returns:
-            Dictionary with analysis results
-        """
-        # Blood capillary conditions
-        PO2_arterial = 100  # mmHg
-        PO2_venous = 40     # mmHg
-        PO2_tissue = 30     # mmHg
-        
-        # Alveolar membrane thickness ~0.5 μm
-        membrane = 'capillary_wall'
-        
-        # Calculate flux
-        J = self.calculate_flux_density(PO2_arterial, PO2_venous)
-        
-        return {
-            'molecule': self.molecule,
-            'diffusion_coefficient': self.D,
-            'arterial_PO2': PO2_arterial,
-            'venous_PO2': PO2_venous,
-            'oxygen_flux': J,
-            'flux_units': 'mol/(m²·s)',
-            'flux_mmol_per_m2_per_day': J * 86400 * 1000
-        }
-
-
-# ============================================================
-# PART 2: Membrane Transport Simulator
-# ============================================================
-
-@dataclass
-class MembraneTransportConfig:
-    """Configuration for membrane transport simulation."""
-    membrane_thickness: float = 7e-9  # m
-    membrane_area: float = 1e-12       # m² (1 μm²)
-    temperature: float = 310          # K (37°C)
-    
-    # Ion concentrations (mM)
-    Na_outside: float = 145
-    Na_inside: float = 15
-    K_outside: float = 5
-    K_inside: float = 150
-    Cl_outside: float = 120
-    Cl_inside: float = 10
-    
-    # Permeability coefficients (m/s)
-    P_Na: float = 5e-8
-    P_K: float = 5e-6
-    P_Cl: float = 1e-6
-
-
-class MembraneTransportSimulator:
-    """Simulate various membrane transport mechanisms."""
-    
-    def __init__(self, config: MembraneTransportConfig = None):
-        self.config = config or MembraneTransportConfig()
-        self.F = 96485  # Faraday constant (C/mol)
-        self.R = 8.314   # Gas constant (J/(mol·K))
-    
-    def calculate_goldman_voltage(self) -> float:
-        """
-        Calculate resting membrane potential using Goldman equation.
-        
-        Vm = (RT/F) × ln[(PK[K]out + PNa[Na]out + PCl[Cl]in) / 
-                          (PK[K]in + PNa[Na]in + PCl[Cl]out)]
-        
-        Returns:
-            Vm: Membrane potential in mV
-        """
-        cfg = self.config
-        
-        numerator = (
-            cfg.P_K * cfg.K_outside + 
-            cfg.P_Na * cfg.Na_outside + 
-            cfg.P_Cl * cfg.Cl_inside
-        )
-        
-        denominator = (
-            cfg.P_K * cfg.K_inside + 
-            cfg.P_Na * cfg.Na_inside + 
-            cfg.P_Cl * cfg.Cl_outside
-        )
-        
-        Vm = (self.R * self.config.temperature / self.F) * np.log(numerator / denominator)
-        return Vm * 1000  # Convert to mV
-    
-    def calculate_nernst_potential(self, ion_conc_in: float, 
-                                   ion_conc_out: float, z: int = 1) -> float:
-        """
-        Calculate Nernst potential for an ion.
-        
-        E = (RT/zF) × ln([X]out/[X]in)
-        
-        Args:
-            ion_conc_in: Intracellular concentration (mM)
-            ion_conc_out: Extracellular concentration (mM)
-            z: Ion valence
-        
-        Returns:
-            E: Equilibrium potential (mV)
-        """
-        E = (self.R * self.config.temperature / (z * self.F)) * \
-            np.log(ion_conc_out / ion_conc_in)
-        return E * 1000  # Convert to mV
-    
-    def simulate_passive_diffusion(
-        self, 
-        molecule: str, 
-        conc_in: float, 
-        conc_out: float,
-        P_membrane: float = None
-    ) -> Dict:
-        """
-        Simulate passive diffusion of a molecule.
-        
-        Args:
-            molecule: Name of molecule
-            conc_in: Intracellular concentration (mM)
-            conc_out: Extracellular concentration (mM)
-            P_membrane: Membrane permeability (m/s)
-        
-        Returns:
-            Dictionary with simulation results
-        """
-        if P_membrane is None:
-            P_membrane = FicksLawCalculator.DIFFUSION_COEFFICIENTS.get(molecule, 1e-9)
-        
-        # Convert mM to mol/m³
-        conc_in_mol_m3 = conc_in * 1e-3 * N_A  # molecules/m³
-        conc_out_mol_m3 = conc_out * 1e-3 * N_A
-        
-        # Flux calculation
-        dC = conc_out_mol_m3 - conc_in_mol_m3
-        J = P_membrane * dC / self.config.membrane_thickness
-        
-        # Total flux through membrane
-        total_flux = J * self.config.membrane_area
-        
-        return {
-            'molecule': molecule,
-            'conc_inside_mM': conc_in,
-            'conc_outside_mM': conc_out,
-            'permeability_m_s': P_membrane,
-            'flux_per_area': J,
-            'total_flux_molecules_per_sec': total_flux,
-            'direction': 'in' if conc_out > conc_in else 'out'
-        }
-    
-    def simulate_osmosis(
-        self, 
-        osmolarity_in: float, 
-        osmolarity_out: float,
-        water_permeability: float = 3e-14  # m/s (aquaporin)
-    ) -> Dict:
-        """
-        Simulate osmotic water movement.
-        
-        Args:
-            osmolarity_in: Intracellular osmolarity (mOsm/L)
-            osmolarity_out: Extracellular osmolarity (mOsm/L)
-            water_permeability: Water permeability of membrane
-        
-        Returns:
-            Dictionary with osmotic analysis
-        """
-        # Osmotic pressure difference
-        delta_pi = (osmolarity_out - osmolarity_in) * 1e-3 * self.R * self.config.temperature  # Pa
-        
-        # Convert to mmHg
-        delta_pi_mmHg = delta_pi / 133.3
-        
-        # Water flux (simplified Kedem-Katchalsky equation)
-        Jv = water_permeability * delta_pi / (self.config.membrane_thickness * 1e3)
-        
-        return {
-            'osmolarity_inside_mOsm': osmolarity_in,
-            'osmolarity_outside_mOsm': osmolarity_out,
-            'osmotic_pressure_diff_Pa': delta_pi,
-            'osmotic_pressure_diff_mmHg': delta_pi_mmHg,
-            'water_flux_m_per_s': Jv,
-            'condition': 'hypotonic' if delta_pi > 0 else 'hypertonic' if delta_pi < 0 else 'isotonic'
-        }
-    
-    def simulate_active_transport(self) -> Dict:
-        """
-        Simulate Na⁺/K⁺-ATPase activity.
-        
-        Returns:
-            Dictionary with ATPase analysis
-        """
-        # Na⁺/K⁺-ATPase stoichiometry
-        # 3 Na⁺ out, 2 K⁺ in per ATP
-        ATP_per_cycle = 1
-        Na_per_ATP = 3
-        K_per_ATP = 2
-        
-        # ATP hydrolysis energy
-        delta_G_ATP = -50e3  # J/mol (cellular conditions)
-        
-        # Energy required to move 1 cycle
-        # Calculate electrical work for 3 Na⁺ out
-        Vm = self.calculate_goldman_voltage() / 1000  # V
-        electrical_work = 3 * self.F * Vm  # J/mol
-        
-        # Chemical work (concentration gradient)
-        delta_G_Na = (
-            self.R * self.config.temperature * 
-            np.log(self.config.Na_outside / self.config.Na_inside)
-        )
-        delta_G_K = (
-            self.R * self.config.temperature * 
-            np.log(self.config.K_inside / self.config.K_outside)
-        )
-        
-        total_chemical_work = 3 * delta_G_Na + 2 * delta_G_K
-        
-        return {
-            'ATP_per_cycle': ATP_per_cycle,
-            'Na_per_ATP': Na_per_ATP,
-            'K_per_ATP': K_per_ATP,
-            'ATP_energy_kJ_mol': delta_G_ATP,
-            'electrical_work_kJ_mol': electrical_work / 1000,
-            'chemical_work_kJ_mol': total_chemical_work / 1000,
-            'total_energy_needed_kJ_mol': (electrical_work + total_chemical_work) / 1000,
-            'ATP_efficiency': abs(delta_G_ATP / (electrical_work + total_chemical_work))
-        }
-
-
-# ============================================================
-# PART 3: Visualization Functions
-# ============================================================
-
-def plot_diffusion_simulation():
-    """Generate visualizations for diffusion simulation."""
-    
-    # Create figure with multiple subplots
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle('Cell Membrane Diffusion Analysis / 細胞膜擴散分析', fontsize=14)
-    
-    # Subplot 1: O2 diffusion through membrane
-    ax1 = axes[0, 0]
-    calculator = FicksLawCalculator('O2')
-    
-    # Simulate concentration profile
-    thickness = 7e-9  # 7 nm membrane
-    x, C, J = calculator.simulate_diffusion_1d(
-        length=thickness * 10,
-        n_points=100,
-        C_left=0.2,  # High concentration outside
-        C_right=0.0,  # Low concentration inside
-        time_steps=50
-    )
-    
-    ax1.plot(x * 1e9, C, 'b-', linewidth=2)
-    ax1.axvline(x=thickness * 1e9, color='r', linestyle='--', label='Membrane boundary')
-    ax1.set_xlabel('Position (nm)')
-    ax1.set_ylabel('Concentration (arbitrary units)')
-    ax1.set_title('O₂ Concentration Profile / O₂濃度分佈')
-    ax1.legend()
-    ax1.grid(True, alpha=0.3)
-    
-    # Subplot 2: Permeability comparison
-    ax2 = axes[0, 1]
-    molecules = ['Water', 'O2', 'CO2', 'Glucose', 'NaCl']
-    permeabilities = [3e-6, 5e-5, 3e-4, 1e-7, 5e-8]  # Typical values
-    
-    colors = plt.cm.viridis(np.linspace(0.2, 0.8, len(molecules)))
-    bars = ax2.bar(molecules, permeabilities, color=colors)
-    ax2.set_yscale('log')
-    ax2.set_ylabel('Permeability (m/s)')
-    ax2.set_title('Membrane Permeability Comparison / 膜通透性比較')
-    ax2.grid(True, alpha=0.3, axis='y')
-    
-    # Add value labels
-    for bar, val in zip(bars, permeabilities):
-        ax2.text(bar.get_x() + bar.get_width()/2, bar.get_height(), 
-                f'{val:.0e}', ha='center', va='bottom', fontsize=8)
-    
-    # Subplot 3: Membrane potential vs K+ permeability
-    ax3 = axes[1, 0]
-    P_K_range = np.logspace(-8, -4, 100)
-    P_Na = 5e-8
-    P_Cl = 1e-6
-    
-    Vm_values = []
-    for P_K in P_K_range:
-        cfg = MembraneTransportConfig(P_K=P_K, P_Na=P_Na, P_Cl=P_Cl)
-        sim = MembraneTransportSimulator(cfg)
-        Vm_values.append(sim.calculate_goldman_voltage())
-    
-    ax3.semilogx(P_K_range, Vm_values, 'b-', linewidth=2)
-    ax3.axhline(y=-90, color='g', linestyle='--', label='K⁺ equilibrium (-90 mV)')
-    ax3.axhline(y=-70, color='r', linestyle='--', label='Typical resting (-70 mV)')
-    ax3.set_xlabel('PK⁺ / PK⁺ (m/s)')
-    ax3.set_ylabel('Membrane Potential (mV)')
-    ax3.set_title('Membrane Potential vs K⁺ Permeability / 膜電位與K⁺通透性')
-    ax3.legend()
-    ax3.grid(True, alpha=0.3)
-    ax3.set_ylim([-100, 50])
-    
-    # Subplot 4: Ion equilibrium potentials
-    ax4 = axes[1, 1]
-    ions = ['K⁺', 'Na⁺', 'Cl⁻', 'Ca²⁺']
-    potentials = [-90, 60, -70, 120]  # Typical equilibrium potentials
-    
-    colors = ['green' if p < 0 else 'red' for p in potentials]
-    bars = ax4.barh(ions, potentials, color=colors, alpha=0.7)
-    ax4.axvline(x=0, color='black', linewidth=0.5)
-    ax4.axvline(x=-70, color='blue', linestyle='--', label='Resting Vm (-70 mV)')
-    ax4.set_xlabel('Equilibrium Potential (mV)')
-    ax4.set_title('Ion Equilibrium Potentials / 離子平衡電位')
-    ax4.legend()
-    ax4.grid(True, alpha=0.3, axis='x')
-    
-    plt.tight_layout()
-    plt.savefig('membrane_diffusion_analysis.png', dpi=150, bbox_inches='tight')
-    plt.show()
-    print("Figure saved: membrane_diffusion_analysis.png")
-
-
-def main():
-    """Main function to run all simulations."""
-    
-    print("=" * 60)
-    print("BMED2302 Cell Biology Lab 4 - Membrane Transport")
-    print("=" * 60)
-    
-    # Part 1: Fick's Law Calculator
-    print("\n--- Part 1: Fick's Law Analysis ---")
-    
-    o2_calculator = FicksLawCalculator('O2')
-    
-    # Blood capillary oxygen flux
-    result = o2_calculator.analyze_oxygen_diffusion()
-    print(f"\nOxygen Diffusion Analysis:")
-    print(f"  Diffusion coefficient: {result['diffusion_coefficient']:.2e} m²/s")
-    print(f"  Oxygen flux: {result['oxygen_flux']:.2e} mol/(m²·s)")
-    print(f"  Flux: {result['flux_mmol_per_m2_per_day']:.2f} mmol/(m²·day)")
-    
-    # Equilibrium time
-    t_eq = o2_calculator.calculate_equilibrium_time(cell_radius=10e-6)
-    print(f"  Time to equilibrium: {t_eq:.2e} s ({t_eq*1000:.2f} ms)")
-    
-    # Part 2: Membrane Transport Simulator
-    print("\n--- Part 2: Membrane Transport Simulation ---")
-    
-    config = MembraneTransportConfig()
-    sim = MembraneTransportSimulator(config)
-    
-    # Calculate Goldman voltage
-    Vm = sim.calculate_goldman_voltage()
-    print(f"\nGoldman Equation Result:")
-    print(f"  Resting membrane potential: {Vm:.1f} mV")
-    
-    # Ion equilibrium potentials
-    for ion, conc_in, conc_out, z in [
-        ('K⁺', 150, 5, 1),
-        ('Na⁺', 15, 150, 1),
-        ('Cl⁻', 10, 120, -1)
-    ]:
-        E = sim.calculate_nernst_potential(conc_in, conc_out, z)
-        print(f"  {ion} equilibrium potential: {E:.1f} mV")
-    
-    # Active transport
-    atp_result = sim.simulate_active_transport()
-    print(f"\nNa⁺/K⁺-ATPase Analysis:")
-    print(f"  Energy per cycle: {atp_result['total_energy_needed_kJ_mol']:.1f} kJ/mol")
-    print(f"  ATP efficiency: {atp_result['ATP_efficiency']:.2f}")
-    
-    # Osmosis simulation
-    osmosis_result = sim.simulate_osmosis(300, 400)  # Hypertonic outside
-    print(f"\nOsmosis Analysis (hypertonic outside):")
-    print(f"  Osmotic pressure difference: {osmosis_result['osmotic_pressure_diff_mmHg']:.1f} mmHg")
-    print(f"  Water flux direction: {osmosis_result['direction']}")
-    
-    # Part 3: Visualization
-    print("\n--- Part 3: Generating Visualizations ---")
-    plot_diffusion_simulation()
-    
-    print("\n" + "=" * 60)
-    print("Lab 4 Complete / 實驗室4完成")
-    print("=" * 60)
-
-
-if __name__ == "__main__":
-    main()
+import math
+def nernst(z,co,ci,T=310.15):
+    return 8.314*T/(z*96485)*math.log(co/ci)*1000
+def goldman(pk,pna,pcl,T=310.15):
+    return 8.314*T/96485*math.log((pk*5+pna*150+pcl*10)/(pk*150+pna*15+pcl*120))*1000
+print(nernst(1,5,150),goldman(5e-6,5e-8,1e-6))
 ```
 
----
+第二個練習要求把函數改成參數掃描：固定其餘參數、逐一改變關鍵參數，記錄輸出變化率並解釋非線性來源。報告須附輸入表、輸出表與一句生理或工程判讀，不可只貼截圖。若使用隨機噪聲須設種子並報告，否則結果不可重現。
 
-## Lab 2: 離子通道動力學 — Hodgkin-Huxley Simplified Model
-
-### Objective
-實現簡化的 Hodgkin-Huxley 模型，模擬神經元動作電位的產生機制。
-
-### Background
-
-**Hodgkin & Huxley (1939, 1952)** — Nobel Prize 1963
-- 槍烏賊巨大軸突的離子電流記錄
-- 發現 Na⁺ 和 K⁺ 電導的電壓依賴性
-- 建立第一個動作電位的定量模型
-
-**核心方程**:
-```
-Cm × dV/dt = -gNa × m³ × h × (V - ENa) - gK × n⁴ × (V - EK) - gleak × (V - Eleak) + I
-
-dm/dt = αm × (1 - m) - βm × m
-dn/dt = αn × (1 - n) - βn × n
-dh/dt = αh × (1 - h) - βh × h
-```
-
-### Code Implementation
+The second exercise asks you to turn the function into a parameter sweep: hold the other parameters fixed, vary the key parameter one at a time, record the rate of change of the output and explain the source of any nonlinearity. The report must include an input table, an output table and one sentence of physiological or engineering interpretation; screenshots alone are not acceptable. If random noise is used, set and report the seed, otherwise the result is not reproducible.
 
 ```python
-"""
-BMED2302 Cell Biology Lab 4 - Part 2
-Week 4: Hodgkin-Huxley Model (Simplified)
-Action Potential Simulation
-
-Author: HKU BME Bootcamp
-Date: 2026-07
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from dataclasses import dataclass
-from typing import Tuple, List
-
-
-# ============================================================
-# PART 1: Hodgkin-Huxley Model
-# ============================================================
-
-@dataclass
-class HodgkinHuxleyParams:
-    """Parameters for Hodgkin-Huxley model."""
-    
-    # Membrane capacitance (μF/cm²)
-    C_m: float = 1.0
-    
-    # Maximum conductances (mS/cm²)
-    g_Na: float = 120.0
-    g_K: float = 36.0
-    g_L: float = 0.3
-    
-    # Reversal potentials (mV)
-    E_Na: float = 50.0
-    E_K: float = -77.0
-    E_L: float = -54.4
-    
-    # Leak reversal potential
-    V_L: float = -65.0
-
-
-class HodgkinHuxleyModel:
-    """Simplified Hodgkin-Huxley action potential model."""
-    
-    def __init__(self, params: HodgkinHuxleyParams = None):
-        self.params = params or HodgkinHuxleyParams()
-        self.V = self.params.V_L  # Initial voltage
-        self.m = self._alpha_m(self.V) / (self._alpha_m(self.V) + self._beta_m(self.V))
-        self.h = self._alpha_h(self.V) / (self._alpha_h(self.V) + self._beta_h(self.V))
-        self.n = self._alpha_n(self.V) / (self._alpha_n(self.V) + self._beta_n(self.V))
-    
-    # Gating variable rate constants (mV and ms units)
-    @staticmethod
-    def _alpha_m(V: float) -> float:
-        """Alpha for m gate (Na+ activation)."""
-        return 0.1 * (V + 40.0) / (1.0 - np.exp(-(V + 40.0) / 10.0))
-    
-    @staticmethod
-    def _beta_m(V: float) -> float:
-        """Beta for m gate (Na+ activation)."""
-        return 4.0 * np.exp(-(V + 65.0) / 18.0)
-    
-    @staticmethod
-    def _alpha_h(V: float) -> float:
-        """Alpha for h gate (Na+ inactivation)."""
-        return 0.07 * np.exp(-(V + 65.0) / 20.0)
-    
-    @staticmethod
-    def _beta_h(V: float) -> float:
-        """Beta for h gate (Na+ inactivation)."""
-        return 1.0 / (1.0 + np.exp(-(V + 35.0) / 10.0))
-    
-    @staticmethod
-    def _alpha_n(V: float) -> float:
-        """Alpha for n gate (K+ activation)."""
-        return 0.01 * (V + 55.0) / (1.0 - np.exp(-(V + 55.0) / 10.0))
-    
-    @staticmethod
-    def _beta_n(V: float) -> float:
-        """Beta for n gate (K+ activation)."""
-        return 0.125 * np.exp(-(V + 65.0) / 80.0)
-    
-    def compute_current(self, V: float, m: float, h: float, n: float) -> Tuple[float, float, float]:
-        """
-        Compute ionic currents.
-        
-        Returns:
-            I_Na: Sodium current
-            I_K: Potassium current
-            I_L: Leak current
-        """
-        p = self.params
-        
-        I_Na = p.g_Na * (m ** 3) * h * (V - p.E_Na)
-        I_K = p.g_K * (n ** 4) * (V - p.E_K)
-        I_L = p.g_L * (V - p.V_L)
-        
-        return I_Na, I_K, I_L
-    
-    def derivatives(
-        self, 
-        t: float, 
-        y: Tuple[float, float, float, float],
-        I_stim: float
-    ) -> Tuple[float, float, float, float]:
-        """
-        Compute derivatives for ODE solver.
-        
-        State variables: [V, m, h, n]
-        """
-        V, m, h, n = y
-        p = self.params
-        
-        # Compute currents
-        I_Na, I_K, I_L = self.compute_current(V, m, h, n)
-        
-        # Membrane equation: C*dV/dt = -I_Na - I_K - I_L + I_stim
-        dV_dt = (-I_Na - I_K - I_L + I_stim) / p.C_m
-        
-        # Gating variable equations
-        dm_dt = self._alpha_m(V) * (1 - m) - self._beta_m(V) * m
-        dh_dt = self._alpha_h(V) * (1 - h) - self._beta_h(V) * h
-        dn_dt = self._alpha_n(V) * (1 - n) - self._beta_n(V) * n
-        
-        return dV_dt, dm_dt, dh_dt, dn_dt
-    
-    def simulate(
-        self, 
-        t_start: float, 
-        t_end: float, 
-        dt: float,
-        I_stim_func: callable = None
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """
-        Simulate action potential using Euler method.
-        
-        Args:
-            t_start: Start time (ms)
-            t_end: End time (ms)
-            dt: Time step (ms)
-            I_stim_func: Function that returns stimulus current at time t
-        
-        Returns:
-            t: Time array
-            V: Voltage array
-            m, h, n: Gating variable arrays
-        """
-        n_steps = int((t_end - t_start) / dt)
-        t = np.linspace(t_start, t_end, n_steps)
-        
-        # Initialize arrays
-        V = np.zeros(n_steps)
-        m = np.zeros(n_steps)
-        h = np.zeros(n_steps)
-        n = np.zeros(n_steps)
-        
-        # Set initial conditions
-        V[0] = self.V
-        m[0] = self.m
-        h[0] = self.h
-        n[0] = self.n
-        
-        # Euler integration
-        for i in range(1, n_steps):
-            # Get stimulus current
-            if I_stim_func is not None:
-                I_stim = I_stim_func(t[i-1])
-            else:
-                I_stim = 0
-            
-            # Get derivatives
-            dV, dm, dh, dn = self.derivatives(t[i-1], (V[i-1], m[i-1], h[i-1], n[i-1]), I_stim)
-            
-            # Update state variables
-            V[i] = V[i-1] + dV * dt
-            m[i] = m[i-1] + dm * dt
-            h[i] = h[i-1] + dh * dt
-            n[i] = n[i-1] + dn * dt
-            
-            # Clamp gating variables to [0, 1]
-            m[i] = np.clip(m[i], 0, 1)
-            h[i] = np.clip(h[i], 0, 1)
-            n[i] = np.clip(n[i], 0, 1)
-        
-        return t, V, m, n
-
-
-# ============================================================
-# PART 2: Action Potential Analysis
-# ============================================================
-
-class APActionPotentialAnalyzer:
-    """Analyze action potential properties."""
-    
-    def __init__(self, t: np.ndarray, V: np.ndarray):
-        self.t = t
-        self.V = V
-        self.dVdt = np.gradient(V, t)
-    
-    def find_peaks(self) -> List[int]:
-        """Find action potential peak indices."""
-        peaks = []
-        for i in range(1, len(self.V) - 1):
-            if self.V[i] > self.V[i-1] and self.V[i] > self.V[i+1]:
-                if self.V[i] > 0:  # Must be positive (AP threshold)
-                    peaks.append(i)
-        return peaks
-    
-    def calculate_AP_properties(self, peak_idx: int) -> dict:
-        """Calculate properties of a single AP."""
-        # Find threshold (dV/dt crossing)
-        threshold_idx = 0
-        for i in range(peak_idx - 1, -1, -1):
-            if self.dVdt[i] > 10:  # dV/dt threshold (mV/ms)
-                threshold_idx = i
-                break
-        
-        # Find repolarization below threshold
-        repolarization_idx = peak_idx
-        for i in range(peak_idx + 1, len(self.V)):
-            if self.V[i] < self.V[threshold_idx]:
-                repolarization_idx = i
-                break
-        
-        return {
-            'peak_amplitude_mV': self.V[peak_idx],
-            'peak_time_ms': self.t[peak_idx],
-            'threshold_mV': self.V[threshold_idx],
-            'threshold_time_ms': self.t[threshold_idx],
-            'rise_time_ms': self.t[peak_idx] - self.t[threshold_idx],
-            'duration_ms': self.t[repolarization_idx] - self.t[threshold_idx],
-            'overshoot_mV': self.V[peak_idx] - 0  # mV above 0
-        }
-    
-    def calculate_refractory_periods(self, peak_idx: int) -> dict:
-        """Calculate absolute and relative refractory periods."""
-        # Find peak
-        peak_V = self.V[peak_idx]
-        
-        # Absolute refractory: when Na+ channels are inactivated
-        # Approximation: until V returns to near resting
-        abs_refractory_end = peak_idx
-        for i in range(peak_idx + 1, len(self.V)):
-            if self.V[i] < -50:  # Approximate end of absolute refractory
-                abs_refractory_end = i
-                break
-        
-        # Relative refractory: when K+ channels are still open
-        rel_refractory_end = peak_idx
-        for i in range(abs_refractory_end + 1, len(self.V)):
-            if self.V[i] > -65:  # Near resting potential
-                rel_refractory_end = i
-                break
-        
-        return {
-            'absolute_refractory_ms': self.t[abs_refractory_end] - self.t[peak_idx],
-            'relative_refractory_ms': self.t[rel_refractory_end] - self.t[peak_idx],
-            'total_refractory_ms': self.t[rel_refractory_end] - self.t[peak_idx]
-        }
-
-
-# ============================================================
-# PART 3: Visualization
-# ============================================================
-
-def plot_action_potential():
-    """Generate action potential visualizations."""
-    
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle('Hodgkin-Huxley Action Potential Simulation / 動作電位模擬', fontsize=14)
-    
-    # Stimulus function
-    def stimulus(t):
-        if 10 <= t <= 12:  # 2 ms pulse at 10 ms
-            return 150  # μA/cm²
-        return 0
-    
-    # Run simulation
-    model = HodgkinHuxleyModel()
-    t, V, m, h, n = model.simulate(0, 50, 0.01, stimulus)
-    
-    # Plot 1: Action potential waveform
-    ax1 = axes[0, 0]
-    ax1.plot(t, V, 'b-', linewidth=2, label='Membrane potential')
-    ax1.axhline(y=0, color='gray', linestyle='--', alpha=0.5)
-    ax1.axhline(y=-65, color='g', linestyle='--', label='Resting potential')
-    ax1.set_xlabel('Time (ms)')
-    ax1.set_ylabel('Membrane Potential (mV)')
-    ax1.set_title('Action Potential Waveform / 動作電位波形')
-    ax1.legend()
-    ax1.grid(True, alpha=0.3)
-    ax1.set_xlim([0, 50])
-    
-    # Plot 2: Gating variables
-    ax2 = axes[0, 1]
-    ax2.plot(t, m, 'r-', linewidth=2, label='m (Na⁺ activation)')
-    ax2.plot(t, h, 'b-', linewidth=2, label='h (Na⁺ inactivation)')
-    ax2.plot(t, n, 'g-', linewidth=2, label='n (K⁺ activation)')
-    ax2.set_xlabel('Time (ms)')
-    ax2.set_ylabel('Gating Variable')
-    ax2.set_title('Ion Channel Gating / 離子通道閘門')
-    ax2.legend()
-    ax2.grid(True, alpha=0.3)
-    ax2.set_xlim([0, 50])
-    
-    # Plot 3: Ionic currents
-    ax3 = axes[1, 0]
-    p = model.params
-    I_Na = p.g_Na * (m ** 3) * h * (V - p.E_Na)
-    I_K = p.g_K * (n ** 4) * (V - p.E_K)
-    I_L = p.g_L * (V - p.V_L)
-    
-    ax3.plot(t, I_Na, 'r-', linewidth=2, label='I_Na')
-    ax3.plot(t, I_K, 'g-', linewidth=2, label='I_K')
-    ax3.plot(t, I_L, 'b-', linewidth=2, label='I_L')
-    ax3.axhline(y=0, color='gray', linestyle='--', alpha=0.5)
-    ax3.set_xlabel('Time (ms)')
-    ax3.set_ylabel('Current Density (μA/cm²)')
-    ax3.set_title('Ionic Currents / 離子電流')
-    ax3.legend()
-    ax3.grid(True, alpha=0.3)
-    ax3.set_xlim([0, 50])
-    
-    # Plot 4: Phase plane plot
-    ax4 = axes[1, 1]
-    # Find AP peak for color coding
-    peaks = []
-    for i in range(1, len(V) - 1):
-        if V[i] > V[i-1] and V[i] > V[i+1] and V[i] > 0:
-            peaks.append(i)
-    
-    # Color by time
-    colors = plt.cm.viridis((t - t.min()) / (t.max() - t.min()))
-    scatter = ax4.scatter(V, np.gradient(V, t), c=t, cmap='viridis', s=1)
-    ax4.set_xlabel('Membrane Potential (mV)')
-    ax4.set_ylabel('dV/dt (mV/ms)')
-    ax4.set_title('Phase Plane / 相平面')
-    ax4.axhline(y=0, color='gray', linestyle='--', alpha=0.5)
-    ax4.axvline(x=0, color='gray', linestyle='--', alpha=0.5)
-    ax4.grid(True, alpha=0.3)
-    plt.colorbar(scatter, ax=ax4, label='Time (ms)')
-    
-    plt.tight_layout()
-    plt.savefig('action_potential_hh.png', dpi=150, bbox_inches='tight')
-    plt.show()
-    print("Figure saved: action_potential_hh.png")
-
-
-def main():
-    """Main function to run HH simulation."""
-    
-    print("=" * 60)
-    print("BMED2302 Lab 4 - Hodgkin-Huxley Model")
-    print("=" * 60)
-    
-    # Create model
-    model = HodgkinHuxleyModel()
-    
-    # Stimulus function - single pulse
-    def stimulus(t):
-        if 10 <= t <= 12:  # 2 ms pulse at 10 ms
-            return 150  # μA/cm² (above threshold)
-        return 0
-    
-    # Run simulation
-    print("\nSimulating action potential...")
-    t, V, m, h, n = model.simulate(0, 50, 0.01, stimulus)
-    
-    # Analyze AP
-    analyzer = APActionPotentialAnalyzer(t, V)
-    peaks = analyzer.find_peaks()
-    
-    if peaks:
-        print(f"\nAction Potential Properties:")
-        for i, peak_idx in enumerate(peaks):
-            props = analyzer.calculate_AP_properties(peak_idx)
-            print(f"\nAP #{i+1}:")
-            print(f"  Peak amplitude: {props['peak_amplitude_mV']:.1f} mV")
-            print(f"  Overshoot: {props['overshoot_mV']:.1f} mV")
-            print(f"  Rise time: {props['rise_time_ms']:.2f} ms")
-            print(f"  Duration: {props['duration_ms']:.2f} ms")
-            
-            ref = analyzer.calculate_refractory_periods(peak_idx)
-            print(f"  Absolute refractory: {ref['absolute_refractory_ms']:.2f} ms")
-            print(f"  Relative refractory: {ref['relative_refractory_ms']:.2f} ms")
-    
-    # Generate visualizations
-    print("\nGenerating visualizations...")
-    plot_action_potential()
-    
-    print("\n" + "=" * 60)
-    print("Lab 4 Complete / 實驗室4完成")
-    print("=" * 60)
-
-
-if __name__ == "__main__":
-    main()
+def sensitivity(fn, values):
+    return [(v, fn(v)) for v in values]
+print(sensitivity(lambda x: x*x, [1,2,3]))
 ```
 
----
+## 十個深度理解問題 Ten Deep Questions
 
-## 實驗室練習題
+1. **葡萄糖雖小為何難穿脂雙層？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-### Exercise 1: 計算氧氣擴散通量
-計算氧氣通過肺泡-毛細血管膜的擴散通量。已知：
-- 膜厚 = 0.5 μm = 5×10⁻⁷ m
-- D(O₂ in water) = 2.0×10⁻⁹ m²/s
-- 肺泡 PO₂ = 100 mmHg，毛細血管 PO₂ = 40 mmHg
-- O₂ 溶解度 = 1.3×10⁻⁶ mol/(L·mmHg)
+1. **Why does glucose, though small, cross the lipid bilayer with difficulty?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-### Exercise 2: Goldman Equation
-計算具有以下離子濃度的細胞靜息膜電位：
-- [K⁺]in = 150 mM, [K⁺]out = 5 mM, PK⁺ = 5×10⁻⁶ m/s
-- [Na⁺]in = 15 mM, [Na⁺]out = 150 mM, PNa⁺ = 5×10⁻⁸ m/s
-- [Cl⁻]in = 10 mM, [Cl⁻]out = 120 mM, PCl⁻ = 1×10⁻⁶ m/s
-- T = 37°C
+2. **擴散時間為何隨距離平方增？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-### Exercise 3: Hodgkin-Huxley 模型分析
-使用 HH 模型回答：
-1. 當刺激電流從 150 μA/cm² 降低到 100 μA/cm² 時，動作電位會發生什麼？
-2. 什麼是動作電位的「全或無」特性？
-3. 為什麼有絕對不應期？
+2. **Why does diffusion time increase with the square of distance?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-### 預期輸出 (Expected Output)
-```
-BMED2302 Cell Biology Lab 4 - Membrane Transport
-============================================================
+3. **靜息電位為何近EK？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
---- Part 1: Fick's Law Analysis ---
+3. **Why is the resting potential close to EK?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-Oxygen Diffusion Analysis:
-  Diffusion coefficient: 2.00e-09 m²/s
-  Oxygen flux: 3.12e-05 mol/(m²·s)
-  Flux: 2.70 mmol/(m²·day)
-  Time to equilibrium: 1.26e-01 s (126.00 ms)
+4. **抑制鈉鉀泵後電位濃度如何變？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
---- Part 2: Membrane Transport Simulation ---
+4. **After the sodium-potassium pump is inhibited, how do potential and concentrations change?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-Goldman Equation Result:
-  Resting membrane potential: -70.1 mV
+5. **三種滲透液如何改紅血球？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-  K⁺ equilibrium potential: -89.8 mV
-  Na⁺ equilibrium potential: 60.0 mV
-  Cl⁻ equilibrium potential: -63.5 mV
+5. **How do the three kinds of osmotic solution change red blood cells?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-Na⁺/K⁺-ATPase Analysis:
-  Energy per cycle: 62.3 kJ/mol
-  ATP efficiency: 0.80
+6. **內體pH如何控LDL分選？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
---- Part 3: Generating Visualizations ---
-Figure saved: membrane_diffusion_analysis.png
+6. **How does endosomal pH control LDL sorting?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-============================================================
-BMED2302 Lab 4 - Hodgkin-Huxley Model
-============================================================
+7. **兩種骨架藥機制為何相反？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-Simulating action potential...
+7. **Why are the mechanisms of the two cytoskeletal drugs opposite?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-Action Potential Properties:
+8. **cAMP如何兼顧放大專一關閉？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-AP #1:
-  Peak amplitude: 30.2 mV
-  Overshoot: 30.2 mV
-  Rise time: 0.85 ms
-  Duration: 2.12 ms
-  Absolute refractory: 3.20 ms
-  Relative refractory: 5.50 ms
+8. **How does cAMP combine amplification, specificity and switching off?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-Generating visualizations...
-Figure saved: action_potential_hh.png
+9. **脂筏證據爭議各何？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-============================================================
-Lab 4 Complete / 實驗室4完成
-============================================================
-```
+9. **What are the respective points of controversy over the evidence for lipid rafts?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+10. **奈米藥如何平衡通透靶向毒性？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+10. **How should a nanomedicine balance permeability, targeting and toxicity?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+## 五個 Deep Dive
+
+### Deep Dive 1：肺泡交換
+
+通量取決面積厚度分壓，纖維化增厚氣腫減面積皆降交換。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Flux depends on area, thickness and partial-pressure difference; fibrosis thickens the barrier and emphysema reduces the area, and both reduce exchange. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 2：Goldman加權
+
+電位為通透加權，靜息鉀主導，動作電位鈉驟增衝向ENa。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The potential is permeability-weighted: potassium dominates at rest, and during the action potential sodium permeability rises abruptly and drives it towards ENa. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 3：內體分選
+
+酸化解離LDL受體，受體回收LDL降解，V型ATP酶維pH。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Acidification dissociates LDL from its receptor; the receptor is recycled and the LDL degraded, while the V-type ATPase maintains the pH. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 4：骨架動力學
+
+踏車與動態不穩定容快速重塑，藥物破動態平衡阻分裂。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Treadmilling and dynamic instability permit rapid remodelling, and drugs disrupt the dynamic balance and block division. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 5：電位量測
+
+電極染料基因指示劑在解析侵入光毒間取捨需校準。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Electrodes, dyes and genetically encoded indicators trade off resolution, invasiveness and phototoxicity, and all require calibration. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+## 十題編號詳解 Numbered Solutions
+
+### 詳解 1：氧通量
+
+原文數據得三點一二乘十負四摩爾每平方米秒，總量約零點零一六四摩爾。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The original data give three point one two times ten to the minus four moles per square metre per second, for a total of about zero point zero one six four moles. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 2：擴散時間修正
+
+二十微米除二倍擴散係數約零點一秒選A，原文C與摘要B矛盾以計算準。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Twenty micrometres divided by twice the diffusion coefficient gives about zero point one seconds, so option A is chosen; the original key C contradicts the summary B, and the calculation is authoritative. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 3：平衡電位
+
+EK負九十ENa正六十ECl負七十ECa正一百二十毫伏最負為鉀。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+EK is minus ninety, ENa plus sixty, ECl minus seventy and ECa plus one hundred and twenty millivolts, so the most negative is potassium. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 4：Goldman電位
+
+代原文值得約負七十毫伏，等通透時近零。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Substituting the original values gives about minus seventy millivolts, and with equal permeabilities it is near zero. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 5：泵能量
+
+三鈉二鉀化學電學功約四十至五十千焦近ATP水解。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The chemical and electrical work for three sodium and two potassium is about forty to fifty kilojoules, close to ATP hydrolysis. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 6：滲透
+
+蒸餾水溶血、等滲鹽水保體積、高滲皺縮。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Distilled water causes haemolysis, isotonic saline preserves volume, and a hypertonic solution causes shrinkage. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 7：logP通透
+
+脂溶高通透大，葡萄糖羥基氫鍵成本高，藥物約一至三為宜。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Lipid solubility gives high permeability, the hydroxyl groups of glucose impose a high hydrogen-bonding cost, and a value of about one to three is suitable for a drug. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 8：LDL胞吞
+
+結合小窩dynamin切斷酸化解離回收降解。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Binding, coated pits, dynamin-mediated scission, acid dissociation, recycling and degradation follow in sequence. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 9：cAMP放大
+
+一百乘一萬得一百萬倍未計下游級聯。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+One hundred multiplied by ten thousand gives a millionfold amplification, not counting downstream cascades. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 10：主動比較
+
+初級直接ATP如鈉鉀泵，次級借鈉梯度如SGLT1。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Primary active transport uses ATP directly, as in the sodium-potassium pump, whereas secondary active transport borrows the sodium gradient, as in SGLT1. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+## 總結與自查清單 Summary Checklist
+
+- 能否不用看筆記說出五模型與各自邊界？
+- 能否替三分歧各寫最強論點與判別證據？
+- 能否手算十詳解並檢查單位？
+- 能否解釋五圖的輸入輸出與回饋？
+- 能否引用學者年份而不捏造書目？
+
+- Can you state the five models and their respective boundaries without looking at your notes?
+- Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
+- Can you calculate the ten worked solutions by hand and check the units?
+- Can you explain the inputs, outputs and feedback of the five diagrams?
+- Can you cite scholars and years without fabricating a bibliography?
+
+完成清單後再進入下一週。未通過的項目回到對應模型與詳解重做，不以重讀全文代替提取練習。
+
+Move on to the next week only after completing the checklist. For items not passed, return to the corresponding model and worked solution and redo them; do not substitute rereading the whole text for retrieval practice.
+
+## 附錄：逐項自查與複習紀錄 Appendix
+
+下表用於記錄每一項的完成狀態。複習時不要只勾選看過，而要寫出能獨立重現的證據：模型要能舉反例，方程要能手算，圖要能重畫，題目要能限時完成。若某項只能認出而不能產出，應標記為未掌握並回到對應章節做提取練習。這種紀錄能避免考前重讀全文的低效，也能讓教師或同儕快速定位弱點。
+
+The table below records the completion status of each item. When revising, do not merely tick that you have seen something; write evidence that you can reproduce it independently: a model must allow a counterexample, an equation must be calculable by hand, a diagram must be redrawn, and a problem must be completed under time limits. If an item can only be recognised but not produced, mark it as not yet mastered and return to the corresponding section for retrieval practice. Such a record avoids the inefficiency of rereading the whole text before an examination and lets a teacher or peer locate weaknesses quickly.
+
+| 項目 | 自查證據 | 通過標準 | 複習日期 |
+|---|---|---|---|
+| 模型一 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型二 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型三 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型四 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型五 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 分歧一 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧二 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧三 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 方程組 | 手算與單位檢查 | 量級正確 | 自行填寫 |
+| 圖解組 | 重畫五圖 | 關係完整 | 自行填寫 |
+| 深度問題 | 限時作答 | 含預測反例 | 自行填寫 |
+| 詳解組 | 改參數重算 | 結果合理 | 自行填寫 |
+
+複習節奏建議採用間隔提取：當天完成一輪，隔天只做錯題，一週後限時重做代表題，考前只看自查表未通過項。每次提取後立即核對並寫下錯誤原因，原因分類比正確率更重要。概念錯誤回到模型，計算錯誤回到方程，閱讀錯誤回到題幹條件，單位錯誤建立固定檢查清單。
+
+For revision rhythm, use spaced retrieval: complete one round on the day, do only the wrong problems the next day, redo representative problems under time limits a week later, and before the examination look only at the items not passed on the self-check table. After each retrieval, check immediately and write down the cause of each error; classifying causes matters more than the percentage correct. Conceptual errors go back to the models, calculation errors to the equations, reading errors to the conditions in the question stem, and unit errors to a fixed checking list.
+
+同儕互教是另一種高效率方法。講解者必須把隱含假設說出口，聽者專門追問條件與反例；若講解只能照念筆記，代表理解仍停留在認出層次。互教後雙方各寫一題新題並交換作答，能檢驗是否真正掌握關係而非記住原題數字。
+
+Peer teaching is another highly efficient method. The explainer must voice the implicit assumptions, while the listener specifically probes conditions and counterexamples; if the explanation can only recite the notes, understanding is still at the level of recognition. After peer teaching, each person writes a new problem and they exchange answers, which tests whether the relationship is truly mastered rather than the numbers of the original problem remembered.
+
+最後提醒學術誠信：引用教材論文須標來源，程式與圖表須說明自己完成的部分，作業範例只作結構參考而不可抄襲結論。把來源、方法與不確定度寫清楚，既是評分要求，也是生物醫學工程專業倫理的一部分。
+
+Finally, a reminder on academic integrity: sources must be cited when quoting textbooks and papers, code and figures must state which parts you completed yourself, and assignment examples serve only as structural references and must not have their conclusions copied. Writing sources, methods and uncertainties clearly is both a marking requirement and part of professional ethics in biomedical engineering.
+
+## References
+
+1. Singer & Nicolson (1972). Science, 175, 720-731.
+2. Hodgkin & Huxley (1952). J Physiol, 117, 500-544.
+3. Goldman, D.E. (1943). J Gen Physiol, 27, 37-60.
+4. Alberts et al. (2015). Molecular Biology of the Cell, 6th ed.
+5. Lodish et al. (2016). Molecular Cell Biology, 8th ed.

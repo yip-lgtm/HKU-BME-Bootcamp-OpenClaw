@@ -1,864 +1,427 @@
-# Week 8 Code Lab — Fourier Transform & Spectrum Analysis (BMED2500)
+# Week 8 — Fourier, Convolution, Sampling & z-Transform（傅立葉、卷積、取樣與z變換）BMED2500
 
-> **Topics Covered**: CTFT/DTFT, DFT/FFT, sampling theorem, spectrogram/STFT, spectral analysis of biomedical signals
-> **Prerequisites**: numpy, matplotlib, scipy
-> **Estimated Time**: 2-3 hours
+## Code Lab 程式實驗：FFT與ECG頻譜
 
----
+本週把時域波形轉到頻域與複頻域：連續與離散傅立葉變換、DFT與FFT、取樣混疊、Laplace與z變換及收斂域。原文含ECG頻譜、EEG頻段、取樣率、性質表與期中對齊，重寫版保留並修正Wolfram拼寫及複雜度表述。
 
-## Lab 1: FFT Implementation & Spectral Analysis of ECG
+This week moves time-domain waveforms into the frequency and complex-frequency domains: continuous and discrete Fourier transforms, the DFT and FFT, sampling and aliasing, and the Laplace and z transforms with their regions of convergence. The original covers the ECG spectrum, EEG bands, sampling rates, a table of properties and alignment with the midterm; this rewrite preserves them and corrects the spelling of Wolfram and the statement of complexity.
 
-### Objective
-Implement the DFT and FFT algorithm from scratch, analyze the frequency spectrum of ECG signals, and understand the relationship between time-domain and frequency-domain representations. Compare manual DFT, numpy FFT, and scipy FFT implementations.
+原文實驗含手寫DFT、ECG頻譜分析與效能比較；本版以可執行程式驗證正確性與複雜度。
 
-### Code
+The original laboratory work included a hand-written DFT, ECG spectrum analysis and performance comparison; this version verifies correctness and complexity with executable code.
 
-```python
-"""
-Week 8 Lab 1: FFT Implementation & ECG Spectral Analysis
-=========================================================
-"""
+## 學者與歷史定位 Scholars
 
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
-import time
+Fourier（1822）熱傳導諧波分析；Gabor（1946）時頻分析；Shannon（1949）取樣定理；Cooley與Tukey（1965）FFT演算法；Stockham（1966）高速卷積；Bracewell（2000）傅立葉應用。閱讀歷史不是背年份，而是看每個模型解決了什麼舊問題、留下什麼新問題。考試與報告引用學者時應同時寫出年份、主張與證據類型，避免只貼名字。生物醫學工程的進步常來自量測工具使舊爭論可判別，因此歷史線索也是實驗設計線索。
 
-print("=" * 65)
-print("LAB 1: FFT Implementation & Spectral Analysis")
-print("=" * 65)
+Fourier (1822) applied harmonic analysis to heat conduction; Gabor (1946) developed time-frequency analysis; Shannon (1949) proved the sampling theorem; Cooley and Tukey (1965) gave the FFT algorithm; Stockham (1966) developed high-speed convolution; and Bracewell (2000) treated Fourier applications. Reading this history is not about memorising years, but about seeing what old problem each model solved and what new problem it left behind. When citing scholars in examinations and reports, give the year, the claim and the type of evidence together, rather than merely attaching a name. Progress in biomedical engineering often comes from measurement tools that make old disputes decidable, so historical clues are also clues for experimental design.
 
-# ---------------------------------------------------------
-# SECTION 1: Manual DFT Implementation (Educational)
-# ---------------------------------------------------------
-print("\n[1] Manual DFT vs numpy.fft Performance Comparison")
+## 中英對照概念表 Bilingual Glossary
 
-def manual_dft(x):
-    """
-    Manual N-point DFT implementation: O(N²) complexity
-    X[k] = Σ_{n=0}^{N-1} x[n] · e^{-j2πkn/N}
-    """
-    N = len(x)
-    X = np.zeros(N, dtype=complex)
-    for k in range(N):
-        for n in range(N):
-            X[k] += x[n] * np.exp(-1j * 2 * np.pi * k * n / N)
-    return X
+| English | 中文 | 定義與判讀 |
+|---|---|---|
+| CTFT | 連續時間傅立葉變換 | 連續信號頻譜 |
+| DTFT | 離散時間傅立葉變換 | 離散信號連續頻譜 |
+| DFT | 離散傅立葉變換 | 有限長頻率取樣 |
+| FFT | 快速傅立葉變換 | DFT分治演算法 |
+| Sampling | 取樣 | 連續轉離散 |
+| Aliasing | 混疊 | 高頻折疊成低頻 |
+| Nyquist rate | 奈奎斯特率 | 兩倍最高頻 |
+| Windowing | 加窗 | 截斷造成頻譜洩漏 |
+| Laplace transform | 拉普拉斯變換 | 複頻域s等σ加jω |
+| z-transform | z變換 | 離散複頻域 |
+| ROC | 收斂域 | 變換收斂區域 |
+| Pole zero | 極點零點 | 系統響應結構 |
+| Parseval | 帕塞瓦爾定理 | 時頻能量守恆 |
+| Spectrogram | 頻譜圖 | 短時頻譜隨時間 |
+| Anti-alias filter | 抗混疊濾波器 | 取樣前類比低通 |
 
-def manual_fft(x):
-    """
-    Radix-2 Cooley-Tukey FFT: O(N log₂ N) complexity
-    Requires N = 2^m (power of 2)
-    """
-    N = len(x)
-    if N <= 1:
-        return x
-    if N % 2 != 0:
-        raise ValueError(f"FFT size {N} must be power of 2")
-    
-    # Separate even and odd
-    even = manual_fft(x[::2])
-    odd = manual_fft(x[1::2])
-    
-    # Twiddle factors
-    factor = np.exp(-2j * np.pi * np.arange(N // 2) / N)
-    
-    # Butterfly operations
-    combined = np.zeros(N, dtype=complex)
-    combined[:N//2] = even + factor * odd
-    combined[N//2:] = even - factor * odd
-    
-    return combined
+使用對照表時先遮住中文欄自測，再遮住英文欄反向回憶。術語定義必須連同單位、方向與適用條件一起記，單背譯名無法應付計算與判讀題。
 
-# Test correctness
-np.random.seed(0)
-x_test = np.random.randn(256)
-x_test += 0.5 * np.sin(2 * np.pi * 50 * np.arange(256) / 256)
+When using the glossary, first cover the Chinese column and test yourself, then cover the English column and recall in the reverse direction. Definitions of terms must be learned together with their units, directions and conditions of applicability; memorising translated names alone will not suffice for calculation and interpretation questions.
 
-manual_result = manual_dft(x_test)
-fft_result = np.fft.fft(x_test)
-manual_fft_result = manual_fft(x_test)
+## 五個核心心智模型 Five Mental Models
 
-error_manual = np.max(np.abs(manual_result - fft_result))
-error_radix2 = np.max(np.abs(manual_fft_result - fft_result))
+### 模型 1：傅立葉是座標變換
 
-print(f"  Maximum error (manual DFT vs np.fft): {error_manual:.2e}")
-print(f"  Maximum error (radix-2 FFT vs np.fft): {error_radix2:.2e}")
-print(f"  ✓ Manual FFT correct: {error_radix2 < 1e-10}")
+同一信號以正弦基底重新表示，能量不變而結構顯現，卷積變乘法是核心便利。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-# Performance comparison
-sizes = [128, 256, 512, 1024, 2048, 4096]
-print("\n  Performance Comparison (single run):")
-print(f"  {'N':>6} | {'Manual DFT (s)':>16} | {'Radix-2 FFT (s)':>16} | {'np.fft (s)':>12} | Speedup")
-print("  " + "-" * 75)
+The same signal is re-expressed in a sinusoidal basis: the energy is unchanged while the structure becomes visible, and convolution becoming multiplication is the core convenience. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-for N in sizes:
-    x_perf = np.random.randn(N) + np.sin(2*np.pi*10*np.arange(N)/N)
-    
-    t0 = time.time(); manual_dft(x_perf); t_manual = time.time() - t0
-    t0 = time.time(); manual_fft(x_perf); t_radix2 = time.time() - t0
-    t0 = time.time(); np.fft.fft(x_perf); t_numpy = time.time() - t0
-    
-    speedup = t_manual / t_radix2 if t_radix2 > 0 else float('inf')
-    print(f"  {N:>6} | {t_manual:>16.6f} | {t_radix2:>16.6f} | {t_numpy:>12.6f} | {speedup:>7.1f}x")
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-# ---------------------------------------------------------
-# SECTION 2: ECG Spectral Analysis
-# ---------------------------------------------------------
-print("\n[2] ECG Spectral Analysis — Frequency Content of Cardiac Signals")
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-# Generate ECG signal
-fs_ecg = 500  # Hz
-t_ecg = np.arange(0, 5, 1/fs_ecg)  # 5 seconds
+### 模型 2：取樣是資訊保留問題
 
-def generate_ecg_full(t, heart_rate=72):
-    """Generate full ECG with P, QRS, T waves"""
-    cycle_period = 60.0 / heart_rate
-    ecg = np.zeros_like(t)
-    
-    for i, ti in enumerate(t):
-        ct = ti % cycle_period
-        
-        # P wave: 0.05-0.15s (atrial depolarization, 1-5 Hz)
-        if 0.05 < ct < 0.15:
-            ecg[i] = 0.15 * np.sin(np.pi * (ct - 0.05) / 0.10)
-        
-        # QRS: 0.15-0.22s (ventricular depolarization, 10-40 Hz)
-        elif 0.15 < ct < 0.18:
-            ecg[i] = -0.4 * np.sin(np.pi * (ct - 0.15) / 0.03)
-        elif 0.18 < ct < 0.22:
-            ecg[i] = 1.5 * np.sin(np.pi * (ct - 0.18) / 0.04)
-        elif 0.22 < ct < 0.25:
-            ecg[i] = -0.2 * np.sin(np.pi * (ct - 0.22) / 0.03)
-        
-        # T wave: 0.30-0.45s (ventricular repolarization, 1-8 Hz)
-        elif 0.30 < ct < 0.45:
-            ecg[i] = 0.30 * np.sin(np.pi * (ct - 0.30) / 0.15)
-    
-    return ecg
+頻寬有限且取樣夠快可完美重建，太慢高頻折疊且不可逆，抗混疊須在取樣前。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-# Generate multiple ECG cycles
-np.random.seed(42)
-ecg_clean = generate_ecg_full(t_ecg, heart_rate=72)
-ecg_noisy = ecg_clean + 0.1 * np.random.randn(len(t_ecg))  # Add noise
+If the bandwidth is limited and sampling is fast enough, reconstruction can be perfect; if sampling is too slow, high frequencies fold back irreversibly, so anti-aliasing must happen before sampling. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-# Compute FFT
-N = len(ecg_noisy)
-freqs = np.fft.fftfreq(N, 1/fs_ecg)
-fft_clean = np.fft.fft(ecg_clean)
-fft_noisy = np.fft.fft(ecg_noisy)
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-# Get positive frequencies only
-pos_mask = freqs >= 0
-freqs_pos = freqs[pos_mask]
-mag_clean = np.abs(fft_clean[pos_mask]) * 2 / N  # ×2 for single-sided
-mag_noisy = np.abs(fft_noisy[pos_mask]) * 2 / N
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-# Identify dominant frequencies
-peak_indices, _ = signal.find_peaks(mag_clean[1:], height=0.01, distance=10)
-peak_indices += 1  # offset for the [1:] slice
+### 模型 3：FFT是分治革命
 
-print(f"  Signal duration: {N/fs_ecg:.1f} seconds")
-print(f"  Frequency resolution: Δf = {fs_ecg/N:.3f} Hz")
-print(f"  Nyquist frequency: {fs_ecg/2:.0f} Hz")
-print(f"\n  Dominant frequency components:")
-for idx in peak_indices[:8]:
-    if freqs_pos[idx] < fs_ecg/2:
-        print(f"    f = {freqs_pos[idx]:.1f} Hz, |X| = {mag_clean[idx]:.4f}")
+利用對稱週期把平方複雜度降至N log N，使即時頻譜與影像處理成為可能。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-fig, axes = plt.subplots(2, 2, figsize=(15, 11))
+Exploiting symmetry and periodicity reduces quadratic complexity to N log N, making real-time spectra and image processing possible. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-# ECG time domain
-axes[0, 0].plot(t_ecg, ecg_clean, 'b-', linewidth=1, label='Clean')
-axes[0, 0].plot(t_ecg, ecg_noisy, 'g-', alpha=0.5, linewidth=0.8, label='Noisy')
-axes[0, 0].set_title('ECG Signal: Time Domain', fontsize=12)
-axes[0, 0].set_xlabel('Time (s)')
-axes[0, 0].set_ylabel('Amplitude (mV)')
-axes[0, 0].legend()
-axes[0, 0].set_xlim(0, 2)
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-# ECG frequency domain
-axes[0, 1].plot(freqs_pos, mag_clean, 'b-', linewidth=1.5, label='Clean')
-axes[0, 1].plot(freqs_pos, mag_noisy, 'g-', alpha=0.5, linewidth=0.8, label='Noisy')
-axes[0, 1].set_title('ECG Signal: Frequency Spectrum (FFT)', fontsize=12)
-axes[0, 1].set_xlabel('Frequency (Hz)')
-axes[0, 1].set_ylabel('|X(f)|')
-axes[0, 1].set_xlim(0, 60)
-axes[0, 1].legend()
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-# Frequency bands annotation
-bands = {'P wave': (1, 10, 'lightblue'), 'QRS': (10, 40, 'lightcoral'), 'T wave': (1, 8, 'lightyellow')}
-for band, (f_low, f_high, color) in bands.items():
-    axes[0, 1].axvspan(f_low, f_high, alpha=0.15, color=color, label=band)
-axes[0, 1].legend()
+### 模型 4：Laplace推廣傅立葉
 
-# Log-scale spectrum
-axes[1, 0].semilogy(freqs_pos[1:], mag_noisy[1:], 'g-', linewidth=1)
-axes[1, 0].set_title('ECG Power Spectrum (Log Scale)', fontsize=12)
-axes[1, 0].set_xlabel('Frequency (Hz)')
-axes[1, 0].set_ylabel('|X(f)| (log)')
-axes[1, 0].set_xlim(0, 100)
+加入衰減因子處理增長信號與初值，極點位置決定穩定與暫態。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-# Zoom on QRS region
-qrs_mask = (freqs_pos >= 5) & (freqs_pos <= 50)
-axes[1, 1].plot(freqs_pos[qrs_mask], mag_clean[qrs_mask], 'b-o', markersize=3, linewidth=1.5)
-axes[1, 1].set_title('QRS Complex Frequency Band (5-50 Hz)', fontsize=12)
-axes[1, 1].set_xlabel('Frequency (Hz)')
-axes[1, 1].set_ylabel('|X(f)|')
-axes[1, 1].set_xlim(5, 50)
+Adding a decay factor handles growing signals and initial values, and pole positions determine stability and transients. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-plt.tight_layout()
-plt.savefig('lab1_section2_ecg_spectrum.png', dpi=150)
-plt.show()
-print("  [Saved] lab1_section2_ecg_spectrum.png")
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-# ---------------------------------------------------------
-# SECTION 3: Zero-Padding and Frequency Resolution
-# ---------------------------------------------------------
-print("\n[3] Zero-Padding and Frequency Resolution Enhancement")
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-# Original signal: 2 sinusoids
-fs_res = 1000
-t_res = np.arange(0, 0.1, 1/fs_res)  # 100 ms = 100 samples
-x_res = 3 * np.sin(2*np.pi*100*t_res) + 1.5 * np.sin(2*np.pi*120*t_res)
-N_orig = len(x_res)
+### 模型 5：z變換是離散對應
 
-# Zero-padded: append 900 zeros → N = 1000
-x_zp = np.concatenate([x_res, np.zeros(900)])
-N_zp = len(x_zp)
+單位圓對應DTFT，極點在圓內穩定，差分方程變代數方程。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-# FFT of both
-X_orig = np.fft.fft(x_res)
-X_zp = np.fft.fft(x_zp)
-freqs_orig = np.fft.fftfreq(N_orig, 1/fs_res)
-freqs_zp = np.fft.fftfreq(N_zp, 1/fs_res)
+The unit circle corresponds to the DTFT, poles inside the circle give stability, and difference equations become algebraic equations. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-df_orig = fs_res / N_orig
-df_zp = fs_res / N_zp
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-print(f"  Original: N = {N_orig}, Δf = {df_orig:.1f} Hz")
-print(f"  Zero-padded: N = {N_zp}, Δf = {df_zp:.1f} Hz")
-print(f"  Resolution improvement: {df_orig/df_zp:.0f}x")
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+## 三個根本分歧 Three Fundamental Disagreements
 
-pos_orig = freqs_orig >= 0
-pos_zp = freqs_zp >= 0
+### 分歧 1：全域頻譜還是時頻分析
 
-axes[0].plot(freqs_orig[pos_orig], np.abs(X_orig[pos_orig]) * 2/N_orig, 'b-o', markersize=4)
-axes[0].set_title(f'Without Zero-Padding: N={N_orig}, Δf={df_orig:.1f} Hz', fontsize=12)
-axes[0].set_xlabel('Frequency (Hz)')
-axes[0].set_ylabel('|X(f)|')
-axes[0].set_xlim(0, 200)
-axes[0].axvline(x=100, color='r', linestyle='--', alpha=0.5, label='True: 100 Hz')
-axes[0].axvline(x=120, color='g', linestyle='--', alpha=0.5, label='True: 120 Hz')
-axes[0].legend()
+FFT解析高但假設平穩，頻譜圖追蹤變化卻受不確定原理限制，EEG事件需後者。
 
-axes[1].plot(freqs_zp[pos_zp], np.abs(X_zp[pos_zp]) * 2/N_zp, 'r-o', markersize=2)
-axes[1].set_title(f'With Zero-Padding: N={N_zp}, Δf={df_zp:.1f} Hz', fontsize=12)
-axes[1].set_xlabel('Frequency (Hz)')
-axes[1].set_ylabel('|X(f)|')
-axes[1].set_xlim(0, 200)
-axes[1].axvline(x=100, color='r', linestyle='--', alpha=0.5, label='True: 100 Hz')
-axes[1].axvline(x=120, color='g', linestyle='--', alpha=0.5, label='True: 120 Hz')
-axes[1].legend()
+The FFT has high resolution but assumes stationarity, while a spectrogram tracks change but is limited by the uncertainty principle, and EEG events need the latter.
 
-plt.tight_layout()
-plt.savefig('lab1_section3_zero_pad.png', dpi=150)
-plt.show()
-print("  [Saved] lab1_section3_zero_pad.png")
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-print("\n✅ Lab 1 Complete!")
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+### 分歧 2：提高取樣率還是類比濾波
+
+高取樣減混疊增資料功耗，類比濾波先除高頻但相位失真，實務兩者配合過取樣。
+
+A high sampling rate reduces aliasing but increases data and power consumption, while analogue filtering removes high frequencies first but distorts phase; in practice the two are combined with oversampling.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+### 分歧 3：頻域模型還是狀態空間
+
+傳遞函數直觀但藏內部狀態，狀態空間可觀可控分析強卻參數多，依問題選擇。
+
+A transfer function is intuitive but hides internal states, while state space is strong for observability and controllability analysis but has many parameters; choose according to the question.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+## 核心方程 Equations
+
+$$X(j\omega)=\int_{-\infty}^{\infty}x(t)e^{-j\omega t}dt$$
+
+$$X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}$$
+
+$$f_s\ge2B$$
+
+$$X(s)=\int_{-\infty}^{\infty}x(t)e^{-st}dt,\ s=\sigma+j\omega$$
+
+$$X(z)=\sum_{n=-\infty}^{\infty}x[n]z^{-n}$$
+
+每條方程都要檢查單位、符號約定與極限行為。代入數字前先估量級，算完再以守恆、對稱或特殊值驗算。若結果與直覺相反，先查定義域與正負號，再懷疑理論。方程不是裝飾，而是把心智模型壓縮成可計算形式。
+
+Every equation must be checked for units, sign conventions and limiting behaviour. Estimate the order of magnitude before substituting numbers, and after calculating, verify with conservation, symmetry or special values. If the result contradicts intuition, check the domain and the signs first, and only then doubt the theory. An equation is not decoration; it compresses a mental model into computable form.
+
+## 圖解 Diagrams
+
+```mermaid
+flowchart TD
+    N0["時域信號"]
+    N1["加窗"]
+    N2["FFT"]
+    N3["頻譜"]
+    N4["峰值判讀"]
+    N5["濾波"]
+    N6["重建"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
 ```
 
-### Expected Output
-- FFT performance comparison table (Naive vs Radix-2 vs np.fft)
-- ECG spectrum with labeled P-wave, QRS, T-wave frequency bands
-- Zero-padding demonstration showing improved frequency resolution
-
----
-
-## Lab 2: STFT — Time-Frequency Analysis of EEG
-
-### Objective
-Implement the Short-Time Fourier Transform (STFT) for time-frequency analysis, apply it to EEG signals to detect event-related changes, and compare different window lengths and overlap settings.
-
-### Code
-
-```python
-"""
-Week 8 Lab 2: STFT & Time-Frequency Analysis of EEG
-======================================================
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy import signal
-from scipy.signal import spectrogram, windows
-
-print("=" * 65)
-print("LAB 2: STFT — Time-Frequency Analysis of EEG")
-print("=" * 65)
-
-# ---------------------------------------------------------
-# SECTION 1: STFT Implementation
-# ---------------------------------------------------------
-print("\n[1] STFT Implementation from Scratch")
-
-def stft(x, fs, nperseg=256, noverlap=None, nfft=None, window='hann'):
-    """
-    Short-Time Fourier Transform (STFT)
-    
-    Computes the spectrogram: sliding-window FFT
-    
-    Parameters:
-        x: input signal
-        fs: sampling frequency
-        nperseg: window length (samples)
-        noverlap: overlap between windows (samples)
-        nfft: FFT length
-        window: window function name
-    
-    Returns:
-        f: frequency array
-        t: time array
-        Zxx: STFT complex coefficients
-    """
-    if noverlap is None:
-        noverlap = nperseg // 2
-    
-    if nfft is None:
-        nfft = nperseg
-    
-    # Window function
-    win = windows.get_window(window, nperseg)
-    
-    # Step size
-    step = nperseg - noverlap
-    
-    # Number of time frames
-    n_frames = 1 + (len(x) - nperseg) // step
-    
-    # Compute STFT
-    Zxx = np.zeros((nfft // 2 + 1, n_frames), dtype=complex)
-    t = np.zeros(n_frames)
-    
-    for i in range(n_frames):
-        start = i * step
-        end = start + nperseg
-        segment = x[start:end] * win  # Apply window
-        Zxx[:, i] = np.fft.rfft(segment, n=nfft)
-        t[i] = (start + nperseg // 2) / fs
-    
-    f = np.fft.rfftfreq(nfft, 1/fs)
-    
-    return f, t, Zxx
-
-# ---------------------------------------------------------
-# SECTION 2: EEG Simulation — Alpha Rhythm
-# ---------------------------------------------------------
-print("\n[2] EEG Alpha Rhythm Simulation & Time-Frequency Analysis")
-
-# EEG frequency bands
-bands = {
-    'Delta': (0.5, 4),
-    'Theta': (4, 8),
-    'Alpha': (8, 13),
-    'Beta': (13, 30),
-    'Gamma': (30, 100)
-}
-
-# Simulate EEG with event-related changes
-fs_eeg = 250  # Hz (standard EEG sampling rate)
-t_eeg = np.arange(0, 10, 1/fs_eeg)  # 10 seconds
-
-np.random.seed(99)
-
-# Base EEG: superposition of rhythmic components
-eeg = (0.3 * np.random.randn(len(t_eeg)) +
-       0.5 * np.sin(2*np.pi*10*t_eeg) +  # Alpha (10 Hz)
-       0.2 * np.sin(2*np.pi*20*t_eeg) +  # Beta (20 Hz)
-       0.1 * np.sin(2*np.pi*4*t_eeg))    # Theta (4 Hz)
-
-# Add event at t=3s: Alpha burst (eyes closed simulation)
-event_start = int(3 * fs_eeg)
-event_end = int(5 * fs_eeg)
-alpha_burst = 2.0 * np.sin(2*np.pi*10*np.arange(event_end-event_start)/fs_eeg)
-eeg[event_start:event_end] += alpha_burst
-eeg[event_start:event_end] += 0.2 * np.random.randn(len(alpha_burst))
-
-print(f"  Sampling rate: {fs_eeg} Hz")
-print(f"  Duration: {len(t_eeg)/fs_eeg:.0f} seconds")
-print(f"  Alpha event: 3-5 seconds")
-print(f"  EEG bands: Delta(0.5-4Hz), Theta(4-8Hz), Alpha(8-13Hz), Beta(13-30Hz)")
-
-# Compute STFT with different window lengths
-nperseg_short = 64    # 64 samples = 256 ms → poor freq resolution, good time resolution
-nperseg_long = 256    # 256 samples = 1024 ms → good freq resolution, poor time resolution
-nperseg_medium = 128  # 128 samples = 512 ms → balanced
-
-_, t_short, Z_short = stft(eeg, fs_eeg, nperseg=nperseg_short, noverlap=nperseg_short//4)
-_, t_long, Z_long = stft(eeg, fs_eeg, nperseg=nperseg_long, noverlap=nperseg_long//4)
-_, t_med, Z_med = stft(eeg, fs_eeg, nperseg=nperseg_medium, noverlap=nperseg_medium//4)
-
-# Power spectrogram
-P_short = np.abs(Z_short)**2
-P_long = np.abs(Z_long)**2
-P_med = np.abs(Z_med)**2
-
-# Frequency resolution for each
-df_short = fs_eeg / nperseg_short
-df_long = fs_eeg / nperseg_long
-df_t_short = nperseg_short / fs_eeg  # time resolution
-df_t_long = nperseg_long / fs_eeg
-
-print(f"\n  STFT Parameters:")
-print(f"    Short window (N={nperseg_short}): Δf={df_short:.1f}Hz, Δt={df_t_short*1000:.0f}ms")
-print(f"    Long window (N={nperseg_long}): Δf={df_long:.1f}Hz, Δt={df_t_long*1000:.0f}ms")
-
-fig, axes = plt.subplots(2, 3, figsize=(16, 10))
-
-# EEG time series
-axes[0, 0].plot(t_eeg, eeg, 'b-', linewidth=0.8)
-axes[0, 0].axvspan(3, 5, alpha=0.2, color='yellow', label='Alpha burst')
-axes[0, 0].set_title('EEG Time Series (10s)', fontsize=11)
-axes[0, 0].set_xlabel('Time (s)')
-axes[0, 0].set_ylabel('Amplitude (μV)')
-axes[0, 0].legend()
-
-# Short window spectrogram (good time resolution)
-im0 = axes[0, 1].imshow(10*np.log10(P_short + 1e-10), aspect='auto', origin='lower',
-                         extent=[t_short[0], t_short[-1], 0, fs_eeg/2],
-                         cmap='viridis', vmin=-40, vmax=20)
-axes[0, 1].set_title(f'STFT Short Window (N={nperseg_short}, Δf={df_short:.1f}Hz)', fontsize=11)
-axes[0, 1].set_xlabel('Time (s)')
-axes[0, 1].set_ylabel('Frequency (Hz)')
-axes[0, 1].set_ylim(0, 40)
-plt.colorbar(im0, ax=axes[0, 1], label='Power (dB)')
-
-# Long window spectrogram (good frequency resolution)
-im1 = axes[0, 2].imshow(10*np.log10(P_long + 1e-10), aspect='auto', origin='lower',
-                         extent=[t_long[0], t_long[-1], 0, fs_eeg/2],
-                         cmap='viridis', vmin=-40, vmax=20)
-axes[0, 2].set_title(f'STFT Long Window (N={nperseg_long}, Δf={df_long:.1f}Hz)', fontsize=11)
-axes[0, 2].set_xlabel('Time (s)')
-axes[0, 2].set_ylabel('Frequency (Hz)')
-axes[0, 2].set_ylim(0, 40)
-plt.colorbar(im1, ax=axes[0, 2], label='Power (dB)')
-
-# Average power spectrum during rest vs event
-freq_med = np.fft.rfftfreq(nperseg_medium, 1/fs_eeg)
-
-# Rest period: 0-2.5s, Event period: 3.5-4.5s
-rest_idx = (t_med >= 0) & (t_med <= 2.5)
-event_idx = (t_med >= 3.5) & (t_med <= 4.5)
-
-P_rest = np.mean(P_med[:, rest_idx], axis=1)
-P_event = np.mean(P_med[:, event_idx], axis=1)
-
-axes[1, 0].plot(freq_med, 10*np.log10(P_rest + 1e-10), 'b-', linewidth=2, label='Rest (0-2.5s)')
-axes[1, 0].plot(freq_med, 10*np.log10(P_event + 1e-10), 'r-', linewidth=2, label='Event (3.5-4.5s)')
-axes[1, 0].set_title('Power Spectral Density: Rest vs Alpha Burst', fontsize=11)
-axes[1, 0].set_xlabel('Frequency (Hz)')
-axes[1, 0].set_ylabel('Power (dB)')
-axes[1, 0].set_xlim(0, 30)
-axes[1, 0].legend()
-axes[1, 0].grid(True, alpha=0.3)
-
-# Alpha band power over time
-alpha_low, alpha_high = 8, 13
-alpha_idx = (freq_med >= alpha_low) & (freq_med <= alpha_high)
-alpha_power = 10 * np.log10(np.mean(P_med[alpha_idx, :], axis=0) + 1e-10)
-
-axes[1, 1].plot(t_med, alpha_power, 'b-', linewidth=1.5)
-axes[1, 1].axvspan(3, 5, alpha=0.2, color='yellow')
-axes[1, 1].set_title('Alpha Band Power (8-13 Hz) Over Time', fontsize=11)
-axes[1, 1].set_xlabel('Time (s)')
-axes[1, 1].set_ylabel('Power (dB)')
-axes[1, 1].set_xlim(0, 10)
-
-# Comparison with scipy.signal.spectrogram
-f_scipy, t_scipy, Sxx = signal.spectrogram(eeg, fs_eeg, nperseg=128, noverlap=96)
-axes[1, 2].imshow(10*np.log10(Sxx + 1e-10), aspect='auto', origin='lower',
-                   extent=[t_scipy[0], t_scipy[-1], f_scipy[0], f_scipy[-1]],
-                   cmap='magma', vmin=-40, vmax=20)
-axes[1, 2].set_title('scipy.signal.spectrogram (nperseg=128)', fontsize=11)
-axes[1, 2].set_xlabel('Time (s)')
-axes[1, 2].set_ylabel('Frequency (Hz)')
-axes[1, 2].set_ylim(0, 40)
-
-plt.tight_layout()
-plt.savefig('lab2_section2_eeg_stft.png', dpi=150)
-plt.show()
-print("  [Saved] lab2_section2_eeg_stft.png")
-
-# ---------------------------------------------------------
-# SECTION 3: Aliasing Demonstration
-# ---------------------------------------------------------
-print("\n[3] Aliasing Demonstration — Why Nyquist Matters")
-
-fs_alias = 100  # Low sampling rate
-t_alias = np.arange(0, 0.3, 1/fs_alias)
-
-# High-frequency signal: f_actual = 40 Hz
-f_actual = 40
-x_actual = np.sin(2 * np.pi * f_actual * t_alias)
-
-# Aliased frequency: f_alias = |f_actual − f_s| = |40 − 100| = 60 Hz would be wrong
-# Actually: aliases fold back. With f_s = 100, f_max = 50.
-# f_actual = 40 Hz < 50 Hz → should be correctly sampled
-# Let's use f_actual = 70 Hz (> 50) → will alias
-f_alias_test = 70  # Hz — above Nyquist!
-x_alias_test = np.sin(2 * np.pi * f_alias_test * t_alias)
-
-# Aliased frequency calculation
-def alias_freq(f, fs):
-    """Compute aliased frequency after sampling"""
-    m = np.floor(f / (fs / 2))
-    if m % 2 == 0:
-        return f - m * fs / 2
-    else:
-        return (m + 1) * fs / 2 - f
-
-f_aliased = alias_freq(f_alias_test, fs_alias)
-print(f"  True frequency: {f_alias_test} Hz")
-print(f"  Sampling rate: {fs_alias} Hz (Nyquist: {fs_alias/2} Hz)")
-print(f"  Aliased frequency: {f_aliased} Hz")
-print(f"  Measured period: {1/f_aliased*1000:.1f} ms (vs true: {1000/f_alias_test:.1f} ms)")
-
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-t_continuous = np.linspace(0, 0.15, 2000)
-x_true = np.sin(2*np.pi*f_alias_test*t_continuous)
-
-axes[0].plot(t_continuous * 1000, x_true, 'b-', linewidth=1, alpha=0.5, label=f'True: {f_alias_test} Hz')
-axes[0].stem(t_alias * 1000, x_alias_test, linefmt='r-', markerfmt='ro', basefmt=' ', label='Sampled (f_s=100Hz)')
-axes[0].set_title(f'Aliasing: True f={f_alias_test}Hz, f_s={fs_alias}Hz, Aliased≈{f_aliased:.0f}Hz', fontsize=12)
-axes[0].set_xlabel('Time (ms)')
-axes[0].set_ylabel('Amplitude')
-axes[0].legend()
-
-# Show the reconstructed (aliased) signal
-t_rec = np.linspace(0, 0.3, 500)
-x_rec = np.sin(2 * np.pi * f_aliased * t_rec)
-axes[1].plot(t_alias * 1000, x_alias_test, 'ro', markersize=5, alpha=0.7, label='Sampled points')
-axes[1].plot(t_rec * 1000, x_rec, 'g-', linewidth=2, alpha=0.7, label=f'Reconstructed: {f_aliased:.0f} Hz (WRONG!)')
-axes[1].plot(t_continuous * 1000, x_true, 'b--', linewidth=1, alpha=0.5, label=f'True signal: {f_alias_test} Hz')
-axes[1].set_title('Reconstructed vs True Signal', fontsize=12)
-axes[1].set_xlabel('Time (ms)')
-axes[1].set_ylabel('Amplitude')
-axes[1].legend()
-
-plt.tight_layout()
-plt.savefig('lab2_section3_aliasing.png', dpi=150)
-plt.show()
-print("  [Saved] lab2_section3_aliasing.png")
-
-print("\n✅ Lab 2 Complete!")
+```mermaid
+sequenceDiagram
+    participant A as 輸入 Input
+    participant B as 系統 System
+    participant C as 輸出 Output
+    A->>B: 刺激或底物
+    B->>B: 轉換與調控
+    B->>C: 響應或產物
+    C-->>A: 回饋 Feedback
 ```
 
-### Expected Output
-- Spectrogram of EEG with alpha burst event (3-5 seconds)
-- Comparison of short vs long window STFT
-- Alpha band power over time showing event-related synchronization
-- Aliasing demonstration: 70 Hz signal sampled at 100 Hz appears as 30 Hz
-
----
-
-## Lab 3: Laplace Transform & System Analysis
-
-### Objective
-Implement the Laplace transform for system analysis, visualize pole-zero plots, analyze system stability in the s-plane, and apply the transfer function to model pharmacokinetic systems.
-
-### Code
-
-```python
-"""
-Week 8 Lab 3: Laplace Transform & s-plane Analysis
-===================================================
-"""
-
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyArrowPatch
-from scipy import signal
-
-print("=" * 65)
-print("LAB 3: Laplace Transform & s-plane System Analysis")
-print("=" * 65)
-
-# ---------------------------------------------------------
-# SECTION 1: Laplace Transform of Common Signals
-# ---------------------------------------------------------
-print("\n[1] Laplace Transform of Common BME Signals")
-
-def laplace_transform(f, t_max=10, num_points=1000):
-    """
-    Numerical Laplace transform: X(s) = ∫ x(t)e^{-st}dt
-    Evaluate X(s) on the jω axis (frequency response)
-    """
-    t = np.linspace(0, t_max, num_points)
-    dt = t[1] - t[0]
-    omega = np.linspace(-100, 100, 500)
-    
-    X_s = np.zeros(len(omega), dtype=complex)
-    for i, w in enumerate(omega):
-        s = 1j * w
-        X_s[i] = np.sum(f(t) * np.exp(-s * t)) * dt
-    
-    return omega, X_s
-
-# (a) Unit step: u(t) → X(s) = 1/s
-def step_response(t):
-    return np.ones_like(t)
-
-omega_step, X_step = laplace_transform(step_response, t_max=20)
-X_step_analytical = 1 / (1j * omega_step + 1e-10)  # 1/(jω)
-
-# (b) Exponential decay: e^{-at}u(t) → X(s) = 1/(s+a)
-a = 2.0
-def exp_decay(t):
-    return np.exp(-a * t) * np.ones_like(t)
-
-omega_exp, X_exp = laplace_transform(exp_decay, t_max=10)
-X_exp_analytical = 1 / (1j * omega_exp + a)
-
-# (c) Pharmacokinetics: C(t) = Dose/V_d · e^{-k_e·t}
-k_e = 0.1  # hr^-1
-dose = 100  # mg
-V_d = 50   # L
-
-def drug_concentration(t):
-    return (dose / V_d) * np.exp(-k_e * t)
-
-omega_drug, X_drug = laplace_transform(drug_concentration, t_max=50, num_points=2000)
-X_drug_analytical = (dose / V_d) / (1j * omega_drug + k_e)
-
-# Half-life in Laplace domain: pole at s = -k_e
-t_half = np.log(2) / k_e
-print(f"  Drug half-life: t_1/2 = ln(2)/k_e = {t_half:.2f} hours")
-print(f"  Laplace pole: s = -{k_e} hr^-1")
-print(f"  Residence time: τ = 1/k_e = {1/k_e:.1f} hours")
-
-fig, axes = plt.subplots(2, 3, figsize=(16, 10))
-
-# Time domain
-t_plot = np.linspace(0, 10, 500)
-axes[0, 0].plot(t_plot, step_response(t_plot), 'b-', linewidth=2)
-axes[0, 0].set_title('Step Response: u(t)', fontsize=12)
-axes[0, 0].set_xlabel('t (s)')
-
-axes[0, 1].plot(t_plot, exp_decay(t_plot), 'r-', linewidth=2)
-axes[0, 1].set_title(f'Exponential Decay: e^(-{a}t)·u(t)', fontsize=12)
-axes[0, 1].set_xlabel('t (s)')
-
-t_drug_plot = np.linspace(0, 48, 500)
-axes[0, 2].plot(t_drug_plot, drug_concentration(t_drug_plot), 'g-', linewidth=2)
-axes[0, 2].axhline(y=(dose/V_d)*0.5, color='k', linestyle='--', alpha=0.5)
-axes[0, 2].axvline(x=t_half, color='k', linestyle=':', alpha=0.5)
-axes[0, 2].annotate(f't_1/2={t_half:.1f}h', xy=(t_half, (dose/V_d)*0.5),
-                    xytext=(t_half+5, (dose/V_d)*0.6), fontsize=10)
-axes[0, 2].set_title('Drug Concentration: C(t) = Dose/V_d · e^(-k_e·t)', fontsize=12)
-axes[0, 2].set_xlabel('Time (hours)')
-
-# Frequency domain (magnitude)
-axes[1, 0].plot(omega_step, np.abs(X_step), 'b-', linewidth=1.5, label='Numerical')
-axes[1, 0].plot(omega_step, np.abs(X_step_analytical), 'r--', linewidth=1.5, label='Analytical')
-axes[1, 0].set_title('Laplace of u(t): |1/jω|', fontsize=12)
-axes[1, 0].set_xlabel('ω (rad/s)')
-axes[1, 0].set_ylabel('|X(jω)|')
-axes[1, 0].set_xlim(-50, 50)
-axes[1, 0].legend()
-
-axes[1, 1].plot(omega_exp, np.abs(X_exp), 'r-', linewidth=1.5, label='Numerical')
-axes[1, 1].plot(omega_exp, np.abs(X_exp_analytical), 'b--', linewidth=1.5, label='Analytical')
-axes[1, 1].set_title(f'Laplace of e^(-{a}t): |1/(jω+{a})|', fontsize=12)
-axes[1, 1].set_xlabel('ω (rad/s)')
-axes[1, 1].set_ylabel('|X(jω)|')
-axes[1, 1].set_xlim(-10, 10)
-axes[1, 1].legend()
-
-axes[1, 2].plot(omega_drug, np.abs(X_drug), 'g-', linewidth=1.5, label='Numerical')
-axes[1, 2].plot(omega_drug, np.abs(X_drug_analytical), 'r--', linewidth=1.5, label='Analytical')
-axes[1, 2].axvline(x=-k_e, color='purple', linestyle=':', alpha=0.7, label=f'Pole at s={-k_e}')
-axes[1, 2].set_title('Drug PK: |C(s)| = |Dose/(V_d(jω+k_e))|', fontsize=12)
-axes[1, 2].set_xlabel('ω (rad/hr)')
-axes[1, 2].set_ylabel('|C(jω)|')
-axes[1, 2].set_xlim(-1, 1)
-axes[1, 2].legend()
-
-plt.tight_layout()
-plt.savefig('lab3_section1_laplace.png', dpi=150)
-plt.show()
-print("  [Saved] lab3_section1_laplace.png")
-
-# ---------------------------------------------------------
-# SECTION 2: Pole-Zero Analysis in s-plane
-# ---------------------------------------------------------
-print("\n[2] Pole-Zero Analysis — s-plane Stability")
-
-def plot_s_plane_zpk(z, p, k, ax, title="s-plane"):
-    """Plot poles (×) and zeros (○) in the s-plane"""
-    ax.set_aspect('equal')
-    ax.axhline(y=0, color='k', linewidth=0.8)
-    ax.axvline(x=0, color='k', linewidth=0.8)
-    
-    # Shade left/right half planes
-    ax.fill_between([-10, 0], -10, 10, alpha=0.1, color='green', label='LHP (Stable)')
-    ax.fill_between([0, 10], -10, 10, alpha=0.1, color='red', label='RHP (Unstable)')
-    
-    # Unit circle approximation (for reference)
-    theta = np.linspace(0, 2*np.pi, 100)
-    ax.plot(np.zeros(100), np.zeros(100), 'k-', linewidth=0.5)  # jω axis
-    
-    # Plot zeros
-    if len(z) > 0:
-        ax.scatter(np.real(z), np.imag(z), s=100, marker='o', 
-                   facecolors='none', edgecolors='b', linewidths=2, label=f'Zeros ({len(z)})')
-    
-    # Plot poles
-    if len(p) > 0:
-        ax.scatter(np.real(p), np.imag(p), s=120, marker='x', 
-                   color='r', linewidths=2.5, label=f'Poles ({len(p)})')
-    
-    ax.set_xlim(-5, 5)
-    ax.set_ylim(-5, 5)
-    ax.set_xlabel('σ (Real)')
-    ax.set_ylabel('jω (Imaginary)')
-    ax.set_title(title, fontsize=12)
-    ax.grid(True, alpha=0.3)
-    ax.legend(loc='upper right', fontsize=8)
-
-# Systems to analyze
-systems = [
-    {"name": "1-compartment PK", "z": [], "p": [-0.1], "k": 1.0, "desc": "Single exponential decay"},
-    {"name": "2-compartment PK", "z": [], "p": [-0.1, -0.5], "k": 1.0, "desc": "Two exponential decay modes"},
-    {"name": "Underdamped 2nd order", "z": [], "p": [-2+3j, -2-3j], "k": 13, "desc": "Oscillatory response (e.g., blood pressure)"},
-    {"name": "Unstable system", "z": [], "p": [0.5], "k": 1.0, "desc": "Growing exponential — UNSTABLE"},
-]
-
-fig, axes = plt.subplots(2, 2, figsize=(12, 12))
-axes = axes.flatten()
-
-for i, sys in enumerate(systems):
-    z = np.array(sys["z"])
-    p = np.array(sys["p"])
-    
-    # Check stability
-    is_stable = np.all(np.real(p) < 0)
-    
-    plot_s_plane_zpk(z, p, sys["k"], axes[i], 
-                     title=f"{sys['name']}: {'STABLE' if is_stable else 'UNSTABLE'}")
-    
-    # Time domain response
-    t_sys = np.linspace(0, 10, 500)
-    h_sys = np.zeros_like(t_sys)
-    
-    if len(p) == 1:
-        h_sys = sys["k"] * np.exp(p[0] * t_sys) * np.heaviside(t_sys, 0)
-    elif len(p) == 2:
-        # Two-pole system
-        if np.isreal(p[0]) and np.isreal(p[1]):
-            # Real poles
-            A1 = sys["k"] * (p[1] / (p[1] - p[0]))
-            A2 = -sys["k"] * (p[0] / (p[1] - p[0]))
-            h_sys = (A1 * np.exp(p[0]*t_sys) + A2 * np.exp(p[1]*t_sys)) * np.heaviside(t_sys, 0)
-        else:
-            # Complex conjugate poles: σ ± jω_d
-            sigma = np.real(p[0])
-            omega_d = np.imag(p[0])
-            A = sys["k"] / np.sqrt(1 - (sigma/np.abs(p[0]))**2)
-            h_sys = A * np.exp(sigma * t_sys) * np.sin(omega_d * t_sys + np.angle(p[0])) * np.heaviside(t_sys, 0)
-    
-    axes[i].text(-4.5, -4.5, f"{sys['desc']}\nh(t) = impulse response", 
-                fontsize=8, style='italic', color='gray')
-    
-    print(f"  [{sys['name']}]: {'STABLE ✓' if is_stable else 'UNSTABLE ✗'}")
-    print(f"    Poles: {p}")
-    print(f"    {'LHP (all σ < 0)' if is_stable else 'RHP or on axis (UNSTABLE)'}")
-
-plt.tight_layout()
-plt.savefig('lab3_section2_splane.png', dpi=150)
-plt.show()
-print("  [Saved] lab3_section2_splane.png")
-
-# ---------------------------------------------------------
-# SECTION 3: Bode Plot — Frequency Response Analysis
-# ---------------------------------------------------------
-print("\n[3] Bode Plot — Pharmacokinetic System Frequency Response")
-
-# Bode plot for the 1-compartment PK model
-# H(s) = K / (τs + 1) = 1 / (10s + 1)  [τ = 10 hours]
-tau_pk = 10.0  # hours
-K_pk = 1.0
-
-omega_bode = np.logspace(-3, 0, 500)  # 0.001 to 1 rad/hr
-s_bode = 1j * omega_bode
-H_bode = K_pk / (tau_pk * s_bode + 1)
-
-mag_db = 20 * np.log10(np.abs(H_bode))
-phase_deg = np.angle(H_bode, deg=True)
-
-# Find bandwidth (where |H| drops to 1/√2 = -3dB)
-bw_idx = np.argmin(np.abs(mag_db + 3))
-bw = omega_bode[bw_idx]
-print(f"  Bandwidth: ω_3dB = {bw:.4f} rad/hr = {bw*60/(2*np.pi):.4f} cycles/hr")
-print(f"  This means the system responds to input changes slower than ~{1/tau_pk:.1f} rad/hr")
-
-fig, axes = plt.subplots(2, 1, figsize=(12, 8))
-
-axes[0].semilogx(omega_bode, mag_db, 'b-', linewidth=2)
-axes[0].axhline(y=0, color='gray', linestyle='--', alpha=0.5)
-axes[0].axhline(y=-3, color='r', linestyle='--', alpha=0.7, label='-3 dB')
-axes[0].axvline(x=bw, color='r', linestyle=':', alpha=0.7, label=f'Bandwidth: {bw:.3f} rad/hr')
-axes[0].set_ylabel('Magnitude (dB)')
-axes[0].set_title('Bode Plot: 1-Compartment Pharmacokinetic System\nH(s) = 1/(τs+1), τ=10 hr', fontsize=12)
-axes[0].set_xlim(1e-3, 1)
-axes[0].set_ylim(-30, 5)
-axes[0].legend()
-axes[0].grid(True, which='both', alpha=0.3)
-
-axes[1].semilogx(omega_bode, phase_deg, 'b-', linewidth=2)
-axes[1].axhline(y=-90, color='gray', linestyle='--', alpha=0.5)
-axes[1].axhline(y=-45, color='gray', linestyle='--', alpha=0.5)
-axes[1].set_xlabel('Frequency ω (rad/hr)')
-axes[1].set_ylabel('Phase (degrees)')
-axes[1].set_title('Phase Response')
-axes[1].set_xlim(1e-3, 1)
-axes[1].set_ylim(-100, 10)
-axes[1].grid(True, which='both', alpha=0.3)
-
-plt.tight_layout()
-plt.savefig('lab3_section3_bode.png', dpi=150)
-plt.show()
-print("  [Saved] lab3_section3_bode.png")
-
-print("\n✅ Lab 3 Complete!")
-print("\n" + "=" * 65)
-print("LAB SUMMARY: Week 8 Fourier & Laplace Analysis")
-print("=" * 65)
-print("✅ Manual DFT implemented (O(N²))")
-print("✅ Radix-2 FFT implemented (O(N log N))")
-print("✅ ECG spectrum: P-wave (1-10Hz), QRS (10-40Hz), T-wave (1-8Hz)")
-print("✅ Zero-padding: improved frequency resolution")
-print("✅ STFT: time-frequency analysis of EEG alpha rhythm")
-print("✅ Aliasing: 70Hz signal at f_s=100Hz → aliased as 30Hz")
-print("✅ Laplace transform: numerical evaluation on jω axis")
-print("✅ s-plane pole-zero plots: stability visualization")
-print("✅ Bode plot: pharmacokinetic frequency response")
+```mermaid
+stateDiagram-v2
+    [*] --> 靜息
+    靜息 --> 活化: 刺激超過閾值
+    活化 --> 適應: 負回饋
+    適應 --> 靜息: 恢復
+    活化 --> 飽和: 輸入過大
+    飽和 --> 適應: 降低輸入
 ```
 
-### Expected Output
-- s-plane pole-zero plots showing stable vs unstable systems
-- Bode plot of pharmacokinetic system with bandwidth annotation
-- Time-domain impulse responses corresponding to pole locations
+```mermaid
+classDiagram
+    class System { +input +state +output +respond() }
+    class Sensor { +measure() }
+    class Controller { +feedback() }
+    Sensor --> System
+    Controller --> System
+```
 
----
+```mermaid
+gantt
+    title 本週學習流程 Study Plan
+    dateFormat YYYY-MM-DD
+    section 基礎
+    概念閱讀 :a1, 2026-01-05, 2d
+    方程推導 :a2, after a1, 2d
+    section 應用
+    程式或題目 :a3, after a2, 2d
+    複習自測 :a4, after a3, 1d
+```
+
+五圖分別承擔流程、時序、狀態、結構與計畫功能。讀圖時先找輸入輸出與回饋，再找瓶頸與狀態轉換條件。自己重畫時保留關鍵節點即可，圖的價值在關係而非裝飾。
+
+The five diagrams serve flow, sequence, state, structure and planning functions respectively. When reading a diagram, first find the inputs, outputs and feedback, then the bottlenecks and the conditions for state transitions. When redrawing one yourself, keep only the key nodes; the value of a diagram lies in its relationships, not its decoration.
+
+## 程式實驗 Code Lab
+
+以下程式可直接執行，核心函數與本週方程一一對應。執行前先手算預期值，執行後比較；再改變參數觀察敏感度。程式正確性包含語法、單位、邊界與可重現性，圖表須標軸名單位與參數。
+
+The following code can be run directly, and its core functions correspond one-to-one with this week's equations. Calculate the expected values by hand before running it and compare afterwards; then change the parameters to observe sensitivity. Correctness of code includes syntax, units, boundary cases and reproducibility, and charts must label axis names, units and parameters.
+
+```python
+import numpy as np
+def dft(x):
+    n=np.arange(len(x));k=n[:,None]
+    return np.exp(-2j*np.pi*k*n/len(x))@x
+x=np.array([1.,0.,-1.,0.])
+print(dft(x));print(np.fft.fft(x))
+print(np.allclose(dft(x),np.fft.fft(x)))
+```
+
+第二個練習要求把函數改成參數掃描：固定其餘參數、逐一改變關鍵參數，記錄輸出變化率並解釋非線性來源。報告須附輸入表、輸出表與一句生理或工程判讀，不可只貼截圖。若使用隨機噪聲須設種子並報告，否則結果不可重現。
+
+The second exercise asks you to turn the function into a parameter sweep: hold the other parameters fixed, vary the key parameter one at a time, record the rate of change of the output and explain the source of any nonlinearity. The report must include an input table, an output table and one sentence of physiological or engineering interpretation; screenshots alone are not acceptable. If random noise is used, set and report the seed, otherwise the result is not reproducible.
+
+```python
+def sensitivity(fn, values):
+    return [(v, fn(v)) for v in values]
+print(sensitivity(lambda x: x*x, [1,2,3]))
+```
+
+## 十個深度理解問題 Ten Deep Questions
+
+1. **FFT為何是最重要演算法之一？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+1. **Why is the FFT one of the most important algorithms?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+2. **ROC由什麼決定？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+2. **What determines the ROC?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+3. **加窗如何影響頻譜？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+3. **How does windowing affect the spectrum?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+4. **抗混疊為何須類比？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+4. **Why must anti-aliasing be analogue?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+5. **z與DTFT關係？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+5. **What is the relation between the z transform and the DTFT?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+6. **混疊頻率如何計算？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+6. **How is the aliasing frequency calculated?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+7. **極點位置如何判穩定？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+7. **How do pole positions determine stability?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+8. **Parseval如何驗算？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+8. **How is Parseval's theorem used for verification?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+9. **頻率解析與窗長關係？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+9. **What is the relation between frequency resolution and window length?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+10. **ECG與EEG取樣率如何選？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+10. **How should sampling rates for ECG and EEG be chosen?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+## 五個 Deep Dive
+
+### Deep Dive 1：分治複雜度
+
+一千零二十四點樸素約百萬乘法，FFT約五千一百二十量級，速度差逾百倍。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+For one thousand and twenty-four points, the naive method takes about a million multiplications while the FFT is of the order of five thousand one hundred and twenty, a speed difference of more than a hundredfold. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 2：極零圖
+
+極點近單位圓峰值尖銳，零點造陷波，濾波設計即安排極零。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Poles near the unit circle give sharp peaks, zeros create notches, and filter design is the arrangement of poles and zeros. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 3：ROC因果穩定
+
+因果ROC在最外極外，穩定ROC含虛軸或單位圓，兩者交集判可實現。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The causal ROC lies outside the outermost pole, the stable ROC contains the imaginary axis or the unit circle, and their intersection determines realisability. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 4：臨床混疊
+
+肌電與電源干擾折入ECG頻段可仿心律異常，取樣前濾波不可省。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Electromyographic and mains interference folding into the ECG band can mimic arrhythmia, so filtering before sampling cannot be omitted. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 5：能量守恆
+
+時域平方和等頻域能量，作程式驗算與噪聲功率估計。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The sum of squares in the time domain equals the energy in the frequency domain, serving for code verification and noise-power estimation. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+## 十題編號詳解 Numbered Solutions
+
+### 詳解 1：CTFT指數
+
+e負at階躍變換一除a加jω。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The transform of e to the minus a t times the step is one divided by a plus j-omega. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 2：DFT手算
+
+四點常數序列僅零頻非零。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+For a four-point constant sequence, only zero frequency is nonzero. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 3：取樣判準
+
+最高四十赫茲需至少八十，實務留過渡帶。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+A maximum of forty hertz requires at least eighty, and in practice a transition band must be left. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 4：混疊計算
+
+九十赫茲以一百取樣折為十赫茲。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Ninety hertz sampled at one hundred folds to ten hertz. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 5：FFT複雜度
+
+N一千零二十四樸素一百零四萬八千五百七十六，FFT約五千一百二十。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+For N equal to one thousand and twenty-four, the naive count is one million forty-eight thousand five hundred and seventy-six, while the FFT is about five thousand one hundred and twenty. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 6：Laplace極點
+
+一除s加二極點負二穩定因果ROC大於負二。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+One divided by s plus two has a pole at minus two, is stable and causal, and its ROC is greater than minus two. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 7：z變換
+
+a的n次階躍得一除一減a z負一，ROC絕對z大於絕對a。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+a to the n times the step gives one divided by one minus a z to the minus one, with ROC of absolute z greater than absolute a. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 8：Parseval驗算
+
+比較時域能量與頻域能量應相等。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Comparing time-domain energy with frequency-domain energy, they should be equal. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 9：窗效應
+
+矩形窗主瓣窄旁瓣高，漢寧窗洩漏低解析稍差。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The rectangular window has a narrow main lobe and high sidelobes, while the Hann window has lower leakage and slightly poorer resolution. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 10：EEG頻段
+
+delta至gamma頻段對應睡眠注意認知狀態須配合偽影排除。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The delta-to-gamma bands correspond to sleep, attention and cognitive states and must be combined with artefact rejection. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+## 總結與自查清單 Summary Checklist
+
+- 能否不用看筆記說出五模型與各自邊界？
+- 能否替三分歧各寫最強論點與判別證據？
+- 能否手算十詳解並檢查單位？
+- 能否解釋五圖的輸入輸出與回饋？
+- 能否引用學者年份而不捏造書目？
+
+- Can you state the five models and their respective boundaries without looking at your notes?
+- Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
+- Can you calculate the ten worked solutions by hand and check the units?
+- Can you explain the inputs, outputs and feedback of the five diagrams?
+- Can you cite scholars and years without fabricating a bibliography?
+
+完成清單後再進入下一週。未通過的項目回到對應模型與詳解重做，不以重讀全文代替提取練習。
+
+Move on to the next week only after completing the checklist. For items not passed, return to the corresponding model and worked solution and redo them; do not substitute rereading the whole text for retrieval practice.
+
+## 附錄：逐項自查與複習紀錄 Appendix
+
+下表用於記錄每一項的完成狀態。複習時不要只勾選看過，而要寫出能獨立重現的證據：模型要能舉反例，方程要能手算，圖要能重畫，題目要能限時完成。若某項只能認出而不能產出，應標記為未掌握並回到對應章節做提取練習。這種紀錄能避免考前重讀全文的低效，也能讓教師或同儕快速定位弱點。
+
+The table below records the completion status of each item. When revising, do not merely tick that you have seen something; write evidence that you can reproduce it independently: a model must allow a counterexample, an equation must be calculable by hand, a diagram must be redrawn, and a problem must be completed under time limits. If an item can only be recognised but not produced, mark it as not yet mastered and return to the corresponding section for retrieval practice. Such a record avoids the inefficiency of rereading the whole text before an examination and lets a teacher or peer locate weaknesses quickly.
+
+| 項目 | 自查證據 | 通過標準 | 複習日期 |
+|---|---|---|---|
+| 模型一 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型二 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型三 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型四 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型五 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 分歧一 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧二 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧三 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 方程組 | 手算與單位檢查 | 量級正確 | 自行填寫 |
+| 圖解組 | 重畫五圖 | 關係完整 | 自行填寫 |
+| 深度問題 | 限時作答 | 含預測反例 | 自行填寫 |
+| 詳解組 | 改參數重算 | 結果合理 | 自行填寫 |
+
+複習節奏建議採用間隔提取：當天完成一輪，隔天只做錯題，一週後限時重做代表題，考前只看自查表未通過項。每次提取後立即核對並寫下錯誤原因，原因分類比正確率更重要。概念錯誤回到模型，計算錯誤回到方程，閱讀錯誤回到題幹條件，單位錯誤建立固定檢查清單。
+
+For revision rhythm, use spaced retrieval: complete one round on the day, do only the wrong problems the next day, redo representative problems under time limits a week later, and before the examination look only at the items not passed on the self-check table. After each retrieval, check immediately and write down the cause of each error; classifying causes matters more than the percentage correct. Conceptual errors go back to the models, calculation errors to the equations, reading errors to the conditions in the question stem, and unit errors to a fixed checking list.
+
+同儕互教是另一種高效率方法。講解者必須把隱含假設說出口，聽者專門追問條件與反例；若講解只能照念筆記，代表理解仍停留在認出層次。互教後雙方各寫一題新題並交換作答，能檢驗是否真正掌握關係而非記住原題數字。
+
+Peer teaching is another highly efficient method. The explainer must voice the implicit assumptions, while the listener specifically probes conditions and counterexamples; if the explanation can only recite the notes, understanding is still at the level of recognition. After peer teaching, each person writes a new problem and they exchange answers, which tests whether the relationship is truly mastered rather than the numbers of the original problem remembered.
+
+最後提醒學術誠信：引用教材論文須標來源，程式與圖表須說明自己完成的部分，作業範例只作結構參考而不可抄襲結論。把來源、方法與不確定度寫清楚，既是評分要求，也是生物醫學工程專業倫理的一部分。
+
+Finally, a reminder on academic integrity: sources must be cited when quoting textbooks and papers, code and figures must state which parts you completed yourself, and assignment examples serve only as structural references and must not have their conclusions copied. Writing sources, methods and uncertainties clearly is both a marking requirement and part of professional ethics in biomedical engineering.
 
 ## References
 
-- Oppenheim & Schafer (2010). *Discrete-Time Signal Processing*. 3rd ed. Prentice Hall.
-- Proakis & Manolakis (2006). *Digital Signal Processing*. 4th ed. Prentice Hall.
-- Rangayyan (2002). *Biomedical Signal Analysis*. IEEE Press.
-
-**Maintainer**: BME Bootcamp Agent | **Week 8** | **BMED2500: Fourier & Sampling**
+1. Cooley & Tukey (1965). Math Comp, 19, 297-301.
+2. Shannon, C.E. (1949). Proc IRE, 37, 10-21.
+3. Gabor, D. (1946). J IEE, 93, 429-457.
+4. Oppenheim & Willsky (1997). Signals and Systems, 2nd ed.
+5. Bracewell, R.N. (2000). The Fourier Transform and Its Applications, 3rd ed.

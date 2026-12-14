@@ -1,816 +1,423 @@
-# Week 3 Notes — Bioenergetics, Enzymes & Metabolism
+# Week 3 — Bioenergetics, Enzymes & Metabolism（生物能量學、酵素與代謝）BMED2301
 
-## 問題 1：這個領域所有專家共享的 5 個核心心智模型是什麼？
+## Notes 筆記：生物能量學核心概念
 
-### 1. ATP 作為能量貨幣 (ATP as Energy Currency)
-**Karl Lohmann (1929)** 首次分離 ATP，**Paul Boyer (1997 Nobel)** 闡明 ATP 合酶機制
-- ATP: Adenosine triphosphate，ΔG°' = -30.5 kJ/mol (水解)
-- ATP/ADP 比值維持細胞的能量狀態
-- 每日人類消耗 ~40 kg ATP，但體內只有 ~250 g ATP
-- **數字**: ATP → ADP + Pi 釋放 30.5 kJ/mol，約 7.3 kcal/mol
+本週圍繞工程問題：細胞如何在接近恆溫恆壓下把食物化學能轉成可做功形式，並在需求驟變時維持穩態。原文目標包括 ATP 能量貨幣、糖酵解步驟與調控、檸檬酸循環、氧化磷酸化與化學滲透、葡萄糖能量產率計算。重寫版保留這些事實並連回熱力學、動力學與生物醫學量測建模。
 
-### 2. 化學滲透假說 (Chemiosmotic Hypothesis)
-**Peter Mitchell (1961, Nobel 1978)** — 提出質子梯度假說
-- 電子傳遞鏈泵送質子跨線粒體內膜
-- 質子梯度储存能量 (Δp)
-- ATP 合酶利用質子流驅動 ATP 合成
-- **數字**: 質子梯度 Δp ≈ 200-220 mV，每個質子約 20 kJ/mol
+This week centres on an engineering question: how does a cell, at nearly constant temperature and pressure, convert the chemical energy of food into a form that can do work, and maintain homeostasis when demand changes abruptly? The original objectives include ATP as an energy currency, the steps and regulation of glycolysis, the citric acid cycle, oxidative phosphorylation and chemiosmosis, and calculation of the energy yield from glucose. This rewrite preserves those facts and connects them back to thermodynamics, kinetics, and biomedical measurement and modelling.
 
-### 3. 糖酵解十步驟 (Glycolysis - 10 Steps)
-**Embden, Meyerhof, Parnas (1940)** — 糖酵解途徑的闡明
-- 分兩個階段：準備階段 (investment) 和還款階段 (payoff)
-- 净產出：2 ATP, 2 NADH, 2 pyruvate
-- **數字**: 葡萄糖 → 2 pyruvate，ΔG°' = -85 kJ/mol
+原文筆記以五模型、三分歧、十問題開篇並展開熱力學與調控；本版保留架構並補量測與建模判讀。
 
-### 4. 克氏循環 (Krebs Cycle / Citric Acid Cycle)
-**Hans Krebs (1937, Nobel 1953)** — 揭示檸檬酸循環
-- 8 步反應，產生 3 NADH, 1 FADH₂, 1 GTP (ATP)
-- CO₂ 釋放 (2 per acetyl-CoA)
-- **數字**: 每輪產生 12.5 ATP 當量
+The original notes open with five models, three disagreements and ten questions and develop thermodynamics and regulation; this version preserves the structure and adds measurement and modelling interpretation.
 
-### 5. 電子傳遞鏈 (Electron Transport Chain)
-**Peter Mitchell (1961)**, **Boyer (1997)** — ETC 複合體 I-IV
-- Complex I: NADH → CoQ (3 proton pumps)
-- Complex II: Succinate → CoQ (no protons)
-- Complex III: CoQ → Cyt c (Q cycle, 4 protons)
-- Complex IV: Cyt c → O₂ (2 protons)
-- **數字**: 每 NADH ≈ 2.5 ATP，每 FADH₂ ≈ 1.5 ATP
+## 學者與歷史定位 Scholars
 
----
+Krebs與Johnson（1937）提出檸檬酸循環證據；Mitchell（1961）提出化學滲透並於1978年獲諾貝爾獎；Boyer（1997）闡述ATP合酶結合變化；Warburg（1924）報告腫瘤有氧糖酵解。閱讀歷史不是背年份，而是看每個模型解決了什麼舊問題、留下什麼新問題。考試與報告引用學者時應同時寫出年份、主張與證據類型，避免只貼名字。生物醫學工程的進步常來自量測工具使舊爭論可判別，因此歷史線索也是實驗設計線索。
 
-## 問題 2：3 個根本分歧
+Krebs and Johnson (1937) presented evidence for the citric acid cycle; Mitchell (1961) proposed chemiosmosis and received the Nobel Prize in 1978; Boyer (1997) set out the binding-change mechanism of ATP synthase; and Warburg (1924) reported aerobic glycolysis in tumours. Reading this history is not about memorising years, but about seeing what old problem each model solved and what new problem it left behind. When citing scholars in examinations and reports, give the year, the claim and the type of evidence together, rather than merely attaching a name. Progress in biomedical engineering often comes from measurement tools that make old disputes decidable, so historical clues are also clues for experimental design.
 
-### 分歧 1: ATP 合成機制 — 化學滲透 vs. 底物水平磷酸化
-- **A 方**: Mitchell (1961) — 質子梯度驅動 ATP 合酶
-- **B 方**: Paul Boyer — 結合變化機制 (binding change mechanism)
-- **現在共識**: 兩者共同作用，質子梯度提供能量，ATP 合酶旋轉催化
+## 中英對照概念表 Bilingual Glossary
 
-### 分歧 2: 氧化磷酸化效率 — 30 ATP vs 32 ATP
-- **A 方**: 傳統計算 36-38 ATP/glucose (現在認為過時)
-- **B 方**: 現代測量 30-32 ATP/glucose
-- **原因**: P/O ratio 重新校正，每 NADH ≈ 2.5 ATP，每 FADH₂ ≈ 1.5 ATP
+| English | 中文 | 定義與判讀 |
+|---|---|---|
+| Bioenergetics | 生物能量學 | 生物能量轉換的熱力學 |
+| Gibbs free energy | 吉布斯自由能 | 恆溫恆壓可做有用功的能量 |
+| ATP hydrolysis | ATP水解 | ATP轉ADP加磷酸並耦合做功 |
+| Glycolysis | 糖酵解 | 葡萄糖在胞質分解為丙酮酸 |
+| PFK-1 | 磷酸果糖激酶-1 | 糖酵解主要限速調控點 |
+| Citric acid cycle | 檸檬酸循環 | 粒線體氧化乙醯輔酶A |
+| Oxidative phosphorylation | 氧化磷酸化 | 電子傳遞耦合ATP合成 |
+| Chemiosmosis | 化學滲透 | 質子梯度驅動ATP合成 |
+| Proton motive force | 質子動力勢 | 膜電位與pH梯度合成 |
+| Electron transport chain | 電子傳遞鏈 | 內膜複合體依電位排列 |
+| P/O ratio | 磷氧比 | 每對電子生成ATP數 |
+| Substrate-level phosphorylation | 底物水平磷酸化 | 高能底物直接轉磷酸基 |
+| Warburg effect | 瓦爾堡效應 | 有氧下仍偏重糖酵解 |
+| Allosteric regulation | 變構調控 | 效應物結合非活性位點 |
+| Uncoupling | 解偶聯 | 質子漏回並產熱耗散 |
 
-### 分歧 3: Warburg Effect — 癌症代谢
-- **A 方**: 癌細胞偏好有氧糖酵解 (Warburg 1956)
-- **B 方**: 選擇性線粒體功能障礙 vs. 適應性優勢
-- **臨床**: 化療靶點，FDG-PET 成像原理
+使用對照表時先遮住中文欄自測，再遮住英文欄反向回憶。術語定義必須連同單位、方向與適用條件一起記，單背譯名無法應付計算與判讀題。
 
----
+When using the glossary, first cover the Chinese column and test yourself, then cover the English column and recall in the reverse direction. Definitions of terms must be learned together with their units, directions and conditions of applicability; memorising translated names alone will not suffice for calculation and interpretation questions.
 
-## 問題 3：10 個深度問題
+## 五個核心心智模型 Five Mental Models
 
-1. 如果抑制 ATP 合酶，電子傳遞鏈會停止嗎？解釋你的答案。
-2. 計算 1 分子葡萄糖完全氧化的總 ATP 產量，列出每個步驟。
-3. 為什麼丙酮酸脫氫酶複合體是代谢調節的關鍵位點？
-4. 如果 NAD⁺/NADH 比值降低，會發生什麼？
-5. 解釋為什麼氟化物 (cyanide) 是致命的毒素。
-6. 為什麼脂肪產生的 ATP 比葡萄糖多？
-7. 計算：氧化 1 分子棕櫚酸 (C16:0) 能產生多少 ATP？
-8. 解釋 P/O ratio 的概念及其臨床意義。
-9. 為什麼甲狀腺機能亢進患者基礎代謝率升高？
-10. 解釋褐色脂肪組織如何產生熱量。
+### 模型 1：ATP是貨幣而非倉庫
 
----
+ATP價值來自水解整體自由能與高ATP/ADP比，細胞每日周轉量大而庫存小，像即時支付系統。真正儲備是糖原、脂肪與磷酸肌酸，產能耗能須持續匹配。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-# 核心概念深化（中英對照）
+The value of ATP comes from the overall free energy of its hydrolysis and from a high ATP/ADP ratio; the cell turns over a large amount each day while holding only a small inventory, like a real-time payment system. The true reserves are glycogen, fat and phosphocreatine, and energy production and consumption must be continuously matched. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-## 1. 生物能量學原理 (Bioenergetics Principles)
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-### 1.1 雙語概念對照
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Free energy | 自由能 | 可做有用功的能量 | 代謝驅動力 |
-| Enthalpy | 焓 | 系統總熱含量 | 反應熱測量 |
-| Entropy | 熵 | 系統無序度 | 自發性判斷 |
-| ΔG | 吉布斯自由能變化 | 自發性判斷標準 | 代謝方向 |
-| ATP hydrolysis | ATP 水解 | 能量釋放 | 細胞能量 |
-| Coupled reactions | 偶聯反應 | 能量轉移 | 合成反應 |
-| Redox potential | 氧化還原電位 | 電子轉移傾向 | ETC 驅動 |
-| Chemiosmosis | 化學滲透 | 質子梯度利用 | ATP 合成 |
+### 模型 2：化學滲透把氧化還原轉成勢能
 
-### 1.2 熱力學基本方程
+電子傳遞泵質子形成電化學梯度，ATP合酶讓質子回流並旋轉催化。內膜漏質子時呼吸仍行卻難產ATP，如水壩漏水失去壓差。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-**吉布斯自由能**:
-```
-ΔG = ΔG°' + RT ln([products]/[reactants])
+Electron transport pumps protons to form an electrochemical gradient, and ATP synthase lets protons flow back, rotating as it catalyses synthesis. When the inner membrane leaks protons, respiration continues yet ATP is hard to produce, like a leaking dam losing its pressure difference. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-自發反應條件: ΔG < 0
-平衡狀態: ΔG = 0
-非自發反應: ΔG > 0
-```
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**ATP 水解熱力學**:
-```
-ATP → ADP + Pi
-ΔG°' = -30.5 kJ/mol
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-在細胞條件下:
-ΔG = ΔG°' + RT ln([ADP][Pi]/[ATP])
-ΔGcell ≈ -50 to -60 kJ/mol (遠離平衡)
+### 模型 3：代謝是受控流量網絡
 
-細胞內 ATP/ADP 比值約 10:1
-```
+各路徑共享中間物與輔因子，PFK-1同時感受AMP、ATP、檸檬酸與果糖二磷酸，整合需求與原料訊息。瓶頸與回饋是網絡而非直線的自然結果。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-### 1.3 氧化還原電位
+The pathways share intermediates and cofactors, and PFK-1 simultaneously senses AMP, ATP, citrate and fructose bisphosphate, integrating signals of demand and raw-material supply. Bottlenecks and feedback are the natural result of a network rather than a straight line. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-**標準氧化還原電位**:
-| 電對 | E°' (V) | 比較 |
-|------|---------|------|
-| O₂/H₂O | +0.82 | 最強氧化劑 |
-| NO₃⁻/N₂ | +0.42 | - |
-| Cytochrome c (Fe³⁺/Fe²⁺) | +0.22 | - |
-| CoQ/CoQH₂ | +0.04 | - |
-| FAD/FADH₂ | -0.22 | - |
-| NAD⁺/NADH | -0.32 | 最強還原劑 |
-| S/H₂S | -0.27 | - |
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**電位差與自由能**:
-```
-ΔE°' = E°'(acceptor) - E°'(donor)
-ΔG°' = -nF ΔE°'
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-n = 電子數，F = 96,485 C/mol
+### 模型 4：還原當量價值取決於進入點
 
-例如 NADH → CoQ:
-ΔE°' = 0.04 - (-0.32) = 0.36 V
-ΔG°' = -2 × 96,485 × 0.36 = -69.5 kJ/mol
-```
+NADH由複合體I進入泵更多質子，FADH2繞過首泵，現代P/O比約2.5與1.5而非舊整數3與2。差異來自還原電位與化學計量。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-### 1.4 圖解：能量貨幣循環
+NADH enters at complex I and pumps more protons, whereas FADH2 bypasses the first pump, so the modern P/O ratios are about 2.5 and 1.5 rather than the old integers 3 and 2. The difference comes from reduction potentials and stoichiometry. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-```mermaid
-graph TD
-    A["ATP/ADP Cycle"] --> B["ATP Production"]
-    A --> C["ATP Consumption"]
-    
-    B --> B1["Oxidative Phosphorylation<br/>30-32 ATP/glucose"]
-    B --> B2["Glycolysis<br/>2 ATP + 2 NADH"]
-    B --> B3["Citric Acid Cycle<br/>2 GTP, 6 NADH, 2 FADH₂"]
-    B --> B4["Beta-Oxidation<br/>~14 ATP per 2-carbon unit"]
-    
-    C --> C1["Biosynthesis<br/>Macromolecule synthesis"]
-    C --> C2["Active Transport<br/>Na⁺/K⁺-ATPase"]
-    C --> C3["Mechanical Work<br/>Muscle contraction"]
-    C --> C4["Cell Signaling<br/>Kinases, GTPases"]
-    
-    D["Energy Budget (per glucose)"] --> D1["Glycolysis: 2 ATP (net)"]
-    D --> D2["Pyruvate oxidation: 2 NADH → 5 ATP"]
-    D --> D3["Krebs cycle: 2 GTP, 6 NADH, 2 FADH₂<br/>→ 17 ATP"]
-    D --> D4["Total: 30-32 ATP/glucose"]
-    
-    E["ATP Half-Life"] --> E1["Brain: < 1 minute"]
-    E --> E2["Muscle: ~2 hours"]
-    E --> E3["Daily turnover: ~40 kg ATP"]
-    
-    style A fill:#fff9c4
-    style D fill:#c8e6c9
-```
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
----
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-## 2. 糖酵解途徑 (Glycolysis Pathway)
+### 模型 5：穩態靠回饋而非固定產率
 
-### 2.1 雙語概念對照
+30至32ATP取決於穿梭、質子漏與運輸成本。細胞優先維持ATP/ADP與氧化還原平衡，運動缺氧疾病都會改實際產率。這個模型的第一個用途是預測：改變輸入、參數或邊界條件時，輸出應朝哪個方向變、時間尺度多長、哪個量保持守恆。第二個用途是診斷：當量測偏離預測，偏差型態能指出是參數錯誤、模型假設失效，還是量測鏈出問題。學習時請為每個模型寫一個正例、一個反例與一個邊界案例，正例確認理解，反例防止過度推廣，邊界案例則暴露近似條件。
 
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Glycolysis | 糖酵解 | 葡萄糖 → 丙酮酸 | 能量提取 |
-| Hexokinase | 己糖激酶 | 第一個酶，磷酸化葡萄糖 | 調節位點 |
-| Phosphofructokinase | 磷酸果糖激酶 | 最關鍵調節酶 | 速率決定步驟 |
-| Pyruvate kinase | 丙酮酸激酶 | 最後一個酶 | 調節位點 |
-| Substrate-level phosphorylation | 底物水平磷酸化 | 直接ATP合成 | 糖酵解 |
-| Fermentation | 發酵 | 無氧條件下 NAD⁺ 再生 | 肌肉缺氧 |
-| Pasteur effect | 巴斯德效應 | 氧抑制糖酵解 | 代謝調節 |
+The yield of 30 to 32 ATP depends on the shuttle used, proton leak and transport costs. The cell gives priority to maintaining the ATP/ADP ratio and redox balance, and exercise, hypoxia and disease all change the actual yield. The first use of this model is prediction: when the input, parameters or boundary conditions change, in which direction should the output move, over what time scale, and which quantity remains conserved? The second use is diagnosis: when a measurement deviates from the prediction, the pattern of deviation can indicate whether the error lies in the parameters, in a failed model assumption, or in the measurement chain. When studying, write one positive example, one counterexample and one boundary case for each model: the positive example confirms understanding, the counterexample prevents overgeneralisation, and the boundary case exposes the conditions under which the approximation holds.
 
-### 2.2 十步驟詳細分析
+在生物醫學情境中，模型還必須交代尺度與噪聲。分子、細胞、組織與器官層級的同一名稱可能代表不同機制，時間常數也差異巨大。把模型寫成可檢驗形式時，應列出狀態變數、輸入輸出、參數來源與不確定度，並說明哪個實驗結果會推翻它。這種寫法比堆疊術語更接近工程師與科學家的共同語言，也使後續程式、作業與測驗能共用同一套判準。
 
-**階段一：能量投資 (ATP-consuming)**
-1. Glucose → Glucose-6-phosphate (Hexokinase)
-   - ΔG°' = -16.7 kJ/mol, ΔG ≈ -33 kJ/mol ( irreversible)
-   - Inhibited by G6P, product feedback
+In a biomedical setting, a model must also account for scale and noise. The same name at the molecular, cellular, tissue and organ levels may refer to different mechanisms, and time constants differ enormously. When writing a model in testable form, list the state variables, inputs and outputs, parameter sources and uncertainties, and state which experimental result would falsify it. This way of writing is closer to the shared language of engineers and scientists than stacking up terminology, and it allows the subsequent code, assignments and quizzes to share a single set of criteria.
 
-2. G6P → Fructose-6-phosphate (Phosphoglucose isomerase)
-   - Isomerization, ΔG°' = +1.7 kJ/mol
+## 三個根本分歧 Three Fundamental Disagreements
 
-3. F6P → Fructose-1,6-bisphosphate (PFK-1)
-   - **Rate-limiting step**, ΔG°' = -14.2 kJ/mol, ΔG ≈ -22 kJ/mol
-   - **Activated by**: AMP, ADP, F2,6BP
-   - **Inhibited by**: ATP, citrate
+### 分歧 1：化學中間物還是質子梯度
 
-4. F1,6BP → DHAP + G3P (Aldolase)
-   - Cleavage reaction, ΔG°' = +23.8 kJ/mol
+化學耦合派主張高能中間物驅動磷酸化，理由是生物合成多靠化學中間物；化學滲透派以Mitchell一九六一年模型指出封閉膜與梯度足以重建合成，解偶聯劑消散梯度即拆耦合。脂質體重建與Boyer機制使後者成共識，局部質子傳導仍在研究。
 
-5. DHAP ↔ G3P (Triosephosphate isomerase)
-   - Equilibrium, ΔG°' = +7.5 kJ/mol
-   - G3P continues; DHAP can be recycled
+The chemical-coupling school argued that a high-energy intermediate drives phosphorylation, on the grounds that biosynthesis mostly relies on chemical intermediates; the chemiosmotic school, following Mitchell's 1961 model, pointed out that a sealed membrane and a gradient are sufficient to reconstitute synthesis, and that uncouplers, by dissipating the gradient, break the coupling. Liposome reconstitution and Boyer's mechanism made the latter the consensus, although local proton conduction is still under study.
 
-**階段二：能量還款 (ATP-producing)**
-6. G3P → 1,3-BPG (G3P dehydrogenase)
-   - NAD⁺ → NADH, ΔG°' = +6.3 kJ/mol
-   - **First oxidative step**
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-7. 1,3-BPG → 3-PG (Phosphoglycerate kinase)
-   - **First ATP generation** (substrate-level)
-   - ΔG°' = -18.5 kJ/mol
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-8. 3-PG → 2-PG (Phosphoglycerate mutase)
+### 分歧 2：三十、三十二還是三十八ATP
 
-9. 2-PG → PEP (Enolase)
-   - ΔG°' = +3.4 kJ/mol
+舊算法以P/O比三與二得三十六至三十八，整數易教；現代量測顯示非整數化學計量得三十至三十二，差異含穿梭與運輸成本。嚴謹說法應給條件範圍而非單一常數。
 
-10. PEP → Pyruvate (Pyruvate kinase)
-    - **Second ATP generation** (substrate-level)
-    - ΔG°' = -31.4 kJ/mol, ΔG ≈ -16 kJ/mol
+The old calculation, with P/O ratios of three and two, gave thirty-six to thirty-eight, and integers are easy to teach; modern measurements show non-integer stoichiometry giving thirty to thirty-two, the difference including shuttle and transport costs. A rigorous statement should give a conditional range rather than a single constant.
 
-### 2.3 調節機制
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
 
-**主要調節位點**:
-1. **Hexokinase**: Product inhibition by G6P
-2. **PFK-1**: Allosteric regulation
-   - AMP (+), ADP (+), F2,6BP (++)
-   - ATP (-), citrate (-)
-3. **Pyruvate kinase**: Allosteric inhibition
-   - ATP (-), acetyl-CoA (-)
-   - Fructose-1,6-bisphosphate (+) (feed-forward)
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
 
-**F2,6BP 的作用**:
-- Most potent allosteric activator of PFK-1
-- Synthesized by PFK-2, degraded by fructose bisphosphate phosphatase
-- Regulated by hormonal signals (insulin/glucagon)
+### 分歧 3：Warburg效應是缺陷還是適應
 
-### 2.4 圖解：糖酵解途徑
+缺陷派指粒線體受損迫使糖酵解；適應派指高速糖酵解供增殖碳骨架且粒線體常完整。現代觀點視為增殖訊號與微環境共同選擇的代謝重編程。
+
+The defect school holds that mitochondrial damage forces glycolysis; the adaptation school holds that high-rate glycolysis supplies carbon skeletons for proliferation while the mitochondria often remain intact. The modern view treats it as metabolic reprogramming jointly selected by proliferative signalling and the microenvironment.
+
+判讀分歧時要分清三層：事實層是量測到什麼，模型層是用什麼機制解釋，價值層是設計上願意付出什麼代價。許多爭論看似對立，實際在不同尺度或條件下同時成立。最強論點的寫法應替對方提出可被證據支持的版本，而非稻草人；再指出哪個判別實驗或參數範圍能區分兩者。報告中若只列結論不列條件，讀者無法判斷結論能否移植到新病人、新儀器或新資料集。
+
+When interpreting a disagreement, distinguish three levels: the factual level is what was measured, the model level is the mechanism used to explain it, and the value level is what cost one is willing to pay in design. Many disputes appear opposed but in fact hold simultaneously at different scales or under different conditions. The strongest form of an argument presents the other side in a version that evidence could support, rather than as a straw man, and then identifies which discriminating experiment or parameter range can separate the two. If a report lists only conclusions without conditions, the reader cannot judge whether those conclusions can be transferred to a new patient, a new instrument or a new data set.
+
+## 核心方程 Equations
+
+$$\Delta G=\Delta G^{\circ\prime}+RT\ln Q$$
+
+$$\Delta G^{\circ\prime}=-nF\Delta E^{\circ\prime}$$
+
+$$\Delta p=\Delta\psi-\frac{2.303RT}{F}\Delta\mathrm{pH}$$
+
+$$v=\frac{V_{\max}[S]}{K_m+[S]}$$
+
+$$\mathrm{Yield}\approx4+10(2.5)+2(1.5)=32$$
+
+每條方程都要檢查單位、符號約定與極限行為。代入數字前先估量級，算完再以守恆、對稱或特殊值驗算。若結果與直覺相反，先查定義域與正負號，再懷疑理論。方程不是裝飾，而是把心智模型壓縮成可計算形式。
+
+Every equation must be checked for units, sign conventions and limiting behaviour. Estimate the order of magnitude before substituting numbers, and after calculating, verify with conservation, symmetry or special values. If the result contradicts intuition, check the domain and the signs first, and only then doubt the theory. An equation is not decoration; it compresses a mental model into computable form.
+
+## 圖解 Diagrams
 
 ```mermaid
-graph TD
-    A["Glycolysis Overview"] --> B["Phase 1: Energy Investment<br/>2 ATP consumed"]
-    A --> C["Phase 2: Energy Payoff<br/>4 ATP, 2 NADH produced"]
-    
-    B --> B1["① Glucose + ATP → G6P + ADP<br/>Hexokinase (irreversible)"]
-    B --> B2["② G6P ↔ F6P<br/>Phosphoglucose isomerase"]
-    B --> B3["③ F6P + ATP → F1,6BP + ADP<br/>PFK-1 (rate-limiting)"]
-    B --> B4["④ F1,6BP → DHAP + G3P<br/>Aldolase"]
-    B --> B5["⑤ DHAP ↔ G3P<br/>Triosephosphate isomerase"]
-    
-    C --> C1["⑥ G3P + NAD⁺ + Pi → 1,3-BPG + NADH + H⁺"]
-    C --> C2["⑦ 1,3-BPG + ADP → 3-PG + ATP<br/>Phosphoglycerate kinase"]
-    C --> C3["⑧ 3-PG ↔ 2-PG<br/>Phosphoglycerate mutase"]
-    C --> C4["⑨ 2-PG ↔ PEP<br/>Enolase"]
-    C --> C5["⑩ PEP + ADP → Pyruvate + ATP<br/>Pyruvate kinase"]
-    
-    D["Regulation Points"] --> D1["Hexokinase: G6P inhibits"]
-    D --> D2["PFK-1: AMP activates, ATP inhibits"]
-    D --> D3["Pyruvate kinase: Feed-forward activation"]
-    
-    E["Fate of Pyruvate"] --> E1["Aerobic: → Acetyl-CoA → CAC"]
-    E --> E2["Anaerobic: → Lactate (lactate dehydrogenase)"]
-    E --> E3["Fermentation: → Ethanol (yeast)"]
-    
-    style A fill:#e3f2fd
-    style D fill:#ffcdd2
+flowchart TD
+    N0["Glucose葡萄糖"]
+    N1["Glycolysis糖酵解"]
+    N2["Pyruvate丙酮酸"]
+    N3["Acetyl-CoA乙醯輔酶A"]
+    N4["Krebs循環"]
+    N5["ETC電子傳遞"]
+    N6["ATP合酶"]
+    N0 --> N1
+    N1 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
 ```
-
----
-
-## 3. 檸檬酸循環 (Citric Acid Cycle / Krebs Cycle)
-
-### 3.1 雙語概念對照
-
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Acetyl-CoA | 乙醯輔酶A | 進入循環的碳源 | 代謝樞紐 |
-| Citrate | 檸檬酸 | 第一個中間物 | 循環起點 |
-| Isocitrate | 異檸檬酸 | 氧化脫羧位點 | 速率決定 |
-| α-Ketoglutarate | α-酮戊二酸 | 第二個脫羧 | 神經傳導 |
-| Succinyl-CoA | 琥珀醯輔酶A | 高能硫酯鍵 | 能量產生 |
-| GTP | 鳥苷三磷酸 | 相當於ATP | 底物水平 |
-| Substrate-level phosphorylation | 底物水平磷酸化 | 直接能量轉移 | ATP 合成 |
-| Anaplerosis | 補缺反應 | 補充中間物 | 代谢平衡 |
-
-### 3.2 八步驟反應
-
-**Step 1: Citrate synthase** — Acetyl-CoA + Oxaloacetate → Citrate
-- ΔG°' = -31.5 kJ/mol (irreversible)
-- **Key regulation point**
-
-**Step 2: Aconitase** — Citrate → Isocitrate
-- ΔG°' = +13.3 kJ/mol
-- Fe-S cluster enzyme
-
-**Step 3: Isocitrate dehydrogenase** — Isocitrate → α-KG + CO₂ + NADH
-- ΔG°' = -8.4 kJ/mol
-- **First oxidative decarboxylation**
-- **Rate-limiting step**
-- Regulated by: ADP (+), Ca²⁺ (+), ATP (-), NADH (-)
-
-**Step 4: α-Ketoglutarate dehydrogenase** — α-KG + NAD⁺ → Succinyl-CoA + CO₂ + NADH
-- ΔG°' = -30.1 kJ/mol
-- **Second oxidative decarboxylation**
-- Similar mechanism to pyruvate dehydrogenase
-- Requires: TPP, lipoic acid, CoA-SH, FAD, NAD⁺
-
-**Step 5: Succinyl-CoA synthetase** — Succinyl-CoA + GDP + Pi → Succinate + GTP
-- ΔG°' = -3.4 kJ/mol
-- **Substrate-level phosphorylation**
-- GTP = ATP (nucleoside diphosphate kinase)
-
-**Step 6: Succinate dehydrogenase** — Succinate → Fumarate + FADH₂
-- ΔG°' = 0 kJ/mol
-- **Complex II of ETC** (membrane-bound)
-- FAD → FADH₂ (not NADH)
-
-**Step 7: Fumarase** — Fumarate → Malate
-- ΔG°' = -3.8 kJ/mol
-
-**Step 8: Malate dehydrogenase** — Malate → Oxaloacetate + NADH
-- ΔG°' = +29.7 kJ/mol (highly unfavorable)
-- Pulled forward by Step 1 ( citrate synthase)
-
-### 3.3 產物計算
-
-**每輪檸檬酸循環**:
-| 產物 | 數量 |
-|------|------|
-| NADH | 3 |
-| FADH₂ | 1 |
-| GTP (ATP) | 1 |
-| CO₂ | 2 |
-
-**ATP 當量**:
-- 3 NADH × 2.5 ATP/NADH = 7.5 ATP
-- 1 FADH₂ × 1.5 ATP/FADH₂ = 1.5 ATP
-- 1 GTP = 1 ATP
-- **Total per acetyl-CoA: 10 ATP**
-
-**每分子葡萄糖 (2 acetyl-CoA)**:
-- 2 cycles × 10 ATP = 20 ATP
-- 加糖酵解和丙酮酸脫氫酶的產物
-
-### 3.4 圖解：檸檬酸循環
 
 ```mermaid
-graph TD
-    A["Citric Acid Cycle (Krebs Cycle)"] --> A1["2 acetyl-CoA enter<br/>2 CO₂ released<br/>per glucose"]
-    
-    A --> B1["① Acetyl-CoA + OAA → Citrate<br/>Citrate synthase"]
-    A --> B2["② Citrate → Isocitrate<br/>Aconitase"]
-    A --> B3["③ Isocitrate → α-KG + CO₂ + NADH<br/>Isocitrate dehydrogenase<br/>[First decarboxylation]"]
-    A --> B4["④ α-KG → Succinyl-CoA + CO₂ + NADH<br/>α-KG dehydrogenase<br/>[Second decarboxylation]"]
-    A --> B5["⑤ Succinyl-CoA → Succinate + GTP<br/>Succinyl-CoA synthetase<br/>[Substrate-level phosphorylation]"]
-    A --> B6["⑥ Succinate → Fumarate + FADH₂<br/>Succinate dehydrogenase<br/>[Complex II of ETC]"]
-    A --> B7["⑦ Fumarate → Malate<br/>Fumarase"]
-    A --> B8["⑧ Malate → OAA + NADH<br/>Malate dehydrogenase"]
-    
-    C["Energy Output (per acetyl-CoA)"] --> C1["NADH: 3 × 2.5 = 7.5 ATP"]
-    C --> C2["FADH₂: 1 × 1.5 = 1.5 ATP"]
-    C --> C3["GTP: 1 ATP"]
-    C --> C4["TOTAL: 10 ATP"]
-    
-    D["Regulation"] --> D1["Citrate synthase: ATP, NADH inhibit"]
-    D --> D2["Isocitrate dehydrogenase: ATP, NADH inhibit<br/>ADP, Ca²⁺ activate"]
-    D --> D3["α-KG dehydrogenase: NADH, ATP inhibit<br/>Ca²⁺ activate"]
-    
-    E["Anaplerotic Reactions"] --> E1["Pyruvate carboxylase: Pyruvate → OAA<br/>Acetyl-CoA activates"]
-    E --> E2["Glutamate dehydrogenase: Glu → α-KG"]
-    E --> E3["Branched-chain AA transamination"]
-    
-    style A fill:#e3f2fd
-    style C fill:#c8e6c9
+sequenceDiagram
+    participant A as 輸入 Input
+    participant B as 系統 System
+    participant C as 輸出 Output
+    A->>B: 刺激或底物
+    B->>B: 轉換與調控
+    B->>C: 響應或產物
+    C-->>A: 回饋 Feedback
 ```
-
----
-
-## 4. 氧化磷酸化 (Oxidative Phosphorylation)
-
-### 4.1 雙語概念對照
-
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| Electron transport chain | 電子傳遞鏈 | 複合體 I-IV | ATP 合成 |
-| Chemiosmosis | 化學滲透 | 質子梯度利用 | Mitchell 假說 |
-| Protonmotive force | 質子驅動力 | Δp = Δψ - 2.3(RT/F)ΔpH | 能量储存 |
-| ATP synthase | ATP 合酶 | F₁F₀ 複合體 | 能量轉換 |
-| Uncoupling protein | 解偶聯蛋白 | 質子泄漏 | 產熱 |
-| P/O ratio | P/O 比 | ATP/O atom ratio | 效率測量 |
-
-### 4.2 電子傳遞複合體
-
-**Complex I (NADH: ubiquinone oxidoreductase)**:
-- 風扇形結構，45 個亞基
-- NADH → CoQ，泵送 4 H⁺
-- Fe-S clusters 傳遞電子
-- Rotenone 抑制
-
-**Complex II (Succinate: ubiquinone oxidoreductase)**:
-- TCA 循環的一部分
-- Succinate → Fumarate
-- 不泵送質子
-- FAD → FADH₂ → CoQ
-
-**Complex III (Cytochrome bc₁ complex)**:
-- Q cycle: 2QH₂ → Q + QH₂
-- 泵送 4 H⁺ per Q cycle
-- Antimycin A 抑制
-- Cytochrome c 受體
-
-**Complex IV (Cytochrome c oxidase)**:
-- Cytochrome c → O₂
-- 泵送 2 H⁺ per electron pair
-- Cyanide, CO 抑制
-- 4 electrons reduce O₂ → 2H₂O
-
-**Complex V (ATP Synthase / F₁F₀)**:
-- F₁: 催化 ATP 合成 (head)
-- F₀: 質子通道 (membrane)
-- 旋轉機制 (Boyer, 1997)
-- 每 3 H⁺ = 1 ATP
-
-### 4.3 質子驅動力計算
-
-**質子驅動力 (Δp)**:
-```
-Δp = Δψ - (2.303 RT/F) × ΔpH
-
-在 37°C:
-2.303RT/F = 59 mV per pH unit
-
-Example:
-Δψ = 150 mV
-ΔpH = 1.4 (matrix pH ~7.8, IMS pH ~6.4)
-
-Δp = 150 - 59 × 1.4 = 150 - 83 = 67 mV
-```
-
-**ATP 合成能量需求**:
-```
-ΔG = n × F × Δp
-   = 3 × 96,485 × 0.067
-   = 19.4 kJ/mol per ATP
-
-加上 ATP/ADP 逆向運輸:
-Total ~30-32 kJ/mol per ATP
-```
-
-### 4.4 圖解：電子傳遞與ATP合成
 
 ```mermaid
-graph TD
-    A["Oxidative Phosphorylation"] --> B["Electron Transport Chain"]
-    A --> C["Chemiosmotic Coupling"]
-    A --> D["ATP Synthesis"]
-    
-    B --> B1["Complex I: NADH → CoQ<br/>4 H⁺ pumped"]
-    B --> B2["Complex II: Succinate → CoQ<br/>No H⁺ pumped"]
-    B --> B3["Complex III: CoQ → Cyt c<br/>4 H⁺ pumped (Q cycle)"]
-    B --> B4["Complex IV: Cyt c → O₂<br/>2 H⁺ pumped"]
-    
-    B1 --> B1a["Fe-S clusters"]
-    B1 --> B1b["FMN"]
-    B3 --> B3a["Cytochrome b, c₁"]
-    B4 --> B4a["Cytochrome a, a₃"]
-    B4 --> B4b["Copper centers"]
-    
-    C --> C1["Proton gradient<br/>Matrix: alkaline<br/>Intermembrane: acidic"]
-    C --> C2["ΔpH ≈ 1.4 units"]
-    C --> C3["Δψ ≈ 150-180 mV"]
-    C --> C4["Δp ≈ 200-220 mV"]
-    
-    D --> D1["ATP Synthase (F₁F₀)"]
-    D1 --> D1a["F₀: H⁺ channel (membrane)"]
-    D1 --> D1b["F₁: Catalytic site (matrix)"]
-    D1 --> D1c["γ subunit rotates"]
-    D1 --> D1d["3 H⁺ per ATP"]
-    
-    E["Inhibitors"] --> E1["Rotenone: Complex I"]
-    E --> E2["Antimycin A: Complex III"]
-    E --> E3["Cyanide: Complex IV"]
-    E --> E4["Oligomycin: ATP synthase"]
-    
-    F["Uncouplers"] --> F1["DNP: H⁺ carrier<br/>Increases metabolism"]
-    F --> F2["Thermogenin (UCP1):<br/>Brown fat heat production"]
-    
-    style A fill:#fff9c4
-    style F fill:#ffcdd2
+stateDiagram-v2
+    [*] --> 靜息
+    靜息 --> 活化: 刺激超過閾值
+    活化 --> 適應: 負回饋
+    適應 --> 靜息: 恢復
+    活化 --> 飽和: 輸入過大
+    飽和 --> 適應: 降低輸入
 ```
-
----
-
-## 5. 脂肪酸β-氧化 (Beta-Oxidation)
-
-### 5.1 雙語概念對照
-
-| English | 中文 | 定義 | BME 應用 |
-|---------|------|------|----------|
-| β-Oxidation | β-氧化 | 脂肪酸分解 | 能量產生 |
-| Acyl-CoA dehydrogenase | 醯基輔酶A脫氫酶 | 第一步氧化 | 第一個酶 |
-| Carnitine shuttle | 肉鹼穿梭 | 進入線粒體 | 調節機制 |
-| Acetyl-CoA | 乙醯輔酶A | 產物 | 進入CAC |
-| HMG-CoA | 羥甲基戊二醯輔酶A | 酮體合成 | 飢餓適應 |
-| Ketone bodies | 酮體 | 替代燃料 | 糖尿病 |
-| ATP yield | ATP 產量 | 每碳原子能量 | 計算 |
-
-### 5.2 β-氧化步驟
-
-**每輪 β-氧化循環**:
-1. **Acyl-CoA dehydrogenase**: FADH₂ 生成
-2. **Enoyl-CoA hydratase**: 水合
-3. **Hydroxyacyl-CoA dehydrogenase**: NADH 生成
-4. **Thiolase**: 乙醯輔酶A 釋放
-
-**產物**: 1 NADH, 1 FADH₂, 1 Acetyl-CoA
-
-### 5.3 棕櫚酸鹽計算
-
-**Palmitoyl-CoA (C16:0)**:
-- 8 rounds of β-oxidation
-- 8 FADH₂ × 1.5 = 12 ATP
-- 8 NADH × 2.5 = 20 ATP
-- 8 Acetyl-CoA → 8 × 10 = 80 ATP (via TCA)
-- **Total: 112 ATP**
-
-**對比葡萄糖**:
-- Glucose: 30-32 ATP
-- Palmitate: 106-112 ATP
-- Per carbon: 7 ATP vs 4 ATP
-
-### 5.4 圖解：β-氧化
 
 ```mermaid
-graph TD
-    A["Beta-Oxidation of Fatty Acids"] --> B["Activation"]
-    A --> C["Carnitine Shuttle"]
-    A --> D["Beta-Oxidation Cycle"]
-    A --> E["Ketone Body Formation"]
-    
-    B --> B1["Fatty acid + CoA + ATP → Acyl-CoA + AMP + PPi<br/>Occurs at cytosolic side"]
-    
-    C --> C1["Carnitine palmitoyltransferase I (CPT I)<br/>Acyl-CoA → Acyl-carnitine"]
-    C --> C2["Transport across outer membrane"]
-    C --> C3["Carnitine-acylcarnitine translocase"]
-    C --> C4["CPT II<br/>Acyl-carnitine → Acyl-CoA (matrix)"]
-    
-    D --> D1["Step 1: Dehydrogenation<br/>Acyl-CoA → Enoyl-CoA + FADH₂"]
-    D --> D2["Step 2: Hydration<br/>Enoyl-CoA → L-3-hydroxyacyl-CoA"]
-    D --> D3["Step 3: Dehydrogenation<br/>L-3-hydroxyacyl-CoA → 3-ketoacyl-CoA + NADH"]
-    D --> D4["Step 4: Thiolysis<br/>3-ketoacyl-CoA + CoA → Acetyl-CoA + Acyl-CoA<br/>(shortened by 2 carbons)"]
-    
-    E --> E1["In liver during fasting/starvation"]
-    E --> E2["Acetoacetate, β-hydroxybutyrate, acetone"]
-    E --> E3["Brain can use ketone bodies<br/>Spares glucose"]
-    
-    F["Energy Yield (Palmitate, C16:0)"] --> F1["7 cycles × (FADH₂ + NADH) = 14 ATP"]
-    F --> F2["8 Acetyl-CoA → 80 ATP"]
-    F --> F3["Activation cost: -2 ATP"]
-    F --> F4["Net: 92 ATP"]
-    
-    style A fill:#e3f2fd
-    style F fill:#c8e6c9
+classDiagram
+    class System { +input +state +output +respond() }
+    class Sensor { +measure() }
+    class Controller { +feedback() }
+    Sensor --> System
+    Controller --> System
 ```
-
----
-
-## 深度自測問題詳解
-
-### Q1: 計算葡萄糖氧化的總ATP產量
-
-**解答**:
-```
-GLYCOLYSIS (per glucose):
-- Investment phase: -2 ATP
-- Payoff phase: +4 ATP
-- Net: +2 ATP
-
-丙酮酸氧化 (per glucose, 2 pyruvate):
-- Pyruvate → Acetyl-CoA: 2 NADH × 2.5 = 5 ATP
-
-CITRIC ACID CYCLE (per glucose, 2 acetyl-CoA):
-- Isocitrate → α-KG: 2 NADH × 2.5 = 5 ATP
-- α-KG → Succinyl-CoA: 2 NADH × 2.5 = 5 ATP
-- Succinyl-CoA → Succinate: 2 GTP = 2 ATP
-- Succinate → Fumarate: 2 FADH₂ × 1.5 = 3 ATP
-- Malate → OAA: 2 NADH × 2.5 = 5 ATP
-
-SUBTOTAL (TCA): 20 ATP
-
-TOTAL PER GLUCOSE:
-Glycolysis: 2 ATP (net)
-Pyruvate dehydrogenase: 5 ATP
-Citric acid cycle: 20 ATP
-─────────────────────────
-TOTAL: 30-32 ATP (typically cited as ~30)
-
-Note: Cytosolic NADH from glycolysis requires shuttle:
-- Glycerol-3-phosphate shuttle: 2 ATP (2 NADH × 1 ATP)
-- Malate-aspartate shuttle: 5 ATP (2 NADH × 2.5 ATP)
-```
-
----
-
-## 5 個 Mermaid 圖解
-
-### 圖 1: 完整葡萄糖氧化代謝圖
 
 ```mermaid
-graph TD
-    A["Glucose Metabolism Overview"] --> B["Glycolysis<br/>Cytosol"]
-    A --> C["Pyruvate Oxidation<br/>Mitochondrial Matrix"]
-    A --> D["Citric Acid Cycle<br/>Mitochondrial Matrix"]
-    A --> E["Oxidative Phosphorylation<br/>Inner Membrane"]
-    
-    B --> B1["Glucose → 2 Pyruvate"]
-    B --> B2["Net: 2 ATP, 2 NADH"]
-    B --> B3["10 enzymatic reactions"]
-    
-    C --> C1["2 Pyruvate → 2 Acetyl-CoA"]
-    C --> C2["2 CO₂ released"]
-    C --> C3["2 NADH → 5 ATP"]
-    
-    D --> D1["2 Acetyl-CoA → 4 CO₂"]
-    D --> D2["6 NADH → 15 ATP"]
-    D --> D3["2 FADH₂ → 3 ATP"]
-    D --> D4["2 GTP → 2 ATP"]
-    
-    E --> E1["ETC: NADH, FADH₂ → H⁺ gradient"]
-    E --> E2["ATP Synthase: H⁺ → ATP"]
-    E --> E3["O₂ → H₂O (terminal e⁻ acceptor)"]
-    
-    F["Total ATP from One Glucose"] --> F1["Glycolysis: 2-5 ATP"]
-    F --> F2["Pyruvate dehydrogenase: 5 ATP"]
-    F --> F3["Krebs cycle: 20 ATP"]
-    F --> F4["TOTAL: 30-32 ATP"]
-    
-    G["Regulatory Enzymes"] --> G1["Hexokinase (irreversible)"]
-    G --> G2["PFK-1 (rate-limiting)"]
-    G --> G3["Pyruvate kinase"]
-    G --> G4["Citrate synthase"]
-    G --> G5["Isocitrate dehydrogenase"]
-    
-    style A fill:#fff9c4
-    style G fill:#ffcdd2
+gantt
+    title 本週學習流程 Study Plan
+    dateFormat YYYY-MM-DD
+    section 基礎
+    概念閱讀 :a1, 2026-01-05, 2d
+    方程推導 :a2, after a1, 2d
+    section 應用
+    程式或題目 :a3, after a2, 2d
+    複習自測 :a4, after a3, 1d
 ```
 
-### 圖 2: 質子泵送機制
+五圖分別承擔流程、時序、狀態、結構與計畫功能。讀圖時先找輸入輸出與回饋，再找瓶頸與狀態轉換條件。自己重畫時保留關鍵節點即可，圖的價值在關係而非裝飾。
 
-```mermaid
-graph TD
-    A["Proton Pumping Mechanism"] --> B["Complex I (NADH Dehydrogenase)"]
-    A --> C["Complex III (Cytochrome bc₁)"]
-    A --> D["Complex IV (Cytochrome c Oxidase)"]
-    
-    B --> B1["NADH oxidation:<br/>NADH → FMN → Fe-S → CoQ"]
-    B --> B2["4 protons pumped<br/>from matrix → intermembrane space"]
-    B --> B3["Conformational changes<br/>drive proton translocation"]
-    
-    C --> C1["Q cycle mechanism"]
-    C --> C2["2 electrons from QH₂<br/>split to 2 pathways"]
-    C --> C3["4 protons pumped<br/>per Q cycle"]
-    C --> C4["Cytochrome c regenerated"]
-    
-    D --> D1["4 electrons from 4 Cyt c<br/>reduce O₂ to 2H₂O"]
-    D --> D2["2 protons pumped<br/>per electron pair"]
-    D --> D3["4H⁺ consumed from matrix"]
-    
-    E["Proton Motive Force"] --> E1["Δψ = 150-180 mV (membrane potential)"]
-    E --> E2["ΔpH = 0.5-1.4 (pH gradient)"]
-    E --> E3["Δp = 200-220 mV"]
-    E --> E4["Energy stored in gradient"]
-    
-    F["ATP Synthesis"] --> F1["3 H⁺ through F₀"]
-    F --> F2["γ subunit rotates"]
-    F --> F3["β subunits undergo conformational changes"]
-    F --> F4["ATP synthesized from ADP + Pi"]
-    
-    style A fill:#e3f2fd
-    style F fill:#c8e6c9
-```
+The five diagrams serve flow, sequence, state, structure and planning functions respectively. When reading a diagram, first find the inputs, outputs and feedback, then the bottlenecks and the conditions for state transitions. When redrawing one yourself, keep only the key nodes; the value of a diagram lies in its relationships, not its decoration.
 
-### 圖 3: 代谢調控樞紐
+## 筆記使用法 Study Notes Guide
 
-```mermaid
-graph TD
-    A["Metabolic Integration"] --> B["Glycolysis"]
-    A --> C["Citric Acid Cycle"]
-    A --> D["Fatty Acid Metabolism"]
-    A --> E["Amino Acid Metabolism"]
-    
-    B --> B1["Glucose → Pyruvate"]
-    B --> B2["PFK-1: Master regulator"]
-    B --> B3["Activators: AMP, F2,6BP"]
-    B --> B4["Inhibitors: ATP, citrate"]
-    
-    C --> C1["Pyruvate → Acetyl-CoA"]
-    C --> C2["Isocitrate DH: Key regulation"]
-    C --> C3["Energy status signals"]
-    C --> C4["Ca²⁺ activates during exercise"]
-    
-    D --> D1["β-Oxidation ↔ Synthesis"]
-    D --> D2["Malonyl-CoA inhibits CPT I"]
-    D --> D3["AMP-activated protein kinase (AMPK)"]
-    
-    E --> E1["Glucose → Alanine (muscle)"]
-    E --> E2["α-KG → Glutamate"]
-    E --> E3["Transamination/deamination"]
-    
-    F["Energy Sensing"] --> F1["AMP/ATP ratio: AMPK activation"]
-    F --> F2["NAD⁺/NADH ratio: Sirtuin activation"]
-    F --> F3["Acetyl-CoA: Lipid synthesis signal"]
-    
-    G["Hormonal Regulation"] --> G1["Insulin: Anabolic state<br/>Promotes glucose uptake, lipogenesis"]
-    G --> G2["Glucagon: Catabolic state<br/>Stimulates glycogenolysis, lipolysis"]
-    G --> G3["Epinephrine: Stress response<br/>cAMP → PKA → glycogen breakdown"]
-    
-    style A fill:#fff9c4
-    style G fill:#ffcdd2
-```
+先以五模型建立地圖，再用方程量化，最後以題目檢驗。每次複習遮住詳解重做一題，並把錯誤歸因寫在頁邊。筆記應保留定義、條件、例題與反例四欄，考前只看錯題與邊界案例最有效率。
 
-### 圖 4: 飢餓時的代谢適應
+First build a map with the five models, then quantify with the equations, and finally test with the problems. At each revision, cover the worked solution and redo one problem, writing the cause of each error in the margin. Notes should keep four columns — definition, conditions, worked example and counterexample — and before an examination it is most efficient to look only at wrong problems and boundary cases.
 
-```mermaid
-graph TD
-    A["Metabolic Adaptation to Starvation"] --> B["Early Starvation (0-3 days)"]
-    A --> C["Medium Starvation (3-7 days)"]
-    A --> D["Long-term Starvation (weeks)"]
-    
-    B --> B1["Glycogen depletion<br/>Muscle glycogen → Glucose"]
-    B --> B2["Increased lipolysis<br/>Adipose → Fatty acids"]
-    B --> B3["Gluconeogenesis activation<br/>Lactate, amino acids → Glucose"]
-    B --> B4["Ketone body production begins"]
-    
-    C --> C1["Hepatic ketogenesis increases"]
-    C --> C2["Muscle switches to fatty acids"]
-    C --> C3["Brain begins using ketones<br/>(up to 30-40%)"]
-    C --> C4["Protein sparing effect"]
-    
-    D --> D1["Ketones become major fuel<br/>(up to 60-70% for brain)"]
-    D --> D2["Muscle protein breakdown<br/>Gluconeogenic substrates"]
-    D --> D3["Acidosis risk<br/>(β-hydroxybutyrate accumulation)"]
-    
-    E["Key Metabolic Pathways"] --> E1["Gluconeogenesis: Liver, kidneys"]
-    E --> E2["Ketogenesis: Liver mitochondria"]
-    E --> E3["Glycogenolysis: Liver, muscle"]
-    E --> E4["Lipolysis: Adipose tissue"]
-    
-    F["Clinical Correlation"] --> F1["Diabetic ketoacidosis (DKA)<br/>Insulin deficiency → ketones accumulation"]
-    F --> F2["Starvation ketoacidosis<br/>Prolonged fasting"]
-    F --> F3["Alcoholic ketoacidosis<br/>Ethanol metabolism → NADH ↑ → gluconeogenesis ↓"]
-    
-    style A fill:#e3f2fd
-    style F fill:#ffcdd2
-```
+## 十個深度理解問題 Ten Deep Questions
 
-### 圖 5: 臨床酶抑制劑與毒素
+1. **為何細胞內ATP水解實際自由能比標準值更負？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-```mermaid
-graph TD
-    A["Clinical Toxin/Inhibitors in Metabolism"] --> B["Glycolysis Inhibitors"]
-    A --> C["Pyruvate Dehydrogenase Inhibitors"]
-    A --> D["Citric Acid Cycle Inhibitors"]
-    A --> E["Oxidative Phosphorylation Inhibitors"]
-    
-    B --> B1["Iodoacetate: Glyceraldehyde-3-P DH inhibitor"]
-    B --> B2["Fluoride: Enolase inhibitor"]
-    B --> B3["2-deoxyglucose: Hexokinase substrate inhibitor"]
-    
-    C --> C1["Arsenite: Lipoic acid binder"]
-    C --> C2["Pyruvate dehydrogenase deficiency<br/>Lactic acidosis"]
-    
-    D --> D1["Fluoracetate: Blocks aconitase<br/>Used as rodenticide"]
-    D --> D2["Malonate: Succinate dehydrogenase competitive inhibitor"]
-    
-    E --> E1["Rotenone: Complex I inhibitor"]
-    E --> E2["Amytal: Complex I inhibitor"]
-    E --> E3["Antimycin A: Complex III inhibitor"]
-    E --> E4["Cyanide: Complex IV inhibitor<br/>Blocks O₂ utilization → rapid death"]
-    E --> E5["CO: Binds cytochrome a₃<br/>Same mechanism as cyanide"]
-    E --> E6["Oligomycin: ATP synthase inhibitor"]
-    E --> E7["DNP, FCCP: Uncouplers<br/>H⁺ ionophores, hyperthermia"]
-    
-    F["Therapeutic Applications"] --> F1["Metformin: Complex I inhibitor<br/>AMP-kinase activation → diabetes"]
-    F --> F2["ASV drugs: Target viral enzymes<br/>Different metabolism from human"]
-    
-    style A fill:#fff9c4
-    style F fill:#c8e6c9
-```
+1. **Why is the actual free energy of ATP hydrolysis inside the cell more negative than the standard value?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
----
+2. **內膜質子通透增加時耗氧與ATP產率如何變？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-## 總結
+2. **When proton permeability of the inner membrane increases, how do oxygen consumption and ATP yield change?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-### 本週核心概念
-1. **ATP作為能量貨幣**: ΔG°' = -30.5 kJ/mol
-2. **化學滲透假說**: Mitchell (1961)，質子梯度驅動ATP合成
-3. **糖酵解**: 10步，2 ATP净產出
-4. **檸檬酸循環**: 8步，10 ATP/ acetyl-CoA
-5. **電子傳遞鏈**: Complex I-IV，P/O比值
-6. **β-氧化**: 脂肪酸分解
+3. **PFK-1為何同時感受四種效應物？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
 
-### HKU BMED2301 考試重點
-- 計算ATP產量
-- 分析抑制劑對ETC的影響
-- 理解代谢調控機制
+3. **Why does PFK-1 sense four effectors at once?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
 
-### 下週預習
-- 細胞生物學
-- 細胞膜結構
-- 細胞器功能
-- 膜運輸
+4. **兩種穿梭如何造成三十與三十二差異？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+4. **How do the two shuttles produce the difference between thirty and thirty-two?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+5. **缺氧時乳酸生成為何不可或缺？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+5. **Why is lactate production indispensable under hypoxia?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+6. **粒線體突變為何先傷高耗能組織？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+6. **Why do mitochondrial mutations injure high-energy-demand tissues first?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+7. **棕色脂肪解偶聯為何是功能非浪費？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+7. **Why is uncoupling in brown fat a function rather than waste?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+8. **Km與Vmax各答什麼調控問題？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+8. **What regulatory question does each of Km and Vmax answer?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+9. **檸檬酸循環哪些步釋放二氧化碳？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+9. **Which steps of the citric acid cycle release carbon dioxide?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+10. **如何實驗區分底物不足、傳遞受阻與質子漏？** 思考路徑：先寫定義與守恆量，再寫機制鏈，最後給一個可量測預測與反例。只背結論不算理解，能指出條件改變時結論如何翻轉才算掌握。建議以三百字作答並附一條方程或一幅小圖。
+
+10. **How can an experiment distinguish substrate shortage, blocked transport and proton leak?** Thinking path: first write the definitions and the conserved quantities, then write the chain of mechanisms, and finally give one measurable prediction and one counterexample. Merely memorising a conclusion does not count as understanding; mastery means being able to state how the conclusion reverses when the conditions change. Answer in about three hundred words, with one equation or one small diagram.
+
+## 五個 Deep Dive
+
+### Deep Dive 1：質子動力勢兩分量
+
+膜電位與pH梯度可互換，只量其一會誤判能量狀態，探針校準是量測關鍵。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Membrane potential and the pH gradient are interchangeable, so measuring only one can misjudge the energy state, and probe calibration is the key to measurement. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 2：果糖二磷酸訊號
+
+它非糖酵解中間物而是專門調控訊號，激素經雙功能酵素切換肝臟糖酵解與糖質新生。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+It is not a glycolytic intermediate but a dedicated regulatory signal, and hormones switch hepatic glycolysis and gluconeogenesis through a bifunctional enzyme. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 3：穿梭與組織差異
+
+蘋果酸穿梭產率高，甘油磷酸穿梭較快，組織選擇反映流量與穩態權衡。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+The malate shuttle gives a higher yield and the glycerol-phosphate shuttle is faster, so a tissue's choice reflects a trade-off between flux and homeostasis. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 4：粒線體閾值效應
+
+突變比例未達閾值表型可正常，超過後呼吸陡降，建模須用異質性比例。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+When the mutant proportion has not reached the threshold, the phenotype can be normal; beyond it, respiration falls steeply, so modelling must use the heteroplasmy proportion. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+### Deep Dive 5：代謝流量分析
+
+同位素追蹤估實際流量，濃度高可能是產量大或下游堵塞，流量才能分辨。深入時要追問證據來源：是直接量測、模型推論還是類比？參數來自哪個物種、組織或儀器？把結論移植到人體或臨床裝置時，尺度、噪聲與安全邊際如何改變？寫下一個能判別替代解釋的實驗，並預測兩種解釋各自的結果型態。這一步把閱讀轉成研究能力，也是生物醫學工程區別於純背誦的關鍵。
+
+Isotope tracing estimates actual flux; a high concentration may mean large production or a downstream blockage, and only flux can tell them apart. Going deeper, ask where the evidence comes from: is it direct measurement, model inference, or analogy? From which species, tissue or instrument do the parameters come? When the conclusion is transferred to the human body or a clinical device, how do scale, noise and safety margins change? Write down an experiment that could discriminate between alternative explanations, and predict the pattern of results each explanation would produce. This step turns reading into research ability, and it is also the key that distinguishes biomedical engineering from pure memorisation.
+
+## 十題編號詳解 Numbered Solutions
+
+### 詳解 1：細胞條件自由能
+
+標準值約負三十點五，代入高ATP低ADP得約負五十六千焦每摩爾。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The standard value is about minus thirty point five, and substituting high ATP and low ADP gives about minus fifty-six kilojoules per mole. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 2：葡萄糖產率
+
+底物水平四加十NADH與二FADH2以二點五與一點五計得三十二，甘油磷酸穿梭得三十。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Substrate-level phosphorylation contributes four, and ten NADH and two FADH2 counted at two point five and one point five give thirty-two, while the glycerol-phosphate shuttle gives thirty. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 3：NADH氧化
+
+電位差約一點一四伏，二電子自由能約負二百二十千焦，支持約二點五ATP。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+The potential difference is about one point one four volts, and the free energy for two electrons is about minus two hundred and twenty kilojoules, supporting about two point five ATP. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 4：酵素動力學
+
+底物等Km時速率半Vmax，四倍Km時零點八Vmax，競爭抑制升表觀Km。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+When substrate equals Km the rate is half of Vmax, at four times Km it is zero point eight of Vmax, and competitive inhibition raises the apparent Km. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 5：乳酸再生NAD
+
+丙酮酸還原為乳酸再生NAD加，使缺氧糖酵解淨二ATP得以持續。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Reduction of pyruvate to lactate regenerates NAD+, allowing hypoxic glycolysis, with a net two ATP, to continue. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 6：質子漏
+
+呼吸加快耗氧升但每氧ATP降，能量以熱耗散。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Respiration accelerates and oxygen consumption rises, but ATP per oxygen falls and the energy is dissipated as heat. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 7：PFK-1整合
+
+ATP表充足、AMP表不足、檸檬酸表原料足、果糖二磷酸傳激素狀態。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+ATP signals sufficiency, AMP signals shortage, citrate signals ample raw material, and fructose bisphosphate conveys hormonal state. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 8：循環計量
+
+每乙醯輔酶A產三NADH、一FADH2、一GTP、二二氧化碳。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Each acetyl-CoA produces three NADH, one FADH2, one GTP and two carbon dioxide. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 9：解偶聯實驗
+
+質子載體使呼吸升、電位降、ATP減，證梯度為耦合中介。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+A proton carrier makes respiration rise, potential fall and ATP decrease, proving that the gradient is the coupling intermediary. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+### 詳解 10：代謝量測設計
+
+同時量耗氧乳酸ATP比與膜電位並以抑制劑定位瓶頸。解題步驟固定為辨認已知與目標、選模型並寫假設、代入計算、單位與量級檢查、回到生理或工程情境判讀。若數值看似合理但單位錯誤，仍屬未完成；若公式正確但未說明適用條件，報告分數亦會被扣。建議把本題改一個參數重算，確認自己理解的是關係而非記住數字。
+
+Measure oxygen consumption, lactate, the ATP ratio and membrane potential simultaneously, and use inhibitors to locate the bottleneck. The solution procedure is fixed: identify the knowns and the target, choose a model and state its assumptions, substitute and calculate, check units and order of magnitude, and finally interpret the result back in its physiological or engineering context. If a value looks reasonable but its units are wrong, the work is still unfinished; if a formula is correct but its conditions of applicability are not stated, marks will also be lost in a report. Redo this problem with one parameter changed, to confirm that you understand the relationship rather than merely remembering a number.
+
+## 總結與自查清單 Summary Checklist
+
+- 能否不用看筆記說出五模型與各自邊界？
+- 能否替三分歧各寫最強論點與判別證據？
+- 能否手算十詳解並檢查單位？
+- 能否解釋五圖的輸入輸出與回饋？
+- 能否引用學者年份而不捏造書目？
+
+- Can you state the five models and their respective boundaries without looking at your notes?
+- Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
+- Can you calculate the ten worked solutions by hand and check the units?
+- Can you explain the inputs, outputs and feedback of the five diagrams?
+- Can you cite scholars and years without fabricating a bibliography?
+
+完成清單後再進入下一週。未通過的項目回到對應模型與詳解重做，不以重讀全文代替提取練習。
+
+Move on to the next week only after completing the checklist. For items not passed, return to the corresponding model and worked solution and redo them; do not substitute rereading the whole text for retrieval practice.
+
+## 附錄：逐項自查與複習紀錄 Appendix
+
+下表用於記錄每一項的完成狀態。複習時不要只勾選看過，而要寫出能獨立重現的證據：模型要能舉反例，方程要能手算，圖要能重畫，題目要能限時完成。若某項只能認出而不能產出，應標記為未掌握並回到對應章節做提取練習。這種紀錄能避免考前重讀全文的低效，也能讓教師或同儕快速定位弱點。
+
+The table below records the completion status of each item. When revising, do not merely tick that you have seen something; write evidence that you can reproduce it independently: a model must allow a counterexample, an equation must be calculable by hand, a diagram must be redrawn, and a problem must be completed under time limits. If an item can only be recognised but not produced, mark it as not yet mastered and return to the corresponding section for retrieval practice. Such a record avoids the inefficiency of rereading the whole text before an examination and lets a teacher or peer locate weaknesses quickly.
+
+| 項目 | 自查證據 | 通過標準 | 複習日期 |
+|---|---|---|---|
+| 模型一 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型二 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型三 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型四 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 模型五 | 正例反例邊界 | 三者皆能口述 | 自行填寫 |
+| 分歧一 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧二 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 分歧三 | 雙方最強論點 | 能寫判別證據 | 自行填寫 |
+| 方程組 | 手算與單位檢查 | 量級正確 | 自行填寫 |
+| 圖解組 | 重畫五圖 | 關係完整 | 自行填寫 |
+| 深度問題 | 限時作答 | 含預測反例 | 自行填寫 |
+| 詳解組 | 改參數重算 | 結果合理 | 自行填寫 |
+
+複習節奏建議採用間隔提取：當天完成一輪，隔天只做錯題，一週後限時重做代表題，考前只看自查表未通過項。每次提取後立即核對並寫下錯誤原因，原因分類比正確率更重要。概念錯誤回到模型，計算錯誤回到方程，閱讀錯誤回到題幹條件，單位錯誤建立固定檢查清單。
+
+For revision rhythm, use spaced retrieval: complete one round on the day, do only the wrong problems the next day, redo representative problems under time limits a week later, and before the examination look only at the items not passed on the self-check table. After each retrieval, check immediately and write down the cause of each error; classifying causes matters more than the percentage correct. Conceptual errors go back to the models, calculation errors to the equations, reading errors to the conditions in the question stem, and unit errors to a fixed checking list.
+
+同儕互教是另一種高效率方法。講解者必須把隱含假設說出口，聽者專門追問條件與反例；若講解只能照念筆記，代表理解仍停留在認出層次。互教後雙方各寫一題新題並交換作答，能檢驗是否真正掌握關係而非記住原題數字。
+
+Peer teaching is another highly efficient method. The explainer must voice the implicit assumptions, while the listener specifically probes conditions and counterexamples; if the explanation can only recite the notes, understanding is still at the level of recognition. After peer teaching, each person writes a new problem and they exchange answers, which tests whether the relationship is truly mastered rather than the numbers of the original problem remembered.
+
+最後提醒學術誠信：引用教材論文須標來源，程式與圖表須說明自己完成的部分，作業範例只作結構參考而不可抄襲結論。把來源、方法與不確定度寫清楚，既是評分要求，也是生物醫學工程專業倫理的一部分。
+
+Finally, a reminder on academic integrity: sources must be cited when quoting textbooks and papers, code and figures must state which parts you completed yourself, and assignment examples serve only as structural references and must not have their conclusions copied. Writing sources, methods and uncertainties clearly is both a marking requirement and part of professional ethics in biomedical engineering.
+
+## 考前一頁摘要 One-Page Summary
+
+- 先寫模型與假設，再寫方程與數字。
+- 每個結論附條件、單位與量級檢查。
+- 分歧題寫雙方最強論點與判別證據。
+- 計算題改參數驗算，判讀題給反例。
+- 引用寫作者年份，圖表寫軸名單位。
+- 未掌握項回到自查表逐項清除。
+
+- Write the model and assumptions first, then the equations and numbers.
+- Attach conditions, units and an order-of-magnitude check to every conclusion.
+- For disagreement questions, write both sides' strongest arguments and the discriminating evidence.
+- For calculation questions, change a parameter and verify; for interpretation questions, give a counterexample.
+- Cite author and year; label axes and units on figures.
+- Return items not yet mastered to the self-check table and clear them one by one.
+
+## References
+
+1. Krebs & Johnson (1937). Enzymologia, 4, 148-156.
+2. Mitchell, P. (1961). Nature, 191, 144-148.
+3. Boyer, P.D. (1997). Annual Review of Biochemistry, 66, 717-749.
+4. Nelson & Cox (2021). Lehninger Principles of Biochemistry, 8th ed.
+5. Rodwell et al. (2018). Harper's Illustrated Biochemistry, 31st ed.
