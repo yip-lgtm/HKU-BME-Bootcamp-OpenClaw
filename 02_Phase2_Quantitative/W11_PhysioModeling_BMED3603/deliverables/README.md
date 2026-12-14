@@ -1,7 +1,9 @@
 # Week 11 Deliverables — Physiological Modeling 作業與專題 (BMED3603)
 
 > **課程 Course**：BMED3603　|　**類型 Type**：Deliverables 作業規格與範例　|　**建議時間 Suggested time**：一週 one week
+> **Course**: BMED3603 | **Type**: Deliverables — assignment specifications and worked examples | **Suggested time**: one week
 > **先修 Prerequisites**：Week 11 notes 與 code lab；SciPy 參數擬合
+> **Prerequisites**: the Week 11 notes and code lab; parameter fitting with SciPy
 
 ## 導讀 Introduction
 
@@ -517,9 +519,13 @@ Vary key parameters one at a time by ±50% and report percentage changes in outp
 ## 學者與歷史脈絡 Scholars and Historical Context
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) 動作電位定量模型，P3 的理論來源。
+  Hodgkin, A.L. & Huxley, A.F. (1952): the quantitative model of the action potential, the theoretical source for P3.
 - Bergman, R.N. et al. (1979) 葡萄糖最小模型，專題選項 C 的來源。
+  Bergman, R.N. et al. (1979): the glucose minimal model, the source of project option C.
 - Frank, O. (1899) Windkessel 概念，專題選項 B 的來源（原文誤植作者名，見 readings 重寫版）。
+  Frank, O. (1899): the Windkessel concept, the source of project option B (the author's name was misprinted in the original; see the readings rewrite).
 - Sheiner, L.B. & Beal, S.L. (1980) 群體藥代方法，P4 參數不確定性的統計背景。
+  Sheiner, L.B. & Beal, S.L. (1980): population pharmacokinetic methods, the statistical background for parameter uncertainty in P4.
 
 - Hodgkin, A.L. & Huxley, A.F. (1952), the quantitative action-potential model and theoretical source of P3.
 - Bergman, R.N. et al. (1979), the glucose minimal model and source of project option C.
@@ -529,13 +535,21 @@ Vary key parameters one at a time by ±50% and report percentage changes in outp
 ## 自我檢查清單 Self-Check Checklist
 
 - [ ] 四題錨點手算與程式一致
+  The hand-calculated anchors for the four questions agree with the program.
 - [ ] 圖表標治療窗、t½、超調與安定帶
+  Figures mark the therapeutic window, t½, overshoot, and settling band.
 - [ ] HH 約定已交代
+  The HH convention has been stated.
 - [ ] 擬合附 CI、R²、殘差圖
+  The fit is accompanied by confidence intervals, R², and a residual plot.
 - [ ] 專題含推導、模擬、敏感度、臨床四部分
+  The project contains the four parts: derivation, simulation, sensitivity, and clinical application.
 - [ ] 檔名格式正確並附 requirements.txt
+  The file-name format is correct and requirements.txt is attached.
 - [ ] PDF 由 ipynb 匯出、內容一致
+  The PDF is exported from the ipynb and their contents agree.
 - [ ] 結論交代適用範圍與限制
+  The conclusion states the scope of applicability and the limitations.
 
 - [ ] Hand-calculated anchors for all four questions agree with the code
 - [ ] Figures mark the therapeutic window, t½, overshoot and settling band
@@ -557,3 +571,5 @@ Vary key parameters one at a time by ±50% and report percentage changes in outp
 
 ---
 *本文件為 HKU BME Bootcamp 教材重寫版，保留原文正確事實並修正明顯錯誤；引用均為真實出版物，學生引用前應核對圖書館館藏版本。This rewrite preserves correct facts from the original, corrects clear errors, and cites only real publications.*
+
+*This document is the rewritten HKU BME Bootcamp teaching material; it preserves the correct facts from the original and corrects clear errors. All citations are real publications, and students should check the library holdings version before citing them.*

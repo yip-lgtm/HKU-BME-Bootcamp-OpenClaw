@@ -350,10 +350,15 @@ If strictly band-limited to forty hertz, one hundred is theoretically sufficient
 ## 總結與自查清單 Summary Checklist
 
 - 能否不用看筆記說出五模型與各自邊界？
+  Can you name the five models and the limits of each without consulting your notes?
 - 能否替三分歧各寫最強論點與判別證據？
+  Can you set out, for each of the three disagreements, the strongest argument and the evidence that would discriminate between positions?
 - 能否手算十詳解並檢查單位？
+  Can you work through the ten detailed solutions by hand and verify the units?
 - 能否解釋五圖的輸入輸出與回饋？
+  Can you explain the inputs, outputs and feedback in each of the five diagrams?
 - 能否引用學者年份而不捏造書目？
+  Can you cite scholars with their years without inventing bibliographic details?
 
 - Can you state the five models and their respective boundaries without looking at your notes?
 - Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
@@ -401,11 +406,17 @@ Finally, a reminder on academic integrity: sources must be cited when quoting te
 ## 考前一頁摘要 One-Page Summary
 
 - 先寫模型與假設，再寫方程與數字。
+  State the model and its assumptions before writing equations and numbers.
 - 每個結論附條件、單位與量級檢查。
+  Give the conditions, units and an order-of-magnitude check with every conclusion.
 - 分歧題寫雙方最強論點與判別證據。
+  In disagreement questions, present the strongest argument on each side together with discriminating evidence.
 - 計算題改參數驗算，判讀題給反例。
+  Check calculation questions by changing a parameter, and answer interpretation questions with a counterexample.
 - 引用寫作者年份，圖表寫軸名單位。
+  In citations give the author and year, and on figures label the axes and their units.
 - 未掌握項回到自查表逐項清除。
+  Take items you have not yet mastered back to the self-check table and clear them one at a time.
 
 - Write the model and assumptions first, then the equations and numbers.
 - Attach conditions, units and an order-of-magnitude check to every conclusion.

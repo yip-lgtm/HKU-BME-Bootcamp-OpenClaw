@@ -369,10 +369,20 @@ Primary active transport uses ATP directly, as in the sodium-potassium pump, whe
 ## 總結與自查清單 Summary Checklist
 
 - 能否不用看筆記說出五模型與各自邊界？
+
+  Can you, without looking at your notes, state the five models and the boundary of each one?
 - 能否替三分歧各寫最強論點與判別證據？
+
+  Can you write, for each of the three disagreements, the strongest argument and the evidence that would discriminate between them?
 - 能否手算十詳解並檢查單位？
+
+  Can you work through the ten detailed solutions by hand and check their units?
 - 能否解釋五圖的輸入輸出與回饋？
+
+  Can you explain the inputs, outputs and feedback shown in the five diagrams?
 - 能否引用學者年份而不捏造書目？
+
+  Can you cite the scholars and their years without fabricating any bibliography?
 
 - Can you state the five models and their respective boundaries without looking at your notes?
 - Can you write the strongest argument and the discriminating evidence for each of the three disagreements?

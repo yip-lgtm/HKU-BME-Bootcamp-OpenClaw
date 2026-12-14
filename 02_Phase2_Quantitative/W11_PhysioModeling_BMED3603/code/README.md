@@ -2,6 +2,9 @@
 
 > **課程 Course**：BMED3603 生理建模 Physiological Modeling　|　**類型 Type**：Code Lab 程式實驗　|　**建議時間 Suggested time**：2–3 小時 hours
 > **先修 Prerequisites**：Python、NumPy、Matplotlib、SciPy；一階與二階常微分方程 ODE 基礎
+>
+> **Course**: BMED3603 Physiological Modeling　|　**Type**: Code Lab　|　**Suggested time**: 2–3 hours
+> **Prerequisites**: Python, NumPy, Matplotlib, SciPy; basics of first- and second-order ordinary differential equations (ODEs)
 
 ## 導讀 Introduction
 
@@ -568,9 +571,13 @@ t_s≈4/(0.6×5)=1.33 s (2% criterion).
 ## 學者與歷史脈絡 Scholars and Historical Context
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) 以電壓鉗數據建立動作電位的定量模型，1963 年獲諾貝爾生理學或醫學獎。
+  Hodgkin, A.L. & Huxley, A.F. (1952) used voltage-clamp data to build a quantitative model of the action potential and received the Nobel Prize in Physiology or Medicine in 1963.
 - Frank, O. (1899) 提出 Windkessel（氣室）概念描述動脈彈性儲血——原文誤寫為「Windkessel, O.」，應更正為 Otto Frank。
+  Frank, O. (1899) proposed the Windkessel (air-chamber) concept to describe arterial elastic blood storage — the original incorrectly wrote “Windkessel, O.”, which should be corrected to Otto Frank.
 - Sheiner, L.B. & Beal, S.L. (1980) 提出群體藥物動力學的非線性混合效應方法，奠定 NONMEM 的統計基礎。
+  Sheiner, L.B. & Beal, S.L. (1980) proposed the nonlinear mixed-effects approach for population pharmacokinetics, laying the statistical foundation for NONMEM.
 - Keener, J. & Sneyd, J. (2009)《Mathematical Physiology》——原文誤寫為「Keenan et al. (2017)」，作者與年份均應更正。
+  Keener, J. & Sneyd, J. (2009), Mathematical Physiology — the original incorrectly wrote “Keenan et al. (2017)”; both the author name and the year should be corrected.
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) built a quantitative model of the action potential from voltage-clamp data and received the Nobel Prize in Physiology or Medicine in 1963.
 - Frank, O. (1899) proposed the Windkessel (air-chamber) concept for arterial elastic blood storage — the original miswrote this as “Windkessel, O.” and it should be corrected to Otto Frank.
@@ -580,13 +587,21 @@ t_s≈4/(0.6×5)=1.33 s (2% criterion).
 ## 自我檢查清單 Self-Check Checklist
 
 - [ ] 能手算 t½、τ、CL 並互換
+  Be able to calculate t½, τ and CL by hand and convert among them.
 - [ ] 能用 solve_ivp 解一室與二階系統並與解析解核對
+  Be able to use solve_ivp to solve one-compartment and second-order systems and check the results against analytic solutions.
 - [ ] 能解釋 ζ 對超調、峰值時間、安定時間的影響
+  Be able to explain how ζ affects overshoot, peak time and settling time.
 - [ ] 能寫出 HH 膜方程並說明 m、h、n 的生理角色
+  Be able to write the HH membrane equation and explain the physiological roles of m, h and n.
 - [ ] 處理 α_m、α_n 奇點而不產生 NaN
+  Handle the α_m and α_n singularities without producing NaN.
 - [ ] 擬合後報告殘差與參數不確定性
+  After fitting, report the residuals and parameter uncertainty.
 - [ ] 圖表含單位、圖例與參數來源
+  Figures include units, legends and parameter sources.
 - [ ] 程式可由他人以相同種子重現
+  The code can be reproduced by others using the same seed.
 
 - [ ] Can hand-calculate t½, τ and CL and convert between them
 - [ ] Can solve one-compartment and second-order systems with solve_ivp and check against analytic solutions
@@ -608,3 +623,5 @@ t_s≈4/(0.6×5)=1.33 s (2% criterion).
 
 ---
 *本文件為 HKU BME Bootcamp 教材重寫版，保留原文正確事實並修正明顯錯誤；引用均為真實出版物，學生引用前應核對圖書館館藏版本。This rewrite preserves correct facts from the original, corrects clear errors, and cites only real publications.*
+
+*This document is the HKU BME Bootcamp teaching-material rewrite; it preserves the correct facts from the original and corrects clear errors. All citations are real publications, and students should check the library holdings edition before citing them.*

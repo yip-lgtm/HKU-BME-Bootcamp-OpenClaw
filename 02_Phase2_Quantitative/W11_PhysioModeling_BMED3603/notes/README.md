@@ -2,6 +2,8 @@
 
 > **課程 Course**：BMED3603　|　**類型 Type**：Notes 講義筆記　|　**建議時間 Suggested time**：3–4 小時 hours
 > **先修 Prerequisites**：微積分、線性代數初步、Python 基礎
+> **Course**: BMED3603 | **Type**: Lecture notes | **Suggested time**: 3–4 hours
+> **Prerequisites**: Calculus, introductory linear algebra, and Python basics
 
 ## 導讀 Introduction
 
@@ -263,6 +265,8 @@ For clinical translation, ask: which decision will this measurement or predictio
 
 鈉通道需活化與失活兩個獨立過程、鉀通道需活化一個過程；加上電壓 V 共四個狀態變量。原文「四個門控變量」說法不準確，應為三個門控變量加膜電位。
 
+The sodium channel requires two independent processes, activation and inactivation, and the potassium channel requires one process, activation; together with the voltage V this makes four state variables in total. The original wording "four gating variables" is inaccurate: it should be three gating variables plus the membrane potential.
+
 Separation of timescales among the four state variables (V, m, h, n) produces the all-or-none action potential; all model parameters can be measured by voltage-clamp experiments, making this the exemplar of mechanistic modelling.
 
 數值實作上要警惕剛性（stiffness）、步長與收斂性。顯式方法簡單但可能不穩定；隱式或自適應步長方法較穩健，卻需要檢查容差設定。可靠的習慣是：用解析解或守恆量做基準測試，改變步長確認結果不變，並把隨機種子與軟件版本寫進報告。 就「HH 為何用 m、h、n 三個門控變量？」而言，考試與專題的評分通常同時看三件事：機制解釋是否正確、計算是否連單位一起呈現、以及結論有否交代適用範圍與限制。只給數字不給理由，或只給定性描述不給數量級，都只能拿到部分分數。
@@ -483,9 +487,13 @@ Set by the β-phase slope, ln2/β; do not estimate it from the early α phase.
 ## 學者與歷史脈絡 Scholars and Historical Context
 
 - Hodgkin, A.L. & Huxley, A.F. (1952) 動作電位定量模型。
+  Hodgkin, A.L. & Huxley, A.F. (1952): a quantitative model of the action potential.
 - Frank, O. (1899) Windkessel 概念（原文作者名誤植，已更正）。
+  Frank, O. (1899): the Windkessel concept (the author's name was misprinted in the original and has been corrected).
 - Kety, S.S. (1951) 以惰性氣體交換量測腦血流，示範示蹤劑動力學（原文年份 1948 為其早期方法論文，教材引用宜註明版本）。
+  Kety, S.S. (1951) measured cerebral blood flow using inert-gas exchange, demonstrating tracer kinetics (1948, the year in the original, was his early methods paper; citations in teaching materials should specify the version).
 - Murray, J.D. (2002)《Mathematical Biology I》第三版，生理建模的數學基礎。
+  Murray, J.D. (2002), Mathematical Biology I, third edition: the mathematical foundations of physiological modelling.
 
 - Hodgkin, A.L. & Huxley, A.F. (1952), the quantitative action-potential model.
 - Frank, O. (1899), the Windkessel concept (author name misprinted in the original; corrected).
@@ -495,13 +503,21 @@ Set by the β-phase slope, ln2/β; do not estimate it from the early α phase.
 ## 自我檢查清單 Self-Check Checklist
 
 - [ ] 能由生理描述寫出一階與二階方程
+  Able to write first- and second-order equations from a physiological description
 - [ ] 能解釋 τ、ζ、ω_n、V_d、CL 的生理意義
+  Able to explain the physiological meanings of τ, ζ, ω_n, V_d and CL
 - [ ] 能說明 m、h、n 與不應期的關係
+  Able to explain how m, h and n relate to the refractory period
 - [ ] 能比較單室與雙室並由圖形選模
+  Able to compare one- and two-compartment models and select a model from the plot
 - [ ] 能寫 Windkessel 方程並估計 RC
+  Able to write the Windkessel equation and estimate RC
 - [ ] 擬合後做殘差與不確定性分析
+  Carry out residual and uncertainty analysis after fitting
 - [ ] 能區分解析、線性化與數值方法適用範圍
+  Able to distinguish the ranges of applicability of analytic, linearisation and numerical methods
 - [ ] 所有數字附單位與來源
+  Attach units and sources to all numbers
 
 - [ ] Can write first- and second-order equations from a physiological description
 - [ ] Can explain the physiological meaning of τ, ζ, ω_n, V_d and CL
@@ -523,3 +539,5 @@ Set by the β-phase slope, ln2/β; do not estimate it from the early α phase.
 
 ---
 *本文件為 HKU BME Bootcamp 教材重寫版，保留原文正確事實並修正明顯錯誤；引用均為真實出版物，學生引用前應核對圖書館館藏版本。This rewrite preserves correct facts from the original, corrects clear errors, and cites only real publications.*
+
+This document is the rewritten edition of the HKU BME Bootcamp teaching materials; it preserves the correct facts from the original and corrects clear errors. All citations are to real publications, and students should check the library's holdings for the version before citing them.

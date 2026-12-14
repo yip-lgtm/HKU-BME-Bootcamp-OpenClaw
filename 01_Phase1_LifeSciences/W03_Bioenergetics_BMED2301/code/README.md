@@ -369,10 +369,15 @@ Measure oxygen consumption, lactate, the ATP ratio and membrane potential simult
 ## 總結與自查清單 Summary Checklist
 
 - 能否不用看筆記說出五模型與各自邊界？
+  Can you, without consulting your notes, state all five models and the limits within which each of them applies?
 - 能否替三分歧各寫最強論點與判別證據？
+  For each of the three disagreements, can you write the strongest argument on each side together with the evidence that would discriminate between them?
 - 能否手算十詳解並檢查單位？
+  Can you work through the ten detailed solutions by hand and check the units in each one?
 - 能否解釋五圖的輸入輸出與回饋？
+  Can you explain the inputs, the outputs and the feedback shown in each of the five diagrams?
 - 能否引用學者年份而不捏造書目？
+  Can you cite the scholars together with their years without inventing any bibliographic details?
 
 - Can you state the five models and their respective boundaries without looking at your notes?
 - Can you write the strongest argument and the discriminating evidence for each of the three disagreements?

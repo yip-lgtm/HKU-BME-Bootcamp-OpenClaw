@@ -357,10 +357,15 @@ Measure oxygen consumption, lactate, the ATP ratio and membrane potential simult
 ## 總結與自查清單 Summary Checklist
 
 - 能否不用看筆記說出五模型與各自邊界？
+  Can you state the five models and their respective boundaries without looking at your notes?
 - 能否替三分歧各寫最強論點與判別證據？
+  Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
 - 能否手算十詳解並檢查單位？
+  Can you calculate the ten worked solutions by hand and check the units?
 - 能否解釋五圖的輸入輸出與回饋？
+  Can you explain the inputs, outputs and feedback of the five diagrams?
 - 能否引用學者年份而不捏造書目？
+  Can you cite scholars and years without fabricating a bibliography?
 
 - Can you state the five models and their respective boundaries without looking at your notes?
 - Can you write the strongest argument and the discriminating evidence for each of the three disagreements?
@@ -408,11 +413,17 @@ Finally, a reminder on academic integrity: sources must be cited when quoting te
 ## 考前一頁摘要 One-Page Summary
 
 - 先寫模型與假設，再寫方程與數字。
+  Write the model and assumptions first, then the equations and numbers.
 - 每個結論附條件、單位與量級檢查。
+  Attach conditions, units and an order-of-magnitude check to every conclusion.
 - 分歧題寫雙方最強論點與判別證據。
+  For disagreement questions, write both sides' strongest arguments and the discriminating evidence.
 - 計算題改參數驗算，判讀題給反例。
+  For calculation questions, change a parameter and verify; for interpretation questions, give a counterexample.
 - 引用寫作者年份，圖表寫軸名單位。
+  Cite author and year; label axes and units on figures.
 - 未掌握項回到自查表逐項清除。
+  Return items not yet mastered to the self-check table and clear them one by one.
 
 - Write the model and assumptions first, then the equations and numbers.
 - Attach conditions, units and an order-of-magnitude check to every conclusion.
