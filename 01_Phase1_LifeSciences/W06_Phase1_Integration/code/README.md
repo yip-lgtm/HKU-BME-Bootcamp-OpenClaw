@@ -11,14 +11,22 @@
 學習目標不是背誦 30 ATP 這個數字，而是能指出每個數字來自哪個化學計量、
 哪個速率定律、哪個隔室體積，以及模型省略了甚麼。
 
+This week is the integration week for Phase 1 life sciences: the chemical bonds, enzyme kinetics, cell-membrane transport, metabolic pathways and physiological homeostasis of the first five weeks are written as a computational model in which parameters can be changed and the consequences observed. The programming lab contains two connected simulators: the first tracks glucose metabolism inside a single cell, from glycolysis through pyruvate into the tricarboxylic acid (TCA) cycle and oxidative phosphorylation; the second tracks whole-body plasma glucose, using negative feedback by insulin and glucagon to maintain a setpoint of about 5 mM. The learning goal is not to memorise the number 30 ATP, but to be able to point out which stoichiometry, which rate law and which compartment volume each number comes from, and what the model omits.
+
 ### 本週學習成果 Learning outcomes
 
 - 能用 Michaelis-Menten 方程解釋己糖激酶 hexokinase 為何在生理血糖下接近飽和。
+  Use the Michaelis-Menten equation to explain why hexokinase is close to saturation at physiological blood glucose.
 - 能逐項核算一分子葡萄糖有氧與無氧代謝的 ATP、NADH、FADH2 產量。
+  Account item by item for the ATP, NADH and FADH2 yields from aerobic and anaerobic metabolism of one glucose molecule.
 - 能把血糖穩態寫成隔室質量守恆 ordinary differential equations, ODEs。
+  Write blood-glucose homeostasis as compartmental mass-conservation ordinary differential equations (ODEs).
 - 能改變胰島素敏感性 insulin sensitivity，預測餐後血糖峰值與回復時間。
+  Change insulin sensitivity and predict the postprandial glucose peak and recovery time.
 - 能分辨化學計量 yield、瞬態濃度 transient concentration 與穩態通量 steady flux。
+  Distinguish stoichiometric yield, transient concentration and steady-state flux.
 - 能檢查時間步長 dt、單位與參數範圍，判斷模擬結果是否可信。
+  Check the time step dt, units and parameter ranges to judge whether simulation results are credible.
 
 ### 中英對照術語表 Terminology
 
@@ -59,6 +67,8 @@ flowchart TD
 把兩者放進同一模型時，必須決定哪些快變量可以取準穩態 quasi-steady state，
 否則時間步長會被最快的反應綁死。
 
+The figure above shows two time scales at once: enzyme reactions are measured in seconds to minutes, whereas postprandial blood glucose is measured in tens of minutes to several hours. When the two are put into the same model, one must decide which fast variables can be taken at quasi-steady state; otherwise the time step will be held hostage by the fastest reaction.
+
 ## 5 個核心心智模型
 
 ### 模型 1：階層級聯與介面 Hierarchical cascade — Berg 2019
@@ -71,6 +81,8 @@ flowchart TD
 即約 2.7 g；一餐 50 g 碳水遠大於血漿池，必須靠組織攝取與肝臟調節逐步處理。
 若模型把 50 g 瞬間全放進 3 L，會得到不合理的濃度跳升，這正是隔室與吸收速率存在的理由。
 
+Mental model 1 (hierarchical cascade and interfaces). Mechanism: molecular reactions make up metabolic pathways, pathways make up cells, and cells, through hormones and blood flow, make up organ systems. Each layer exchanges matter or signals with neighbouring layers only through interfaces, such as the cell membrane, GLUT4 and the insulin receptor. Biomedical engineering application: when designing an artificial pancreas or a continuous glucose monitoring algorithm, first draw the interfaces and fluxes, and only then decide whether the sensor sits in plasma, interstitial fluid or inside cells, because location determines delay and calibration method. Concrete numbers: fasting blood glucose is about 5 mM, plasma volume is about 3 L, and glucose in plasma is about 15 mmol, i.e. about 2.7 g; a meal of 50 g of carbohydrate is far larger than the plasma pool and must be handled gradually through tissue uptake and hepatic regulation. If a model put all 50 g instantly into 3 L, it would produce an unreasonable jump in concentration, which is exactly why compartments and absorption rates exist.
+
 ### 模型 2：負反饋穩態 Negative feedback — Bergman 1979
 
 機制：血糖高於設定點時胰島素上升，促進肌肉與脂肪攝取並抑制肝葡萄糖輸出；
@@ -82,6 +94,8 @@ Bergman 1979 的 minimal model 用遠端胰島素作用 compartment 描述胰島
 每分鐘每微單位每毫升的量級，第二型糖尿病可低至約 0.5 至 3 的同一量級，
 相差數倍，因此相同餐食可產生明顯不同的峰值與回復時間。
 
+Mental model 2 (negative-feedback homeostasis). Mechanism: when blood glucose is above the setpoint, insulin rises, promoting uptake by muscle and fat and suppressing hepatic glucose output; when blood glucose is low, glucagon rises, promoting glycogenolysis and gluconeogenesis. Bergman's 1979 minimal model uses a remote insulin-action compartment to describe the delay in insulin's effect, rather than assuming that insulin clears blood glucose immediately as soon as it appears. Biomedical engineering applications include insulin-pump control, model predictive control and validation of diabetes simulators. Concrete numbers: the insulin sensitivity index in healthy adults is often of the order of about 5 to 12 times ten to the minus fourth power per minute per microunit per millilitre, whereas in type 2 diabetes it can be as low as about 0.5 to 3 in the same order of magnitude, a difference of several-fold, so the same meal can produce markedly different peaks and recovery times.
+
 ### 模型 3：能量貨幣與化學計量 Energy currency — Hinkle 2005
 
 機制：ATP 不是長期儲能庫，而是高周轉的能量貨幣；NADH 與 FADH2 把還原當量
@@ -92,6 +106,8 @@ Hinkle 2005 系統整理質子化學計量，支持每 NADH 約 2.5 ATP、每 FA
 具體數字：一分子葡萄糖完全氧化約產 30 至 32 ATP，視細胞質 NADH 使用哪種穿梭；
 無氧糖酵解只淨產 2 ATP，產率比約 15 至 16 倍，但速率可以快得多。
 
+Mental model 3 (energy currency and stoichiometry). Mechanism: ATP is not a long-term energy store but a high-turnover energy currency; NADH and FADH2 deliver reducing equivalents to the electron transport chain, proton pumping builds an electrochemical gradient, and ATP synthase then recovers it. Hinkle 2005 systematically organised proton stoichiometry, supporting the modern P/O ratios of about 2.5 ATP per NADH and about 1.5 ATP per FADH2, replacing the old textbook integers 3 and 2. Biomedical engineering applications include estimating the oxygen demand of tissue-engineering scaffolds, the ATP shortfall during myocardial ischaemia, and oxygen-supply design for bioreactors. Concrete numbers: complete oxidation of one glucose molecule yields about 30 to 32 ATP, depending on which shuttle cytosolic NADH uses; anaerobic glycolysis nets only 2 ATP, a yield ratio of about 15- to 16-fold, but its rate can be much faster.
+
 ### 模型 4：氧氣開關與氧化還原平衡 Oxygen switch — Pasteur 1861
 
 機制：丙酮酸可經 PDH 進入線粒體，也可經 LDH 還原成乳酸並再生 NAD+，
@@ -101,6 +117,8 @@ Hinkle 2005 系統整理質子化學計量，支持每 NADH 約 2.5 ATP、每 FA
 具體數字：靜息血乳酸通常約 0.5 至 1.0 mM，劇烈運動可升至 15 至 25 mM；
 乳酸與丙酮酸比值可反映細胞質氧化還原狀態，但不能單獨證明組織缺氧。
 
+Mental model 4 (oxygen switch and redox balance). Mechanism: pyruvate can enter mitochondria via PDH, or be reduced to lactate via LDH while regenerating NAD+, allowing glycolysis to continue during oxygen shortage. Pasteur 1861 observed the Pasteur effect, in which oxygen suppresses fermentation; the modern understanding also includes the NADH/NAD+ ratio, mitochondrial capacity and the demands of cell proliferation jointly determining the split. Biomedical engineering applications include tumour metabolic imaging, exercise-physiology monitoring and lactate sensing in ischaemic tissue. Concrete numbers: resting blood lactate is usually about 0.5 to 1.0 mM and can rise to 15 to 25 mM during vigorous exercise; the lactate-to-pyruvate ratio can reflect the cytosolic redox state but cannot by itself prove tissue hypoxia.
+
 ### 模型 5：多隔室質量守恆 Multi-compartment mass balance — Guyton 2016
 
 機制：每個隔室的濃度變化等於流入減流出再除以體積；血漿、間質液、細胞內液與
@@ -108,6 +126,8 @@ Hinkle 2005 系統整理質子化學計量，支持每 NADH 約 2.5 ATP、每 FA
 物質分布。生物醫學工程應用包括藥物動力學、透析清除模型與連續血糖感測器的
 血漿至間質液延遲校正。具體數字：連續血糖感測器量測間質液，餐後常落後血漿
 約 5 至 15 分鐘；若控制器忽略延遲而過度給胰島素，會增加低血糖風險。
+
+Mental model 5 (multi-compartment mass balance). Mechanism: the change in concentration in each compartment equals inflow minus outflow, divided by volume; plasma, interstitial fluid, intracellular fluid and glycogen stores are not the same pool. Guyton 2016's physiological framework emphasises that blood flow, membrane transport and hormones jointly determine the distribution of substances. Biomedical engineering applications include pharmacokinetics, dialysis-clearance models and correction of the plasma-to-interstitial-fluid delay for continuous glucose sensors. Concrete numbers: a continuous glucose sensor measures interstitial fluid and after a meal often lags plasma by about 5 to 15 minutes; if a controller ignores the delay and over-delivers insulin, it increases the risk of hypoglycaemia.
 
 ```mermaid
 mindmap
@@ -141,6 +161,8 @@ mindmap
 含義：程式可用教科書 Km 做教學與敏感性分析，但若要預測病人或細胞株的通量，
 必須用該系統量測的參數，並報告不確定範圍，不能把單一 Km 當自然常數。
 
+Fundamental disagreement 1 (whether Km is a physiological affinity or an apparent parameter under test-tube conditions). One side, drawing on the classic kinetics of Michaelis 1913 and Briggs 1925, holds that Km and Vmax are comparable fingerprints of an enzyme, with a lower Km generally indicating that half-maximal rate is already reached at a lower substrate concentration. The other side points out that intracellular crowding, pH, ionic strength, product inhibition and multi-substrate reactions make the apparent Km deviate from the test-tube value; when substrate is far below Km, what truly determines the rate is the catalytic efficiency kcat/Km. Implication: a program may use textbook Km values for teaching and sensitivity analysis, but to predict flux in a patient or a cell line one must use parameters measured in that system and report the uncertainty range; a single Km cannot be treated as a constant of nature.
+
 ### 分歧 2：胰島素阻抗主要源於受體訊號，還是線粒體與脂質中間物？
 
 受體訊號觀點強調胰島素受體、IRS 蛋白與 PI3K-Akt 路徑的磷酸化缺陷，
@@ -148,6 +170,8 @@ mindmap
 脂質中間物及氧化能力不足會干擾訊號，運動改善敏感性也支持代謝容量參與其中。
 含義：把阻抗壓縮成單一 insulin_sensitivity 參數適合入門模擬，卻不能區分
 藥物作用點；設計治療或數位分身時，需要知道缺陷位於受體、訊號、GLUT4 還是氧化端。
+
+Fundamental disagreement 2 (whether insulin resistance arises mainly from receptor signalling or from mitochondria and lipid intermediates). The receptor-signalling view emphasises phosphorylation defects in the insulin receptor, IRS proteins and the PI3K-Akt pathway, so that GLUT4 vesicles cannot move effectively to the cell membrane. The mitochondrial and lipid view holds that lipid intermediates such as diacylglycerol and ceramides, together with insufficient oxidative capacity, interfere with signalling, and the improvement in sensitivity with exercise also supports a role for metabolic capacity. Implication: compressing resistance into a single insulin_sensitivity parameter suits an introductory simulation but cannot distinguish sites of drug action; when designing a therapy or a digital twin, one needs to know whether the defect lies at the receptor, in signalling, in GLUT4 or at the oxidative end.
 
 ### 分歧 3：代謝模型應重化學計量，還是重動力學？
 
@@ -157,24 +181,38 @@ mindmap
 含義：本週模型採混合策略，先用化學計量固定 ATP 產率，再用 ODE 描述濃度隨時間變化；
 評估模型時要問它回答的是產率、峰值、回復時間還是穩定性，四者不能互相替代。
 
+Fundamental disagreement 3 (whether metabolic models should emphasise stoichiometry or kinetics). One side, flux balance analysis, argues that at steady state the stoichiometric matrix and constraints already suffice to predict feasible fluxes, with low parameter requirements, suiting genome-scale models. The kinetic side counters that it cannot predict transient concentrations, oscillations, saturation or rate-limiting steps, whereas postprandial glucose and hypoxic switching precisely need time derivatives. Implication: this week's model adopts a hybrid strategy, first using stoichiometry to fix ATP yield and then using ODEs to describe how concentrations change over time; when evaluating a model, ask whether it answers yield, peak, recovery time or stability, as the four cannot substitute for one another.
+
 ## 10 個深度問題
 
 1. 為何模擬 60 分鐘後 ATP 濃度不等於每分子葡萄糖的理論 ATP 產率？
+   Why is the ATP concentration after simulating for 60 minutes not equal to the theoretical ATP yield per glucose molecule?
 2. 氧化磷酸化程式中的 min 函數同時代表哪兩個生理上限，何時會誤導？
+   Which two physiological upper limits does the min function in the oxidative-phosphorylation program represent at the same time, and when can it mislead?
 3. 每分子乙醯輔酶 A 經 TCA 循環應得多少 ATP，舊值 12 錯在哪裡？
+   How much ATP should each acetyl-CoA molecule yield through the TCA cycle, and where does the old value of 12 go wrong?
 4. 為何健康模型吃 50 g 碳水後峰值約 8.7 mM，而胰島素阻抗者可高得多？
+   Why does the healthy model peak at about 8.7 mM after eating 50 g of carbohydrate, whereas someone with insulin resistance can go much higher?
 5. Bergman minimal model 為何需要遠端胰島素作用隔室，而不直接用血漿胰島素？
+   Why does the Bergman minimal model need a remote insulin-action compartment rather than using plasma insulin directly?
 6. 己糖激酶與葡萄糖激酶的 Km 差異如何分工，一個負責攝取、一個負責感測？
+   How does the Km difference between hexokinase and glucokinase divide the labour, one responsible for uptake and one for sensing?
 7. 明確歐拉法 explicit Euler 的 dt 太大時，為何快反應先失穩？
+   When the dt of the explicit Euler method is too large, why do fast reactions become unstable first?
 8. Warburg effect 為何放棄高 ATP 產率，改追求速率與生物合成前驅物？
+   Why does the Warburg effect give up high ATP yield in favour of rate and biosynthetic precursors?
 9. 加入 Na/K ATPase 消耗後，為何 ATP 應看成流量平衡而非只會累積的桶？
+   After adding Na/K ATPase consumption, why should ATP be viewed as a flow balance rather than a bucket that only accumulates?
 10. 如何把單一胰島素敏感性參數擴展成可分辨受體、訊號與 GLUT4 缺陷的模型？
+   How can a single insulin-sensitivity parameter be extended into a model that can distinguish receptor, signalling and GLUT4 defects?
 
 ## 程式實驗總覽 Code lab map
 
 原實驗的核心類別可整理成三層：參數 dataclass、細胞代謝 simulator、
 全身血糖 homeostasis。以下片段是教學重構，保留原意但修正 TCA 產率，
 並把單位寫進欄位名稱。閱讀時先追蹤資料流，再看每個方法改變哪個狀態變量。
+
+The core classes of the original lab can be organised into three layers: a parameter dataclass, a cellular-metabolism simulator, and whole-body glucose homeostasis. The fragments below are a teaching reconstruction that preserves the original intent but corrects the TCA yield and writes units into the field names. When reading, first trace the data flow, then look at which state variable each method changes.
 
 ```mermaid
 classDiagram
@@ -230,6 +268,8 @@ def atp_yield_per_glucose(p, malate_aspartate=True):
 各經 TCA 得 10 ATP。總數因此是 32 或 30，而不是把所有 NADH 無條件相加。
 把穿梭選擇寫成參數，能避免把組織差異藏在常數裡。
 
+Explanation: 2 is the net ATP from glycolysis; the two cytosolic NADH yield 5 ATP via the malate-aspartate shuttle and 3 ATP via the glycerol-phosphate shuttle; the two NADH from PDH yield 5 ATP; and each of the two acetyl-CoA yields 10 ATP through the TCA cycle. The total is therefore 32 or 30, rather than adding all NADH unconditionally. Writing the shuttle choice as a parameter avoids hiding tissue differences inside a constant.
+
 ### 片段 B：細胞代謝步進 Cell step
 
 ```python
@@ -268,6 +308,8 @@ min 同時防止丙酮酸變成負數，也代表氧供應或電子傳遞鏈容�
 這是簡化模型：它沒有 ADP 回饋、產物抑制、ATP 消耗與線粒體膜電位，
 所以 ATP 只升不降的曲線不能解讀為真實細胞濃度。
 
+Explanation: each unit of glucose flux produces two units of pyruvate and a net 2 ATP; under aerobic conditions each pyruvate yields about a further 12.5 ATP via PDH and the TCA cycle, and only after adding the contribution of the cytosolic NADH shuttle is the total yield reached. The min function both prevents pyruvate from becoming negative and represents an upper limit set by oxygen supply or electron-transport-chain capacity. This is a simplified model: it has no ADP feedback, product inhibition, ATP consumption or mitochondrial membrane potential, so a curve in which ATP only rises and never falls cannot be interpreted as a real cellular concentration.
+
 ### 片段 C：血糖穩態與餐食反應 Homeostasis
 
 ```python
@@ -303,6 +345,8 @@ class BloodGlucoseHomeostasis:
 insulin_sensitivity 只乘在胰島素依賴攝取項，不應同時乘到腦部等基礎攝取，
 否則會把全身組織錯誤地視為同等胰島素依賴。
 
+Explanation: appearance converts grams to millimoles and then divides by plasma volume, and the unit check is the most important part of this fragment. Insulin rises with the error and glucagon falls with the error, forming push-pull control. insulin_sensitivity multiplies only the insulin-dependent uptake term and should not also multiply basal uptake by tissues such as the brain; otherwise all tissues in the body would wrongly be treated as equally insulin-dependent.
+
 ### 片段 D：敏感性掃描 Sensitivity sweep
 
 ```python
@@ -320,6 +364,8 @@ for s in [1.0, 0.7, 0.4, 0.25]:
 解釋：敏感性掃描比單次模擬更有科學價值，因為它顯示結論對參數的依賴。
 報告結果時應同時給峰值、達峰時間、240 分鐘值與曲線下面積 area under curve，
 只報峰值會掩蓋回復緩慢這種臨床上重要的差異。
+
+Explanation: a sensitivity sweep has more scientific value than a single simulation because it shows how the conclusion depends on parameters. When reporting results, give the peak, the time to peak, the 240-minute value and the area under the curve together; reporting only the peak would mask clinically important differences such as slow recovery.
 
 ```mermaid
 sequenceDiagram
@@ -346,6 +392,8 @@ catalytic efficiency。己糖激酶 Km 約 0.1 mM，而細胞外葡萄糖約 5 m
 所以它在多數組織接近 Vmax；葡萄糖激酶 Km 約 8 mM，位於生理血糖範圍，
 因此肝臟與胰島貝塔細胞能把血糖變化轉成通量變化。
 
+The equation of Michaelis 1913 and Menten writes the enzyme rate as a hyperbola in substrate concentration. In Chinese terms: when substrate is scarce, adding substrate accelerates the reaction almost linearly; when substrate is abundant, the enzyme is almost fully occupied and adding more substrate cannot make it much faster. The English terms are saturation, half-maximal rate and catalytic efficiency. Hexokinase has a Km of about 0.1 mM, while extracellular glucose is about 5 mM, so in most tissues it is close to Vmax; glucokinase has a Km of about 8 mM, lying within the physiological blood-glucose range, so the liver and pancreatic beta cells can convert changes in blood glucose into changes in flux.
+
 $$v = \frac{V_{max}[S]}{K_m + [S]}$$
 
 變量定義：v 是反應速率，Vmax 是酶全飽和時的最大速率，[S] 是基質濃度，
@@ -354,6 +402,8 @@ Km 為 0.1 mM、[S] 為 5 mM 時，v 等於 2 乘 5 除 5.1，約每分鐘 1.96 
 即 98% Vmax。若換成葡萄糖激酶 Km 8 mM，同一血糖只達約 38% Vmax，
 血糖升至 10 mM 時升至約 56%，感測功能由此而來。真實案例是葡萄糖激酶
 基因變異可造成 MODY2，空腹血糖設定點上移，顯示感測酶參數能改變全身表型。
+
+Variable definitions: v is the reaction rate, Vmax is the maximum rate when the enzyme is fully saturated, [S] is the substrate concentration, and Km is the substrate concentration at which the rate reaches half of Vmax. Numerical example: with Vmax of 2 mM per minute, Km of 0.1 mM and [S] of 5 mM, v equals 2 times 5 divided by 5.1, about 1.96 mM per minute, i.e. 98% of Vmax. If instead glucokinase with Km 8 mM is used, the same blood glucose reaches only about 38% of Vmax, rising to about 56% when blood glucose rises to 10 mM, which is where the sensing function comes from. A real case is that glucokinase gene variants can cause MODY2, shifting the fasting-glucose setpoint upward and showing that a sensing-enzyme parameter can change the whole-body phenotype.
 
 ```mermaid
 graph LR
@@ -373,6 +423,8 @@ Hinkle 2005 的整理與 Nicholls 2011 對線粒體生物能量學的討論，
 都提醒產率會受質子漏 proton leak、膜電位與 ATP 需求影響。
 中文重點是產率不是整數魔術，而是質子收支的結果。
 
+The old calculation treated NADH as 3 ATP and FADH2 as 2 ATP, giving 38 ATP per glucose; modern proton stoichiometry shows that the electron transport chain pumps out about 10 protons per NADH, and synthesising and transporting one ATP requires about 4 proton equivalents, so the P/O ratio is about 2.5. Hinkle 2005's synthesis and Nicholls 2011's discussion of mitochondrial bioenergetics both caution that yield is affected by proton leak, membrane potential and ATP demand. The key point in Chinese is that yield is not integer magic but the result of a proton budget.
+
 $$Y_{ATP} = 2 + 2(P/O)_{cyt} + 2(2.5) + 2[3(2.5)+1(1.5)+1]$$
 
 變量定義：第一項 2 是糖酵解淨 ATP，(P/O)cyt 是細胞質 NADH 經穿梭後的
@@ -380,6 +432,8 @@ $$Y_{ATP} = 2 + 2(P/O)_{cyt} + 2(2.5) + 2[3(2.5)+1(1.5)+1]$$
 數值例：蘋果酸天冬氨酸穿梭使 (P/O)cyt 為 2.5，總產率 32；
 甘油磷酸穿梭使它為 1.5，總產率 30。真實案例是心肌與肝臟偏好高效穿梭，
 某些快速收縮肌更重視再生 NAD+ 的速度，產率與速率再次取捨。
+
+Variable definitions: the first term, 2, is the net ATP from glycolysis, (P/O)cyt is the effective yield of cytosolic NADH after the shuttle, PDH produces two NADH, and the bracketed term is the TCA yield of 10 per acetyl-CoA. Numerical example: the malate-aspartate shuttle makes (P/O)cyt 2.5 and the total yield 32; the glycerol-phosphate shuttle makes it 1.5 and the total yield 30. A real case is that myocardium and liver prefer the efficient shuttle, whereas some fast-contracting muscles value the speed of NAD+ regeneration more, so yield and rate are traded off once again.
 
 ## Deep Dive 3：胰島素訊號由受體到 GLUT4
 
@@ -389,6 +443,8 @@ $$Y_{ATP} = 2 + 2(P/O)_{cyt} + 2(2.5) + 2[3(2.5)+1(1.5)+1]$$
 把激素訊號轉成葡萄糖運輸。中文理解是胰島素不直接搬運葡萄糖，
 它改變細胞膜上運輸蛋白的數量，即改變表觀 Vmax。
 
+After insulin binds its receptor, the receptor tyrosine kinase autophosphorylates, recruits IRS proteins, activates PI3K, produces PIP3 and then activates Akt; Akt phosphorylates AS160, relieving its inhibition of Rab GTPases, so that GLUT4-containing vesicles move to the membrane of muscle and fat cells. Saltiel 2001 summarised how this pathway converts a hormonal signal into glucose transport. The Chinese understanding is that insulin does not itself carry glucose; it changes the number of transport proteins on the cell membrane, i.e. it changes the apparent Vmax.
+
 $$J_{uptake} = N_{GLUT4}(I) \cdot k_{transport} \cdot \frac{G}{K_m+G}$$
 
 變量定義：J 是攝取通量，N 是膜上 GLUT4 數量且隨胰島素 I 增加，
@@ -397,6 +453,8 @@ GLUT4 增加 8 倍，即使 G 與 Km 不變，攝取能力也近似增加 8 倍�
 這解釋為何模型把胰島素效應寫成乘法而非只加一個小常數。
 真實案例是運動可經 AMPK 等路徑促進 GLUT4 移位，部分繞過胰島素訊號缺陷，
 因此運動後胰島素敏感性常暫時改善。
+
+Variable definitions: J is the uptake flux, N is the number of GLUT4 on the membrane and increases with insulin I, k is the turnover constant of a single transport protein, and G is extracellular glucose. Numerical example: if insulin increases membrane GLUT4 eightfold, then even if G and Km are unchanged, uptake capacity increases approximately eightfold, which explains why the model writes the insulin effect as a multiplication rather than merely adding a small constant. A real case is that exercise can promote GLUT4 translocation via pathways such as AMPK, partly bypassing insulin-signalling defects, so insulin sensitivity often improves temporarily after exercise.
 
 ```mermaid
 stateDiagram-v2
@@ -417,6 +475,8 @@ MCT 攝取，再轉回丙酮酸氧化。Gladden 2004 也強調乳酸生成本身
 只要糖酵解速率超過丙酮酸氧化或 NADH 處理能力便可發生。
 中文重點是乳酸濃度是產生與清除的差額，不是產生速率本身。
 
+The lactate shuttle proposed by Brooks 2009 holds that lactate can serve as a fuel and signalling molecule between and within cells: fast glycolytic fibres produce lactate, while myocardium and oxidative fibres take it up via monocarboxylate transporters (MCT) and convert it back to pyruvate for oxidation. Gladden 2004 also emphasised that lactate production does not necessarily equal hypoxia; it can occur whenever the glycolytic rate exceeds pyruvate oxidation or NADH-handling capacity. The key point in Chinese is that lactate concentration is the difference between production and clearance, not the production rate itself.
+
 $$\frac{dL}{dt} = J_{LDH,production} - J_{MCT,export} - J_{oxidation} - J_{liver}$$
 
 變量定義：L 是所選隔室的乳酸濃度，四個 J 分別是 LDH 產生、膜輸出、
@@ -424,6 +484,8 @@ $$\frac{dL}{dt} = J_{LDH,production} - J_{MCT,export} - J_{oxidation} - J_{liver
 乳酸仍以每分鐘 0.2 mM 上升；即使產生很高，只要清除同步提高，濃度可穩定。
 真實案例是耐力訓練提高 MCT 與線粒體容量，使同一功率下血乳酸較低，
 這不代表乳酸產生消失，而是清除能力改善。
+
+Variable definitions: L is the lactate concentration in the chosen compartment, and the four J terms are respectively the fluxes of LDH production, membrane export, oxidative clearance and hepatic uptake. Numerical example: if production is 1.2 mM per minute and total clearance is 1.0 mM per minute, lactate still rises at 0.2 mM per minute; even if production is high, as long as clearance rises in step, the concentration can be stable. A real case is that endurance training increases MCT and mitochondrial capacity, so blood lactate is lower at the same power output; this does not mean lactate production has disappeared, but that clearance capacity has improved.
 
 ## Deep Dive 5：隔室、延遲與感測器位置
 
@@ -433,6 +495,8 @@ Bergman 1979 的遠端胰島素隔室與現代感測器模型都說明：延遲�
 而是系統結構的一部分。中文理解是同一時刻不同隔室可以有不同濃度，
 把感測值當血漿真值會在快速變化時系統性誤判。
 
+Between plasma, interstitial fluid and intracellular fluid there are delays due to membrane transport and blood flow. A continuous glucose monitor measures interstitial fluid, yet an artificial-pancreas controller must avoid plasma hypoglycaemia, so it must estimate a state that is not directly measured. Bergman 1979's remote insulin compartment and modern sensor models both show that delay is not measurement noise but part of the system structure. The Chinese understanding is that different compartments can have different concentrations at the same moment, and treating the sensed value as the true plasma value leads to systematic misjudgement during rapid changes.
+
 $$V_i\frac{dC_i}{dt}=\sum_j J_{ji}-\sum_j J_{ij}+R_i$$
 
 變量定義：Vi 與 Ci 是隔室 i 的體積與濃度，Jji 是由 j 流入 i 的通量，
@@ -441,6 +505,8 @@ Jij 是流出通量，Ri 是隔室內產生減消耗。數值例：血漿體積 
 同樣通量放進 15 L 細胞外液只升每分鐘 0.02 mM，體積假設直接改變峰值。
 真實案例是餐後感測器落後血漿時，控制器若只看感測值可能延遲停泵，
 所以安全設計要加入變化率、胰島素在體內殘量與低血糖預測。
+
+Variable definitions: Vi and Ci are the volume and concentration of compartment i, Jji is the flux flowing into i from j, Jij is the outflow flux, and Ri is production minus consumption within the compartment. Numerical example: with a plasma volume of 3 L, if net input is 0.3 mmol per minute, the concentration rises at 0.1 mM per minute; the same flux into 15 L of extracellular fluid raises it by only 0.02 mM per minute, so the volume assumption directly changes the peak. A real case is that when the sensor lags plasma after a meal, a controller that looks only at the sensed value may delay suspending the pump, so safe design must incorporate rate of change, insulin on board and hypoglycaemia prediction.
 
 ## 詳解 1：ATP 濃度與產率的區別
 
@@ -452,6 +518,8 @@ Jij 是流出通量，Ri 是隔室內產生減消耗。數值例：血漿體積 
 正確檢查方法是同時記錄累積葡萄糖消耗與累積 ATP 生成，再算兩者比值；
 若比值接近 30 至 32 而濃度較低，差異來自消耗或時間窗，不是化學計量錯誤。
 
+Yield is how much ATP is generated per glucose molecule consumed, in units of mol ATP per mol glucose; concentration is how much ATP is in the pool at a given moment, in units of mM. The ATP concentration after simulating for 60 minutes depends on cumulative production, cumulative consumption, the starting value and unprocessed intermediates. If the input flux is low or the TCA cycle has not yet reached steady state, the concentration increment is naturally lower than the theoretical yield. The original lab's output of about 15.23 mM should be interpreted as a cumulative result under specific parameters and a specific time window, and cannot be compared directly with 30 ATP per glucose. The correct check is to record cumulative glucose consumption and cumulative ATP production at the same time and then compute their ratio; if the ratio is close to 30 to 32 while the concentration is lower, the difference comes from consumption or the time window, not from a stoichiometric error.
+
 ## 詳解 2：min 函數的生理含義
 
 min 同時施加兩個上限：不能消耗超過現有 NADH 或丙酮酸，也不能超過氧供應與
@@ -460,6 +528,8 @@ Chance 1955 對線粒體呼吸狀態的經典工作顯示 ADP 可用性也會限
 ATP 需求低時，即使氧與 NADH 充足，呼吸仍較慢。原模型的 min 忽略 ADP 回饋，
 會在 ATP 已很高時仍全速氧化，誇大 ATP 累積。改進方法是把氧化速率寫成
 氧、NADH 與 ADP 三者的飽和函數乘積，並加入 ATP 消耗項。
+
+The min function imposes two upper limits at once: consumption cannot exceed the available NADH or pyruvate, and it cannot exceed the rate allowed by oxygen supply and electron-transport-chain capacity. The former is mass conservation; the latter is respiratory capacity. Chance 1955's classic work on mitochondrial respiratory states showed that ADP availability also limits oxygen consumption: when ATP demand is low, respiration remains slower even if oxygen and NADH are plentiful. The original model's min ignores ADP feedback and would keep oxidising at full speed even when ATP is already high, exaggerating ATP accumulation. The improvement is to write the oxidation rate as a product of saturation functions of oxygen, NADH and ADP, and to add an ATP consumption term.
 
 ## 詳解 3：TCA 每圈 10 ATP 的核算
 
@@ -470,6 +540,8 @@ ATP 需求低時，即使氧與 NADH 充足，呼吸仍較慢。原模型的 min
 化學計量並高估產率。修正後每葡萄糖兩個乙醯輔酶 A 得 20 ATP，
 加上糖酵解、穿梭與 PDH，總產率為 30 或 32。
 
+Each acetyl-CoA molecule produces 3 NADH, 1 FADH2 and 1 GTP through the TCA cycle. With modern P/O ratios, 3 times 2.5 equals 7.5, 1 times 1.5 equals 1.5, and adding 1 for GTP gives a total of 10 ATP. The old value of 12 came from the old P/O ratios: 3 times 3 plus 1 times 2 plus 1 equals 12. Therefore, if the original program writes TCA_ATP equal to 12 while simultaneously using NADH equal to 2.5, it mixes stoichiometry from two eras and overestimates yield. After correction, the two acetyl-CoA per glucose give 20 ATP, and adding glycolysis, the shuttle and PDH gives a total yield of 30 or 32.
+
 ## 詳解 4：50 g 碳水與血糖峰值
 
 峰值由吸收速率、分布體積、基礎攝取、胰島素分泌、胰島素敏感性與肝輸出共同決定。
@@ -478,6 +550,8 @@ ATP 需求低時，即使氧與 NADH 充足，呼吸仍較慢。原模型的 min
 還要注意腸促胰素 incretin 效應、胃排空、餐食脂肪與纖維、肝臟首過攝取都會改變曲線。
 因此比較模型與臨床口服葡萄糖耐量試驗時，必須先對齊劑量、吸收函數與受試者狀態，
 不能只挑峰值一個數字判定模型對錯。
+
+The peak is jointly determined by absorption rate, distribution volume, basal uptake, insulin secretion, insulin sensitivity and hepatic output. A healthy-model peak of about 8.7 mM is not surprising; if sensitivity falls to 0.3, insulin-dependent uptake drops sharply, the same absorption flux accumulates for longer, the peak can rise into a model range of about 12 to 14 mM, and recovery is also delayed. Note also that the incretin effect, gastric emptying, meal fat and fibre, and hepatic first-pass uptake all change the curve. Therefore, when comparing a model with a clinical oral glucose tolerance test, one must first align dose, absorption function and subject state, and cannot pick the single number of the peak to judge whether the model is right or wrong.
 
 ## 詳解 5：遠端胰島素作用隔室
 
@@ -488,11 +562,15 @@ Bergman 1979 用不可直接量測的遠端作用變量 X 吸收這段延遲，
 等於胰島素驅動項減衰減項，血糖消失率再乘上 X 與血糖。
 若直接用血漿胰島素，模型會預測過早、過強的降糖，並在參數擬合時扭曲敏感性估計。
 
+After plasma insulin rises, it must cross the endothelium, enter the interstitial fluid, bind receptors and complete the signalling cascade, and GLUT4 translocation takes several minutes, so the glucose disappearance rate lags plasma insulin. Bergman 1979 used a remote action variable X, which cannot be measured directly, to absorb this delay, allowing the model to fit an intravenous glucose tolerance test with fewer parameters. Conceptually, the rate of change of X equals an insulin-driven term minus a decay term, and the glucose disappearance rate is then multiplied by X and glucose. If plasma insulin were used directly, the model would predict glucose lowering that is too early and too strong, and would distort the sensitivity estimate during parameter fitting.
+
 $$ \frac{dX}{dt} = -p_2 X + p_3 (I-I_b), \qquad \frac{dG}{dt} = -p_1(G-G_b)-XG $$
 
 變量定義：X 是遠端胰島素作用，I 與 Ib 是胰島素及其基礎值，G 與 Gb 是血糖及其基礎值，
 p1 對應葡萄糖效能，p3 與 p2 的比值參與決定胰島素敏感性。
 數值例：若 p2 為每分鐘 0.05，X 的時間常數約 20 分鐘，說明胰島素作用不是瞬時完成。
+
+Variable definitions: X is remote insulin action, I and Ib are insulin and its basal value, G and Gb are blood glucose and its basal value, p1 corresponds to glucose effectiveness, and the ratio of p3 to p2 participates in determining insulin sensitivity. Numerical example: if p2 is 0.05 per minute, the time constant of X is about 20 minutes, showing that insulin action is not completed instantaneously.
 
 ## 詳解 6：己糖激酶與葡萄糖激酶分工
 
@@ -503,6 +581,8 @@ p1 對應葡萄糖效能，p3 與 p2 的比值參與決定胰島素敏感性。
 工程含義是感測元件的工作範圍應覆蓋待測訊號範圍；若感測器在正常值已飽和，
 它只能報告有無，不能報告多少。
 
+Hexokinase has a Km of about 0.1 mM and reaches about 98% of Vmax at 5 mM glucose, suiting it to guarantee stable uptake in most tissues, but it is insensitive to changes in blood glucose. Glucokinase has a Km of about 8 mM and is cooperative, reaching about one-third to four-tenths of its rate at 5 mM, with flux increasing markedly as blood glucose rises, suiting the liver and pancreatic beta cells for sensing. Matschinsky 1990's glucose-sensing framework is built precisely on this difference. The engineering implication is that a sensing element's working range should cover the range of the signal to be measured; if a sensor is already saturated at the normal value, it can only report presence or absence, not how much.
+
 ## 詳解 7：dt、剛性與歐拉法穩定性
 
 明確歐拉法用目前斜率外推下一步，誤差約與 dt 成正比，穩定性受最快時間常數限制。
@@ -511,6 +591,8 @@ p1 對應葡萄糖效能，p3 與 p2 的比值參與決定胰島素敏感性。
 實作檢查是把 dt 減半再跑一次，比較峰值與終值；若變化超過預設容忍度，
 應繼續減小 dt 或改用 Runge-Kutta、隱式求解器。還要用 max 或通量上限防止負濃度，
 但截斷只能作安全網，不能掩蓋不穩定積分。
+
+The explicit Euler method extrapolates the next step using the current slope; its error is roughly proportional to dt, and its stability is limited by the fastest time constant. If a reaction has a time constant of 0.01 minutes while dt is 1 minute, a single-step extrapolation can overshoot equilibrium or even make a concentration negative. In this model enzyme reactions are fast, insulin action is slow and meal absorption is slower still, making it a multi-time-scale, or stiff, system. The implementation check is to halve dt and run again, comparing the peak and final values; if the change exceeds a preset tolerance, keep reducing dt or switch to Runge-Kutta or an implicit solver. A max or flux cap should also be used to prevent negative concentrations, but truncation can only serve as a safety net and cannot mask unstable integration.
 
 ## 詳解 8：Warburg effect 的速率與前驅物邏輯
 
@@ -521,6 +603,8 @@ Warburg 1956 描述腫瘤細胞即使有氧也偏向糖酵解產乳酸。
 把此現象解釋為增殖代謝的取捨，而非線粒體單純損壞。模型含義是目標函數不同，
 最優路徑不同；只用 ATP 產率評價癌細胞會得出錯誤結論。
 
+Warburg 1956 described tumour cells favouring glycolysis to lactate even in the presence of oxygen. If the goal were only ATP per glucose molecule, 30 would clearly be better than 2; but proliferating cells also need nucleotide, amino-acid and lipid precursors, and glycolytic intermediates can be diverted into the pentose phosphate pathway and serine synthesis. Fast glycolysis can also supply large amounts of ATP per unit time together with NAD+ regeneration. Vander Heiden 2009 interpreted this phenomenon as a trade-off of proliferative metabolism rather than simply damaged mitochondria. The modelling implication is that with a different objective function the optimal pathway differs; evaluating cancer cells by ATP yield alone leads to the wrong conclusion.
+
 ## 詳解 9：Na/K ATPase 與 ATP 流量平衡
 
 Na/K ATPase 維持膜電位與離子梯度，靜息時可消耗相當比例的 ATP，
@@ -530,11 +614,15 @@ Na/K ATPase 維持膜電位與離子梯度，靜息時可消耗相當比例的 A
 消耗常數為每分鐘 0.2，則穩態為 5.0 mM；消耗常數升至 0.25 時穩態降至 4.0 mM，
 細胞需提高糖酵解或氧化通量補償。這也解釋 ATP 濃度看似穩定時，背後仍有巨大周轉。
 
+The Na/K ATPase maintains membrane potential and ion gradients and at rest can consume a substantial fraction of ATP, especially noticeably in tissues such as brain and kidney. After adding a consumption term, the ATP equation becomes production minus consumption, and steady state occurs where the two are equal rather than accumulating without limit. If the production rate is fixed and consumption is proportional to ATP concentration, the steady-state concentration equals the production rate divided by the consumption constant. Numerical example: with production of 1.0 mM per minute and a consumption constant of 0.2 per minute, the steady state is 5.0 mM; when the consumption constant rises to 0.25, the steady state falls to 4.0 mM, and the cell must increase glycolytic or oxidative flux to compensate. This also explains why, when ATP concentration looks stable, there is still enormous turnover behind it.
+
 $$ \frac{d[ATP]}{dt}=J_{production}-k_{use}[ATP], \qquad [ATP]_{ss}=\frac{J_{production}}{k_{use}} $$
 
 變量定義：Jproduction 是 ATP 生成通量，kuse 是彙總消耗常數，
 方括號表示濃度，下標 ss 表示穩態。真實細胞的 kuse 會隨離子泵、合成與收縮需求改變，
 所以穩態是動態平衡，不是靜止不動。
+
+Variable definitions: Jproduction is the ATP production flux, kuse is the aggregate consumption constant, brackets denote concentration, and the subscript ss denotes steady state. In a real cell, kuse changes with the demands of ion pumping, synthesis and contraction, so steady state is a dynamic balance, not motionless stillness.
 
 ## 詳解 10：擴展胰島素阻抗模型
 
@@ -544,6 +632,8 @@ $$ \frac{d[ATP]}{dt}=J_{production}-k_{use}[ATP], \qquad [ATP]_{ss}=\frac{J_{pro
 預期輸出要同時報告峰值、達峰時間、兩小時血糖與曲線下面積；
 只降低受體因子與只降低 GLUT4 因子可產生相似血糖曲線，卻對藥物反應不同，
 這正是可辨識性 identifiability 問題。沒有額外量測時，模型參數不能被過度解讀。
+
+The single sensitivity can be split into four multiplicative factors: receptor availability, IRS-PI3K signalling gain, GLUT4 translocation capacity and mitochondrial oxidative capacity, each equal to 1 in the healthy state and less than 1 when defective. A Hill function can then describe the insulin dose-response, avoiding a linear model in which uptake increases without limit at high insulin. Expected outputs should report the peak, time to peak, two-hour glucose and area under the curve together; reducing only the receptor factor and reducing only the GLUT4 factor can produce similar glucose curves yet respond differently to drugs, which is exactly the identifiability problem. Without additional measurements, model parameters cannot be over-interpreted.
 
 ```python
 def insulin_action(insulin, receptor=1.0, signalling=1.0,
@@ -556,16 +646,24 @@ def insulin_action(insulin, receptor=1.0, signalling=1.0,
 Hill 項使作用隨胰島素飽和。校準時應固定可量測參數，只擬合少數未知量，
 並用未參與擬合的餐食或劑量驗證。
 
+Explanation: multiplying the three factors means that damage to any link in the serial pathway reduces total action; the Hill term makes action saturate with insulin. During calibration, fix measurable parameters, fit only a small number of unknowns, and validate with a meal or dose that was not used in fitting.
+
 ## 實驗任務與評量 Lab tasks and rubric
 
 ### 必做任務
 
 1. 分別以有氧與無氧模式記錄 60 分鐘的 ATP、丙酮酸與乳酸，解釋曲線形狀。
+   Record ATP, pyruvate and lactate for 60 minutes in aerobic and anaerobic modes respectively, and explain the shapes of the curves.
 2. 把 TCA 產率由 12 改為 10，量化總產率與有氧無氧比的變化。
+   Change the TCA yield from 12 to 10 and quantify the changes in total yield and in the aerobic-to-anaerobic ratio.
 3. 以胰島素敏感性 1.0、0.7、0.4、0.25 重跑 50 g 餐食，列表峰值與回復時間。
+   Re-run the 50 g meal with insulin sensitivities of 1.0, 0.7, 0.4 and 0.25, tabulating peak and recovery time.
 4. 把 dt 減半兩次，證明主要結論不依賴數值步長。
+   Halve dt twice and show that the main conclusions do not depend on the numerical step size.
 5. 加入 ATP 消耗項，找出生成與消耗平衡的穩態濃度。
+   Add an ATP consumption term and find the steady-state concentration at which production and consumption balance.
 6. 寫一段限制分析，指出模型省略的腸促胰素、肝臟、腎臟、運動與感測器延遲。
+   Write a limitations analysis pointing out the incretin, liver, kidney, exercise and sensor-delay effects omitted by the model.
 
 ### 評量標準
 
@@ -586,6 +684,8 @@ ATP 消耗再反過來調節呼吸與攝取。好的生物醫學工程模型會�
 參數來源、時間尺度與省略項；差的模型只給一條看似平滑的曲線。
 下週進入量測與訊號時，這套質量守恆與負反饋語言會直接轉化為感測器、
 濾波器與控制器設計。
+
+The core of Phase 1 is not lining up terms from chemistry, cells and physiology side by side, but building a computable causal chain: a meal changes plasma glucose, hormones change the transport proteins on the membrane, transport changes cellular flux, enzyme kinetics and oxygen supply determine how pyruvate is split, stoichiometry determines ATP yield, and ATP consumption in turn regulates respiration and uptake. A good biomedical engineering model states its compartments, units, parameter sources, time scales and omitted terms; a poor model gives only a seemingly smooth curve. Next week, on entering measurement and signals, this language of mass conservation and negative feedback will translate directly into sensor, filter and controller design.
 
 ### 參考學者與年份 Selected references
 
